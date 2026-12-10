@@ -1,0 +1,46 @@
+import type { Identification, Report } from "./schema";
+
+export const sampleIdentification: Identification = {
+  found: true,
+  title: "The Lion, the Witch and the Wardrobe",
+  creator: "C. S. Lewis",
+  mediaType: "book",
+  year: "1950",
+  isbn: "",
+  confidence: "high",
+  notes: "Title and author are printed on the cover.",
+};
+
+export const sampleReport: Report = {
+  media: {
+    title: "The Lion, the Witch and the Wardrobe",
+    creator: "C. S. Lewis",
+    mediaType: "book",
+    year: "1950",
+    summary: "Four siblings enter the land of Narnia through a wardrobe and join Aslan against the White Witch.",
+  },
+  audience: { officialRating: "Ages 8-12", suggestedMinimumAge: 7, ageNote: "A battle scene and Aslan's death may upset sensitive readers." },
+  contentAreas: [
+    { category: "Violence & scariness", level: "moderate", details: "A battle; Aslan is killed on the Stone Table." },
+    { category: "Language", level: "none", details: "None." },
+    { category: "Sex, romance & nudity", level: "none", details: "None." },
+    { category: "Drugs, alcohol & smoking", level: "mild", details: "Characters drink wine at a celebration." },
+    { category: "Spiritual & occult content", level: "mild", details: "The White Witch uses magic; it is portrayed as evil." },
+    { category: "Attitudes & behavior", level: "mild", details: "Edmund betrays his siblings, then repents." },
+    { category: "Consumerism", level: "none", details: "None." },
+  ],
+  worldview: {
+    overview: "An intentional allegory of the gospel: sin, substitutionary sacrifice, resurrection and restoration.",
+    positives: [
+      { theme: "Substitutionary atonement", explanation: "Aslan gives his life in Edmund's place.", scripture: "Romans 5:8" },
+      { theme: "Repentance and forgiveness", explanation: "Edmund is fully restored after betraying his family.", scripture: "1 John 1:9" },
+    ],
+    concerns: [
+      { theme: "Magic", explanation: "Magic appears, but evil sorcery is clearly condemned.", scripture: "Deuteronomy 18:10-12" },
+    ],
+  },
+  discussionQuestions: ["Why did Aslan die for Edmund?", "How is Edmund's change like ours when we follow Jesus?"],
+  bottomLine: "A classic that opens great conversations about the gospel. Read it together with younger children.",
+  confidence: "high",
+  caveats: "",
+};

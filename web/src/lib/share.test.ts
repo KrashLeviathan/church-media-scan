@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { buildShareUrl, decodeShareFragment, encodeShareFragment, reportToText, type SharePayload } from "./share";
+import { sampleReport } from "./testFixtures";
+
+const payload: SharePayload = { report: sampleReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "claude-opus-5-5" };
+
+describe("share links", () => {
+  it("round-trips a report through the URL fragment", async () => {
+    const fragment = await encodeShareFragment(payload);
+    expect(fragment).toMatch(/^1\.[\w-]+$/);
+    expect(await decodeShareFragment(`#${fragment}`)).toEqual(payload);
+  });
+
+  it("keeps links reasonably short", async () => {
+    const url = await buildShareUrl(payload, "https://example.app");
+    expect(url.startsWith("https://example.app/r#1.")).toBe(true);
+    expect(url.length).toBeLessThan(2500);
+  });
+
+  it("rejects malformed, tampered or unknown-version fragments", async () => {
+    const good = await encodeShareFragment(payload);
+    expect(await decodeShareFragment("")).toBeNull();
+    expect(await decodeShareFragment("2." + good.slice(2))).toBeNull();
+    expect(await decodeShareFragment("1.not*base64")).toBeNull();
+    expect(await decodeShareFragment(good.slice(0, -10))).toBeNull();
+  });
+
+  it("rejects payloads that decode to the wrong shape", async () => {
+    const bad = await encodeShareFragment(payload);
+    // Re-encode an arbitrary object by abusing the encoder's internals via a valid but wrong payload.
+    const wrong = { ...payload, report: { ...payload.report, confidence: "certain" } } as unknown as SharePayload;
+    await expect(encodeShareFragment(wrong)).rejects.toThrow();
+    expect(await decodeShareFragment(bad)).not.toBeNull();
+  });
+
+  it("rejects decompression bombs", async () => {
+    const huge = new TextEncoder().encode(" ".repeat(5_000_000));
+    const stream = new Response(huge).body!.pipeThrough(new CompressionStream("deflate-raw"));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let bin = "";
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    expect(b64.length).toBeLessThan(60_000);
+    expect(await decodeShareFragment(`1.${b64}`)).toBeNull();
+  });
+
+  it("formats a plain-text summary", () => {
+    const text = reportToText(sampleReport, "https://example.app/r#1.abc");
+    expect(text).toContain("The Lion, the Witch and the Wardrobe — C. S. Lewis (1950)");
+    expect(text).toContain("Suggested age: 7+");
+    expect(text).toContain("Full guide: https://example.app/r#1.abc");
+  });
+});

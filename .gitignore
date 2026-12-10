@@ -1,0 +1,14 @@
+node_modules/
+dist/
+functions/lib/
+*.log
+.firebase/
+firebase-debug.log*
+ui-debug.log*
+.env*.local
+.secret.local
+.runtimeconfig.json
+test-results/
+playwright-report/
+coverage/
+.DS_Store
