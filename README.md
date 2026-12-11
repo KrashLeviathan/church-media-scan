@@ -28,12 +28,22 @@ the guide with a spouse or friend in one tap.
    the title, creator and media type as JSON.
 2. **Confirm:** the parent checks or corrects the match. For books, the `lookup` Cloud Function fetches
    public metadata (cover, description, subjects and a maturity flag) to ground the analysis.
-3. **Review:** a second AI call returns a structured guide covering content levels in 7 categories,
-   positives and concerns through a Christian lens with Scripture references, discussion questions
-   and a bottom line. It can optionally be tailored to the child's age and the family's tradition
-   (general, Protestant, Catholic or Orthodox).
-4. **Share:** the guide is compressed (deflate plus base64url) into the URL *fragment*. Parents can use
-   the native share sheet, copy the link, copy a plain-text summary, or send an email. Whoever opens
+3. **Research:** using the review model and the provider's web search, the AI runs targeted searches
+   for the title (a parents guide, LGBTQ characters, sex and nudity, violence and suicide, language,
+   substances, spiritual content) on sources suited to the media type, such as the IMDb Parents Guide,
+   Kids-in-Mind, Plugged In and Common Sense Media. For TV it covers every season. It returns notes
+   that name a source for each finding, and the app keeps the list of pages it read.
+4. **Review:** a second call turns the notes into a structured guide covering content levels in 8
+   categories (each naming its source), positives and concerns through a Protestant Christian lens
+   with Scripture references, discussion questions and a bottom line. The app then enforces evidence
+   rules: in the sensitive categories, "none" without a named source becomes "Not verified";
+   confidence is capped at "medium" while any of those is unverified, and is "low" when no web search
+   happened. The guide lists the pages the AI read.
+   The review instructions can be edited on the unlinked `/prompt` page and are saved in
+   `localStorage`. The app always appends its fixed instructions (the categories, the evidence rules
+   and the prompt-injection guard).
+5. **Share:** the guide is compressed (deflate plus base64url) into the URL *fragment*. Parents can use
+   the native share sheet, copy the link, copy the whole guide as plain text, or send an email. Whoever opens
    the link sees the guide without a key or an AI call.
 
 Every guide also links to **Common Sense Media** and **Plugged In** (Focus on the Family) so parents
@@ -82,9 +92,21 @@ npm install
 npm run dev        # Functions emulator + Vite dev server → http://localhost:5173
 ```
 
-Open the app, pick a provider, paste an API key and scan something. Model names can be edited in
-Settings, and the defaults are `claude-opus-5-5`, `gpt-5.5` and `gemini-flash-latest`. Whichever model
-you choose must accept image input.
+Open the app, pick a provider, paste an API key and scan something. Gemini is the default provider.
+Settings has two models per provider: a cheap one for identifying covers (it must accept images) and a
+stronger one for researching and writing guides (it must support the provider's web search tool). For
+Gemini the lists are filled from the models your key can use. The defaults are:
+
+| Provider | Identify | Research and review |
+|---|---|---|
+| Gemini | `gemini-3.5-flash-lite` | `gemini-3.8-flash` |
+| Anthropic | `claude-haiku-5-5` | `claude-opus-5-5` |
+| OpenAI | `gpt-5.5-mini` | `gpt-5.5` |
+
+To skip pasting a key during local development, copy `web/.env.example` to
+`web/.env.development.local` (git-ignored) and fill in `VITE_GEMINI_API_KEY` (or the others). Vite reads
+that file only for `npm run dev`, and the app uses it only in dev mode, so it never ends up in a
+production build.
 
 To try the production build with the real Hosting headers and CSP:
 

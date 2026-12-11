@@ -21,13 +21,14 @@ export const sampleReport: Report = {
   },
   audience: { officialRating: "Ages 8-12", suggestedMinimumAge: 7, ageNote: "A battle scene and Aslan's death may upset sensitive readers." },
   contentAreas: [
-    { category: "Violence & scariness", level: "moderate", details: "A battle; Aslan is killed on the Stone Table." },
-    { category: "Language", level: "none", details: "None." },
-    { category: "Sex, romance & nudity", level: "none", details: "None." },
-    { category: "Drugs, alcohol & smoking", level: "mild", details: "Characters drink wine at a celebration." },
-    { category: "Spiritual & occult content", level: "mild", details: "The White Witch uses magic; it is portrayed as evil." },
-    { category: "Attitudes & behavior", level: "mild", details: "Edmund betrays his siblings, then repents." },
-    { category: "Consumerism", level: "none", details: "None." },
+    { category: "Violence & scariness", level: "moderate", details: "A battle; Aslan is killed on the Stone Table.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Language", level: "none", details: "None.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Sex, romance & nudity", level: "none", details: "None.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Sexuality & gender identity", level: "none", details: "None.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Drugs, alcohol & smoking", level: "mild", details: "Characters drink wine at a celebration.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Spiritual & occult content", level: "mild", details: "The White Witch uses magic; it is portrayed as evil.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Attitudes & behavior", level: "mild", details: "Edmund betrays his siblings, then repents.", evidence: "Plugged In; Common Sense Media" },
+    { category: "Consumerism", level: "none", details: "None.", evidence: "Plugged In; Common Sense Media" },
   ],
   worldview: {
     overview: "An intentional allegory of the gospel: sin, substitutionary sacrifice, resurrection and restoration.",
@@ -43,4 +44,5 @@ export const sampleReport: Report = {
   bottomLine: "A classic that opens great conversations about the gospel. Read it together with younger children.",
   confidence: "high",
   caveats: "",
+  sources: [{ title: "pluggedin.com", url: "https://www.pluggedin.com/book-reviews/the-lion-the-witch-and-the-wardrobe/" }],
 };

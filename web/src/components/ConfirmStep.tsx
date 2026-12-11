@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { CatalogRecord } from "../lib/lookup";
 import { MEDIA_TYPES, type Identification } from "../lib/schema";
+import { ArrowLeftIcon, ArrowRightIcon } from "./Icons";
 
 const TYPE_LABEL: Record<Identification["mediaType"], string> = {
   book: "Book",
@@ -28,26 +29,41 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
 
   return (
     <section className="card confirm">
-      <h2>{identification.found ? "Is this right?" : "We couldn't tell what this is"}</h2>
-      <p className="muted">
-        {identification.notes} {identification.found && `Confidence: ${identification.confidence}.`} Fix anything that's
-        wrong before we review it.
+      <p className="eyebrow">
+        Step 2 · Confirm
+        {identification.found && (
+          <span className={`confidence ${identification.confidence}`}>{identification.confidence} confidence</span>
+        )}
       </p>
+      <h2>{identification.found ? "Is this right?" : "We couldn't tell what this is"}</h2>
+      <p className="muted">{identification.notes} Fix anything that's wrong before we review it.</p>
 
-      <div className="confirm-grid">
+      <div className={withCover?.coverUrl || previewUrl ? "confirm-grid" : "confirm-grid no-cover"}>
         {(withCover?.coverUrl || previewUrl) && (
-          <img
-            className="cover"
-            src={withCover?.coverUrl ?? previewUrl ?? undefined}
-            alt={withCover?.coverUrl ? `Cover of ${withCover.title}` : "Your photo"}
-            referrerPolicy="no-referrer"
-          />
+          <div className="cover-wrap">
+            <img
+              className="cover"
+              src={withCover?.coverUrl ?? previewUrl ?? undefined}
+              alt={withCover?.coverUrl ? `Cover of ${withCover.title}` : "Your photo"}
+              referrerPolicy="no-referrer"
+            />
+          </div>
         )}
         <div className="fields">
           <label htmlFor={`${id}-title`}>Title</label>
-          <input id={`${id}-title`} value={draft.title} maxLength={300} onChange={(e) => set("title", e.target.value)} />
+          <input
+            id={`${id}-title`}
+            value={draft.title}
+            maxLength={300}
+            onChange={(e) => set("title", e.target.value)}
+          />
           <label htmlFor={`${id}-creator`}>Author / studio / creator</label>
-          <input id={`${id}-creator`} value={draft.creator} maxLength={200} onChange={(e) => set("creator", e.target.value)} />
+          <input
+            id={`${id}-creator`}
+            value={draft.creator}
+            maxLength={200}
+            onChange={(e) => set("creator", e.target.value)}
+          />
           <div className="row">
             <div>
               <label htmlFor={`${id}-type`}>Type</label>
@@ -65,13 +81,23 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
             </div>
             <div>
               <label htmlFor={`${id}-year`}>Year</label>
-              <input id={`${id}-year`} value={draft.year} maxLength={10} onChange={(e) => set("year", e.target.value)} />
+              <input
+                id={`${id}-year`}
+                value={draft.year}
+                maxLength={10}
+                onChange={(e) => set("year", e.target.value)}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {catalog === null && draft.mediaType === "book" && <p className="hint">Checking public book catalogs…</p>}
+      {catalog === null && draft.mediaType === "book" && (
+        <p className="hint loading-line">
+          <span className="mini-spinner" aria-hidden="true" />
+          Checking public book catalogs…
+        </p>
+      )}
       {withDescription?.description && (
         <p className="catalog-note">
           <strong>From {withDescription.source === "googlebooks" ? "Google Books" : "Open Library"}:</strong>{" "}
@@ -80,10 +106,16 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
       )}
 
       <div className="actions">
-        <button type="button" disabled={!draft.title.trim()} onClick={() => onAnalyze({ ...draft, found: true }, catalog ?? [])}>
+        <button
+          type="button"
+          disabled={!draft.title.trim()}
+          onClick={() => onAnalyze({ ...draft, found: true }, catalog ?? [])}
+        >
           Review it
+          <ArrowRightIcon size={18} />
         </button>
         <button type="button" className="secondary" onClick={onStartOver}>
+          <ArrowLeftIcon size={18} />
           Start over
         </button>
       </div>

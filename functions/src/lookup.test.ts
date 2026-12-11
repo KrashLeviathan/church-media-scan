@@ -76,12 +76,19 @@ describe("handleLookup", () => {
     expect(res.headers["Cache-Control"]).toContain("max-age");
   });
 
-  it("uses an ISBN search when one is given", async () => {
+  it("searches by ISBN and by title when an ISBN is given, without duplicates", async () => {
     const spy = vi.fn(okFetch);
-    await handleLookup({ method: "GET", query: { q: "x", isbn: "978-0-06-440499-0" } }, deps(spy));
+    const res = await handleLookup(
+      { method: "GET", query: { q: "dungeon critters", isbn: "978-0-06-440499-0" } },
+      deps(spy),
+    );
     const urls = spy.mock.calls.map((c) => c[0]);
     expect(urls.some((u) => u.includes("isbn=9780064404990"))).toBe(true);
     expect(urls.some((u) => u.includes("q=isbn%3A9780064404990"))).toBe(true);
+    // A wrong ISBN points at a different book, so the title search always runs too.
+    expect(urls.filter((u) => u.includes("q=dungeon+critters"))).toHaveLength(2);
+    // okFetch answers both searches with the same record; it is kept once per catalog.
+    expect((res.body as { results: unknown[] }).results).toHaveLength(2);
   });
 
   it("returns partial results when one catalog fails, 502 when all fail", async () => {

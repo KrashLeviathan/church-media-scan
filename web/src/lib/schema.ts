@@ -23,6 +23,7 @@ export const CONTENT_CATEGORIES = [
   "Violence & scariness",
   "Language",
   "Sex, romance & nudity",
+  "Sexuality & gender identity",
   "Drugs, alcohol & smoking",
   "Spiritual & occult content",
   "Attitudes & behavior",
@@ -35,8 +36,8 @@ const Point = z.object({
   scripture: z.string().describe("A relevant Bible reference such as 'Philippians 4:8', or empty string"),
 });
 
-/** Step 2: the parent-facing guide. Everything here may be shared, so it must not contain personal data. */
-export const Report = z.object({
+/** Step 2: the parent-facing guide as the AI writes it. Everything here may be shared, so it must not contain personal data. */
+export const ReportDraft = z.object({
   media: z.object({
     title: z.string(),
     creator: z.string(),
@@ -53,8 +54,16 @@ export const Report = z.object({
     .array(
       z.object({
         category: z.enum(CONTENT_CATEGORIES),
-        level: z.enum(["none", "mild", "moderate", "significant"]),
-        details: z.string().describe("Concrete, non-graphic description of what is present"),
+        level: z
+          .enum(["none", "mild", "moderate", "significant", "unknown"])
+          .describe("Use 'none' only when you know the work and are confident nothing is present; use 'unknown' when you cannot verify"),
+        details: z.string().describe("Concrete, non-graphic description of what is present, naming characters where relevant"),
+        evidence: z
+          .string()
+          .default("")
+          .describe(
+            "The source(s) in the research notes that support this rating, by name (e.g. 'Plugged In; IMDb Parents Guide'). 'own knowledge' if no source covered it. Empty string if nothing supports it.",
+          ),
       }),
     )
     .describe("One entry per category, in the listed order"),
@@ -65,8 +74,24 @@ export const Report = z.object({
   }),
   discussionQuestions: z.array(z.string()).describe("3-5 questions a parent could ask their child"),
   bottomLine: z.string().describe("2-3 sentence takeaway for a busy parent"),
-  confidence: Confidence.describe("How confident you are in the details above"),
-  caveats: z.string().describe("What you are unsure about or could not verify; empty string if none"),
+  confidence: Confidence.describe(
+    "high = specific sources in the research notes cover every content category for this exact work (every season, for TV); medium = sources cover the main storyline but some categories rest on your own knowledge or are unverified; low = little or no research found, or you know little beyond the title and premise",
+  ),
+  caveats: z
+    .string()
+    .describe("What you are unsure about or could not verify, which kinds of sources you relied on, and for TV which seasons you covered; empty string if none"),
+});
+export type ReportDraft = z.infer<typeof ReportDraft>;
+
+export const Source = z.object({ title: z.string().max(120), url: z.string().url().max(2000) });
+export type Source = z.infer<typeof Source>;
+
+/** The finished guide: the AI's draft plus the web pages the research step read (added by the app, not the AI). */
+export const Report = ReportDraft.extend({
+  sources: z
+    .array(Source.refine((s) => s.url.startsWith("https://"), "https only"))
+    .max(12)
+    .default([]),
 });
 export type Report = z.infer<typeof Report>;
 

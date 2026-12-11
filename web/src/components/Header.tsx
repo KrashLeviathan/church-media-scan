@@ -1,15 +1,29 @@
+import { BrandMark, InfoIcon, SettingsIcon } from "./Icons";
+import { ThemeSwitch } from "./ThemeSwitch";
+
 export function Header({ onSettings, settingsOpen }: { onSettings?: () => void; settingsOpen?: boolean }) {
   return (
     <header className="header">
       <a className="brand" href="/">
-        <img src="/favicon.svg" alt="" width={28} height={28} />
-        <span>Media Scan for Parents</span>
+        <BrandMark />
+        <span className="brand-text">
+          <span className="brand-name">Media Scan</span>
+          <span className="brand-tag">A faith-informed content sanity check for parents</span>
+        </span>
       </a>
-      {onSettings && (
-        <button type="button" className="ghost" onClick={onSettings} aria-expanded={settingsOpen}>
-          ⚙️ AI settings
-        </button>
-      )}
+      <div className="header-actions">
+        <ThemeSwitch />
+        <a className="button ghost" href="/about" aria-label="About this site">
+          <InfoIcon size={16} />
+          <span className="label">About</span>
+        </a>
+        {onSettings && (
+          <button type="button" className="ghost" onClick={onSettings} aria-expanded={settingsOpen}>
+            <SettingsIcon size={16} />
+            <span className="label">AI settings</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 }

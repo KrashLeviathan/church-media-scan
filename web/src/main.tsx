@@ -1,12 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { AboutPage } from "./components/AboutPage";
+import { PromptPage } from "./components/PromptPage";
 import { SharedReportPage } from "./components/SharedReportPage";
 import { SHARE_PATH } from "./lib/share";
 import "./styles.css";
 
-const isShareView = window.location.pathname === SHARE_PATH;
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+// /prompt is deliberately unlinked: a page for whoever runs the site to tune the review prompt.
+const page =
+  path === SHARE_PATH ? <SharedReportPage /> : path === "/about" ? <AboutPage /> : path === "/prompt" ? <PromptPage /> : <App />;
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>{isShareView ? <SharedReportPage /> : <App />}</StrictMode>,
-);
+createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);

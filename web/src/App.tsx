@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
+import { AlertIcon, ArrowLeftIcon, CameraIcon, CheckIcon, ShieldIcon } from "./components/Icons";
 import { ReportView } from "./components/ReportView";
 import { ScanStep, type ScanInput } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
-import { lookupCatalog, type CatalogRecord } from "./lib/lookup";
-import type { FamilyContext } from "./lib/prompts";
+import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { ProviderError } from "./lib/providers";
 import { analyzeMedia, identifyMedia, type AiSettings } from "./lib/scan";
 import type { Identification, Report } from "./lib/schema";
-import { loadPrefs, loadRememberedKey, modelFor, type Prefs } from "./lib/settings";
+import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, type Prefs } from "./lib/settings";
 
 type Step =
   | { name: "scan" }
@@ -27,17 +27,22 @@ function friendlyError(error: unknown): string {
 
 export function App() {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
-  const [apiKey, setApiKey] = useState(() => (prefs.rememberKey ? loadRememberedKey(prefs.provider) : ""));
+  const [apiKey, setApiKey] = useState(() => initialKey(prefs, prefs.provider));
   const [settingsOpen, setSettingsOpen] = useState(() => !apiKey);
-  const [family, setFamily] = useState<FamilyContext>({ childAge: null, tradition: "general" });
   const [step, setStep] = useState<Step>({ name: "scan" });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  const settings: AiSettings = { provider: prefs.provider, model: modelFor(prefs, prefs.provider), apiKey };
+  const settings: AiSettings = {
+    provider: prefs.provider,
+    model: modelFor(prefs, prefs.provider),
+    reviewModel: reviewModelFor(prefs, prefs.provider),
+    apiKey,
+  };
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
   useEffect(() => () => void (previewUrl && URL.revokeObjectURL(previewUrl)), [previewUrl]);
 
   function newController(): AbortController {
@@ -53,6 +58,17 @@ export function App() {
     return false;
   }
 
+  /** Catalog records for this exact title; a wrong AI-supplied ISBN can't bring in another book. */
+  async function findCatalog(id: Identification, signal: AbortSignal): Promise<CatalogRecord[]> {
+    const records = await lookupCatalog(
+      [id.title, id.creator].filter(Boolean).join(" "),
+      id.mediaType,
+      id.isbn || undefined,
+      signal,
+    );
+    return matchingRecords(records, id.title);
+  }
+
   async function handleScan(input: ScanInput) {
     if (!requireKey()) return;
     setError(null);
@@ -60,15 +76,14 @@ export function App() {
     const { signal } = newController();
     setStep({ name: "identifying" });
     try {
-      const identification = await identifyMedia(settings, { image: input.image, typedQuery: input.typedQuery }, signal);
-      if (signal.aborted) return;
-      setStep({ name: "confirm", identification, catalog: null });
-      const catalog = await lookupCatalog(
-        [identification.title, identification.creator].filter(Boolean).join(" "),
-        identification.mediaType,
-        identification.isbn || undefined,
+      const identification = await identifyMedia(
+        settings,
+        { image: input.image, typedQuery: input.typedQuery },
         signal,
       );
+      if (signal.aborted) return;
+      setStep({ name: "confirm", identification, catalog: null });
+      const catalog = await findCatalog(identification, signal);
       if (!signal.aborted) {
         setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
       }
@@ -79,15 +94,21 @@ export function App() {
     }
   }
 
-  async function handleAnalyze(identification: Identification, catalog: CatalogRecord[]) {
+  async function handleAnalyze(identification: Identification, found: CatalogRecord[]) {
     if (!requireKey()) return;
     setError(null);
     const { signal } = newController();
     setStep({ name: "analyzing", identification });
+    let catalog = matchingRecords(found, identification.title);
     try {
-      const report = await analyzeMedia(settings, identification, catalog, family, signal);
+      // Nothing matches this title (e.g. it was corrected on the Confirm step): look it up again.
+      if (catalog.length === 0) {
+        catalog = await findCatalog(identification, signal);
+        if (signal.aborted) return;
+      }
+      const report = await analyzeMedia(settings, identification, catalog, loadReviewPrompt(), signal);
       if (signal.aborted) return;
-      setStep({ name: "report", report, model: settings.model, generatedAt: new Date().toISOString() });
+      setStep({ name: "report", report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       if (signal.aborted) return;
@@ -117,16 +138,24 @@ export function App() {
           />
         )}
 
+        <StepProgress current={stepIndex(step.name)} />
+
         {error && (
           <div className="alert" role="alert">
-            {error}
+            <AlertIcon size={18} />
+            <span>{error}</span>
           </div>
         )}
 
-        {step.name === "scan" && <ScanStep family={family} onFamilyChange={setFamily} onSubmit={handleScan} />}
+        {step.name === "scan" && <ScanStep onSubmit={handleScan} />}
 
         {step.name === "identifying" && (
-          <Busy label="Identifying…" previewUrl={previewUrl} onCancel={startOver} />
+          <Busy
+            label="Identifying"
+            sub="Reading the cover and matching it to a title"
+            previewUrl={previewUrl}
+            onCancel={startOver}
+          />
         )}
 
         {step.name === "confirm" && (
@@ -140,15 +169,21 @@ export function App() {
         )}
 
         {step.name === "analyzing" && (
-          <Busy label={`Reviewing “${step.identification.title}”…`} previewUrl={previewUrl} onCancel={startOver} />
+          <Busy
+            label={`Reviewing “${step.identification.title}”`}
+            sub="Searching reviews, then weighing content, themes and worldview. This can take a minute or two."
+            previewUrl={previewUrl}
+            onCancel={startOver}
+          />
         )}
 
         {step.name === "report" && (
           <>
-            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} />
             <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} />
-            <div className="actions">
+            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} />
+            <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>
+                <CameraIcon size={18} />
                 Scan something else
               </button>
             </div>
@@ -156,22 +191,68 @@ export function App() {
         )}
       </main>
       <footer className="footer">
+        <ShieldIcon size={16} />
         <p>
-          Nothing you scan is stored by this site. Photos go straight from your device to the AI provider you
-          choose, using your own key.
+          Nothing you scan is stored by this site. Photos go straight from your device to the AI provider you choose,
+          using your own key.
         </p>
       </footer>
     </div>
   );
 }
 
-function Busy({ label, previewUrl, onCancel }: { label: string; previewUrl: string | null; onCancel: () => void }) {
+const STEPS = ["Scan", "Confirm", "Guide"] as const;
+
+function stepIndex(name: Step["name"]): number {
+  if (name === "scan" || name === "identifying") return 0;
+  if (name === "confirm" || name === "analyzing") return 1;
+  return 2;
+}
+
+function StepProgress({ current }: { current: number }) {
+  return (
+    <ol className="steps" aria-label="Progress">
+      {STEPS.map((label, i) => (
+        <li
+          key={label}
+          className={i < current ? "done" : i === current ? "current" : ""}
+          aria-current={i === current ? "step" : undefined}
+        >
+          <span className="dot">{i < current ? <CheckIcon size={14} strokeWidth={2.6} /> : i + 1}</span>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Busy({
+  label,
+  sub,
+  previewUrl,
+  onCancel,
+}: {
+  label: string;
+  sub: string;
+  previewUrl: string | null;
+  onCancel: () => void;
+}) {
   return (
     <section className="card busy" aria-live="polite">
-      {previewUrl && <img className="preview" src={previewUrl} alt="Your photo" />}
-      <div className="spinner" aria-hidden="true" />
-      <p>{label}</p>
+      {previewUrl ? (
+        <div className="scanner">
+          <img className="preview" src={previewUrl} alt="Your photo" />
+        </div>
+      ) : (
+        <div className="orb" aria-hidden="true" />
+      )}
+      <p className="busy-label">
+        {label}
+        <span className="dots" aria-hidden="true" />
+      </p>
+      <p className="busy-sub">{sub}</p>
       <button type="button" className="link" onClick={onCancel}>
+        <ArrowLeftIcon size={16} />
         Cancel
       </button>
     </section>

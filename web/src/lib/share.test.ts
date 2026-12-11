@@ -49,5 +49,15 @@ describe("share links", () => {
     expect(text).toContain("The Lion, the Witch and the Wardrobe — C. S. Lewis (1950)");
     expect(text).toContain("Suggested age: 7+");
     expect(text).toContain("Full guide: https://example.app/r#1.abc");
+    // The whole guide, not a summary: every detail, explanation and question.
+    for (const c of sampleReport.contentAreas) expect(text).toContain(c.details);
+    for (const p of [...sampleReport.worldview.positives, ...sampleReport.worldview.concerns]) {
+      expect(text).toContain(p.explanation);
+    }
+    for (const q of sampleReport.discussionQuestions) expect(text).toContain(q);
+    expect(text).toContain(sampleReport.media.summary);
+    expect(text).toContain(sampleReport.worldview.overview);
+    expect(text).toContain(sampleReport.audience.ageNote);
+    expect(text).not.toMatch(/\n\n\n/);
   });
 });

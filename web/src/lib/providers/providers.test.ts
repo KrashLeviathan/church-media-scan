@@ -4,7 +4,7 @@ import { sampleIdentification, sampleReport } from "../testFixtures";
 import { ProviderError } from "./types";
 
 const image = { mediaType: "image/jpeg" as const, base64: "AAAA" };
-const family = { childAge: 9, tradition: "general" as const };
+const family = "Custom review prompt for the Smith family.";
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -20,6 +20,8 @@ function captureFetch(body: unknown, status = 200) {
   });
   return { f: f as unknown as typeof fetch, calls };
 }
+
+const CITED = { title: "pluggedin.com", url: "https://www.pluggedin.com/book-reviews/the-lion-the-witch-and-the-wardrobe/" };
 
 function headerValue(init: RequestInit, name: string): string | null {
   return new Headers(init.headers).get(name);
@@ -43,6 +45,37 @@ describe("OpenAI provider", () => {
     expect(body.input[0].content[0]).toEqual({ type: "input_image", image_url: "data:image/jpeg;base64,AAAA" });
   });
 
+  it("researches with web search first, then writes the guide from the notes with the review model", async () => {
+    const bodies: Record<string, any>[] = [];
+    const f = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      return jsonResponse(
+        body.tools
+          ? {
+              status: "completed",
+              output: [
+                { type: "web_search_call", status: "completed", action: { type: "search", query: "Narnia parents guide" } },
+                { type: "message", content: [{ type: "output_text", text: "NOTES: Plugged In says ...", annotations: [{ type: "url_citation", ...CITED }] }] },
+              ],
+            }
+          : { status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(sampleReport) }] }] },
+      );
+    }) as unknown as typeof fetch;
+    const report = await analyzeMedia({ ...settings, reviewModel: "gpt-5.5-pro" }, sampleIdentification, [], family, undefined, f);
+    expect(report).toEqual(sampleReport);
+    expect(bodies).toHaveLength(2);
+    const [research, write] = bodies;
+    expect(research!.model).toBe("gpt-5.5-pro");
+    expect(research!.tools).toEqual([{ type: "web_search" }]);
+    expect(research!.text).toBeUndefined();
+    expect(research!.input[0].content[0].text).toContain("LGBTQ characters");
+    expect(write!.model).toBe("gpt-5.5-pro");
+    expect(write!.tools).toBeUndefined();
+    expect(write!.text.format.type).toBe("json_schema");
+    expect(write!.input[0].content[0].text).toContain("<research_notes>\nNOTES: Plugged In says");
+  });
+
   it("maps 401 to a friendly auth error without leaking the key", async () => {
     const { f } = captureFetch({ error: { message: "Incorrect API key sk-test-openai" } }, 401);
     const err = await identifyMedia(settings, { typedQuery: "x" }, undefined, f).catch((e) => e);
@@ -60,21 +93,147 @@ describe("OpenAI provider", () => {
 describe("Gemini provider", () => {
   const settings = { provider: "gemini" as const, model: "gemini-flash-latest", apiKey: "AIza-test" };
 
-  it("puts the key in a header, not the URL, and validates output", async () => {
-    const { f, calls } = captureFetch({ candidates: [{ content: { parts: [{ text: JSON.stringify(sampleReport) }] }, finishReason: "STOP" }] });
+  const researched = {
+    candidates: [
+      {
+        content: { parts: [{ text: "NOTES: Plugged In says ..." }] },
+        finishReason: "STOP",
+        groundingMetadata: {
+          webSearchQueries: ["Lion Witch Wardrobe parents guide"],
+          groundingChunks: [{ web: { uri: CITED.url, title: CITED.title } }, { web: { uri: "javascript:alert(1)", title: "bad" } }],
+        },
+      },
+    ],
+  };
+  const written = { candidates: [{ content: { parts: [{ text: JSON.stringify(sampleReport) }] }, finishReason: "STOP" }] };
+  const twoStep = (research: unknown = researched, researchStatus = 200) => {
+    const calls: { url: string; init: RequestInit; body: Record<string, any> }[] = [];
+    const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      calls.push({ url: String(input), init: init ?? {}, body });
+      return body.tools ? jsonResponse(research, researchStatus) : jsonResponse(written);
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  };
+
+  it("researches with Google Search, then writes the guide; key in a header, sources kept", async () => {
+    const { f, calls } = twoStep();
+    const report = await analyzeMedia({ ...settings, reviewModel: "gemini-3.8-flash" }, sampleIdentification, [], family, undefined, f);
+    expect(report).toEqual(sampleReport); // includes the cited source, minus the javascript: link
+    expect(calls).toHaveLength(2);
+    for (const c of calls) {
+      expect(c.url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent");
+      expect(headerValue(c.init, "x-goog-api-key")).toBe("AIza-test");
+    }
+    const [research, write] = calls;
+    expect(research!.body.tools).toEqual([{ googleSearch: {} }]);
+    expect(research!.body.generationConfig).toBeUndefined();
+    expect(research!.body.contents[0].parts[0].text).toContain("Goodreads content warnings");
+    expect(write!.body.tools).toBeUndefined();
+    expect(write!.body.generationConfig.responseMimeType).toBe("application/json");
+    expect(write!.body.systemInstruction.parts[0].text).toContain("Smith family");
+    expect(write!.body.systemInstruction.parts[0].text).toContain("Required by the app");
+    expect(write!.body.contents[0].parts[0].text).toContain("<research_notes>");
+  });
+
+  it("doesn't treat notes as research when the model ran no searches", async () => {
+    const { f } = twoStep({ candidates: [{ content: { parts: [{ text: "From memory: nothing to note." }] } }] });
     const report = await analyzeMedia(settings, sampleIdentification, [], family, undefined, f);
-    expect(report).toEqual(sampleReport);
-    expect(calls[0]!.url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent");
+    expect(report.confidence).toBe("low");
+    expect(report.sources).toEqual([]);
+    expect(report.contentAreas.find((a) => a.category === "Language")!.level).toBe("unknown");
+  });
+
+  it("falls back to a review without search when the key has no search quota", async () => {
+    const quota = { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "You exceeded your current quota, please check your plan and billing details." } };
+    const { f, calls } = twoStep(quota, 429);
+    const report = await analyzeMedia(settings, sampleIdentification, [], family, undefined, f);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.body.tools).toBeUndefined();
+    expect(calls[1]!.body.contents[0].parts.at(-1).text).toContain("Web research is not available");
+    expect(report.confidence).toBe("low");
+    expect(report.caveats).toContain("Web search wasn't available");
+    expect(report.sources).toEqual([]);
+  });
+
+  it("shows the provider's quota message, without the key, when the fallback fails too", async () => {
+    const { f, calls } = captureFetch({ error: { message: "Quota exceeded for key AIza-test. Check billing." } }, 429);
+    const err = await analyzeMedia(settings, sampleIdentification, [], family, undefined, f).catch((e) => e);
+    expect(calls).toHaveLength(2);
+    expect(err).toMatchObject({ kind: "rate_limit" });
+    expect(err.message).toContain("Check billing.");
+    expect(err.message).not.toContain("AIza-test");
+  });
+
+  it("explains depleted prepay credit instead of a bare HTTP 402", async () => {
+    const { f, calls } = captureFetch({ error: { code: 402, message: "Your prepayment credits are depleted.", status: "RESOURCE_EXHAUSTED" } }, 402);
+    const err = await analyzeMedia(settings, sampleIdentification, [], family, undefined, f).catch((e) => e);
+    expect(calls).toHaveLength(1);
+    expect(err).toMatchObject({ kind: "billing" });
+    expect(err.message).toContain("prepayment credits are depleted");
+  });
+
+  it("lists usable Gemini models for the autocomplete, with the key in a header", async () => {
+    const { f, calls } = captureFetch({
+      models: [
+        { name: "models/gemini-3.5-flash-lite", supportedGenerationMethods: ["generateContent", "countTokens"] },
+        { name: "models/gemini-3.1-flash-image", supportedGenerationMethods: ["generateContent"] },
+        { name: "models/gemini-embedding-2", supportedGenerationMethods: ["embedContent"] },
+        { name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] },
+        { name: "models/imagen-5", supportedGenerationMethods: ["predict"] },
+      ],
+    });
+    const { PROVIDERS } = await import("./index");
+    await expect(PROVIDERS.gemini.listModels!({ apiKey: "AIza-test", model: "", fetch: f })).resolves.toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+    ]);
     expect(calls[0]!.url).not.toContain("AIza");
     expect(headerValue(calls[0]!.init, "x-goog-api-key")).toBe("AIza-test");
-    const body = JSON.parse(String(calls[0]!.init.body));
-    expect(body.generationConfig.responseMimeType).toBe("application/json");
-    expect(body.systemInstruction.parts[0].text).toContain("aged 9");
+  });
+
+  it("does not search during identification", async () => {
+    const { f, calls } = captureFetch({ candidates: [{ content: { parts: [{ text: JSON.stringify(sampleIdentification) }] } }] });
+    await identifyMedia(settings, { typedQuery: "x" }, undefined, f);
+    expect(JSON.parse(String(calls[0]!.init.body)).tools).toBeUndefined();
   });
 
   it("rejects answers that don't match the schema", async () => {
     const { f } = captureFetch({ candidates: [{ content: { parts: [{ text: JSON.stringify({ title: "x" }) }] } }] });
     await expect(analyzeMedia(settings, sampleIdentification, [], family, undefined, f)).rejects.toMatchObject({ kind: "bad_output" });
+  });
+
+  it("retries a transient 503 (model overloaded) and then succeeds", async () => {
+    vi.useFakeTimers();
+    try {
+      let n = 0;
+      const f = vi.fn(async () =>
+        ++n < 3
+          ? jsonResponse({ error: { code: 503, status: "UNAVAILABLE", message: "The model is overloaded." } }, 503)
+          : jsonResponse({ candidates: [{ content: { parts: [{ text: JSON.stringify(sampleReport) }] }, finishReason: "STOP" }] }),
+      ) as unknown as typeof fetch;
+      const pending = analyzeMedia(settings, sampleIdentification, [], family, undefined, f);
+      await vi.runAllTimersAsync();
+      await expect(pending).resolves.toMatchObject({ media: sampleReport.media });
+      expect(f).toHaveBeenCalledTimes(4); // two 503s, then research and writing
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives a clear 'unavailable' error when 503s persist", async () => {
+    vi.useFakeTimers();
+    try {
+      const { f, calls } = captureFetch({ error: { code: 503, status: "UNAVAILABLE" } }, 503);
+      const pending = analyzeMedia(settings, sampleIdentification, [], family, undefined, f).catch((e) => e);
+      await vi.runAllTimersAsync();
+      const err = await pending;
+      expect(err).toMatchObject({ kind: "unavailable" });
+      expect(err.message).toContain("try again");
+      expect(calls).toHaveLength(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("refuses odd model names (no path injection)", async () => {
@@ -115,6 +274,57 @@ describe("Anthropic provider", () => {
     const { f, calls } = captureFetch(message(JSON.stringify(sampleIdentification)));
     await identifyMedia({ ...settings, model: "claude-haiku-5-5" }, { typedQuery: "x" }, undefined, f);
     expect(JSON.parse(String(calls[0]!.init.body)).fallbacks).toBeUndefined();
+  });
+
+  it("researches with web search (resuming paused turns), then writes the guide", async () => {
+    const search = { type: "server_tool_use", id: "srvtoolu_1", name: "web_search", input: { query: "Narnia parents guide" } };
+    const results = {
+      type: "web_search_tool_result",
+      tool_use_id: "srvtoolu_1",
+      content: [{ type: "web_search_result", url: "https://example.org/other", title: "Other", encrypted_content: "x", page_age: null }],
+    };
+    const cited = {
+      type: "text",
+      text: "Plugged In notes no profanity.",
+      citations: [{ type: "web_search_result_location", url: CITED.url, title: CITED.title, encrypted_index: "x", cited_text: "..." }],
+    };
+    const responses = [
+      { ...message(""), content: [search], stop_reason: "pause_turn", container: { id: "container_1", expires_at: "2030-01-01T00:00:00Z" } },
+      { ...message(""), content: [results, { type: "text", text: "NOTES: " }, cited] },
+      message(JSON.stringify(sampleReport)),
+    ];
+    const bodies: Record<string, unknown>[] = [];
+    const f = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return jsonResponse(responses[bodies.length - 1]);
+    }) as unknown as typeof fetch;
+    await expect(analyzeMedia(settings, sampleIdentification, [], family, undefined, f)).resolves.toEqual(sampleReport);
+    expect(bodies).toHaveLength(3);
+    expect(bodies[0]!.tools).toEqual([{ type: "web_search_20260318", name: "web_search", max_uses: 10 }]);
+    expect((bodies[0]!.output_config as Record<string, unknown>).format).toBeUndefined();
+    expect(bodies[0]!.container).toBeUndefined();
+    const resumed = bodies[1]!;
+    expect(resumed.container).toBe("container_1");
+    expect((resumed.messages as unknown[]).at(-1)).toMatchObject({ role: "assistant", content: [search] });
+    const write = bodies[2]!;
+    expect(write.tools).toBeUndefined();
+    expect((write.output_config as Record<string, any>).format.type).toBe("json_schema");
+    expect(JSON.stringify(write.messages)).toContain("NOTES: Plugged In notes no profanity.");
+  });
+
+  it("uses the basic search tool on older models and none for identification", async () => {
+    const { f, calls } = captureFetch(message(JSON.stringify(sampleReport)));
+    await analyzeMedia({ ...settings, model: "claude-haiku-4-5" }, sampleIdentification, [], family, undefined, f);
+    expect(JSON.parse(String(calls[0]!.init.body)).tools[0].type).toBe("web_search_20250305");
+    const id = captureFetch(message(JSON.stringify(sampleIdentification)));
+    await identifyMedia(settings, { typedQuery: "x" }, undefined, id.f);
+    expect(JSON.parse(String(id.calls[0]!.init.body)).tools).toBeUndefined();
+  });
+
+  it("gives up after repeated pauses", async () => {
+    const { f, calls } = captureFetch(message("", "pause_turn"));
+    await expect(analyzeMedia(settings, sampleIdentification, [], family, undefined, f)).rejects.toMatchObject({ kind: "truncated" });
+    expect(calls).toHaveLength(5);
   });
 
   it("handles refusals", async () => {

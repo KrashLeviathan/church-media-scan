@@ -60,14 +60,29 @@ export async function handleLookup(
   const sources: { name: string; ok: boolean }[] = [];
   if (type === "book") {
     const timeoutMs = deps.timeoutMs ?? 5000;
-    const settled = await Promise.allSettled([
-      searchOpenLibrary({ q, isbn }, { fetch: deps.fetch, baseUrl: deps.openLibraryBaseUrl, timeoutMs }),
-      searchGoogleBooks({ q, isbn }, { fetch: deps.fetch, baseUrl: deps.googleBooksBaseUrl, timeoutMs }),
-    ]);
-    ["openlibrary", "googlebooks"].forEach((name, i) => {
-      const outcome = settled[i]!;
-      sources.push({ name, ok: outcome.status === "fulfilled" });
-      if (outcome.status === "fulfilled") results.push(...outcome.value);
+    const ol = { fetch: deps.fetch, baseUrl: deps.openLibraryBaseUrl, timeoutMs };
+    const gb = { fetch: deps.fetch, baseUrl: deps.googleBooksBaseUrl, timeoutMs };
+    // An AI-supplied ISBN can be wrong (and then points at a different book), so
+    // always search by title too. The browser keeps only records whose title matches.
+    const queries = isbn ? [{ q, isbn }, { q }] : [{ q }];
+    const providers: { name: string; search: () => Promise<CatalogRecord[]>[] }[] = [
+      { name: "openlibrary", search: () => queries.map((query) => searchOpenLibrary(query, ol)) },
+      { name: "googlebooks", search: () => queries.map((query) => searchGoogleBooks(query, gb)) },
+    ];
+    const settled = await Promise.all(providers.map((p) => Promise.allSettled(p.search())));
+    const seen = new Set<string>();
+    providers.forEach(({ name }, i) => {
+      const outcomes = settled[i]!;
+      sources.push({ name, ok: outcomes.some((o) => o.status === "fulfilled") });
+      for (const o of outcomes) {
+        if (o.status !== "fulfilled") continue;
+        for (const r of o.value) {
+          const key = `${r.source}|${r.infoUrl ?? r.title}|${r.isbn ?? ""}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          results.push(r);
+        }
+      }
     });
   }
   // TODO: add movie/TV/game catalogs (e.g. TMDB, IGDB) here. Keep their API keys

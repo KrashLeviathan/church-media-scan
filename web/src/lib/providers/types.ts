@@ -11,6 +11,27 @@ export interface StructuredRequest {
   image?: AiImage;
   schemaName: string;
   jsonSchema: Record<string, unknown>;
+  /** Let the model use the provider's built-in web search before answering. */
+  webSearch?: boolean;
+}
+
+/** A free-text research request: the model searches the web and writes notes. */
+export interface ResearchRequest {
+  system: string;
+  userText: string;
+}
+
+export interface WebSource {
+  title: string;
+  url: string;
+}
+
+export interface ResearchResult {
+  notes: string;
+  /** Pages the provider says the model read or cited (https only, deduplicated). */
+  sources: WebSource[];
+  /** Search queries the model actually ran, when the provider reports them. */
+  queries: string[];
 }
 
 export interface CallOptions {
@@ -24,30 +45,139 @@ export interface CallOptions {
 export interface ProviderInfo {
   id: ProviderId;
   label: string;
+  /** Model for identifying covers: cheap and fast, with image input. */
   defaultModel: string;
+  /** Model for researching and writing the guide, where judgement matters more than cost. */
+  defaultReviewModel: string;
   suggestedModels: string[];
   keyUrl: string;
   keyPlaceholder: string;
+  /** Optional: the model codes this key can use, for the Settings autocomplete. */
+  listModels?(opts: CallOptions): Promise<string[]>;
   /** Returns the model's JSON output (not yet validated). */
   generate(req: StructuredRequest, opts: CallOptions): Promise<unknown>;
+  /** Searches the web and returns notes plus the sources behind them. */
+  research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult>;
+}
+
+const MAX_SOURCES = 12;
+
+/** Detailed parent-review sites, listed first so they aren't crowded out by general pages. */
+const PREFERRED = /(^|\.)(pluggedin\.com|commonsensemedia\.org|imdb\.com|kids-in-mind\.com|movieguide\.org|focusonthefamily\.com|esrb\.org|goodreads\.com|kirkusreviews\.com|slj\.com)$/;
+
+/** Keeps https links only, drops duplicates, puts parent-review sites first, and caps the list. */
+export function cleanSources(raw: { title?: string | null; url?: string | null }[]): WebSource[] {
+  const out: (WebSource & { preferred: boolean })[] = [];
+  const seen = new Set<string>();
+  for (const r of raw) {
+    let url: URL;
+    try {
+      url = new URL(r.url ?? "");
+    } catch {
+      continue;
+    }
+    if (url.protocol !== "https:") continue;
+    const title = (r.title ?? "").replace(/\s+/g, " ").trim().slice(0, 120) || url.hostname.replace(/^www\./, "");
+    // Gemini's links are opaque redirects titled with the site's domain, so de-duplicate on the title too.
+    const keys = [url.href, title.toLowerCase()];
+    if (keys.some((k) => seen.has(k))) continue;
+    keys.forEach((k) => seen.add(k));
+    const host = /^[\w.-]+\.[a-z]{2,}$/i.test(title) ? title.toLowerCase() : url.hostname;
+    out.push({ title, url: url.href, preferred: PREFERRED.test(host) });
+  }
+  return out
+    .sort((a, b) => Number(b.preferred) - Number(a.preferred))
+    .slice(0, MAX_SOURCES)
+    .map(({ title, url }) => ({ title, url }));
 }
 
 /** An error whose message is safe to show to the user (never includes the API key). */
 export class ProviderError extends Error {
   constructor(
     message: string,
-    readonly kind: "auth" | "rate_limit" | "refused" | "truncated" | "bad_output" | "network" | "other" = "other",
+    readonly kind: "auth" | "billing" | "rate_limit" | "unavailable" | "refused" | "truncated" | "bad_output" | "network" | "other" = "other",
   ) {
     super(message);
     this.name = "ProviderError";
   }
 }
 
-export function statusToError(provider: string, status: number): ProviderError {
+export function statusToError(provider: string, status: number, detail?: string | null): ProviderError {
   if (status === 401 || status === 403) return new ProviderError(`${provider} rejected the API key. Check it in Settings.`, "auth");
-  if (status === 429) return new ProviderError(`${provider} rate limit or quota reached. Try again shortly.`, "rate_limit");
+  if (status === 402) {
+    return new ProviderError(
+      detail ? `${provider} billing problem: "${detail}"` : `${provider} says this key's account is out of credit or needs billing set up.`,
+      "billing",
+    );
+  }
+  if (status === 429) {
+    return new ProviderError(
+      detail ? `${provider} rate limit or quota reached: "${detail}"` : `${provider} rate limit or quota reached. Try again shortly.`,
+      "rate_limit",
+    );
+  }
   if (status === 404) return new ProviderError(`${provider} doesn't recognise that model name. Check it in Settings.`, "other");
+  if (RETRYABLE_STATUSES.has(status)) {
+    return new ProviderError(`${provider} is overloaded or temporarily unavailable (HTTP ${status}). Wait a minute and try again.`, "unavailable");
+  }
   return new ProviderError(`${provider} request failed (HTTP ${status}).`, "other");
+}
+
+/**
+ * The provider's own explanation from an error response body (`{ error: { message } }`),
+ * trimmed and with the API key scrubbed in case the provider echoes it back. Never throws.
+ */
+export async function readErrorDetail(res: Response, apiKey: string): Promise<string | null> {
+  try {
+    const body = (await res.json()) as { error?: { message?: unknown } };
+    const message = body?.error?.message;
+    if (typeof message !== "string" || !message.trim()) return null;
+    let text = message.replace(/\s+/g, " ").trim();
+    if (apiKey) text = text.split(apiKey).join("…");
+    return text.length > 300 ? `${text.slice(0, 300)}…` : text;
+  } catch {
+    return null;
+  }
+}
+
+/** Statuses that mean "busy right now" (e.g. Gemini's 503 "model is overloaded"), worth retrying. */
+const RETRYABLE_STATUSES = new Set([408, 500, 502, 503, 504]);
+
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal!.reason ?? new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * fetch() that retries transient server errors with exponential backoff (honouring
+ * Retry-After when the provider sends one). Network failures are rethrown as-is.
+ */
+export async function fetchWithRetry(
+  doFetch: typeof fetch,
+  url: string,
+  init: RequestInit,
+  { retries = 3, baseDelayMs = 1000 }: { retries?: number; baseDelayMs?: number } = {},
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await doFetch(url, init);
+    if (res.ok || !RETRYABLE_STATUSES.has(res.status) || attempt >= retries) return res;
+    const retryAfter = Number(res.headers.get("retry-after"));
+    const delay = Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.min(retryAfter * 1000, 10_000)
+      : baseDelayMs * 2 ** attempt + Math.random() * 250;
+    await res.body?.cancel().catch(() => {});
+    await sleep(delay, init.signal ?? undefined);
+  }
 }
 
 export function parseJsonOutput(provider: string, text: string | undefined | null): unknown {

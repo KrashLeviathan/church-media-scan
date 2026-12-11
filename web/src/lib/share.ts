@@ -78,24 +78,48 @@ export async function decodeShareFragment(fragment: string): Promise<SharePayloa
   }
 }
 
-const LEVEL_EMOJI = { none: "✅", mild: "🟢", moderate: "🟠", significant: "🔴" } as const;
+const LEVEL_EMOJI = { none: "✅", mild: "🟢", moderate: "🟠", significant: "🔴", unknown: "❔" } as const;
 
-/** Plain-text version for pasting into a text message or email. */
-export function reportToText(report: Report, url?: string): string {
+const LEVEL_TEXT = { none: "None", mild: "Mild", moderate: "Moderate", significant: "Significant", unknown: "Not verified" } as const;
+const MEDIA_TEXT = { book: "Book", movie: "Movie", tv: "TV show", game: "Video game", music: "Music", other: "Media" } as const;
+
+/** The whole guide as plain text, for pasting into a text message or email. */
+export function reportToText(report: Report, url?: string, meta?: { model?: string; generatedAt?: string }): string {
   const { media, audience, worldview } = report;
+  const points = (list: typeof worldview.positives, mark: string) =>
+    list.flatMap((p) => [`${mark} ${p.theme}${p.scripture ? ` (${p.scripture})` : ""}`, `  ${p.explanation}`]);
+
   const lines = [
     `${media.title}${media.creator ? ` — ${media.creator}` : ""}${media.year ? ` (${media.year})` : ""}`,
+    `${MEDIA_TEXT[media.mediaType] ?? "Media"} · A parent's guide`,
     "",
+    media.summary,
+    "",
+    "BOTTOM LINE",
     report.bottomLine,
     "",
     `Suggested age: ${audience.suggestedMinimumAge}+${audience.officialRating ? ` (rated ${audience.officialRating})` : ""}`,
+    audience.ageNote,
     "",
-    "Content:",
-    ...report.contentAreas.map((c) => `${LEVEL_EMOJI[c.level]} ${c.category}: ${c.level}`),
+    "WHAT'S IN IT",
+    ...report.contentAreas.flatMap((c) => [
+      `${LEVEL_EMOJI[c.level]} ${c.category}: ${LEVEL_TEXT[c.level]}`,
+      `  ${c.details}`,
+      ...(c.evidence ? [`  Source: ${c.evidence}`] : []),
+    ]),
+    "",
+    "THROUGH A CHRISTIAN LENS",
+    worldview.overview,
   ];
-  if (worldview.positives.length) lines.push("", "Worth celebrating:", ...worldview.positives.map((p) => `+ ${p.theme}`));
-  if (worldview.concerns.length) lines.push("", "Worth discussing:", ...worldview.concerns.map((p) => `! ${p.theme}`));
+  if (worldview.positives.length) lines.push("", "Worth celebrating:", ...points(worldview.positives, "+"));
+  if (worldview.concerns.length) lines.push("", "Worth discussing:", ...points(worldview.concerns, "!"));
+  if (report.discussionQuestions.length) {
+    lines.push("", "TALK ABOUT IT", ...report.discussionQuestions.map((q, i) => `${i + 1}. ${q}`));
+  }
+  lines.push("", `Confidence: ${report.confidence}${report.caveats ? `. ${report.caveats}` : ""}`);
+  if (report.sources.length) lines.push("", "Pages the AI read:", ...report.sources.map((s) => `- ${s.title}: ${s.url}`));
   if (url) lines.push("", `Full guide: ${url}`);
-  lines.push("", "AI-generated summary. Please verify before deciding.");
-  return lines.join("\n");
+  const made = [meta?.model, meta?.generatedAt?.slice(0, 10)].filter(Boolean).join(", ");
+  lines.push("", `AI-generated guide${made ? ` (${made})` : ""}. Please verify before deciding.`);
+  return lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
 }

@@ -14,8 +14,10 @@ const CORS = {
   "content-type": "application/json",
 };
 
-type Kind = "identification" | "report";
-const answer = (kind: Kind) => JSON.stringify(kind === "identification" ? sampleIdentification : sampleReport);
+type Kind = "identification" | "research" | "report";
+const answer = (kind: Kind) =>
+  kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(kind === "identification" ? sampleIdentification : sampleReport);
+const isResearch = (body: string) => body.includes("You research the content");
 
 /** Fake each provider's API at the network layer so no real AI calls (or keys) are used. */
 const PROVIDERS = {
@@ -23,7 +25,8 @@ const PROVIDERS = {
     label: "Anthropic (Claude)",
     key: "sk-ant-e2e-secret-key",
     pattern: "https://api.anthropic.com/**",
-    kindOf: (body: string): Kind => (body.includes('"identification') || body.includes("You identify") ? "identification" : "report"),
+    kindOf: (body: string): Kind =>
+      isResearch(body) ? "research" : body.includes('"identification') || body.includes("You identify") ? "identification" : "report",
     respond: (kind: Kind) => ({
       id: "msg_e2e",
       type: "message",
@@ -39,7 +42,8 @@ const PROVIDERS = {
     label: "OpenAI (GPT)",
     key: "sk-e2e-secret-key",
     pattern: "https://api.openai.com/**",
-    kindOf: (body: string): Kind => (JSON.parse(body).text.format.name === "identification" ? "identification" : "report"),
+    kindOf: (body: string): Kind =>
+      isResearch(body) ? "research" : JSON.parse(body).text.format.name === "identification" ? "identification" : "report",
     respond: (kind: Kind) => ({
       status: "completed",
       output: [{ type: "message", content: [{ type: "output_text", text: answer(kind) }] }],
@@ -49,7 +53,7 @@ const PROVIDERS = {
     label: "Google (Gemini)",
     key: "AIza-e2e-secret-key",
     pattern: "https://generativelanguage.googleapis.com/**",
-    kindOf: (body: string): Kind => (body.includes("You identify") ? "identification" : "report"),
+    kindOf: (body: string): Kind => (isResearch(body) ? "research" : body.includes("You identify") ? "identification" : "report"),
     respond: (kind: Kind) => ({ candidates: [{ content: { parts: [{ text: answer(kind) }] }, finishReason: "STOP" }] }),
   },
 } as const;
@@ -59,6 +63,10 @@ async function fakeProvider(page: Page, p: (typeof PROVIDERS)[keyof typeof PROVI
   await page.route(p.pattern, async (route: Route) => {
     const req = route.request();
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    // Settings asks Gemini which models the key can use; that isn't an AI call.
+    if (req.method() === "GET") {
+      return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify({ models: [{ name: "models/gemini-e2e", supportedGenerationMethods: ["generateContent"] }] }) });
+    }
     const kind = p.kindOf(req.postData() ?? "");
     calls.push(kind);
     return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(p.respond(kind)) });
@@ -105,7 +113,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const report = page.getByTestId("report");
     await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
-    expect(calls).toEqual(["identification", "report"]);
+    expect(calls).toEqual(["identification", "research", "report"]);
 
     const shareUrl = await page.getByTestId("share-url").inputValue();
     expect(shareUrl).toMatch(/^http:\/\/127\.0\.0\.1:5002\/r#1\.[\w-]+$/);

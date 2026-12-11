@@ -1,0 +1,73 @@
+import { Header } from "./Header";
+import { CameraIcon } from "./Icons";
+
+export function AboutPage() {
+  return (
+    <div className="app">
+      <Header />
+      <main>
+        <article className="card about">
+          <p className="eyebrow">About Media Scan</p>
+          <h1>A quick first pass, not the final word</h1>
+          <p>
+            Kids come home from the library with a stack of fifty books, and no parent has time to read them all that
+            week. Media Scan gives you a fast, faith-informed first look at each one, so you can see which ones deserve a
+            closer look before your kids dive in.
+          </p>
+
+          <h2>What it does</h2>
+          <ol>
+            <li>
+              <strong>Identifies the title.</strong> Take or paste a photo of a cover, box art or title screen, or type a
+              title. The AI you choose works out exactly which book, movie, show, game or album it is, and you confirm it.
+            </li>
+            <li>
+              <strong>Gathers facts.</strong> The app looks the title up in public catalogs (Open Library and Google
+              Books), and the AI searches the web for that exact work, one topic at a time, in detailed sources such as
+              the IMDb Parents Guide, Plugged In and Common Sense Media. For TV shows it covers every season.
+            </li>
+            <li>
+              <strong>Writes a guide.</strong> You get a summary, a suggested age, a rundown of what's in it (violence,
+              language, romance, sexuality and gender identity, substances, spiritual content, attitudes, consumerism), how
+              its message compares with a Protestant Christian worldview, and questions to talk through with your child. Each rating names its source, and the guide lists the pages the AI
+              read. If no source confirms that something is absent, the guide says "Not verified" rather than "None".
+            </li>
+            <li>
+              <strong>Lets you share it.</strong> Send the guide to a spouse or friend as a link.
+            </li>
+          </ol>
+
+          <h2>Take it with a grain of salt</h2>
+          <p>
+            Every guide is written by AI. It can miss things, get details wrong or misjudge a book it knows little about.
+            It flags what it can't verify, but it is a tool for sorting the pile, not a substitute for your judgment.{" "}
+            <strong>Parents, not AI, are responsible for reviewing and approving what their kids read and watch.</strong>{" "}
+            When a guide raises a question, preview the work yourself or read a trusted review before deciding.
+          </p>
+
+          <h2>Your data</h2>
+          <ul>
+            <li>
+              You bring your own API key from Google (Gemini), Anthropic (Claude) or OpenAI. Your photos and key go
+              straight from your browser to that provider, and you pay them directly, usually a few cents per guide.
+            </li>
+            <li>
+              This site has no accounts and no database, and keeps no record of what you scan. The only thing it sees is
+              the title it looks up in the public catalogs.
+            </li>
+            <li>
+              Shared guides aren't stored anywhere. The whole guide lives inside the link itself.
+            </li>
+          </ul>
+
+          <div className="actions">
+            <a className="button" href="/">
+              <CameraIcon size={18} />
+              Scan something
+            </a>
+          </div>
+        </article>
+      </main>
+    </div>
+  );
+}
