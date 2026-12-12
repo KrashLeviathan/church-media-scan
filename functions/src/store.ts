@@ -1,0 +1,220 @@
+import type { Price } from "./usage.js";
+
+/**
+ * Everyone who has signed in, plus anyone an admin has added by email before they signed in.
+ * Keyed by lower-cased email, so access can be granted before someone's first login.
+ */
+export interface Member {
+  email: string;
+  uid: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  /** May use the included AI key. Admins always may, whatever this says. */
+  allowed: boolean;
+  allowedChangedBy: string | null;
+  allowedChangedAt: string | null;
+  firstLoginAt: string | null;
+  lastLoginAt: string | null;
+  loginCount: number;
+  /** Lifetime totals for included-key AI requests. */
+  requests: number;
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  searches: number;
+  lastUsedAt: string | null;
+  /** Requests on `usageDay` (UTC), for the daily limit. */
+  usageDay: string | null;
+  usageDayRequests: number;
+}
+
+export interface AppSettings {
+  /** AI requests per person per day with the included key (a scan is about 3). 0 means no limit. */
+  dailyRequestLimit: number;
+  /** Price overrides by model name (see usage.ts for the defaults). */
+  prices: Record<string, Price>;
+}
+
+export interface UsageEvent {
+  at: string;
+  email: string;
+  provider: string;
+  model: string;
+  status: number;
+  inputTokens: number;
+  cachedInputTokens: number;
+  outputTokens: number;
+  searches: number;
+  /** null when no price is configured for the model. */
+  costUsd: number | null;
+  durationMs: number;
+}
+
+export interface DailyUsage {
+  day: string;
+  requests: number;
+  errors: number;
+  inputTokens: number;
+  outputTokens: number;
+  searches: number;
+  costUsd: number;
+  unpricedRequests: number;
+  byModel: Record<string, { requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number }>;
+  /** Requests and cost per person that day. */
+  byUser: Record<string, { requests: number; costUsd: number }>;
+}
+
+export type Reservation = { ok: true; used: number } | { ok: false; reason: "not_allowed" | "daily_limit"; used: number };
+
+export interface LoginProfile {
+  email: string;
+  uid: string;
+  displayName: string | null;
+  photoURL: string | null;
+}
+
+export interface Store {
+  recordLogin(profile: LoginProfile, now: Date): Promise<Member>;
+  getMember(email: string): Promise<Member | null>;
+  listMembers(): Promise<Member[]>;
+  setAllowed(email: string, allowed: boolean, by: string, now: Date): Promise<Member>;
+  /** Checks access and the daily limit, and counts the request if it may go ahead. */
+  reserveRequest(email: string, opts: { isAdmin: boolean; limit: number; now: Date }): Promise<Reservation>;
+  recordUsage(event: UsageEvent): Promise<void>;
+  getSettings(defaults: AppSettings): Promise<AppSettings>;
+  saveSettings(settings: AppSettings): Promise<void>;
+  /** Daily totals from `sinceDay` (YYYY-MM-DD) onward, oldest first, plus the latest events. */
+  usageReport(sinceDay: string, recentLimit: number): Promise<{ days: DailyUsage[]; recent: UsageEvent[] }>;
+}
+
+export const dayOf = (d: Date): string => d.toISOString().slice(0, 10);
+
+export function newMember(email: string): Member {
+  return {
+    email,
+    uid: null,
+    displayName: null,
+    photoURL: null,
+    allowed: false,
+    allowedChangedBy: null,
+    allowedChangedAt: null,
+    firstLoginAt: null,
+    lastLoginAt: null,
+    loginCount: 0,
+    requests: 0,
+    costUsd: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    searches: 0,
+    lastUsedAt: null,
+    usageDay: null,
+    usageDayRequests: 0,
+  };
+}
+
+/** Fills in fields missing from older or partial documents. */
+export function normalizeMember(email: string, data: Partial<Member> | undefined): Member {
+  return { ...newMember(email), ...(data ?? {}), email };
+}
+
+export function usedToday(member: Member | null, now: Date): number {
+  return member && member.usageDay === dayOf(now) ? member.usageDayRequests : 0;
+}
+
+/** The decision reserveRequest makes, shared by both stores. */
+export function decideReservation(member: Member | null, opts: { isAdmin: boolean; limit: number; now: Date }): Reservation {
+  const used = usedToday(member, opts.now);
+  if (!opts.isAdmin && !member?.allowed) return { ok: false, reason: "not_allowed", used };
+  if (!opts.isAdmin && opts.limit > 0 && used >= opts.limit) return { ok: false, reason: "daily_limit", used };
+  return { ok: true, used: used + 1 };
+}
+
+export function emptyDay(day: string): DailyUsage {
+  return { day, requests: 0, errors: 0, inputTokens: 0, outputTokens: 0, searches: 0, costUsd: 0, unpricedRequests: 0, byModel: {}, byUser: {} };
+}
+
+/** In-memory store for unit tests and as a reference for the Firestore one. */
+export class MemoryStore implements Store {
+  members = new Map<string, Member>();
+  events: UsageEvent[] = [];
+  days = new Map<string, DailyUsage>();
+  settings: AppSettings | null = null;
+
+  async recordLogin(p: LoginProfile, now: Date): Promise<Member> {
+    const m = this.members.get(p.email) ?? newMember(p.email);
+    const at = now.toISOString();
+    const next = { ...m, uid: p.uid, displayName: p.displayName, photoURL: p.photoURL, firstLoginAt: m.firstLoginAt ?? at, lastLoginAt: at, loginCount: m.loginCount + 1 };
+    this.members.set(p.email, next);
+    return next;
+  }
+
+  async getMember(email: string) {
+    return this.members.get(email) ?? null;
+  }
+
+  async listMembers() {
+    return [...this.members.values()];
+  }
+
+  async setAllowed(email: string, allowed: boolean, by: string, now: Date) {
+    const m = this.members.get(email) ?? newMember(email);
+    const next = { ...m, allowed, allowedChangedBy: by, allowedChangedAt: now.toISOString() };
+    this.members.set(email, next);
+    return next;
+  }
+
+  async reserveRequest(email: string, opts: { isAdmin: boolean; limit: number; now: Date }) {
+    const m = this.members.get(email) ?? null;
+    const r = decideReservation(m, opts);
+    if (r.ok) this.members.set(email, { ...(m ?? newMember(email)), usageDay: dayOf(opts.now), usageDayRequests: r.used });
+    return r;
+  }
+
+  async recordUsage(e: UsageEvent) {
+    this.events.push(e);
+    const m = this.members.get(e.email) ?? newMember(e.email);
+    this.members.set(e.email, {
+      ...m,
+      requests: m.requests + 1,
+      costUsd: m.costUsd + (e.costUsd ?? 0),
+      inputTokens: m.inputTokens + e.inputTokens,
+      outputTokens: m.outputTokens + e.outputTokens,
+      searches: m.searches + e.searches,
+      lastUsedAt: e.at,
+    });
+    const day = this.days.get(e.at.slice(0, 10)) ?? emptyDay(e.at.slice(0, 10));
+    const model = day.byModel[e.model] ?? { requests: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, searches: 0 };
+    day.byModel[e.model] = {
+      requests: model.requests + 1,
+      costUsd: model.costUsd + (e.costUsd ?? 0),
+      inputTokens: model.inputTokens + e.inputTokens,
+      outputTokens: model.outputTokens + e.outputTokens,
+      searches: model.searches + e.searches,
+    };
+    const user = day.byUser[e.email] ?? { requests: 0, costUsd: 0 };
+    day.byUser[e.email] = { requests: user.requests + 1, costUsd: user.costUsd + (e.costUsd ?? 0) };
+    day.requests++;
+    if (e.status >= 400) day.errors++;
+    day.inputTokens += e.inputTokens;
+    day.outputTokens += e.outputTokens;
+    day.searches += e.searches;
+    day.costUsd += e.costUsd ?? 0;
+    if (e.costUsd === null && e.status < 400) day.unpricedRequests++;
+    this.days.set(day.day, day);
+  }
+
+  async getSettings(defaults: AppSettings) {
+    return this.settings ?? defaults;
+  }
+
+  async saveSettings(s: AppSettings) {
+    this.settings = s;
+  }
+
+  async usageReport(sinceDay: string, recentLimit: number) {
+    return {
+      days: [...this.days.values()].filter((d) => d.day >= sinceDay).sort((a, b) => a.day.localeCompare(b.day)),
+      recent: [...this.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, recentLimit),
+    };
+  }
+}

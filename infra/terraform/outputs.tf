@@ -10,6 +10,11 @@ output "site_url" {
   value = "https://${var.domain}"
 }
 
+output "ai_function_url" {
+  description = "Where the web app calls the included-AI proxy. The deploy workflow builds it the same way."
+  value       = "https://${var.region}-${var.project_id}.cloudfunctions.net/ai"
+}
+
 output "workload_identity_provider" {
   description = "Set as the GitHub variable GCP_WORKLOAD_IDENTITY_PROVIDER."
   value       = google_iam_workload_identity_pool_provider.github.name

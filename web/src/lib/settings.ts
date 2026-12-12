@@ -14,9 +14,11 @@ export interface Prefs {
   models: Partial<Record<ProviderId, string>>;
   reviewModels: Partial<Record<ProviderId, string>>;
   rememberKey: boolean;
+  /** When signed in with access, use the included AI rather than this browser's own key. */
+  useIncluded: boolean;
 }
 
-const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false };
+const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false, useIncluded: true };
 
 function storage(): Storage | null {
   try {
@@ -34,7 +36,7 @@ export function loadPrefs(): Prefs {
     const provider = p.provider && p.provider in PROVIDERS ? p.provider : DEFAULT_PREFS.provider;
     const models = typeof p.models === "object" && p.models ? p.models : {};
     const reviewModels = typeof p.reviewModels === "object" && p.reviewModels ? p.reviewModels : {};
-    return { provider, models, reviewModels, rememberKey: p.rememberKey === true };
+    return { provider, models, reviewModels, rememberKey: p.rememberKey === true, useIncluded: p.useIncluded !== false };
   } catch {
     return DEFAULT_PREFS;
   }

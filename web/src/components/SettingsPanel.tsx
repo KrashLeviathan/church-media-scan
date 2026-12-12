@@ -1,21 +1,26 @@
 import { useEffect, useId, useState } from "react";
+import { managedAi, type AccountState } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
-import { EyeIcon, EyeOffIcon, ShieldIcon, SettingsIcon } from "./Icons";
+import { SignInButton } from "./AccountMenu";
+import { EyeIcon, EyeOffIcon, KeyIcon, ShieldIcon, SettingsIcon, SparkIcon } from "./Icons";
 import { forgetAllKeys, initialKey, modelFor, rememberKey, reviewModelFor, savePrefs, type Prefs } from "../lib/settings";
 
 interface Props {
   prefs: Prefs;
   apiKey: string;
+  account: AccountState;
   onPrefsChange: (p: Prefs) => void;
   onApiKeyChange: (k: string) => void;
   onDone: () => void;
 }
 
-export function SettingsPanel({ prefs, apiKey, onPrefsChange, onApiKeyChange, onDone }: Props) {
+export function SettingsPanel({ prefs, apiKey, account, onPrefsChange, onApiKeyChange, onDone }: Props) {
   const [showKey, setShowKey] = useState(false);
   const [liveModels, setLiveModels] = useState<{ provider: ProviderId; models: string[] } | null>(null);
   const id = useId();
   const provider = PROVIDERS[prefs.provider];
+  const managed = managedAi(account);
+  const usingIncluded = !!managed && prefs.useIncluded;
 
   // Fill the model autocomplete with what this key can actually use (Gemini), once the key looks complete.
   useEffect(() => {
@@ -67,6 +72,42 @@ export function SettingsPanel({ prefs, apiKey, onPrefsChange, onApiKeyChange, on
         </span>
         <h2 id={`${id}-h`}>Your AI provider</h2>
       </div>
+      <AccessNote account={account} />
+
+      {managed && (
+        <div className="mode-picker" role="radiogroup" aria-label="How to run the AI">
+          <label className={`mode-option${usingIncluded ? " selected" : ""}`}>
+            <input type="radio" name={`${id}-mode`} checked={usingIncluded} onChange={() => update({ ...prefs, useIncluded: true })} />
+            <SparkIcon size={18} />
+            <span>
+              <strong>Included AI</strong>
+              <span className="mode-sub">
+                No key needed. Uses {PROVIDERS[managed.provider].label}
+                {managed.dailyRequestLimit > 0 && <>, up to about {Math.max(1, Math.floor(managed.dailyRequestLimit / 3))} guides a day</>}.
+              </span>
+            </span>
+          </label>
+          <label className={`mode-option${!usingIncluded ? " selected" : ""}`}>
+            <input type="radio" name={`${id}-mode`} checked={!usingIncluded} onChange={() => update({ ...prefs, useIncluded: false })} />
+            <KeyIcon size={18} />
+            <span>
+              <strong>My own API key</strong>
+              <span className="mode-sub">Pick a provider and model, and pay them directly.</span>
+            </span>
+          </label>
+        </div>
+      )}
+
+      {usingIncluded ? (
+        <p className="lock-note">
+          <ShieldIcon size={18} />
+          <span>
+            Your photos and titles go through this site to {PROVIDERS[managed.provider].label.split(" ")[0]} to write the guide.
+            They aren't stored, but the site records how much AI you use so the admin can keep an eye on costs.
+          </span>
+        </p>
+      ) : (
+      <>
       <p className="lock-note">
         <ShieldIcon size={18} />
         <span>
@@ -161,11 +202,14 @@ export function SettingsPanel({ prefs, apiKey, onPrefsChange, onApiKeyChange, on
           : "Your key is kept only in memory and is forgotten when you close this tab."}
       </p>
 
+      </>
+      )}
+
       <div className="actions">
-        <button type="button" onClick={onDone} disabled={!apiKey}>
+        <button type="button" onClick={onDone} disabled={!usingIncluded && !apiKey}>
           Done
         </button>
-        {prefs.rememberKey && (
+        {!usingIncluded && prefs.rememberKey && (
           <button
             type="button"
             className="secondary"
@@ -181,4 +225,35 @@ export function SettingsPanel({ prefs, apiKey, onPrefsChange, onApiKeyChange, on
       </div>
     </section>
   );
+}
+
+/** Explains the included AI: how to get it, or why this person can't use it yet. */
+function AccessNote({ account }: { account: AccountState }) {
+  if (account.status === "loading") return null;
+  if (account.status === "signedOut") {
+    return (
+      <div className="access-note">
+        <p>
+          <strong>Have access to the included AI?</strong> Sign in to use it without a key of your own.
+        </p>
+        <SignInButton />
+        {account.error && <p className="field-error">{account.error}</p>}
+      </div>
+    );
+  }
+  if (account.error) return <p className="access-note field-error">{account.error}</p>;
+  const session = account.session;
+  if (!session) return null;
+  if (!session.allowed) {
+    return (
+      <p className="access-note" data-testid="no-access">
+        You're signed in as <strong>{session.email}</strong>, but your account doesn't have access to the included AI yet.
+        Talk to an admin to get access. Until then, you can use your own API key below.
+      </p>
+    );
+  }
+  if (!session.managed?.configured) {
+    return <p className="access-note">The included AI isn't set up yet. Use your own API key for now.</p>;
+  }
+  return null;
 }

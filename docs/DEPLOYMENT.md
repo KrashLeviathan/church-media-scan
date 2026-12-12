@@ -9,9 +9,14 @@ Production runs at **https://churchmediascan.com**.
                                 │
                                 ▼
   Browser ───────────▶ Firebase Hosting (GCP project, TLS cert issued by Firebase)
-                         ├── static app from web/dist
-                         └── /api/lookup ──▶ Cloud Function `lookup` (2nd gen, us-central1)
-                                              runs as lookup-fn@ (no IAM roles)
+     │                   ├── static app from web/dist
+     │                   ├── /__/auth/*, /__/firebase/init.json  (Google sign-in, Firebase Auth)
+     │                   ├── /api/lookup ──▶ Cloud Function `lookup` (2nd gen, us-central1)
+     │                   │                    runs as lookup-fn@ (no IAM roles)
+     │                   └── /api/** ─────▶ Cloud Function `api` (session, admin)  ─┐ run as app-fn@:
+     │                                                                              ├ Firestore (members, usage)
+     └── included AI ──────────────────────▶ Cloud Function `ai` (called directly) ─┘ + the AI key secret
+                                              └▶ AI provider (Gemini by default)
 
   GitHub Actions ──(OIDC, no keys)──▶ Workload Identity Federation ──▶ github-deployer@ ──▶ firebase deploy
 ```
@@ -23,7 +28,11 @@ Who manages what:
 | GCP project, billing link, Terraform state bucket | `scripts/bootstrap-gcp.sh` (once) | never |
 | APIs, Firebase, Hosting site, custom domains, IAM, keyless CI auth, budget alert | Terraform in `infra/terraform/` | rarely |
 | DNS records in Cloudflare | Terraform in `infra/terraform/cloudflare.tf` | rarely |
-| App code (Hosting content + the function) | `firebase deploy`, run by `.github/workflows/deploy.yml` | every release |
+| Firestore database and rules, AI key secret (placeholder), web app config | Terraform in `infra/terraform/accounts.tf` | rarely |
+| App code (Hosting content + the functions) | `firebase deploy`, run by `.github/workflows/deploy.yml` | every release |
+| Admins, AI provider and models | GitHub Actions variables, read at deploy | when you change them |
+| Google sign-in provider, authorized domains, OAuth redirect URIs | Firebase and Google Cloud consoles (step 10) | once |
+| The AI key itself | `gcloud secrets versions add` (step 10) | when you rotate it |
 
 Cloudflare records are **DNS-only (grey cloud)**. Firebase Hosting already has a global CDN and
 issues its own certificate, and proxying through Cloudflare can stop that certificate from being
@@ -181,6 +190,72 @@ terraform -chdir=infra/terraform apply -refresh-only -auto-approve && terraform 
 You're done when `host_state` is `HOST_ACTIVE` and `cert_state` is `CERT_ACTIVE` for both names, or
 when the Firebase console → Hosting shows the domains as *Connected*.
 
+### 10. Accounts and the included AI
+
+Bring-your-own-key works without any of this. These steps let people sign in with Google and let the
+ones you approve use the site's own AI key. Terraform already created the Firestore database, the
+`MANAGED_AI_API_KEY` secret (holding a `not-set` placeholder) and the web app config.
+
+**Turn on Google sign-in.** Firebase console → your project → Authentication → *Get started* →
+Sign-in method → **Google** → Enable, pick a support email → Save.
+
+**Allow the custom domain.** Authentication → Settings → *Authorized domains* → Add
+`churchmediascan.com`. (`<project-id>.web.app` and `.firebaseapp.com` are already there.)
+
+**Allow the sign-in redirect.** The site signs people in through its own `/__/auth/handler` page, so
+Google must know those addresses. Google Cloud console (with this project selected) → **Google Auth
+Platform** → **Clients** (https://console.cloud.google.com/auth/clients) → *Web client (auto created by
+Google Service)* → Authorized redirect URIs → *Add URI* for each of these, then *Save*:
+
+```
+https://churchmediascan.com/__/auth/handler
+https://<project-id>.web.app/__/auth/handler
+```
+
+The client appears there only after Google sign-in is enabled in Firebase (the step above), and a
+change can take from a few minutes to a few hours to apply. Also check Google Auth Platform → Audience: if the app's publishing status is *Testing*, only listed
+test users can sign in. *Publish app* (sign-in asks only for name, email and photo, so Google doesn't
+need to review it).
+
+**Choose the admins.** Admins come from a repository variable, not from the code (this repository is
+public). Comma-separate several:
+
+```bash
+gh variable set ADMIN_EMAILS --body "you@gmail.com"
+```
+
+**Optionally choose the provider and models.** The included AI defaults to Gemini with
+`gemini-3.5-flash-lite` (identify) and `gemini-3.8-flash` (research and review). To change them:
+
+```bash
+gh variable set MANAGED_AI_PROVIDER --body "anthropic"      # gemini | anthropic | openai
+gh variable set MANAGED_AI_MODEL --body "claude-haiku-5-5"
+gh variable set MANAGED_AI_REVIEW_MODEL --body "claude-opus-5-5"
+gh variable set DAILY_REQUEST_LIMIT --body "60"             # default per-person limit; editable on /admin
+```
+
+A scan makes three requests (identify, research, review), so 60 a day is about 20 guides per person.
+
+**Add the AI key.** Create a key with the provider (and give it a monthly spending limit there),
+then add it as a new version of the secret. `read -s` keeps it out of your shell history:
+
+```bash
+read -rs KEY && printf %s "$KEY" | gcloud secrets versions add MANAGED_AI_API_KEY --project <project-id> --data-file=- && unset KEY
+```
+
+**Deploy the functions** so they pick up the key and the settings (a deploy pins the secret's latest
+version): GitHub → Actions → Deploy → *Run workflow* → `functions`, or cut a release.
+
+**Try it.** Sign in on the site with an admin account, open the account menu → *Admin*, and give
+someone access on the People tab. Anyone else who signs in is told to ask an admin, and can still use
+their own key. The admin page also shows requests, tokens and estimated costs. Claude models have
+prices built in; for Gemini or OpenAI models, enter the prices from the provider's pricing page on
+*Settings* so costs can be estimated. Estimates are a guide; the provider's billing page (linked on
+the Usage tab) is the real bill.
+
+**Rotate the key:** add a new version as above, redeploy the functions, then disable the old version:
+`gcloud secrets versions disable <old-version> --secret MANAGED_AI_API_KEY --project <project-id>`.
+
 ---
 
 ## Releasing new versions
@@ -195,8 +270,11 @@ Use `minor` or `major` as appropriate. The script bumps `package.json`, commits 
 tags `vX.Y.Z` and pushes. The tag starts the Deploy workflow, which:
 
 1. runs the whole CI suite (typecheck, unit tests, emulator and Playwright tests),
-2. builds and runs `firebase deploy --only hosting,functions`, labelled with the tag,
-3. smoke-tests the home page and `/api/lookup` on the live site.
+2. writes the function settings (`ADMIN_EMAILS` and the others above) from repository variables,
+   checks the CSP allows the `ai` function, builds, and runs
+   `firebase deploy --only hosting,functions`, labelled with the tag,
+3. smoke-tests the home page, `/api/lookup`, `/api/session`, the `ai` function's CORS and the
+   sign-in config on the live site.
 
 Deploys never overlap; a second one waits for the first.
 
@@ -227,10 +305,13 @@ Things to keep in step:
 
 - **Function region:** `region` in `terraform.tfvars`, `setGlobalOptions` in
   `functions/src/index.ts`, and the rewrite in `firebase.json`.
-- **New Google API used by the function:** add it to `local.services` in `main.tf`.
-- **Function needs to read a secret** (e.g. a TMDB key via `defineSecret()`): grant
-  `roles/secretmanager.secretAccessor` on that secret to `lookup-fn@` and
-  `roles/secretmanager.viewer` to the deployer, and enable `secretmanager.googleapis.com`.
+- **Project ID and the `ai` function's address:** `connect-src` in `firebase.json` names
+  `https://us-central1-<project-id>.cloudfunctions.net`. The deploy fails early if it doesn't match.
+- **New Google API used by a function:** add it to `local.services` in `main.tf`.
+- **Function needs to read a secret** (e.g. a TMDB key via `defineSecret()`): copy the pattern in
+  `accounts.tf`: the secret, `roles/secretmanager.secretAccessor` on it for the function's runtime
+  account, and the `functionsSecretDeployCheck` role on it for the deployer. Give the function's
+  `serviceAccount` as a full email (see `functions/src/index.ts`).
 - **Adding email to the domain:** set `lock_down_email = false` first; it publishes SPF/DMARC
   records saying the domain sends no mail.
 
@@ -243,15 +324,26 @@ Things to keep in step:
 | `terraform apply`: compute service account not found | The Compute API was still provisioning. Run `terraform apply` again. |
 | Cloudflare: *record already exists* | Delete the old record in the Cloudflare dashboard (step 4), or import it with `terraform import`. |
 | Deploy job: *Unable to acquire impersonated credentials* / *permission denied on WIF* | The job isn't in the `production` environment, or ran from a branch other than `main`/a `v*` tag, or the repository variables are missing. Re-run `scripts/set-github-vars.sh`. |
-| Deploy job: *missing permission … actAs* | Check that `iam.tf` was applied; the deployer needs `serviceAccountUser` on `lookup-fn@` and on the default compute service account. |
+| Deploy job: *missing permission … actAs* | Check that `iam.tf` and `accounts.tf` were applied; the deployer needs `serviceAccountUser` on `lookup-fn@`, `app-fn@` and the default compute service account. |
+| Deploy job: *Failed to validate secret versions* | `terraform apply` hasn't created `MANAGED_AI_API_KEY` and its placeholder yet, or every version is disabled. |
+| Sign-in: *This domain isn't authorized* | Add the domain under Authentication → Settings → Authorized domains (step 10). |
+| Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
+| Sign-in popup: *Access blocked … has not completed the Google verification process* | The OAuth app is in *Testing*. Publish it, or add the person as a test user (step 10). |
+| Signed in, but "the included AI isn't set up" | The secret still holds only the placeholder, or the functions weren't redeployed after adding the key. |
+| Your account isn't treated as an admin | `ADMIN_EMAILS` isn't set or doesn't match your Google email; set it and redeploy the functions. |
 | Domain stuck in *needs setup* | Ensure there are no extra `A`/`AAAA`/`CNAME` records for the name and the records are grey-cloud (DNS-only). Compare with `terraform output firebase_dns_requirements`. |
 | Site is up but not in search results | `web/public/robots.txt` disallows all crawlers. Change it if you want the site indexed. |
 
 ## Costs and limits
 
 - Firebase Hosting: free tier covers 10 GB storage and 360 MB/day transfer.
-- Cloud Functions: `maxInstances: 5`, 256 MiB, 15 s timeout, and Hosting's CDN caches lookup
-  results for a day. Free tier covers 2M invocations/month.
+- Cloud Functions: `lookup` and `api` run with `maxInstances: 5` and 256 MiB; Hosting's CDN caches
+  lookup results for a day. `ai` runs with up to 10 instances of 512 MiB for up to 5 minutes per
+  request, since guides take a minute or two. Free tier covers 2M invocations/month.
+- Firestore: each included-AI request writes four documents and each signed-in visit one; the free
+  tier covers 20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).
 - A budget alert emails the billing account admins at 50 %, 90 % and 100 % of
   `budget_amount_usd`. It warns; it does not stop spending.
-- AI calls are paid by each parent's own API key, never by this project.
+- With their own key, AI calls are paid by each parent. **Included-AI calls are paid by the site's
+  key.** Set a spending limit on that key with the provider; the per-person daily limit and the
+  admin page's cost estimates help, but the budget alert above may not cover the provider's bill.

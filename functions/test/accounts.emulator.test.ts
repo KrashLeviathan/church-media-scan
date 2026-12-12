@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+
+// These run inside `firebase emulators:exec` (see scripts/test-with-emulators.mjs), with the Auth and
+// Firestore emulators, and the AI proxy pointed at scripts/mock-ai.mjs.
+const HOSTING = "http://127.0.0.1:5002";
+const AI_FUNCTION = "http://127.0.0.1:5001/demo-church-media-scan/us-central1/ai";
+const AUTH = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1";
+// ADMIN_EMAILS in functions/.env.demo-church-media-scan
+const ADMIN = "admin@example.com";
+
+/** Signs in to the Auth emulator as a Google user and returns an ID token. */
+async function googleToken(email: string): Promise<string> {
+  const idToken = JSON.stringify({ sub: `sub-${email}`, email, email_verified: true, name: email.split("@")[0] });
+  const res = await fetch(`${AUTH}/accounts:signInWithIdp?key=demo-api-key`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ postBody: `id_token=${encodeURIComponent(idToken)}&providerId=google.com`, requestUri: "http://localhost", returnSecureToken: true }),
+  });
+  const body = (await res.json()) as { idToken?: string };
+  if (!body.idToken) throw new Error(`Auth emulator sign-in failed: ${JSON.stringify(body)}`);
+  return body.idToken;
+}
+
+async function api(path: string, token: string, init: { method?: string; body?: unknown } = {}) {
+  const res = await fetch(`${HOSTING}${path}`, {
+    method: init.method ?? "GET",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  return { status: res.status, body: (await res.json()) as any };
+}
+
+const geminiRequest = (prompt: string) => ({
+  systemInstruction: { parts: [{ text: prompt }] },
+  contents: [{ role: "user", parts: [{ text: "lion witch wardrobe" }] }],
+});
+
+describe("accounts and the included AI (emulated)", () => {
+  it("records sign-ins, lets an admin grant access, and proxies AI calls for allowed people only", async () => {
+    const userEmail = `person-${Date.now()}@example.com`;
+    const [admin, user] = await Promise.all([googleToken(ADMIN), googleToken(userEmail)]);
+
+    // A new person starts without access.
+    const first = await api("/api/session", user, { method: "POST" });
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ email: userEmail, isAdmin: false, allowed: false, managed: null });
+
+    const aiCall = (token: string) =>
+      fetch(`${HOSTING}/api/ai/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(geminiRequest("You identify media")),
+      });
+    const refused = await aiCall(user);
+    expect(refused.status).toBe(403);
+    expect(refused.headers.get("x-cms-error")).toBe("not_allowed");
+
+    // Only admins can use the admin API.
+    expect((await api("/api/admin/members", user)).status).toBe(403);
+
+    const adminSession = await api("/api/session", admin, { method: "POST" });
+    expect(adminSession.body).toMatchObject({ isAdmin: true, allowed: true, managed: { provider: "gemini", configured: true } });
+
+    const members = await api("/api/admin/members", admin);
+    expect(members.body.members.map((m: { email: string }) => m.email)).toEqual(expect.arrayContaining([ADMIN, userEmail]));
+
+    const grant = await api("/api/admin/members", admin, { method: "POST", body: { email: userEmail, allowed: true } });
+    expect(grant.body.member).toMatchObject({ email: userEmail, allowed: true, allowedChangedBy: ADMIN });
+    expect((await api("/api/session", user, { method: "POST" })).body).toMatchObject({ allowed: true, managed: { model: "gemini-3.5-flash-lite" } });
+
+    // Now the proxy forwards to the (mock) provider with the server's key.
+    const ok = await aiCall(user);
+    expect(ok.status).toBe(200);
+    const answer = (await ok.json()) as { candidates: { content: { parts: { text: string }[] } }[] };
+    expect(JSON.parse(answer.candidates[0]!.content.parts[0]!.text)).toMatchObject({ found: true });
+
+    // ...and the request shows up in the usage report.
+    const usage = await api("/api/admin/usage?days=7", admin);
+    expect(usage.status).toBe(200);
+    expect(usage.body.byUser.find((u: { email: string }) => u.email === userEmail)).toMatchObject({ requests: 1 });
+    expect(usage.body.recent[0]).toMatchObject({ email: userEmail, model: "gemini-3.5-flash-lite", inputTokens: 1000, outputTokens: 200 });
+
+    // Taking access away works straight away.
+    await api("/api/admin/members", admin, { method: "POST", body: { email: userEmail, allowed: false } });
+    expect((await aiCall(user)).status).toBe(403);
+  });
+
+  it("allows the app's origin to call the AI function directly (CORS), and no other", async () => {
+    const preflight = await fetch(`${AI_FUNCTION}/gemini/v1beta/models/gemini-3.8-flash:generateContent`, {
+      method: "OPTIONS",
+      headers: { Origin: "http://127.0.0.1:5002", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type" },
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("http://127.0.0.1:5002");
+
+    const evil = await fetch(`${AI_FUNCTION}/gemini/v1beta/models/gemini-3.8-flash:generateContent`, {
+      method: "POST",
+      headers: { Origin: "https://evil.example", Authorization: `Bearer ${await googleToken(ADMIN)}` },
+      body: JSON.stringify(geminiRequest("x")),
+    });
+    expect(evil.status).toBe(403);
+    expect(evil.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("rejects requests without a valid sign-in", async () => {
+    expect((await fetch(`${HOSTING}/api/session`, { method: "POST" })).status).toBe(401);
+    expect((await fetch(`${HOSTING}/api/session`, { method: "POST", headers: { Authorization: "Bearer not-a-real-token-at-all" } })).status).toBe(401);
+  });
+});

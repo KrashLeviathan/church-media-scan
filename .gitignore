@@ -4,6 +4,7 @@ functions/lib/
 *.log
 .firebase/
 firebase-debug.log*
+firestore-debug.log*
 ui-debug.log*
 .env*.local
 .secret.local
@@ -14,6 +15,9 @@ coverage/
 .DS_Store
 .env
 .env~
+# Per-project function settings (admin emails) are written by the deploy workflow, not committed.
+functions/.env.*
+!functions/.env.demo-church-media-scan
 *~
 .claude/
 

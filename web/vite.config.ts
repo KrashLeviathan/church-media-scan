@@ -13,10 +13,19 @@ export default defineConfig({
   server: {
     port: 5173,
     // In dev, forward API calls to the Functions emulator (mirrors the Hosting rewrite in firebase.json).
+    // Longest prefix first: the first matching entry wins.
     proxy: {
       "/api/lookup": {
         target: "http://127.0.0.1:5001",
         rewrite: (path) => path.replace(/^\/api\/lookup/, "/demo-church-media-scan/us-central1/lookup"),
+      },
+      "/api/ai": {
+        target: "http://127.0.0.1:5001",
+        rewrite: (path) => path.replace(/^\/api\/ai/, "/demo-church-media-scan/us-central1/ai"),
+      },
+      "/api": {
+        target: "http://127.0.0.1:5001",
+        rewrite: (path) => path.replace(/^\/api/, "/demo-church-media-scan/us-central1/api"),
       },
     },
   },

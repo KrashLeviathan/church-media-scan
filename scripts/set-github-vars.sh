@@ -4,6 +4,10 @@
 # access is granted by Workload Identity Federation, not by a key.
 #
 # Usage: scripts/set-github-vars.sh     (after `terraform apply`; needs `gh auth login`)
+#
+# Optional settings for sign-in and the included AI are copied from the environment when set,
+# e.g. ADMIN_EMAILS=you@example.com MANAGED_AI_PROVIDER=gemini scripts/set-github-vars.sh
+# (see docs/DEPLOYMENT.md, "Accounts and the included AI"). Unset ones are left as they are.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,6 +19,12 @@ echo "Repository: $REPO"
 gh variable set GCP_PROJECT_ID --repo "$REPO" --body "$(tf project_id)"
 gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --repo "$REPO" --body "$(tf workload_identity_provider)"
 gh variable set GCP_DEPLOY_SERVICE_ACCOUNT --repo "$REPO" --body "$(tf deployer_service_account)"
+
+for name in ADMIN_EMAILS MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL DAILY_REQUEST_LIMIT APP_ORIGINS; do
+  if [[ -n "${!name:-}" ]]; then
+    gh variable set "$name" --repo "$REPO" --body "${!name}"
+  fi
+done
 
 # Only v* tags and the main branch may deploy to production.
 gh api -X PUT "repos/$REPO/environments/production" --input - >/dev/null <<'JSON'

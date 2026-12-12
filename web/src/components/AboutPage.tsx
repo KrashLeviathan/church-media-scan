@@ -48,12 +48,18 @@ export function AboutPage() {
           <h2>Your data</h2>
           <ul>
             <li>
-              You bring your own API key from Google (Gemini), Anthropic (Claude) or OpenAI. Your photos and key go
-              straight from your browser to that provider, and you pay them directly, usually a few cents per guide.
+              You can bring your own API key from Google (Gemini), Anthropic (Claude) or OpenAI, with no account. Your
+              photos and key go straight from your browser to that provider, and you pay them directly, usually a few
+              cents per guide.
             </li>
             <li>
-              This site has no accounts and no database, and keeps no record of what you scan. The only thing it sees is
-              the title it looks up in the public catalogs.
+              Or, if a site admin has given you access, sign in with Google and use the included AI instead. Your photos
+              then pass through this site on their way to the AI provider, but are never saved or logged.
+            </li>
+            <li>
+              This site keeps no record of what you scan. If you sign in, it keeps your Google name, email and profile
+              picture link, when you signed in, whether you have access, and how much of the included AI you've used
+              (number of requests, not their content).
             </li>
             <li>
               Shared guides aren't stored anywhere. The whole guide lives inside the link itself.

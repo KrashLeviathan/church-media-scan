@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { idToken, initAccount, managedAi, useAccount } from "./lib/account";
+import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
-import { AlertIcon, ArrowLeftIcon, CameraIcon, CheckIcon, ShieldIcon } from "./components/Icons";
+import { AlertIcon, ArrowLeftIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
 import { ReportView } from "./components/ReportView";
 import { ScanStep, type ScanInput } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
@@ -28,18 +30,42 @@ function friendlyError(error: unknown): string {
 export function App() {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [apiKey, setApiKey] = useState(() => initialKey(prefs, prefs.provider));
-  const [settingsOpen, setSettingsOpen] = useState(() => !apiKey);
+  const account = useAccount();
+  const managed = managedAi(account);
+  const usingIncluded = !!managed && prefs.useIncluded;
+  // null until decided: opened automatically when there's no way to run the AI yet, then the person's choice.
+  const [settingsChoice, setSettingsChoice] = useState<boolean | null>(null);
+  const accountSettled = account.status === "signedOut" || (account.status === "signedIn" && (!!account.session || !!account.error));
+  const settingsOpen = settingsChoice ?? false;
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [step, setStep] = useState<Step>({ name: "scan" });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const managedRef = useRef<ManagedClient | null>(null);
 
-  const settings: AiSettings = {
-    provider: prefs.provider,
-    model: modelFor(prefs, prefs.provider),
-    reviewModel: reviewModelFor(prefs, prefs.provider),
-    apiKey,
-  };
+  useEffect(initAccount, []);
+
+  // Once we know whether the included AI is available, open settings if there's no way to run the AI yet.
+  useEffect(() => {
+    if (accountSettled) setSettingsChoice((choice) => choice ?? (!usingIncluded && !apiKey));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- decide once, when the account settles
+  }, [accountSettled]);
+
+  /** The AI settings for one scan; in included-AI mode, a fresh proxy client so errors are its own. */
+  function aiSettings(): AiSettings {
+    if (usingIncluded) {
+      managedRef.current = createManagedClient(managed.provider, idToken);
+      return { provider: managed.provider, model: managed.model, reviewModel: managed.reviewModel, apiKey: MANAGED_KEY_PLACEHOLDER, fetch: managedRef.current.fetch };
+    }
+    managedRef.current = null;
+    return { provider: prefs.provider, model: modelFor(prefs, prefs.provider), reviewModel: reviewModelFor(prefs, prefs.provider), apiKey };
+  }
+
+  /** The included AI's own explanation (no access, daily limit, ...) beats the provider code's generic one. */
+  function scanError(e: unknown): string {
+    return managedRef.current?.lastError() ?? friendlyError(e);
+  }
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -52,8 +78,8 @@ export function App() {
   }
 
   function requireKey(): boolean {
-    if (apiKey.trim()) return true;
-    setSettingsOpen(true);
+    if (usingIncluded || apiKey.trim()) return true;
+    setSettingsChoice(true);
     setError("Add your AI provider and API key first.");
     return false;
   }
@@ -75,6 +101,7 @@ export function App() {
     setPreviewUrl(input.previewUrl ?? null);
     const { signal } = newController();
     setStep({ name: "identifying" });
+    const settings = aiSettings();
     try {
       const identification = await identifyMedia(
         settings,
@@ -89,7 +116,7 @@ export function App() {
       }
     } catch (e) {
       if (signal.aborted) return;
-      setError(friendlyError(e));
+      setError(scanError(e));
       setStep({ name: "scan" });
     }
   }
@@ -100,6 +127,7 @@ export function App() {
     const { signal } = newController();
     setStep({ name: "analyzing", identification });
     let catalog = matchingRecords(found, identification.title);
+    const settings = aiSettings();
     try {
       // Nothing matches this title (e.g. it was corrected on the Confirm step): look it up again.
       if (catalog.length === 0) {
@@ -112,7 +140,7 @@ export function App() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       if (signal.aborted) return;
-      setError(friendlyError(e));
+      setError(scanError(e));
       setStep({ name: "confirm", identification, catalog });
     }
   }
@@ -126,16 +154,30 @@ export function App() {
 
   return (
     <div className="app">
-      <Header onSettings={() => setSettingsOpen((o) => !o)} settingsOpen={settingsOpen} />
+      <Header onSettings={() => setSettingsChoice(!settingsOpen)} settingsOpen={settingsOpen} account={account} />
       <main>
         {settingsOpen && (
           <SettingsPanel
             prefs={prefs}
             apiKey={apiKey}
+            account={account}
             onPrefsChange={setPrefs}
             onApiKeyChange={setApiKey}
-            onDone={() => setSettingsOpen(false)}
+            onDone={() => setSettingsChoice(false)}
           />
+        )}
+
+        {!settingsOpen && !noticeDismissed && account.status === "signedIn" && account.session && !account.session.allowed && (
+          <div className="notice" role="status" data-testid="no-access">
+            <InfoIcon size={18} />
+            <span>
+              You're signed in as <strong>{account.session.email}</strong>, but your account doesn't have access to the
+              included AI yet. Talk to an admin to get access. Until then, you can use your own API key in AI settings.
+            </span>
+            <button type="button" className="link" onClick={() => setNoticeDismissed(true)}>
+              Dismiss
+            </button>
+          </div>
         )}
 
         <StepProgress current={stepIndex(step.name)} />
@@ -193,8 +235,9 @@ export function App() {
       <footer className="footer">
         <ShieldIcon size={16} />
         <p>
-          Nothing you scan is stored by this site. Photos go straight from your device to the AI provider you choose,
-          using your own key.
+          {usingIncluded
+            ? "Nothing you scan is stored by this site. Photos pass through it to the AI provider and are not kept; the site only counts how much AI each account uses."
+            : "Nothing you scan is stored by this site. Photos go straight from your device to the AI provider you choose, using your own key."}
         </p>
       </footer>
     </div>

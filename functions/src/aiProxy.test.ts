@@ -1,0 +1,215 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { handleAiProxy, type ProxyDeps } from "./aiProxy.js";
+import { loadConfig } from "./config.js";
+import type { DecodedToken, HttpRequest } from "./http.js";
+import { MemoryStore } from "./store.js";
+
+const NOW = new Date("2026-12-12T15:00:00Z");
+const ORIGIN = "https://churchmediascan.com";
+
+const TOKENS: Record<string, DecodedToken> = {
+  "token-admin-xxxxxxxxxxxxxxxx": { uid: "u0", email: "Admin@Example.com", email_verified: true, firebase: { sign_in_provider: "google.com" } },
+  "token-alice-xxxxxxxxxxxxxxxx": { uid: "u1", email: "alice@example.com", email_verified: true, firebase: { sign_in_provider: "google.com" } },
+  "token-bob-xxxxxxxxxxxxxxxxxx": { uid: "u2", email: "bob@example.com", email_verified: true, firebase: { sign_in_provider: "google.com" } },
+  "token-password-xxxxxxxxxxxxx": { uid: "u3", email: "carol@example.com", email_verified: true, firebase: { sign_in_provider: "password" } },
+};
+
+const anthropicResponse = {
+  id: "msg_1",
+  type: "message",
+  role: "assistant",
+  model: "claude-haiku-5-5",
+  content: [{ type: "text", text: "{}" }],
+  stop_reason: "end_turn",
+  usage: { input_tokens: 1000, output_tokens: 500, server_tool_use: { web_search_requests: 2 } },
+};
+
+let store: MemoryStore;
+let upstream: ReturnType<typeof vi.fn>;
+let deps: ProxyDeps;
+
+function request(over: Partial<HttpRequest> & { body?: unknown; token?: string } = {}): HttpRequest {
+  const { body = { model: "claude-haiku-5-5", max_tokens: 99_999, messages: [] }, token = "token-alice-xxxxxxxxxxxxxxxx", ...rest } = over;
+  return {
+    method: "POST",
+    path: "/anthropic/v1/messages",
+    query: "beta=true",
+    headers: {
+      origin: ORIGIN,
+      authorization: `Bearer ${token}`,
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+      "x-api-key": "placeholder-from-browser",
+    },
+    rawBody: Buffer.from(JSON.stringify(body)),
+    ...rest,
+  };
+}
+
+beforeEach(async () => {
+  store = new MemoryStore();
+  await store.setAllowed("alice@example.com", true, "admin@example.com", NOW);
+  upstream = vi.fn(async () => new Response(JSON.stringify(anthropicResponse), { status: 200, headers: { "content-type": "application/json" } }));
+  deps = {
+    config: loadConfig({
+      ADMIN_EMAILS: "admin@example.com",
+      MANAGED_AI_PROVIDER: "anthropic",
+      MANAGED_AI_MODEL: "claude-haiku-5-5",
+      MANAGED_AI_REVIEW_MODEL: "claude-opus-5-5",
+      DAILY_REQUEST_LIMIT: "3",
+    }),
+    apiKey: "sk-ant-server-key",
+    store,
+    verify: async (t) => {
+      const d = TOKENS[t];
+      if (!d) throw new Error("bad token");
+      return d;
+    },
+    fetch: upstream as unknown as typeof fetch,
+    now: () => NOW,
+  };
+});
+
+describe("AI proxy", () => {
+  it("forwards an allowed request with the server's key and records usage", async () => {
+    const res = await handleAiProxy(request(), deps);
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.body)).toEqual(anthropicResponse);
+    expect(res.headers["Access-Control-Allow-Origin"]).toBe(ORIGIN);
+
+    const [url, init] = upstream.mock.calls[0]!;
+    expect(url).toBe("https://api.anthropic.com/v1/messages?beta=true");
+    expect(init.headers["x-api-key"]).toBe("sk-ant-server-key");
+    expect(init.headers["anthropic-beta"]).toBe("server-side-fallback-2026-07-01");
+    expect(JSON.stringify(init.headers)).not.toContain("token-alice");
+    // Output is capped.
+    expect(JSON.parse(init.body).max_tokens).toBe(16_000);
+
+    expect(store.events).toHaveLength(1);
+    expect(store.events[0]).toMatchObject({ email: "alice@example.com", model: "claude-haiku-5-5", inputTokens: 1000, outputTokens: 500, searches: 2 });
+    // 1000 × $0.10/M + 500 × $0.50/M + 2 × $0.01
+    expect(store.events[0]!.costUsd).toBeCloseTo(0.02035, 6);
+    const alice = await store.getMember("alice@example.com");
+    expect(alice).toMatchObject({ requests: 1, usageDay: "2026-12-12", usageDayRequests: 1 });
+  });
+
+  it("works through the Hosting rewrite path too", async () => {
+    const res = await handleAiProxy(request({ path: "/api/ai/anthropic/v1/messages" }), deps);
+    expect(res.status).toBe(200);
+  });
+
+  it("answers CORS preflights for the app's origin only", async () => {
+    const ok = await handleAiProxy(request({ method: "OPTIONS", headers: { origin: ORIGIN, "access-control-request-headers": "authorization,x-stainless-os" } }), deps);
+    expect(ok.status).toBe(204);
+    expect(ok.headers["Access-Control-Allow-Headers"]).toBe("authorization,x-stainless-os");
+    const bad = await handleAiProxy(request({ headers: { origin: "https://evil.example", authorization: "Bearer token-alice-xxxxxxxxxxxxxxxx" } }), deps);
+    expect(bad.status).toBe(403);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("requires a Google sign-in", async () => {
+    expect((await handleAiProxy(request({ headers: { origin: ORIGIN } }), deps)).status).toBe(401);
+    expect((await handleAiProxy(request({ token: "token-unknown-xxxxxxxxxxxx" }), deps)).status).toBe(401);
+    const pw = await handleAiProxy(request({ token: "token-password-xxxxxxxxxxxxx" }), deps);
+    expect(pw.status).toBe(403);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("refuses people who haven't been given access, and tells them to ask an admin", async () => {
+    const res = await handleAiProxy(request({ token: "token-bob-xxxxxxxxxxxxxxxxxx" }), deps);
+    expect(res.status).toBe(403);
+    expect(res.headers["x-cms-error"]).toBe("not_allowed");
+    expect(JSON.parse(res.body).error.message).toMatch(/ask an admin/i);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("always lets admins through, even without a member record or under the limit", async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await handleAiProxy(request({ token: "token-admin-xxxxxxxxxxxxxxxx" }), deps)).status).toBe(200);
+    }
+  });
+
+  it("enforces the daily limit (admins can change it in settings)", async () => {
+    for (let i = 0; i < 3; i++) expect((await handleAiProxy(request(), deps)).status).toBe(200);
+    const limited = await handleAiProxy(request(), deps);
+    expect(limited.status).toBe(429);
+    expect(limited.headers["x-cms-error"]).toBe("daily_limit");
+
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {} });
+    expect((await handleAiProxy(request(), deps)).status).toBe(200);
+    // No price configured for this model any more: the request is recorded as unpriced.
+    expect(store.events.at(-1)!.costUsd).toBeNull();
+
+    // A new day resets the count.
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {} });
+    deps.now = () => new Date("2026-12-13T00:00:01Z");
+    expect((await handleAiProxy(request(), deps)).status).toBe(200);
+  });
+
+  it("only allows the configured provider, endpoints, models and tools", async () => {
+    const cases: [Partial<HttpRequest> & { body?: unknown }, number][] = [
+      [{ path: "/openai/v1/responses", query: "" }, 400],
+      [{ path: "/anthropic/v1/models" }, 400],
+      [{ path: "/anthropic/v1/messages/batches" }, 400],
+      [{ body: { model: "claude-fable-5-2", max_tokens: 10, messages: [] } }, 400],
+      [{ body: { model: "claude-haiku-5-5", max_tokens: 10, messages: [], stream: true } }, 400],
+      [{ body: { model: "claude-haiku-5-5", max_tokens: 10, messages: [], tools: [{ type: "code_execution_20260521", name: "x" }] } }, 400],
+      [{ rawBody: Buffer.from("not json") }, 400],
+      [{ method: "GET" }, 405],
+      [{ path: "/nope" }, 404],
+    ];
+    for (const [over, status] of cases) {
+      expect((await handleAiProxy(request(over), deps)).status, JSON.stringify(over)).toBe(status);
+    }
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("caps web searches", async () => {
+    await handleAiProxy(
+      request({ body: { model: "claude-opus-5-5", max_tokens: 100, messages: [], tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 50 }] } }),
+      deps,
+    );
+    expect(JSON.parse(upstream.mock.calls[0]![1].body).tools[0].max_uses).toBe(8);
+  });
+
+  it("says so when no key is configured", async () => {
+    const res = await handleAiProxy(request(), { ...deps, apiKey: undefined });
+    expect(res.status).toBe(503);
+    expect(res.headers["x-cms-error"]).toBe("not_configured");
+  });
+
+  it("turns a rejected server key into an admin problem, not 'check your key'", async () => {
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "invalid x-api-key" } }), { status: 401 }));
+    const res = await handleAiProxy(request(), deps);
+    expect(res.status).toBe(502);
+    expect(res.headers["x-cms-error"]).toBe("upstream_auth");
+    expect(res.body).not.toContain("sk-ant-server-key");
+  });
+
+  it("passes provider errors such as overload through, with Retry-After", async () => {
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "overloaded" } }), { status: 529, headers: { "retry-after": "5" } }));
+    const res = await handleAiProxy(request(), deps);
+    expect(res.status).toBe(529);
+    expect(res.headers["Retry-After"]).toBe("5");
+    expect(store.events[0]).toMatchObject({ status: 529, costUsd: 0 });
+  });
+
+  it("handles OpenAI and Gemini routes", async () => {
+    const openai = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "openai" }) };
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ status: "completed", output: [], usage: { input_tokens: 5, output_tokens: 5 } })));
+    const o = await handleAiProxy(request({ path: "/openai/v1/responses", query: "", body: { model: "gpt-5.5", input: [], store: true } }), openai);
+    expect(o.status).toBe(200);
+    const [oUrl, oInit] = upstream.mock.calls[0]!;
+    expect(oUrl).toBe("https://api.openai.com/v1/responses");
+    expect(oInit.headers.Authorization).toBe("Bearer sk-ant-server-key");
+    expect(JSON.parse(oInit.body).store).toBe(false);
+
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ candidates: [], usageMetadata: { promptTokenCount: 1 } })));
+    const g = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-3.8-flash:generateContent", query: "", body: { contents: [], tools: [{ googleSearch: {} }] } }), gemini);
+    expect(g.status).toBe(200);
+    expect(upstream.mock.calls[1]![1].headers["x-goog-api-key"]).toBe("sk-ant-server-key");
+    const badModel = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-ultra:generateContent", query: "", body: { contents: [] } }), gemini);
+    expect(badModel.status).toBe(400);
+  });
+});
