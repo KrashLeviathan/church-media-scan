@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { analysisSystem, analysisUserText, identifyUserText, IDENTIFY_SYSTEM, RESEARCH_SYSTEM, researchUserText } from "./prompts";
+import { analysisSystem, analysisUserText, identifyUserText, IDENTIFY_SYSTEM, MAX_RESEARCH_SEARCHES, RESEARCH_SYSTEM, researchUserText } from "./prompts";
 import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type ProviderId, type ResearchResult } from "./providers";
 import { CONTENT_CATEGORIES, Identification, ReportDraft, toPortableJsonSchema, type Report } from "./schema";
 import type { CatalogRecord } from "./lookup";
@@ -36,6 +36,8 @@ export async function identifyMedia(
   const raw = await provider.generate(
     {
       system: IDENTIFY_SYSTEM,
+      // Reading a cover needs little reasoning; this keeps the first step quick.
+      effort: "low",
       userText: identifyUserText(input.typedQuery ?? null),
       image: input.image,
       schemaName: "identification",
@@ -135,7 +137,13 @@ export async function analyzeMedia(
   let noResearchCaveat = NOT_SEARCHED_CAVEAT;
   try {
     research = await provider.research(
-      { system: RESEARCH_SYSTEM, userText: researchUserText(identification, catalogSummary) },
+      {
+        system: RESEARCH_SYSTEM,
+        userText: researchUserText(identification, catalogSummary),
+        // Choosing searches and judging sources is where accuracy is won, so this step keeps medium effort.
+        effort: "medium",
+        maxSearches: MAX_RESEARCH_SEARCHES,
+      },
       opts,
     );
     // Notes written without a single search are only the model's memory; don't present them as research.
@@ -151,6 +159,9 @@ export async function analyzeMedia(
   const raw = await provider.generate(
     {
       system: analysisSystem(reviewPrompt, research !== null),
+      // The facts are already in the notes; writing them up doesn't need long deliberation.
+      // Without research the model works from memory, so let it think harder.
+      effort: research ? "low" : "medium",
       userText: analysisUserText(identification, catalogSummary, research?.notes ?? null),
       schemaName: "parent_media_guide",
       jsonSchema: reportJson,

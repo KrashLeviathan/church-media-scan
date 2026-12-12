@@ -5,6 +5,7 @@ import {
   parseJsonOutput,
   statusToError,
   type CallOptions,
+  type Effort,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -40,7 +41,7 @@ type Block = Anthropic.Beta.BetaContentBlock;
  */
 async function run(
   opts: CallOptions,
-  params: { system: string; content: Anthropic.Beta.BetaContentBlockParam[]; webSearch?: boolean; maxSearches?: number; format?: Record<string, unknown> },
+  params: { system: string; content: Anthropic.Beta.BetaContentBlockParam[]; webSearch?: boolean; maxSearches?: number; effort?: Effort; format?: Record<string, unknown> },
 ): Promise<Block[]> {
   const client = makeClient(opts);
   const withFallback = FALLBACK_MODELS.has(opts.model);
@@ -57,7 +58,7 @@ async function run(
           max_tokens: 16000,
           system: params.system,
           messages,
-          output_config: { effort: "medium", ...(params.format ? { format: params.format as never } : {}) },
+          output_config: { effort: params.effort ?? "medium", ...(params.format ? { format: params.format as never } : {}) },
           ...(params.webSearch ? { tools: [webSearchTool(opts.model, params.maxSearches)] } : {}),
           ...(container ? { container } : {}),
           ...(withFallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
@@ -98,6 +99,7 @@ export async function generate(req: StructuredRequest, opts: CallOptions): Promi
       { type: "text" as const, text: req.userText },
     ],
     webSearch: req.webSearch,
+    effort: req.effort,
     format: { type: "json_schema", schema: req.jsonSchema },
   });
   // The JSON answer is the text after the last search; earlier text blocks are the model's notes between searches.
@@ -114,7 +116,8 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
     system: req.system,
     content: [{ type: "text", text: req.userText }],
     webSearch: true,
-    maxSearches: 10,
+    maxSearches: req.maxSearches,
+    effort: req.effort,
   });
   const notes = blocks.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
   if (!notes) throw new ProviderError("Claude returned an empty response.", "bad_output");

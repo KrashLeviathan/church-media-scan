@@ -5,8 +5,15 @@ export interface AiImage {
   base64: string;
 }
 
+/**
+ * How hard the model should think before answering. Reasoning time dominates latency, so
+ * use "low" wherever the answer follows from the input (reading a cover, writing up notes).
+ */
+export type Effort = "low" | "medium";
+
 export interface StructuredRequest {
   system: string;
+  effort?: Effort;
   userText: string;
   image?: AiImage;
   schemaName: string;
@@ -18,6 +25,9 @@ export interface StructuredRequest {
 /** A free-text research request: the model searches the web and writes notes. */
 export interface ResearchRequest {
   system: string;
+  effort?: Effort;
+  /** Upper bound on web searches, where the provider supports one. */
+  maxSearches?: number;
   userText: string;
 }
 
