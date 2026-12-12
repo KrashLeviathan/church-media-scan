@@ -6,24 +6,44 @@ import {
   readErrorDetail,
   statusToError,
   type CallOptions,
+  type Effort,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
 } from "./types";
 
+interface GroundingMetadata {
+  webSearchQueries?: string[];
+  groundingChunks?: { web?: { uri?: string; title?: string } }[];
+}
+
 interface GenerateContentResponse {
   candidates?: {
     content?: { parts?: { text?: string; thought?: boolean }[] };
     finishReason?: string;
-    groundingMetadata?: {
-      webSearchQueries?: string[];
-      groundingChunks?: { web?: { uri?: string; title?: string } }[];
-    };
+    groundingMetadata?: GroundingMetadata;
   }[];
   promptFeedback?: { blockReason?: string };
 }
 
-async function call(opts: CallOptions, body: Record<string, unknown>) {
+/**
+ * Gemini 3 and later think dynamically (often for a long time) unless told otherwise. Gemini 1
+ * and 2 use a different setting, so leave them alone; any other model that rejects the level
+ * is asked again without it (see call()).
+ */
+function thinking(model: string, effort: Effort | undefined) {
+  return effort && !/^gemini-[12]\./.test(model) ? { thinkingConfig: { thinkingLevel: effort } } : {};
+}
+
+/** The request without the thinking setting, or null if it had none. */
+function withoutThinking(body: Record<string, unknown>): Record<string, unknown> | null {
+  const config = body.generationConfig as Record<string, unknown> | undefined;
+  if (!config || !("thinkingConfig" in config)) return null;
+  const { thinkingConfig: _, ...rest } = config;
+  return { ...body, generationConfig: rest };
+}
+
+async function call(opts: CallOptions, body: Record<string, unknown>): Promise<{ text: string; grounding: GroundingMetadata | undefined }> {
   const doFetch = opts.fetch ?? fetch;
   if (!/^[\w.-]+$/.test(opts.model)) throw new ProviderError("Invalid Gemini model name.");
   let res: Response;
@@ -38,6 +58,12 @@ async function call(opts: CallOptions, body: Record<string, unknown>) {
   } catch (error) {
     if ((error as Error).name === "AbortError") throw error;
     throw new ProviderError("Couldn't reach Google. Check your connection.", "network");
+  }
+  // A model that doesn't take a thinking level answers 400; ask again with its default thinking.
+  const fallback = res.status === 400 ? withoutThinking(body) : null;
+  if (fallback) {
+    await res.body?.cancel().catch(() => {});
+    return call(opts, fallback);
   }
   if (!res.ok) throw statusToError("Gemini", res.status, res.status === 429 || res.status === 402 ? await readErrorDetail(res, opts.apiKey) : null);
   const data = (await res.json()) as GenerateContentResponse;
@@ -55,7 +81,7 @@ export async function generate(req: StructuredRequest, opts: CallOptions): Promi
   const { text } = await call(opts, {
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: "user", parts }],
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema },
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema, ...thinking(opts.model, req.effort) },
     ...(req.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
   });
   return parseJsonOutput("Gemini", text);
@@ -66,6 +92,7 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: "user", parts: [{ text: req.userText }] }],
     tools: [{ googleSearch: {} }],
+    ...(req.effort ? { generationConfig: thinking(opts.model, req.effort) } : {}),
   });
   if (!text.trim()) throw new ProviderError("Gemini returned an empty response.", "bad_output");
   return {

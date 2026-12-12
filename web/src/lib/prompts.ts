@@ -45,26 +45,30 @@ const SOURCES_BY_TYPE: Record<MediaType, string[]> = {
   other: ["Plugged In", "Common Sense Media", "detailed reviews"],
 };
 
-/** Topics to search for one by one; reviews often mention them only in passing. */
+/**
+ * Topics to cover, grouped so each line is one search. Reviews often mention these only in
+ * passing, so each gets an explicit search, but related topics share one to keep the number
+ * of sequential search round trips (the main cost in time) down.
+ */
 const SEARCH_TOPICS = [
-  "parents guide",
+  "parents guide (overall content, rating reasons)",
   "LGBTQ characters (gay, lesbian, bisexual, transgender, same-sex relationships)",
-  "sex scenes, nudity, romance",
-  "violence, gore, suicide or self-harm",
-  "profanity and language",
-  "drugs and alcohol",
-  "occult, magic, false religion or spiritual themes",
+  "sex, nudity and romance; violence, gore, suicide or self-harm",
+  "profanity, drugs and alcohol; occult, magic, false religion or spiritual themes",
 ];
+
+/** Search budget for the research step: enough for the topics above plus a follow-up or two. */
+export const MAX_RESEARCH_SEARCHES = 6;
 
 export const RESEARCH_SYSTEM = `You research the content of a specific book, movie, TV show, video game or album for a parent, using web search. You report facts; another step writes the guide.
 
 Rules:
-- Search the web. Your memory of a specific title is often thin or wrong, so check everything against sources, and run several targeted searches rather than one general one.
+- Search the web. Your memory of a specific title is often thin or wrong, so check everything against sources. Run a few targeted searches rather than one general one, and stop searching once each topic is covered.
 - Search for this exact work (title plus creator or year), not the genre. Ignore pages about other works with similar names.
 - For a TV show, cover every season released so far, not just the first, and say which seasons each finding comes from. For a book series, focus on this volume.
 - Name the source for every finding (e.g. "IMDb Parents Guide: ..."). Prefer specific, scene-level detail over general impressions.
 - For each topic, write what the sources say, or "searched, nothing found" if you searched and found nothing, or "not searched". Never say something is absent unless a source that covers the work in detail says so or plainly would have mentioned it.
-- Be factual and non-graphic. Do not judge or recommend; just report.
+- Be factual, non-graphic and brief: short bullet points, no preamble, no repetition, about 600 words at most. Do not judge or recommend; just report.
 - ${UNTRUSTED}`;
 
 export function researchUserText(id: Identification, catalogSummary: string | null): string {
@@ -74,10 +78,10 @@ export function researchUserText(id: Identification, catalogSummary: string | nu
     "",
     `Look for these sources in particular: ${SOURCES_BY_TYPE[id.mediaType].join("; ")}.`,
     "",
-    `Search for each of these topics separately (for example: ${name} LGBTQ characters):`,
+    `Run one search per line below (for example: ${name} LGBTQ characters), plus a follow-up only where results are thin:`,
     ...SEARCH_TOPICS.map((t) => `- ${t}`),
     "",
-    "Then write notes with one heading per topic, plus a short synopsis and any official rating with its stated reasons. Name the source of each finding.",
+    "Then write brief notes: a two-sentence synopsis, any official rating with its stated reasons, and one short heading per topic (parents guide; LGBTQ; sex and romance; violence and self-harm; language; drugs and alcohol; spiritual themes). Name the source of each finding.",
   ];
   if (catalogSummary) lines.push("", "<catalog_data>", catalogSummary, "</catalog_data>");
   return lines.join("\n");

@@ -6,6 +6,7 @@ import {
   readErrorDetail,
   statusToError,
   type CallOptions,
+  type Effort,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -19,6 +20,11 @@ interface ResponsesOutput {
   }[];
   status?: string;
   incomplete_details?: { reason?: string } | null;
+}
+
+/** Only reasoning models (GPT-5 family, o-series) accept `reasoning`; others reject the request. */
+function reasoning(model: string, effort: Effort | undefined) {
+  return effort && /^(gpt-[5-9]|o\d)/.test(model) ? { reasoning: { effort } } : {};
 }
 
 async function call(opts: CallOptions, body: Record<string, unknown>) {
@@ -55,6 +61,7 @@ export async function generate(req: StructuredRequest, opts: CallOptions): Promi
     instructions: req.system,
     input: [{ role: "user", content }],
     ...(req.webSearch ? { tools: [{ type: "web_search" }] } : {}),
+    ...reasoning(opts.model, req.effort),
     text: { format: { type: "json_schema", name: req.schemaName, schema: req.jsonSchema, strict: true } },
   });
   return parseJsonOutput("OpenAI", text.map((p) => p.text ?? "").join(""));
@@ -65,6 +72,8 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
     instructions: req.system,
     input: [{ role: "user", content: [{ type: "input_text", text: req.userText }] }],
     tools: [{ type: "web_search" }],
+    ...(req.maxSearches ? { max_tool_calls: req.maxSearches } : {}),
+    ...reasoning(opts.model, req.effort),
   });
   const notes = text.map((p) => p.text ?? "").join("");
   if (!notes.trim()) throw new ProviderError("OpenAI returned an empty response.", "bad_output");

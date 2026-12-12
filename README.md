@@ -33,6 +33,9 @@ the guide with a spouse or friend in one tap.
    substances, spiritual content) on sources suited to the media type, such as the IMDb Parents Guide,
    Kids-in-Mind, Plugged In and Common Sense Media. For TV it covers every season. It returns notes
    that name a source for each finding, and the app keeps the list of pages it read.
+   To keep this quick, related topics share a search (at most 6) and the notes are kept brief.
+   Only this step runs at medium reasoning effort; identifying the cover and writing the guide from
+   the notes run at low effort.
 4. **Review:** a second call turns the notes into a structured guide covering content levels in 8
    categories (each naming its source), positives and concerns through a Protestant Christian lens
    with Scripture references, discussion questions and a bottom line. The app then enforces evidence

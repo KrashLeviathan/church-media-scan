@@ -74,6 +74,20 @@ describe("OpenAI provider", () => {
     expect(write!.tools).toBeUndefined();
     expect(write!.text.format.type).toBe("json_schema");
     expect(write!.input[0].content[0].text).toContain("<research_notes>\nNOTES: Plugged In says");
+    // Research keeps medium reasoning and a search budget; writing up the notes uses low reasoning.
+    expect(research!.reasoning).toEqual({ effort: "medium" });
+    expect(research!.max_tool_calls).toBe(6);
+    expect(write!.reasoning).toEqual({ effort: "low" });
+  });
+
+  it("sends low reasoning effort for identification, but none to non-reasoning models", async () => {
+    const ok = { status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(sampleIdentification) }] }] };
+    const a = captureFetch(ok);
+    await identifyMedia(settings, { typedQuery: "x" }, undefined, a.f);
+    expect(JSON.parse(String(a.calls[0]!.init.body)).reasoning).toEqual({ effort: "low" });
+    const b = captureFetch(ok);
+    await identifyMedia({ ...settings, model: "gpt-4.1-mini" }, { typedQuery: "x" }, undefined, b.f);
+    expect(JSON.parse(String(b.calls[0]!.init.body)).reasoning).toBeUndefined();
   });
 
   it("maps 401 to a friendly auth error without leaking the key", async () => {
@@ -127,13 +141,35 @@ describe("Gemini provider", () => {
     }
     const [research, write] = calls;
     expect(research!.body.tools).toEqual([{ googleSearch: {} }]);
-    expect(research!.body.generationConfig).toBeUndefined();
+    expect(research!.body.generationConfig).toEqual({ thinkingConfig: { thinkingLevel: "medium" } });
     expect(research!.body.contents[0].parts[0].text).toContain("Goodreads content warnings");
     expect(write!.body.tools).toBeUndefined();
     expect(write!.body.generationConfig.responseMimeType).toBe("application/json");
+    expect(write!.body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
     expect(write!.body.systemInstruction.parts[0].text).toContain("Smith family");
     expect(write!.body.systemInstruction.parts[0].text).toContain("Required by the app");
     expect(write!.body.contents[0].parts[0].text).toContain("<research_notes>");
+  });
+
+  it("retries without a thinking level when the model rejects it", async () => {
+    const bodies: Record<string, any>[] = [];
+    const f = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      return body.generationConfig?.thinkingConfig
+        ? jsonResponse({ error: { code: 400, message: "Thinking level is not supported for this model." } }, 400)
+        : jsonResponse({ candidates: [{ content: { parts: [{ text: JSON.stringify(sampleIdentification) }] }, finishReason: "STOP" }] });
+    }) as unknown as typeof fetch;
+    await expect(identifyMedia(settings, { typedQuery: "x" }, undefined, f)).resolves.toEqual(sampleIdentification);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0]!.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
+    expect(bodies[1]!.generationConfig).toEqual({ responseMimeType: "application/json", responseJsonSchema: bodies[0]!.generationConfig.responseJsonSchema });
+  });
+
+  it("leaves thinking alone on pre-Gemini-3 models", async () => {
+    const { f, calls } = captureFetch({ candidates: [{ content: { parts: [{ text: JSON.stringify(sampleIdentification) }] }, finishReason: "STOP" }] });
+    await identifyMedia({ ...settings, model: "gemini-2.5-flash" }, { typedQuery: "x" }, undefined, f);
+    expect(JSON.parse(String(calls[0]!.init.body)).generationConfig.thinkingConfig).toBeUndefined();
   });
 
   it("doesn't treat notes as research when the model ran no searches", async () => {
@@ -300,8 +336,9 @@ describe("Anthropic provider", () => {
     }) as unknown as typeof fetch;
     await expect(analyzeMedia(settings, sampleIdentification, [], family, undefined, f)).resolves.toEqual(sampleReport);
     expect(bodies).toHaveLength(3);
-    expect(bodies[0]!.tools).toEqual([{ type: "web_search_20260318", name: "web_search", max_uses: 10 }]);
+    expect(bodies[0]!.tools).toEqual([{ type: "web_search_20260318", name: "web_search", max_uses: 6 }]);
     expect((bodies[0]!.output_config as Record<string, unknown>).format).toBeUndefined();
+    expect((bodies[0]!.output_config as Record<string, unknown>).effort).toBe("medium");
     expect(bodies[0]!.container).toBeUndefined();
     const resumed = bodies[1]!;
     expect(resumed.container).toBe("container_1");
@@ -309,6 +346,7 @@ describe("Anthropic provider", () => {
     const write = bodies[2]!;
     expect(write.tools).toBeUndefined();
     expect((write.output_config as Record<string, any>).format.type).toBe("json_schema");
+    expect((write.output_config as Record<string, any>).effort).toBe("low");
     expect(JSON.stringify(write.messages)).toContain("NOTES: Plugged In notes no profanity.");
   });
 
@@ -319,6 +357,7 @@ describe("Anthropic provider", () => {
     const id = captureFetch(message(JSON.stringify(sampleIdentification)));
     await identifyMedia(settings, { typedQuery: "x" }, undefined, id.f);
     expect(JSON.parse(String(id.calls[0]!.init.body)).tools).toBeUndefined();
+    expect(JSON.parse(String(id.calls[0]!.init.body)).output_config.effort).toBe("low");
   });
 
   it("gives up after repeated pauses", async () => {
