@@ -203,15 +203,17 @@ Sign-in method → **Google** → Enable, pick a support email → Save.
 `churchmediascan.com`. (`<project-id>.web.app` and `.firebaseapp.com` are already there.)
 
 **Allow the sign-in redirect.** The site signs people in through its own `/__/auth/handler` page, so
-Google must know those addresses. Google Cloud console → APIs & Services → Credentials → OAuth 2.0
-Client IDs → *Web client (auto created by Google Service)* → Authorized redirect URIs → add:
+Google must know those addresses. Google Cloud console (with this project selected) → **Google Auth
+Platform** → **Clients** (https://console.cloud.google.com/auth/clients) → *Web client (auto created by
+Google Service)* → Authorized redirect URIs → *Add URI* for each of these, then *Save*:
 
 ```
 https://churchmediascan.com/__/auth/handler
 https://<project-id>.web.app/__/auth/handler
 ```
 
-Also check Google Auth Platform → Audience: if the app's publishing status is *Testing*, only listed
+The client appears there only after Google sign-in is enabled in Firebase (the step above), and a
+change can take from a few minutes to a few hours to apply. Also check Google Auth Platform → Audience: if the app's publishing status is *Testing*, only listed
 test users can sign in. *Publish app* (sign-in asks only for name, email and photo, so Google doesn't
 need to review it).
 
