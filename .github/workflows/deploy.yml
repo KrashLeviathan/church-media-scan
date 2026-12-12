@@ -1,0 +1,86 @@
+name: Deploy
+
+# Releases deploy when a version tag is pushed (npm run release -- patch|minor|major).
+# You can also deploy any branch or tag by hand from the Actions tab.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: What to deploy
+        type: choice
+        default: hosting,functions
+        options: [hosting,functions, hosting, functions]
+      skip_tests:
+        description: Skip the test suite (emergencies only)
+        type: boolean
+        default: false
+
+# Never run two deploys at once; a newer one waits for the running one to finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ !inputs.skip_tests }}
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    # Run when tests passed, or were deliberately skipped.
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # GCP only issues credentials to jobs in this environment (see infra/terraform/iam.tf).
+    environment:
+      name: production
+      url: https://churchmediascan.com
+    permissions:
+      contents: read
+      id-token: write # for Workload Identity Federation
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      ONLY: ${{ inputs.only || 'hosting,functions' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: firebase deploy
+        run: |
+          npx firebase deploy \
+            --project "$PROJECT_ID" \
+            --only "$ONLY" \
+            --message "${GITHUB_REF_NAME} (${GITHUB_SHA::7})" \
+            --non-interactive \
+            --force
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          check() { # url, accepted status codes (regex)
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$1" || true)
+              echo "$1 → $code"
+              [[ "$code" =~ ^($2)$ ]] && return 0
+              sleep 10
+            done
+            return 1
+          }
+          check "https://${PROJECT_ID}.web.app/" 200
+          # 502 means the function ran but both public catalogs failed: not our deploy's fault.
+          check "https://${PROJECT_ID}.web.app/api/lookup?q=hobbit" "200|502"

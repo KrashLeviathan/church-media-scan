@@ -6,7 +6,9 @@ import { handleLookup } from "./lookup.js";
 // For production, consider enabling Firebase App Check as well (see README).
 setGlobalOptions({ region: "us-central1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 15 });
 
-export const lookup = onRequest({ cors: false, invoker: "public" }, async (req, res) => {
+// Runs as a dedicated service account with no IAM roles (created by infra/terraform/iam.tf).
+// The trailing "@" makes the Firebase CLI append "<project>.iam.gserviceaccount.com".
+export const lookup = onRequest({ cors: false, invoker: "public", serviceAccount: "lookup-fn@" }, async (req, res) => {
   const result = await handleLookup(
     { method: req.method, query: req.query as Record<string, unknown> },
     {

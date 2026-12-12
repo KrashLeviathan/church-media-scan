@@ -83,7 +83,10 @@ functions/                 Cloud Functions (2nd gen, Node 22)
   src/providers/           Open Library, Google Books
   test/                    Integration tests that run against the emulators
 e2e/                       Playwright tests against the Hosting + Functions emulators
-scripts/                   Emulator test runner and mock catalog server
+scripts/                   Emulator test runner, mock catalog server, bootstrap and release scripts
+infra/terraform/           GCP project setup, Firebase Hosting domains, Cloudflare DNS, CI deploy identity
+docs/DEPLOYMENT.md         First-time setup, releases, rollbacks and troubleshooting
+.github/workflows/         ci.yml (tests on every push/PR) and deploy.yml (deploys v* tags)
 ```
 
 ## Getting started
@@ -145,12 +148,15 @@ somewhere else, set `CHROMIUM_PATH=/path/to/chromium`.
 
 ## Deploying
 
-1. Create a Firebase project. Cloud Functions need the Blaze (pay-as-you-go) plan.
-2. `npx firebase login` then `npx firebase use --add` and select the project.
-3. `npm run deploy`
+Production is https://churchmediascan.com: Firebase Hosting and Cloud Functions on GCP, with DNS
+in Cloudflare, all set up by Terraform in `infra/terraform/`. GitHub Actions deploys each release
+using keyless Workload Identity Federation.
 
-Optional hardening for production: enable App Check on the `lookup` function, set a budget alert, and
-add your custom domain in Hosting.
+After the one-time setup in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**, releasing is:
+
+```bash
+npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests and deploys it
+```
 
 ## Extending
 

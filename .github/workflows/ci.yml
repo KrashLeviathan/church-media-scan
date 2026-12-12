@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets deploy.yml run the full test suite before it deploys.
+  workflow_call:
 
 permissions:
   contents: read
@@ -27,3 +29,17 @@ jobs:
       - run: npm run test:emulators
         env:
           CI: "true"
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      # No backend and no credentials: this only checks that the configuration is well formed.
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

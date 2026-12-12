@@ -1,0 +1,2 @@
+# Copy to backend.hcl (git-ignored). scripts/bootstrap-gcp.sh does this for you.
+bucket = "churchmediascan-prod-tfstate"

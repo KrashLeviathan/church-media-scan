@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars (git-ignored). scripts/bootstrap-gcp.sh does this for you.
+project_id         = "churchmediascan-prod"
+billing_account    = "XXXXXX-XXXXXX-XXXXXX"
+cloudflare_zone_id = "0123456789abcdef0123456789abcdef"
+
+# Optional overrides:
+# region            = "us-central1"
+# domain            = "churchmediascan.com"
+# redirect_www      = true
+# budget_amount_usd = 10
+# lock_down_email   = true
+# github_repository = "KrashLeviathan/church-media-scan"

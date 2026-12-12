@@ -16,3 +16,12 @@ coverage/
 .env~
 *~
 .claude/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+infra/terraform/terraform.tfvars
+infra/terraform/backend.hcl
