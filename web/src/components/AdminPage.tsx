@@ -1,0 +1,733 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { apiFetch, initAccount, useAccount } from "../lib/account";
+import { PROVIDERS, type ProviderId } from "../lib/providers";
+import { Avatar, SignInButton } from "./AccountMenu";
+import { Header } from "./Header";
+import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
+
+/* Shapes returned by functions/src/api.ts. */
+interface Member {
+  email: string;
+  displayName: string | null;
+  photoURL: string | null;
+  allowed: boolean;
+  isAdmin: boolean;
+  allowedChangedBy: string | null;
+  allowedChangedAt: string | null;
+  firstLoginAt: string | null;
+  lastLoginAt: string | null;
+  loginCount: number;
+  requests: number;
+  costUsd: number;
+  lastUsedAt: string | null;
+}
+
+interface DayRow {
+  day: string;
+  requests: number;
+  errors: number;
+  inputTokens: number;
+  outputTokens: number;
+  searches: number;
+  costUsd: number;
+  unpricedRequests: number;
+}
+
+interface UsageReport {
+  from: string;
+  to: string;
+  days: DayRow[];
+  totals: { requests: number; errors: number; inputTokens: number; outputTokens: number; searches: number; costUsd: number; unpricedRequests: number; activeUsers: number };
+  byModel: { model: string; requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number }[];
+  byUser: { email: string; requests: number; costUsd: number }[];
+  recent: { at: string; email: string; model: string; status: number; inputTokens: number; outputTokens: number; searches: number; costUsd: number | null; durationMs: number }[];
+}
+
+interface Price {
+  input: number;
+  output: number;
+  cachedInput?: number;
+  perSearch?: number;
+}
+
+interface SettingsView {
+  settings: { dailyRequestLimit: number; prices: Record<string, Price> };
+  defaultPrices: Record<string, Price>;
+  managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
+}
+
+/* ─── Formatting ─────────────────────────────────────────── */
+
+const number = new Intl.NumberFormat("en-US");
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+export function usd(n: number): string {
+  if (n === 0) return "$0.00";
+  if (Math.abs(n) >= 1) return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (Math.abs(n) < 0.0001) return "<$0.0001";
+  return `$${n.toFixed(4).replace(/0+$/, "").replace(/\.$/, ".00")}`;
+}
+
+function ago(iso: string | null): string {
+  if (!iso) return "never";
+  const seconds = (Date.parse(iso) - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31_536_000], ["month", 2_592_000], ["day", 86_400], ["hour", 3600], ["minute", 60]];
+  for (const [unit, size] of units) if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  return "just now";
+}
+
+const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/* ─── Page ───────────────────────────────────────────────── */
+
+type Tab = "people" | "usage" | "settings";
+const TABS: { id: Tab; label: string; Icon: typeof UsersIcon }[] = [
+  { id: "people", label: "People", Icon: UsersIcon },
+  { id: "usage", label: "Usage & costs", Icon: ChartIcon },
+  { id: "settings", label: "Settings", Icon: SettingsIcon },
+];
+
+export function AdminPage() {
+  const account = useAccount();
+  const [tab, setTab] = useState<Tab>(() => (TABS.some((t) => `#${t.id}` === window.location.hash) ? (window.location.hash.slice(1) as Tab) : "people"));
+
+  useEffect(initAccount, []);
+  useEffect(() => {
+    history.replaceState(null, "", `#${tab}`);
+  }, [tab]);
+
+  let body: ReactNode;
+  if (account.status === "loading" || (account.status === "signedIn" && !account.session && !account.error)) {
+    body = <section className="card"><p className="muted">Loading…</p></section>;
+  } else if (account.status === "signedOut") {
+    body = (
+      <section className="card">
+        <h1>Admin</h1>
+        <p>Sign in with an admin account to manage access and see usage.</p>
+        <SignInButton className="" />
+      </section>
+    );
+  } else if (!account.session?.isAdmin) {
+    body = (
+      <section className="card">
+        <h1>Admin</h1>
+        <p>{account.error ?? `${account.email} isn't an admin of this site.`}</p>
+        <a className="button secondary" href="/">Back to the app</a>
+      </section>
+    );
+  } else {
+    body = (
+      <>
+        <div className="tabs" role="tablist" aria-label="Admin sections">
+          {TABS.map(({ id, label, Icon }) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className="ghost" onClick={() => setTab(id)}>
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === "people" && <PeopleTab self={account.session.email} />}
+        {tab === "usage" && <UsageTab />}
+        {tab === "settings" && <SettingsTab />}
+      </>
+    );
+  }
+
+  return (
+    <div className="app admin">
+      <Header account={account} />
+      <main>{body}</main>
+    </div>
+  );
+}
+
+function ErrorLine({ error }: { error: string | null }) {
+  if (!error) return null;
+  return (
+    <div className="alert" role="alert">
+      <AlertIcon size={18} />
+      <span>{error}</span>
+    </div>
+  );
+}
+
+/* ─── People ─────────────────────────────────────────────── */
+
+type Filter = "all" | "allowed" | "waiting";
+
+function PeopleTab({ self }: { self: string }) {
+  const [members, setMembers] = useState<Member[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+  const [newEmail, setNewEmail] = useState("");
+  const id = useId();
+
+  const load = useCallback(() => {
+    apiFetch<{ members: Member[] }>("/api/admin/members").then(
+      (r) => setMembers(r.members),
+      (e: Error) => setError(e.message),
+    );
+  }, []);
+  useEffect(load, [load]);
+
+  async function setAccess(email: string, allowed: boolean) {
+    setBusy((b) => new Set(b).add(email));
+    setError(null);
+    try {
+      const { member } = await apiFetch<{ member: Member }>("/api/admin/members", { method: "POST", body: { email, allowed } });
+      setMembers((list) => {
+        const rest = (list ?? []).filter((m) => m.email !== member.email);
+        return list?.some((m) => m.email === member.email) ? (list ?? []).map((m) => (m.email === member.email ? member : m)) : [member, ...rest];
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy((b) => {
+        const next = new Set(b);
+        next.delete(email);
+        return next;
+      });
+    }
+  }
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    const email = newEmail.trim().toLowerCase();
+    if (!email) return;
+    await setAccess(email, true);
+    setNewEmail("");
+  }
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (members ?? []).filter((m) => {
+      const hasAccess = m.isAdmin || m.allowed;
+      if (filter === "allowed" && !hasAccess) return false;
+      if (filter === "waiting" && hasAccess) return false;
+      return !q || m.email.includes(q) || (m.displayName ?? "").toLowerCase().includes(q);
+    });
+  }, [members, query, filter]);
+
+  const counts = useMemo(() => {
+    const list = members ?? [];
+    const allowed = list.filter((m) => m.isAdmin || m.allowed).length;
+    return { all: list.length, allowed, waiting: list.length - allowed };
+  }, [members]);
+
+  return (
+    <section className="card" aria-labelledby={`${id}-h`}>
+      <div className="card-head">
+        <span className="card-icon"><UsersIcon /></span>
+        <h1 id={`${id}-h`} className="admin-title">People</h1>
+      </div>
+      <p className="hint">
+        Everyone who has signed in. People with access can use the included AI; everyone else can still use their own API
+        key. You can also give access to an email before that person signs in.
+      </p>
+
+      <form className="row add-member" onSubmit={add}>
+        <div>
+          <label htmlFor={`${id}-add`}>Give access to an email</label>
+          <input id={`${id}-add`} type="email" value={newEmail} placeholder="name@gmail.com" autoComplete="off" onChange={(e) => setNewEmail(e.target.value)} />
+        </div>
+        <button type="submit" disabled={!newEmail.trim()}>Give access</button>
+      </form>
+
+      <ErrorLine error={error} />
+
+      <div className="people-tools">
+        <div className="search-field">
+          <SearchIcon size={18} />
+          <input type="search" aria-label="Search people" placeholder="Search by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <div className="segmented" role="group" aria-label="Show">
+          {(
+            [
+              ["all", `All (${counts.all})`],
+              ["allowed", `With access (${counts.allowed})`],
+              ["waiting", `Without (${counts.waiting})`],
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {!members ? (
+        !error && <p className="muted">Loading…</p>
+      ) : shown.length === 0 ? (
+        <p className="muted">No one matches.</p>
+      ) : (
+        <ul className="people" data-testid="people">
+          {shown.map((m) => {
+            const name = m.displayName || m.email;
+            const hasAccess = m.isAdmin || m.allowed;
+            return (
+              <li key={m.email} data-email={m.email}>
+                <Avatar name={name} photoURL={m.photoURL} size={36} />
+                <div className="person">
+                  <strong>
+                    {name}
+                    {m.isAdmin && <span className="badge">Admin</span>}
+                    {m.email === self && <span className="badge quiet">You</span>}
+                  </strong>
+                  {m.displayName && <span className="muted">{m.email}</span>}
+                  <span className="person-meta">
+                    {m.lastLoginAt ? `Last seen ${ago(m.lastLoginAt)} · ${number.format(m.loginCount)} visit${m.loginCount === 1 ? "" : "s"}` : "Hasn't signed in yet"}
+                    {m.requests > 0 && ` · ${number.format(m.requests)} AI requests · ${usd(m.costUsd)}`}
+                  </span>
+                </div>
+                <label className="switch" title={m.isAdmin ? "Admins always have access" : undefined}>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={hasAccess}
+                    disabled={m.isAdmin || busy.has(m.email)}
+                    onChange={(e) => void setAccess(m.email, e.target.checked)}
+                    aria-label={`Included AI access for ${m.email}`}
+                  />
+                  <span>{hasAccess ? "Access" : "No access"}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ─── Usage ──────────────────────────────────────────────── */
+
+const BILLING_LINKS: Record<ProviderId, { label: string; url: string }> = {
+  anthropic: { label: "See actual spend in the Claude Console", url: "https://platform.claude.com/" },
+  openai: { label: "See actual spend in the OpenAI dashboard", url: "https://platform.openai.com/usage" },
+  gemini: { label: "See actual spend in Google Cloud Billing", url: "https://console.cloud.google.com/billing" },
+};
+
+function UsageTab() {
+  const [days, setDays] = useState(30);
+  const [report, setReport] = useState<UsageReport | null>(null);
+  const [provider, setProvider] = useState<ProviderId | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [metric, setMetric] = useState<"costUsd" | "requests">("costUsd");
+  const id = useId();
+
+  useEffect(() => {
+    setError(null);
+    apiFetch<UsageReport>(`/api/admin/usage?days=${days}`).then(setReport, (e: Error) => setError(e.message));
+  }, [days]);
+  useEffect(() => {
+    apiFetch<SettingsView>("/api/admin/settings").then((s) => setProvider(s.managed.provider), () => {});
+  }, []);
+
+  const t = report?.totals;
+  return (
+    <section className="card usage" aria-labelledby={`${id}-h`}>
+      <div className="card-head spread">
+        <div className="card-head">
+          <span className="card-icon"><ChartIcon /></span>
+          <h1 id={`${id}-h`} className="admin-title">Usage & costs</h1>
+        </div>
+        <div className="segmented" role="group" aria-label="Period">
+          {[7, 30, 90].map((n) => (
+            <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>
+              {n} days
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="hint">
+        Included-AI requests only (people using their own keys pay their provider directly and aren't counted). Costs are
+        estimates from token counts and the prices in Settings; the provider's bill is the final word.
+        {provider && (
+          <>
+            {" "}
+            <a href={BILLING_LINKS[provider].url} target="_blank" rel="noopener noreferrer">{BILLING_LINKS[provider].label}</a>.
+          </>
+        )}
+      </p>
+
+      <ErrorLine error={error} />
+      {!report || !t ? (
+        !error && <p className="muted">Loading…</p>
+      ) : (
+        <>
+          <div className="stats" data-testid="usage-totals">
+            <Stat label="Estimated cost" value={usd(t.costUsd)} sub={t.requests ? `${usd(t.costUsd / Math.max(1, t.requests / 3))} per guide (≈3 requests)` : undefined} />
+            <Stat label="AI requests" value={number.format(t.requests)} sub={t.errors ? `${number.format(t.errors)} failed` : undefined} />
+            <Stat label="People" value={number.format(t.activeUsers)} sub="used the included AI" />
+            <Stat label="Web searches" value={number.format(t.searches)} sub={`${compact.format(t.inputTokens)} in · ${compact.format(t.outputTokens)} out tokens`} />
+          </div>
+
+          {t.unpricedRequests > 0 && (
+            <div className="notice" role="status">
+              <AlertIcon size={18} />
+              <span>
+                {number.format(t.unpricedRequests)} request{t.unpricedRequests === 1 ? "" : "s"} used a model with no price set, so the
+                cost above is too low. Add its price in Settings.
+              </span>
+            </div>
+          )}
+
+          <div className="chart-head">
+            <h2>By day</h2>
+            <div className="segmented small" role="group" aria-label="Chart shows">
+              <button type="button" aria-pressed={metric === "costUsd"} onClick={() => setMetric("costUsd")}>Cost</button>
+              <button type="button" aria-pressed={metric === "requests"} onClick={() => setMetric("requests")}>Requests</button>
+            </div>
+          </div>
+          <DailyBars days={report.days} metric={metric} />
+
+          <h2>By model</h2>
+          {report.byModel.length === 0 ? (
+            <p className="muted">No requests in this period.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Model</th><th className="num">Requests</th><th className="num">Tokens in</th><th className="num">Tokens out</th><th className="num">Searches</th><th className="num">Est. cost</th></tr>
+                </thead>
+                <tbody>
+                  {report.byModel.map((m) => (
+                    <tr key={m.model}>
+                      <td><code>{m.model}</code></td>
+                      <td className="num">{number.format(m.requests)}</td>
+                      <td className="num">{compact.format(m.inputTokens)}</td>
+                      <td className="num">{compact.format(m.outputTokens)}</td>
+                      <td className="num">{number.format(m.searches)}</td>
+                      <td className="num">{usd(m.costUsd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <h2>By person</h2>
+          {report.byUser.length === 0 ? (
+            <p className="muted">No requests in this period.</p>
+          ) : (
+            <div className="table-wrap">
+              <table data-testid="usage-by-person">
+                <thead>
+                  <tr><th>Person</th><th className="num">Requests</th><th className="num">≈ Guides</th><th className="num">Est. cost</th></tr>
+                </thead>
+                <tbody>
+                  {report.byUser.map((u) => (
+                    <tr key={u.email}>
+                      <td>{u.email}</td>
+                      <td className="num">{number.format(u.requests)}</td>
+                      <td className="num">{number.format(Math.round(u.requests / 3))}</td>
+                      <td className="num">{usd(u.costUsd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <h2>Latest requests</h2>
+          {report.recent.length === 0 ? (
+            <p className="muted">None yet.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>When</th><th>Person</th><th>Model</th><th className="num">Status</th><th className="num">Tokens</th><th className="num">Time</th><th className="num">Est. cost</th></tr>
+                </thead>
+                <tbody>
+                  {report.recent.map((r, i) => (
+                    <tr key={`${r.at}-${i}`}>
+                      <td title={new Date(r.at).toLocaleString()}>{ago(r.at)}</td>
+                      <td>{r.email}</td>
+                      <td><code>{r.model}</code></td>
+                      <td className={`num${r.status >= 400 ? " bad" : ""}`}>{r.status}</td>
+                      <td className="num">{compact.format(r.inputTokens + r.outputTokens)}</td>
+                      <td className="num">{(r.durationMs / 1000).toFixed(1)}s</td>
+                      <td className="num">{r.costUsd === null ? "no price" : usd(r.costUsd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="stat">
+      <span className="stat-label">{label}</span>
+      <span className="stat-value">{value}</span>
+      {sub && <span className="stat-sub">{sub}</span>}
+    </div>
+  );
+}
+
+/** A nice round axis maximum and three gridline values. */
+function ticks(max: number): number[] {
+  if (max <= 0) return [0];
+  const step0 = max / 3;
+  const mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0)!;
+  return [0, step, step * 2, step * 3];
+}
+
+/** Daily bars for one measure. Single series: no legend; a tooltip on each day; the tables below have the numbers. */
+function DailyBars({ days, metric }: { days: DayRow[]; metric: "costUsd" | "requests" }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(640);
+  const [hover, setHover] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => entry && setWidth(Math.max(240, Math.floor(entry.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const height = 200;
+  const pad = { top: 10, right: 4, bottom: 24, left: metric === "costUsd" ? 52 : 36 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const values = days.map((d) => d[metric]);
+  const grid = ticks(Math.max(...values, 0));
+  const top = grid.at(-1) || 1;
+  const band = innerW / days.length;
+  const barW = Math.max(1, Math.min(band - 2, 28));
+  const fmt = (v: number) => (metric === "costUsd" ? usd(v) : number.format(v));
+  const y = (v: number) => pad.top + innerH - (v / top) * innerH;
+  const labelEvery = Math.ceil(days.length / Math.max(2, Math.floor(innerW / 64)));
+
+  const hovered = hover === null ? null : days[hover];
+  return (
+    <div className="chart" ref={wrap} onMouseLeave={() => setHover(null)}>
+      <svg width={width} height={height} role="img" aria-label={`${metric === "costUsd" ? "Estimated cost" : "AI requests"} per day`}>
+        {grid.map((g) => (
+          <g key={g}>
+            <line className="grid" x1={pad.left} x2={width - pad.right} y1={y(g)} y2={y(g)} />
+            <text className="axis" x={pad.left - 8} y={y(g)} dy="0.32em" textAnchor="end">{fmt(g)}</text>
+          </g>
+        ))}
+        {days.map((d, i) => {
+          const v = d[metric];
+          const x = pad.left + i * band + (band - barW) / 2;
+          const h = Math.max(0, y(0) - y(v));
+          const r = Math.min(4, barW / 2, h);
+          const base = y(0);
+          return (
+            <g key={d.day}>
+              {h > 0 && (
+                <path
+                  className={`bar${hover === i ? " active" : ""}`}
+                  d={`M${x},${base} V${base - h + r} Q${x},${base - h} ${x + r},${base - h} H${x + barW - r} Q${x + barW},${base - h} ${x + barW},${base - h + r} V${base} Z`}
+                />
+              )}
+              {/* Hit target: the whole day's column, bigger than the bar. */}
+              <rect
+                x={pad.left + i * band}
+                y={pad.top}
+                width={band}
+                height={innerH}
+                fill="transparent"
+                onMouseEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                tabIndex={0}
+                aria-label={`${shortDay(d.day)}: ${fmt(v)}`}
+              />
+              {i % labelEvery === 0 && (
+                <text className="axis" x={pad.left + i * band + band / 2} y={height - 6} textAnchor="middle">{shortDay(d.day)}</text>
+              )}
+            </g>
+          );
+        })}
+        <line className="baseline" x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} />
+      </svg>
+      {hovered && hover !== null && (
+        <div
+          className="chart-tip"
+          style={{ left: Math.min(Math.max(pad.left + hover * band + band / 2, 80), width - 80), top: Math.max(0, y(hovered[metric]) - 8) }}
+        >
+          <strong>{shortDay(hovered.day)}</strong>
+          <span>{usd(hovered.costUsd)} est.</span>
+          <span>{number.format(hovered.requests)} requests{hovered.errors ? ` (${hovered.errors} failed)` : ""}</span>
+          <span>{number.format(hovered.searches)} searches</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Settings ───────────────────────────────────────────── */
+
+interface PriceRow {
+  key: number;
+  model: string;
+  input: string;
+  cachedInput: string;
+  output: string;
+  perSearch: string;
+}
+
+let rowKey = 0;
+const toRows = (prices: Record<string, Price>): PriceRow[] =>
+  Object.entries(prices).map(([model, p]) => ({
+    key: rowKey++,
+    model,
+    input: String(p.input),
+    cachedInput: p.cachedInput === undefined ? "" : String(p.cachedInput),
+    output: String(p.output),
+    perSearch: p.perSearch === undefined ? "" : String(p.perSearch),
+  }));
+
+function SettingsTab() {
+  const [view, setView] = useState<SettingsView | null>(null);
+  const [limit, setLimit] = useState("");
+  const [rows, setRows] = useState<PriceRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const id = useId();
+
+  function apply(v: SettingsView) {
+    setView(v);
+    setLimit(String(v.settings.dailyRequestLimit));
+    setRows(toRows(v.settings.prices));
+  }
+
+  useEffect(() => {
+    apiFetch<SettingsView>("/api/admin/settings").then(apply, (e: Error) => setError(e.message));
+  }, []);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSaved(false);
+    const prices: Record<string, Price> = {};
+    const num = (s: string) => (s.trim() === "" ? undefined : Number(s));
+    for (const r of rows) {
+      const model = r.model.trim();
+      if (!model) continue;
+      const p = { input: num(r.input), output: num(r.output), cachedInput: num(r.cachedInput), perSearch: num(r.perSearch) };
+      if (p.input === undefined || p.output === undefined || Object.values(p).some((v) => v !== undefined && !(Number.isFinite(v) && v >= 0))) {
+        return setError(`Check the prices for ${model}: input and output are required, and all prices must be numbers.`);
+      }
+      prices[model] = {
+        input: p.input,
+        output: p.output,
+        ...(p.cachedInput !== undefined ? { cachedInput: p.cachedInput } : {}),
+        ...(p.perSearch !== undefined ? { perSearch: p.perSearch } : {}),
+      };
+    }
+    setSaving(true);
+    try {
+      apply(await apiFetch<SettingsView>("/api/admin/settings", { method: "PUT", body: { dailyRequestLimit: Number(limit), prices } }));
+      setSaved(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const update = (key: number, field: keyof Omit<PriceRow, "key">, value: string) =>
+    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
+
+  if (!view) {
+    return (
+      <section className="card">
+        <ErrorLine error={error} />
+        {!error && <p className="muted">Loading…</p>}
+      </section>
+    );
+  }
+
+  const m = view.managed;
+  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && model.startsWith(r.model.trim())));
+  return (
+    <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
+      <div className="card-head">
+        <span className="card-icon"><SettingsIcon /></span>
+        <h1 id={`${id}-h`} className="admin-title">Settings</h1>
+      </div>
+
+      <h2>Included AI</h2>
+      <dl className="facts">
+        <dt>Provider</dt>
+        <dd>{PROVIDERS[m.provider].label}</dd>
+        <dt>Identifying covers</dt>
+        <dd><code>{m.model}</code></dd>
+        <dt>Writing guides</dt>
+        <dd><code>{m.reviewModel}</code></dd>
+        <dt>API key</dt>
+        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "Configured" : "Not set: the included AI is off"}</dd>
+      </dl>
+      <p className="hint">
+        These come from the deployment (see docs/DEPLOYMENT.md, "Included AI"). The key lives in Secret Manager and never
+        reaches browsers.
+      </p>
+
+      <label htmlFor={`${id}-limit`}>AI requests per person per day</label>
+      <input id={`${id}-limit`} type="number" min={0} max={100000} step={1} value={limit} onChange={(e) => setLimit(e.target.value)} />
+      <p className="hint">
+        A guide takes about 3 requests, so {Number(limit) > 0 ? `${limit} allows about ${Math.max(1, Math.floor(Number(limit) / 3))} guides a day` : "0 means no limit"}.
+        Admins have no limit.
+      </p>
+
+      <h2>Prices</h2>
+      <p className="hint">
+        US dollars per million tokens, and per web search. Used only to estimate costs; a model name also matches longer
+        names that start with it. Check your provider's price list.
+      </p>
+      {unpricedModels.length > 0 && (
+        <p className="field-error">No price set for {unpricedModels.join(" and ")}, so its cost shows as $0.</p>
+      )}
+      <div className="table-wrap">
+        <table className="price-table">
+          <thead>
+            <tr><th>Model</th><th>Input</th><th>Cached input</th><th>Output</th><th>Per search</th><th><span className="visually-hidden">Remove</span></th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td><input aria-label="Model" value={r.model} spellCheck={false} onChange={(e) => update(r.key, "model", e.target.value)} /></td>
+                <td><input aria-label={`Input price for ${r.model}`} inputMode="decimal" value={r.input} onChange={(e) => update(r.key, "input", e.target.value)} /></td>
+                <td><input aria-label={`Cached input price for ${r.model}`} inputMode="decimal" placeholder="= input" value={r.cachedInput} onChange={(e) => update(r.key, "cachedInput", e.target.value)} /></td>
+                <td><input aria-label={`Output price for ${r.model}`} inputMode="decimal" value={r.output} onChange={(e) => update(r.key, "output", e.target.value)} /></td>
+                <td><input aria-label={`Price per search for ${r.model}`} inputMode="decimal" placeholder="0" value={r.perSearch} onChange={(e) => update(r.key, "perSearch", e.target.value)} /></td>
+                <td>
+                  <button type="button" className="link" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>Remove</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="actions tight">
+        <button type="button" className="secondary" onClick={() => setRows((rs) => [...rs, ...toRows({ "": { input: 0, output: 0 } }).map((r) => ({ ...r, input: "", output: "" }))])}>
+          Add a model
+        </button>
+        <button type="button" className="secondary" onClick={() => setRows(toRows(view.defaultPrices))}>
+          Restore default prices
+        </button>
+      </div>
+
+      <ErrorLine error={error} />
+      <div className="actions">
+        <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save settings"}</button>
+        {saved && <span className="saved good" role="status">Saved</span>}
+      </div>
+    </form>
+  );
+}

@@ -8,8 +8,8 @@
     "functions"
   ],
   "scripts": {
-    "dev": "npm run build -w functions && concurrently -k -n fn,emu,web \"npm run build -w functions -- --watch --preserveWatchOutput\" \"firebase emulators:start --project demo-church-media-scan --only functions\" \"npm run dev -w web\"",
-    "serve": "npm run build && firebase emulators:start --project demo-church-media-scan --only functions,hosting",
+    "dev": "npm run build -w functions && concurrently -k -n fn,emu,web \"npm run build -w functions -- --watch --preserveWatchOutput\" \"firebase emulators:start --project demo-church-media-scan --only functions,auth,firestore\" \"npm run dev -w web\"",
+    "serve": "npm run build && firebase emulators:start --project demo-church-media-scan --only functions,hosting,auth,firestore",
     "build": "npm run build -w web && npm run build -w functions",
     "typecheck": "npm run typecheck -w web && npm run typecheck -w functions",
     "test": "npm run test:unit && npm run test:emulators",

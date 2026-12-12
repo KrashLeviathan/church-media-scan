@@ -39,6 +39,12 @@ describe("hosting (emulated)", () => {
     expect(csp).toContain("script-src 'self'");
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).toContain("frame-ancestors 'none'");
+    // Google sign-in: the popup helper script, Firebase Auth's APIs and profile photos.
+    expect(csp).toContain("https://apis.google.com");
+    expect(csp).toContain("https://identitytoolkit.googleapis.com");
+    expect(csp).toContain("https://lh3.googleusercontent.com");
+    // The sign-in popup must be able to talk back to the page that opened it.
+    expect(res.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });

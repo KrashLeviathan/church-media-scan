@@ -1,0 +1,80 @@
+/**
+ * Server configuration for accounts and the included ("managed") AI key.
+ *
+ * Everything here is read from environment variables. In production they come from
+ * functions/.env.<project-id>, which the deploy workflow writes from GitHub Actions variables, and
+ * the API key comes from Secret Manager. In the emulator they come from
+ * functions/.env.demo-church-media-scan (committed, test values only), functions/.env.local
+ * (git-ignored, for your own dev overrides) or the environment.
+ */
+
+export const PROVIDER_IDS = ["anthropic", "openai", "gemini"] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
+
+/** Same defaults as the web app's provider table (web/src/lib/providers/index.ts). */
+const DEFAULT_MODELS: Record<ProviderId, { model: string; reviewModel: string }> = {
+  anthropic: { model: "claude-haiku-5-5", reviewModel: "claude-opus-5-5" },
+  openai: { model: "gpt-5.5-mini", reviewModel: "gpt-5.5" },
+  gemini: { model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash" },
+};
+
+export const DEFAULT_DAILY_REQUEST_LIMIT = 60;
+
+export interface ServerConfig {
+  /** Lower-cased Google account emails that may use the admin pages. */
+  adminEmails: Set<string>;
+  /** Which provider the included key belongs to, and the two models people may use with it. */
+  provider: ProviderId;
+  model: string;
+  reviewModel: string;
+  /** Default AI requests per person per day (a scan is about 3); admins can change it on /admin. */
+  defaultDailyRequestLimit: number;
+  /** Origins allowed to call the AI proxy directly (it is reached cross-origin in production). */
+  allowedOrigins: Set<string>;
+  /** Tests only: send AI requests here (as <base>/<provider>/<path>) instead of the real APIs. */
+  upstreamBaseUrl: string | null;
+  emulator: boolean;
+}
+
+function list(value: string | undefined): string[] {
+  return (value ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const MODEL_NAME = /^[\w.-]{1,100}$/;
+
+export function loadConfig(env: Record<string, string | undefined> = process.env): ServerConfig {
+  const provider = (PROVIDER_IDS as readonly string[]).includes(env.MANAGED_AI_PROVIDER ?? "")
+    ? (env.MANAGED_AI_PROVIDER as ProviderId)
+    : "gemini";
+  const defaults = DEFAULT_MODELS[provider];
+  const model = env.MANAGED_AI_MODEL?.trim() || defaults.model;
+  const reviewModel = env.MANAGED_AI_REVIEW_MODEL?.trim() || defaults.reviewModel;
+  if (!MODEL_NAME.test(model) || !MODEL_NAME.test(reviewModel)) throw new Error("Invalid MANAGED_AI_MODEL or MANAGED_AI_REVIEW_MODEL");
+
+  const emulator = env.FUNCTIONS_EMULATOR === "true";
+  const project = env.GCLOUD_PROJECT ?? env.GCP_PROJECT ?? "";
+  const origins = new Set(list(env.APP_ORIGINS ?? "https://churchmediascan.com,https://www.churchmediascan.com"));
+  if (project) {
+    origins.add(`https://${project}.web.app`);
+    origins.add(`https://${project}.firebaseapp.com`);
+  }
+  if (emulator) {
+    for (const o of ["http://127.0.0.1:5002", "http://localhost:5002", "http://127.0.0.1:5173", "http://localhost:5173"]) origins.add(o);
+  }
+  const limit = Number.parseInt(env.DAILY_REQUEST_LIMIT ?? "", 10);
+
+  return {
+    adminEmails: new Set(list(env.ADMIN_EMAILS).map((e) => e.toLowerCase())),
+    provider,
+    model,
+    reviewModel,
+    defaultDailyRequestLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_REQUEST_LIMIT,
+    allowedOrigins: origins,
+    // Never honoured outside the emulator, so a stray variable can't redirect production traffic.
+    upstreamBaseUrl: emulator ? env.AI_UPSTREAM_BASE_URL?.replace(/\/+$/, "") || null : null,
+    emulator,
+  };
+}

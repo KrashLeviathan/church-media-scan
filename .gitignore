@@ -4,6 +4,7 @@ functions/lib/
 *.log
 .firebase/
 firebase-debug.log*
+firestore-debug.log*
 ui-debug.log*
 .env*.local
 .secret.local

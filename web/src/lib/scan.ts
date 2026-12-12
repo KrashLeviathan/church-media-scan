@@ -11,6 +11,8 @@ export interface AiSettings {
   /** Model for researching and writing the guide; judgement matters here. Defaults to `model`. */
   reviewModel?: string;
   apiKey: string;
+  /** Overrides fetch for every provider request (used by the included-AI mode). */
+  fetch?: typeof fetch;
 }
 
 const identificationJson = toPortableJsonSchema(Identification);
@@ -23,7 +25,7 @@ function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T 
 }
 
 function callOpts(s: AiSettings, signal?: AbortSignal, f?: typeof fetch): CallOptions {
-  return { apiKey: s.apiKey, model: s.model, signal, fetch: f };
+  return { apiKey: s.apiKey, model: s.model, signal, fetch: f ?? s.fetch };
 }
 
 export async function identifyMedia(

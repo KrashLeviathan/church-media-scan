@@ -1,7 +1,9 @@
+import type { AccountState } from "../lib/account";
+import { AccountMenu } from "./AccountMenu";
 import { BrandMark, InfoIcon, SettingsIcon } from "./Icons";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-export function Header({ onSettings, settingsOpen }: { onSettings?: () => void; settingsOpen?: boolean }) {
+export function Header({ onSettings, settingsOpen, account }: { onSettings?: () => void; settingsOpen?: boolean; account?: AccountState }) {
   return (
     <header className="header">
       <a className="brand" href="/">
@@ -23,6 +25,7 @@ export function Header({ onSettings, settingsOpen }: { onSettings?: () => void; 
             <span className="label">AI settings</span>
           </button>
         )}
+        {account && <AccountMenu account={account} />}
       </div>
     </header>
   );

@@ -16,7 +16,13 @@ export default defineConfig({
       name: "mobile-chromium",
       use: {
         ...devices["Pixel 7"],
-        launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
+        launchOptions: {
+          ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+          // The Auth emulator's sign-in helper iframe (http://127.0.0.1:9099) is loaded from inside
+          // Google's gapi frame, which Chromium's Local Network Access checks block. Production uses
+          // a same-origin iframe on the site itself, so this only matters for the emulator.
+          args: ["--disable-features=LocalNetworkAccessChecks"],
+        },
       },
     },
   ],

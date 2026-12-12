@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { AboutPage } from "./components/AboutPage";
@@ -7,9 +7,24 @@ import { SharedReportPage } from "./components/SharedReportPage";
 import { SHARE_PATH } from "./lib/share";
 import "./styles.css";
 
+// Only admins use it, so it isn't part of the main bundle.
+const AdminPage = lazy(() => import("./components/AdminPage").then((m) => ({ default: m.AdminPage })));
+
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
 // /prompt is deliberately unlinked: a page for whoever runs the site to tune the review prompt.
 const page =
-  path === SHARE_PATH ? <SharedReportPage /> : path === "/about" ? <AboutPage /> : path === "/prompt" ? <PromptPage /> : <App />;
+  path === SHARE_PATH ? (
+    <SharedReportPage />
+  ) : path === "/about" ? (
+    <AboutPage />
+  ) : path === "/prompt" ? (
+    <PromptPage />
+  ) : path === "/admin" ? (
+    <Suspense fallback={null}>
+      <AdminPage />
+    </Suspense>
+  ) : (
+    <App />
+  );
 
 createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);
