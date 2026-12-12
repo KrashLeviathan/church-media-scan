@@ -10,14 +10,17 @@ import { GUIDE_RETENTION_DAYS, type Quota, type SavedGuide, type Store } from ".
  *   POST   /api/guides          { payload }  save a guide; returns { id, createdAt, expiresAt }
  *   GET    /api/guides          the caller's saved guides (titles and dates only), newest first
  *   GET    /api/guides/{key}    one guide, for anyone who has its key (this is what a share link opens)
- *   DELETE /api/guides/{key}    delete one of the caller's guides
- *   POST   /api/guides/claim    move this device's guest guides into the signed-in account
+ *   POST   /api/guides/{key}/keep  add someone else's guide to the caller's history (the page that
+ *                               opens a link calls it); returns { added, mine }
+ *   DELETE /api/guides/{key}    take a guide out of the caller's history: their own is deleted (for
+ *                               everyone), a shared one is only removed from their list
+ *   POST   /api/guides/claim    move this device's guest history into the signed-in account
  *
  * Who is "the caller": a signed-in person (Authorization: Bearer <Firebase ID token>), or else a
  * guest, identified by a random key their browser keeps (X-Guest-Key). The server stores only a
  * hash of that key, so the database alone can't be used to list a guest's guides.
  *
- * Access rules: listing and deleting are for the owner only. Opening a guide needs only its key,
+ * Access rules: a history (own guides, plus shared guides the person opened) is for its owner only. Opening a guide needs only its key,
  * which is 96 random bits, so a guide can't be found by guessing: whoever has the link was given it.
  * Every guide expires GUIDE_RETENTION_DAYS after it was saved. After that no one can open it, and
  * Firestore's TTL policy deletes it (usually within a day).
@@ -32,11 +35,14 @@ export interface GuidesDeps {
 
 const DAY_MS = 86_400_000;
 const GUIDE_KEY = /^[\w-]{16}$/;
+const KEEP_PATH = /^([\w-]{16})\/keep$/;
 const GUEST_KEY = /^[\w-]{32,64}$/;
 const MAX_PAYLOAD_CHARS = 100_000;
 const MAX_LISTED = 200;
 /** Guides one person or one guest device may save per day. A scan makes one. */
 export const OWNER_DAILY_GUIDES = 100;
+/** Shared guides one person or guest device may add to their history per day (each is a tiny record). */
+export const OWNER_DAILY_KEEPS = 300;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -59,7 +65,8 @@ const Payload = z.looseObject({
 
 interface Caller {
   owner: string;
-  quotas: Quota[];
+  /** Daily quotas for saving guides and for adding shared ones. */
+  quotas: { save: Quota[]; keep: Quota[] };
 }
 
 /** The caller's owner id and daily quotas; null when they sent neither a sign-in nor a guest key. */
@@ -67,17 +74,22 @@ async function caller(req: HttpRequest, deps: GuidesDeps): Promise<Caller | Http
   if (req.headers.authorization) {
     const who = await identify(req.headers, deps.verify, deps.config);
     if (isResult(who)) return who;
-    return { owner: `user:${who.email}`, quotas: [{ key: `user-${sha256(who.email).slice(0, 32)}`, limit: OWNER_DAILY_GUIDES }] };
+    const id = `user-${sha256(who.email).slice(0, 32)}`;
+    return {
+      owner: `user:${who.email}`,
+      quotas: { save: [{ key: id, limit: OWNER_DAILY_GUIDES }], keep: [{ key: `keep-${id}`, limit: OWNER_DAILY_KEEPS }] },
+    };
   }
   const guest = guestOwner(req);
   if (!guest) return null;
+  const id = `guest-${guest.slice("guest:".length, "guest:".length + 32)}`;
   return {
     owner: guest,
-    quotas: [
-      { key: `guest-${guest.slice("guest:".length, "guest:".length + 32)}`, limit: OWNER_DAILY_GUIDES },
+    quotas: {
       // Guests need no account, so cap them all together too: it bounds what anyone can store.
-      { key: "guests", limit: deps.config.guestGuidesPerDay },
-    ],
+      save: [{ key: id, limit: OWNER_DAILY_GUIDES }, { key: "guests", limit: deps.config.guestGuidesPerDay }],
+      keep: [{ key: `keep-${id}`, limit: OWNER_DAILY_KEEPS }, { key: "guest-keeps", limit: deps.config.guestGuidesPerDay * 5 }],
+    },
   };
 }
 
@@ -110,6 +122,15 @@ export async function handleGuides(req: HttpRequest, path: string, deps: GuidesD
     return json(200, { moved: await deps.store.moveGuides(guest, `user:${who.email}`) });
   }
 
+  const keep = KEEP_PATH.exec(rest);
+  if (keep) {
+    if (req.method !== "POST") return error(405, "method_not_allowed", "Use POST.");
+    const who = await caller(req, deps);
+    if (isResult(who)) return who;
+    if (!who) return needCaller();
+    return keepGuide(keep[1]!, who, deps, now);
+  }
+
   if (!GUIDE_KEY.test(rest)) return error(404, "not_found", "Not found.");
 
   if (req.method === "GET") {
@@ -126,7 +147,7 @@ export async function handleGuides(req: HttpRequest, path: string, deps: GuidesD
     const who = await caller(req, deps);
     if (isResult(who)) return who;
     if (!who) return needCaller();
-    // The same answer whether the guide is missing or someone else's.
+    // The same answer whether the guide is missing or someone else's that isn't in their list.
     if (!(await deps.store.deleteGuide(rest, who.owner))) return error(404, "not_found", "No such guide in your history.");
     return json(200, { deleted: true });
   }
@@ -140,7 +161,7 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
   const payload = JSON.stringify(parsed.data);
   if (payload.length > MAX_PAYLOAD_CHARS) return error(400, "bad_request", "That guide is too large to save.");
 
-  if (!(await deps.store.takeQuota(who.quotas, now))) {
+  if (!(await deps.store.takeQuota(who.quotas.save, now))) {
     return error(429, "rate_limited", "Too many guides saved today. The share link holds the whole guide instead.");
   }
 
@@ -158,4 +179,16 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
   };
   await deps.store.saveGuide(guide);
   return json(201, { id: guide.id, createdAt: guide.createdAt, expiresAt: guide.expiresAt });
+}
+
+/** Adds a guide someone shared to the caller's history, so they can find it again. */
+async function keepGuide(id: string, who: Caller, deps: GuidesDeps, now: Date): Promise<HttpResult> {
+  const guide = await deps.store.getGuide(id);
+  if (!guide || guide.expiresAt <= now.toISOString()) return error(404, "not_found", "This guide is no longer available.");
+  if (guide.owner === who.owner) return json(200, { added: false, mine: true });
+  if (await deps.store.hasRef(who.owner, id)) return json(200, { added: false, mine: false });
+  if (!(await deps.store.takeQuota(who.quotas.keep, now))) return error(429, "rate_limited", "Too many guides added to your history today.");
+  const { title, creator, mediaType, year, createdAt, expiresAt } = guide;
+  const added = await deps.store.addRef({ owner: who.owner, guideId: id, title, creator, mediaType, year, createdAt, addedAt: now.toISOString(), expiresAt });
+  return json(200, { added, mine: false });
 }

@@ -92,8 +92,41 @@ export interface SavedGuide {
   expiresAt: string;
 }
 
-/** What a history list shows: everything but the guide itself. */
-export type GuideSummary = Omit<SavedGuide, "owner" | "payload">;
+/**
+ * Someone else's guide in a person's history: added when they open its link, so they can find it
+ * again. It points at the guide and copies what the list shows; it lasts as long as the guide does,
+ * and goes when the guide's owner deletes it. Removing it never touches the guide.
+ */
+export interface GuideRef {
+  /** Whose history it is in (same form as SavedGuide.owner). */
+  owner: string;
+  guideId: string;
+  title: string;
+  creator: string;
+  mediaType: string;
+  year: string;
+  /** When the guide was made. */
+  createdAt: string;
+  /** When this person first opened it. */
+  addedAt: string;
+  /** The guide's own expiry. */
+  expiresAt: string;
+}
+
+/** One line of a history list: everything but the guide itself. */
+export interface GuideSummary {
+  id: string;
+  title: string;
+  creator: string;
+  mediaType: string;
+  year: string;
+  createdAt: string;
+  expiresAt: string;
+  /** When it joined this list: saved (own guides) or first opened (shared ones). */
+  addedAt: string;
+  /** Someone else's guide, opened from their link. */
+  shared: boolean;
+}
 
 /** One counter of a rate limit: at most `limit` hits per UTC day for `key`. */
 export interface Quota {
@@ -119,22 +152,41 @@ export interface Store {
   saveGuide(guide: SavedGuide): Promise<void>;
   /** The guide, expired or not (callers check expiresAt). */
   getGuide(id: string): Promise<SavedGuide | null>;
-  /** The owner's guides that haven't expired, newest first. */
+  /** The owner's history: their guides and the shared ones they opened, unexpired, newest first. */
   listGuides(owner: string, now: Date, limit: number): Promise<GuideSummary[]>;
-  /** Deletes the guide if `owner` owns it. */
+  /** Adds a shared guide to someone's history; false if it was already there. */
+  addRef(ref: GuideRef): Promise<boolean>;
+  hasRef(owner: string, guideId: string): Promise<boolean>;
+  /**
+   * Takes a guide out of `owner`'s history: their own guide is deleted (and so leaves the history
+   * of everyone who opened it); a shared one is only removed from their list. False if it isn't there.
+   */
   deleteGuide(id: string, owner: string): Promise<boolean>;
-  /** Moves every guide from one owner to another (a guest's guides into the account they sign in to). */
+  /** Moves a whole history from one owner to another (a guest's, into the account they sign in to). */
   moveGuides(from: string, to: string): Promise<number>;
 }
 
 export const GUIDE_RETENTION_DAYS = 30;
 
-export function summarize(g: SavedGuide): GuideSummary {
-  const { owner: _o, payload: _p, ...rest } = g;
-  return rest;
+export function summarize(g: Omit<SavedGuide, "owner" | "payload">): GuideSummary {
+  const { id, title, creator, mediaType, year, createdAt, expiresAt } = g;
+  return { id, title, creator, mediaType, year, createdAt, expiresAt, addedAt: createdAt, shared: false };
 }
 
-export const byNewest = (a: { createdAt: string }, b: { createdAt: string }) => b.createdAt.localeCompare(a.createdAt);
+export function summarizeRef(r: GuideRef): GuideSummary {
+  const { guideId, title, creator, mediaType, year, createdAt, addedAt, expiresAt } = r;
+  return { id: guideId, title, creator, mediaType, year, createdAt, expiresAt, addedAt, shared: true };
+}
+
+/** A history list: unexpired, one line per guide (own beats shared), newest first. */
+export function mergeHistory(own: GuideSummary[], shared: GuideSummary[], now: Date, limit: number): GuideSummary[] {
+  const at = now.toISOString();
+  const ownIds = new Set(own.map((g) => g.id));
+  return [...own, ...shared.filter((g) => !ownIds.has(g.id))]
+    .filter((g) => g.expiresAt > at)
+    .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+    .slice(0, limit);
+}
 
 export const dayOf = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -189,6 +241,8 @@ export class MemoryStore implements Store {
   days = new Map<string, DailyUsage>();
   settings: AppSettings | null = null;
   guides = new Map<string, SavedGuide>();
+  /** Keyed by `${owner}|${guideId}`. */
+  refs = new Map<string, GuideRef>();
   quotas = new Map<string, number>();
 
   async recordLogin(p: LoginProfile, now: Date): Promise<Member> {
@@ -285,17 +339,29 @@ export class MemoryStore implements Store {
   }
 
   async listGuides(owner: string, now: Date, limit: number) {
-    const at = now.toISOString();
-    return [...this.guides.values()]
-      .filter((g) => g.owner === owner && g.expiresAt > at)
-      .sort(byNewest)
-      .slice(0, limit)
-      .map(summarize);
+    const own = [...this.guides.values()].filter((g) => g.owner === owner).map(summarize);
+    const shared = [...this.refs.values()].filter((r) => r.owner === owner).map(summarizeRef);
+    return mergeHistory(own, shared, now, limit);
+  }
+
+  async addRef(ref: GuideRef) {
+    const key = `${ref.owner}|${ref.guideId}`;
+    if (this.refs.has(key)) return false;
+    this.refs.set(key, ref);
+    return true;
+  }
+
+  async hasRef(owner: string, guideId: string) {
+    return this.refs.has(`${owner}|${guideId}`);
   }
 
   async deleteGuide(id: string, owner: string) {
-    if (this.guides.get(id)?.owner !== owner) return false;
-    return this.guides.delete(id);
+    if (this.guides.get(id)?.owner === owner) {
+      this.guides.delete(id);
+      for (const [k, r] of this.refs) if (r.guideId === id) this.refs.delete(k);
+      return true;
+    }
+    return this.refs.delete(`${owner}|${id}`);
   }
 
   async moveGuides(from: string, to: string) {
@@ -305,6 +371,15 @@ export class MemoryStore implements Store {
         this.guides.set(g.id, { ...g, owner: to });
         n++;
       }
+    }
+    for (const [k, r] of this.refs) {
+      if (r.owner !== from) continue;
+      this.refs.delete(k);
+      // Not if it's now their own guide, or already in their list.
+      if (this.guides.get(r.guideId)?.owner !== to && !this.refs.has(`${to}|${r.guideId}`)) {
+        this.refs.set(`${to}|${r.guideId}`, { ...r, owner: to });
+      }
+      n++;
     }
     return n;
   }

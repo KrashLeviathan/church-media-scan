@@ -30,7 +30,8 @@ resource "google_firestore_database" "default" {
   depends_on = [time_sleep.after_services]
 }
 
-# Saved guides (functions/src/guides.ts) and their daily save counters expire: Firestore's TTL
+# Saved guides (functions/src/guides.ts), the shared guides in people's histories, and the daily
+# counters expire: Firestore's TTL
 # policy deletes each document once its expiresAt has passed (usually within a day), so a guide is
 # gone about 30 days after it was saved. The functions refuse expired guides before then.
 # Nothing queries these fields, so they aren't indexed either: a timestamp index on a field that
@@ -51,6 +52,17 @@ resource "google_firestore_field" "guides_payload_unindexed" {
   collection = "guides"
   field      = "payload"
 
+  index_config {}
+}
+
+# Shared guides in someone's history: they expire with the guide they point to.
+resource "google_firestore_field" "guide_refs_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "guideRefs"
+  field      = "expiresAt"
+
+  ttl_config {}
   index_config {}
 }
 

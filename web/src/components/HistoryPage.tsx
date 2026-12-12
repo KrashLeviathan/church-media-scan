@@ -38,11 +38,14 @@ export function HistoryPage() {
   }, [account.status, signedIn && account.email]);
 
   async function remove(g: GuideSummary) {
-    if (!window.confirm(`Delete the guide for “${g.title}”? Its share link will stop working.`)) return;
+    const question = g.shared
+      ? `Remove “${g.title}” from your list? It stays available to whoever shared it.`
+      : `Delete the guide for “${g.title}”? Its share link will stop working, for everyone you sent it to.`;
+    if (!window.confirm(question)) return;
     try {
       await deleteGuide(g.id, signedIn);
       setState((s) => (s.kind === "ok" ? { kind: "ok", guides: s.guides.filter((x) => x.id !== g.id) } : s));
-      setNotice(`Deleted “${g.title}”.`);
+      setNotice(g.shared ? `Removed “${g.title}” from your list.` : `Deleted “${g.title}”.`);
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Couldn't delete it. Try again.");
     }
@@ -69,8 +72,9 @@ export function HistoryPage() {
             <h1>Your guides</h1>
           </div>
           <p className="muted">
-            Guides you make are saved for {RETENTION_DAYS} days, then deleted. Only you can see this list. A guide's
-            link opens that one guide for anyone you send it to.
+            Guides you make, and guides others share with you once you open their link, stay here for{" "}
+            {RETENTION_DAYS} days from when they were made. Only you can see this list. A guide's link opens that one
+            guide for anyone you send it to.
           </p>
 
           {account.status === "signedOut" && (
@@ -110,17 +114,24 @@ export function HistoryPage() {
                       <a className="history-title" href={`/r/${g.id}`}>
                         {g.title}
                       </a>
+                      {g.shared && <span className="tag">Shared with you</span>}
                       <span className="muted">
                         {[g.creator, g.year].filter(Boolean).join(" · ")}
                         {g.creator || g.year ? " · " : ""}
-                        Saved {formatDate(g.createdAt)} · deleted {expiresIn(g.expiresAt)}
+                        {g.shared ? `Opened ${formatDate(g.addedAt)}` : `Saved ${formatDate(g.createdAt)}`} · deleted{" "}
+                        {expiresIn(g.expiresAt)}
                       </span>
                     </div>
                     <div className="history-actions">
                       <button type="button" className="ghost" onClick={() => void copy(g)} aria-label={`Copy link to ${g.title}`}>
                         <CopyIcon size={16} />
                       </button>
-                      <button type="button" className="ghost" onClick={() => void remove(g)} aria-label={`Delete ${g.title}`}>
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => void remove(g)}
+                        aria-label={g.shared ? `Remove ${g.title} from your list` : `Delete ${g.title}`}
+                      >
                         <TrashIcon size={16} />
                       </button>
                     </div>

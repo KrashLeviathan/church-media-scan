@@ -63,7 +63,8 @@ export function AboutPage() {
             </li>
             <li>
               Only you can see your list of guides: your Google account's, if you're signed in, or otherwise this
-              browser's. A guide's link opens that one guide for anyone you send it to, until it expires.
+              browser's. A guide's link opens that one guide for anyone you send it to, until it expires, and adds it
+              to their own list so they can find it again.
             </li>
             <li>
               If you sign in, the site also keeps your Google name, email and profile picture link, when you signed in,

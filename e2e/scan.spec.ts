@@ -174,7 +174,7 @@ test("older links that carry the whole guide still open", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
 });
 
-test("a guest's guides are listed only on their own browser, and deleting one breaks its link", async ({ page, browser }) => {
+test("a guest's history is their own; opening a shared link adds it to the opener's; deleting it removes it everywhere", async ({ page, browser }) => {
   await fakeProvider(page, PROVIDERS.gemini);
   await page.goto("/history");
   await expect(page.getByTestId("history-empty")).toBeVisible();
@@ -193,19 +193,63 @@ test("a guest's guides are listed only on their own browser, and deleting one br
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
   await expect(list).toContainText("deleted in 29 days");
+  await expect(list).not.toContainText("Shared with you");
 
-  // Another browser can open the guide by its link, but its history is its own.
+  // Opening your own link doesn't add it twice.
+  await page.goto(shareUrl);
+  await expect(page.getByTestId("opened-banner")).toContainText("It's one of your guides.");
+
+  // A friend opens the link on another browser: it joins their history, marked as shared.
   const other = await browser.newContext();
-  const otherPage = await other.newPage();
-  await otherPage.goto(shareUrl);
-  await expect(otherPage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
-  await otherPage.goto("/history");
-  await expect(otherPage.getByTestId("history-empty")).toBeVisible();
-  await other.close();
+  const friend = await other.newPage();
+  await friend.goto(shareUrl);
+  await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
+  await friend.getByRole("link", { name: "your History" }).click();
+  const friendList = friend.getByTestId("history-list");
+  await expect(friendList.getByRole("link", { name: sampleReport.media.title })).toBeVisible();
+  await expect(friendList).toContainText("Shared with you");
+  await expect(friendList).toContainText("Opened");
 
+  // When the owner deletes it, it leaves the friend's list and the link stops working.
+  await page.goto("/history");
+  await expect(list).toHaveCount(1);
   page.once("dialog", (d) => void d.accept());
   await list.getByRole("button", { name: `Delete ${sampleReport.media.title}` }).click();
   await expect(page.getByTestId("history-empty")).toBeVisible();
-  await page.goto(shareUrl);
-  await expect(page.getByRole("heading", { name: "This guide isn't available" })).toBeVisible();
+  await friend.reload();
+  await expect(friend.getByTestId("history-empty")).toBeVisible();
+  await friend.goto(shareUrl);
+  await expect(friend.getByRole("heading", { name: "This guide isn't available" })).toBeVisible();
+  await other.close();
+});
+
+test("removing a shared guide from your list leaves it for its owner", async ({ page, browser }) => {
+  const owner = await browser.newContext();
+  const ownerPage = await owner.newPage();
+  await ownerPage.goto("/history");
+  const id = await ownerPage.evaluate(async (report) => {
+    const key = "o".repeat(43);
+    localStorage.setItem("cms.guestKey.v1", key);
+    const res = await fetch("/api/guides", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Guest-Key": key },
+      body: JSON.stringify({ payload: { report, model: "gemini-e2e", generatedAt: new Date().toISOString() } }),
+    });
+    return ((await res.json()) as { id: string }).id;
+  }, sampleReport);
+
+  await page.goto(`/r/${id}`);
+  await expect(page.getByTestId("opened-banner")).toContainText("It's in your History");
+  await page.goto("/history");
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: `Remove ${sampleReport.media.title} from your list` }).click();
+  await expect(page.getByText(`Removed “${sampleReport.media.title}” from your list.`)).toBeVisible();
+  await expect(page.getByTestId("history-empty")).toBeVisible();
+
+  await ownerPage.reload();
+  await expect(ownerPage.getByTestId("history-list")).toContainText(sampleReport.media.title);
+  await page.goto(`/r/${id}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await owner.close();
 });

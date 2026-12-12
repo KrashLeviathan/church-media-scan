@@ -26,6 +26,10 @@ export interface GuideSummary extends SavedRef {
   creator: string;
   mediaType: MediaType;
   year: string;
+  /** When it joined the list: saved, or (shared guides) first opened. */
+  addedAt: string;
+  /** Someone else's guide, added when this person opened its link. */
+  shared: boolean;
 }
 
 export interface OpenedGuide extends SavedRef {
@@ -105,6 +109,15 @@ export async function listGuides(signedIn: boolean): Promise<GuideSummary[]> {
 export async function deleteGuide(id: string, signedIn: boolean): Promise<void> {
   const headers = (await ownerHeaders(signedIn, false)) ?? {};
   await request(`/api/guides/${id}`, { method: "DELETE", headers });
+}
+
+/**
+ * Puts a guide someone shared into this person's history (it does nothing for their own guides).
+ * Signed out, that's this browser's history, so it makes a guest key if there isn't one yet.
+ */
+export async function keepGuide(id: string, signedIn: boolean): Promise<{ added: boolean; mine: boolean }> {
+  const headers = (await ownerHeaders(signedIn))!;
+  return request(`/api/guides/${id}/keep`, { method: "POST", headers });
 }
 
 /** Moves guides saved on this browser before signing in into the account. Returns how many moved. */

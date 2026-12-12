@@ -559,7 +559,7 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
   padding: 10px 16px; border-radius: 999px; align-self: center;
   background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
 }
-.shared-banner svg { color: var(--gold); }
+.shared-banner svg { color: var(--gold); flex: none; }
 
 /* ─── Motion preferences ───────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -762,3 +762,7 @@ button.google { gap: 10px; }
 .history-main .muted { font-size: 0.85rem; }
 .history-actions { display: flex; gap: 4px; flex: none; }
 .history-actions button.ghost { padding: 9px; width: 38px; height: 38px; justify-content: center; }
+.history-main .tag {
+  align-self: flex-start; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.02em; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}

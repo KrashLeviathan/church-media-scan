@@ -1,13 +1,17 @@
-import { FieldPath, FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
+import { createHash } from "node:crypto";
+import { FieldPath, FieldValue, Timestamp, type DocumentReference, type Firestore } from "firebase-admin/firestore";
 import {
-  byNewest,
   dayOf,
   decideReservation,
   emptyDay,
+  mergeHistory,
   newMember,
   normalizeMember,
+  summarize,
+  summarizeRef,
   type AppSettings,
   type DailyUsage,
+  type GuideRef,
   type GuideSummary,
   type LoginProfile,
   type Member,
@@ -20,7 +24,11 @@ import {
 /** A guide as stored: expiresAt is a Timestamp so the TTL policy (infra/terraform/accounts.tf) can delete it. */
 type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
 
+type RefDoc = Omit<GuideRef, "expiresAt"> & { expiresAt: Timestamp };
+
 const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt"] as const;
+
+const iso = (t: Timestamp) => t.toDate().toISOString();
 
 /**
  * Collections (only the Cloud Functions read or write them; firestore.rules denies all client access):
@@ -29,6 +37,7 @@ const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdA
  *   usageDaily/{YYYY-MM-DD} running totals for the admin dashboard
  *   config/app            admin-editable settings (daily limit, prices)
  *   guides/{key}          saved guides, deleted by a TTL policy on expiresAt (30 days)
+ *   guideRefs/{hash}      shared guides in someone's history (hash of owner and guide key), same TTL
  *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
  */
 export class FirestoreStore implements Store {
@@ -183,37 +192,95 @@ export class FirestoreStore implements Store {
     return { ...d, expiresAt: d.expiresAt.toDate().toISOString() };
   }
 
+  private refDoc(owner: string, guideId: string): DocumentReference {
+    return this.db.collection("guideRefs").doc(createHash("sha256").update(`${owner}|${guideId}`).digest("hex").slice(0, 40));
+  }
+
   async listGuides(owner: string, now: Date, limit: number): Promise<GuideSummary[]> {
     // Equality on one field needs no composite index; there are at most a few hundred per person.
-    const snap = await this.db.collection("guides").where("owner", "==", owner).select(...SUMMARY_FIELDS).limit(1000).get();
-    const at = now.toISOString();
-    return snap.docs
-      .map((d) => {
+    const [own, refs] = await Promise.all([
+      this.db.collection("guides").where("owner", "==", owner).select(...SUMMARY_FIELDS).limit(1000).get(),
+      this.db.collection("guideRefs").where("owner", "==", owner).limit(1000).get(),
+    ]);
+    return mergeHistory(
+      own.docs.map((d) => {
         const g = d.data() as Pick<GuideDoc, (typeof SUMMARY_FIELDS)[number]>;
-        return { ...g, expiresAt: g.expiresAt.toDate().toISOString() };
-      })
-      .filter((g) => g.expiresAt > at)
-      .sort(byNewest)
-      .slice(0, limit);
+        return summarize({ ...g, expiresAt: iso(g.expiresAt) });
+      }),
+      refs.docs.map((d) => {
+        const r = d.data() as RefDoc;
+        return summarizeRef({ ...r, expiresAt: iso(r.expiresAt) });
+      }),
+      now,
+      limit,
+    );
+  }
+
+  async addRef(ref: GuideRef): Promise<boolean> {
+    const doc: RefDoc = { ...ref, expiresAt: Timestamp.fromDate(new Date(ref.expiresAt)) };
+    try {
+      await this.refDoc(ref.owner, ref.guideId).create(doc);
+      return true;
+    } catch (e) {
+      if ((e as { code?: number }).code === 6) return false; // ALREADY_EXISTS
+      throw e;
+    }
+  }
+
+  async hasRef(owner: string, guideId: string): Promise<boolean> {
+    return (await this.refDoc(owner, guideId).get()).exists;
   }
 
   async deleteGuide(id: string, owner: string): Promise<boolean> {
     const ref = this.db.collection("guides").doc(id);
-    return this.db.runTransaction(async (tx) => {
+    const ownDeleted = await this.db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
       if (!snap.exists || snap.get("owner") !== owner) return false;
       tx.delete(ref);
       return true;
     });
+    if (ownDeleted) {
+      // It leaves everyone's history with it.
+      const refs = await this.db.collection("guideRefs").where("guideId", "==", id).limit(5000).get();
+      await this.deleteAll(refs.docs.map((d) => d.ref));
+      return true;
+    }
+    const mine = this.refDoc(owner, id);
+    if (!(await mine.get()).exists) return false;
+    await mine.delete();
+    return true;
   }
 
   async moveGuides(from: string, to: string): Promise<number> {
-    const snap = await this.db.collection("guides").where("owner", "==", from).limit(1000).get();
-    for (let i = 0; i < snap.docs.length; i += 400) {
+    const [own, refs] = await Promise.all([
+      this.db.collection("guides").where("owner", "==", from).limit(1000).get(),
+      this.db.collection("guideRefs").where("owner", "==", from).limit(1000).get(),
+    ]);
+    for (let i = 0; i < own.docs.length; i += 400) {
       const batch = this.db.batch();
-      for (const d of snap.docs.slice(i, i + 400)) batch.update(d.ref, { owner: to });
+      for (const d of own.docs.slice(i, i + 400)) batch.update(d.ref, { owner: to });
       await batch.commit();
     }
-    return snap.size;
+    // Shared guides move too, unless the guide is the account's own.
+    const guides = refs.empty ? [] : await this.db.getAll(...refs.docs.map((d) => this.db.collection("guides").doc(d.get("guideId") as string)), { fieldMask: ["owner"] });
+    const ownedByTo = new Set(guides.filter((g) => g.exists && g.get("owner") === to).map((g) => g.id));
+    for (let i = 0; i < refs.docs.length; i += 200) {
+      const batch = this.db.batch();
+      for (const d of refs.docs.slice(i, i + 200)) {
+        const r = d.data() as RefDoc;
+        if (!ownedByTo.has(r.guideId)) batch.set(this.refDoc(to, r.guideId), { ...r, owner: to });
+        batch.delete(d.ref);
+      }
+      await batch.commit();
+    }
+    return own.size + refs.size;
+  }
+
+  private async deleteAll(refs: DocumentReference[]): Promise<void> {
+    for (let i = 0; i < refs.length; i += 400) {
+      const batch = this.db.batch();
+      for (const r of refs.slice(i, i + 400)) batch.delete(r);
+      await batch.commit();
+    }
   }
 }

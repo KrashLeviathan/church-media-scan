@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleApi, type ApiDeps } from "./api.js";
 import { loadConfig } from "./config.js";
-import { OWNER_DAILY_GUIDES } from "./guides.js";
+import { OWNER_DAILY_GUIDES, OWNER_DAILY_KEEPS } from "./guides.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
 
@@ -95,6 +95,8 @@ describe("saved guides", () => {
       year: "1950",
       createdAt: now.toISOString(),
       expiresAt: expect.any(String),
+      addedAt: now.toISOString(),
+      shared: false,
     });
     expect((await call("GET", "/api/guides", { token: ALICE })).body.guides.map((g: { title: string }) => g.title)).toEqual(["Alice's"]);
     expect((await call("GET", "/api/guides", { token: BOB })).body.guides).toEqual([]);
@@ -152,6 +154,80 @@ describe("saved guides", () => {
     now = new Date(START.getTime() + DAY);
     expect((await save({ guest: GUEST })).status).toBe(201);
     expect((await save({ token: ALICE })).status).toBe(201);
+  });
+
+  it("adds a guide someone opens from a link to their own history, once", async () => {
+    const { body } = await save({ token: ALICE }, "Alice's guide");
+    const keep = (who: Who) => call("POST", `/api/guides/${body.id}/keep`, who);
+
+    // Opening your own guide adds nothing.
+    expect((await keep({ token: ALICE })).body).toEqual({ added: false, mine: true });
+
+    now = new Date(START.getTime() + 60_000);
+    expect((await keep({ token: BOB })).body).toEqual({ added: true, mine: false });
+    expect((await keep({ token: BOB })).body).toEqual({ added: false, mine: false });
+    expect((await keep({ guest: GUEST })).body).toEqual({ added: true, mine: false });
+
+    const bobs = (await call("GET", "/api/guides", { token: BOB })).body.guides;
+    expect(bobs).toEqual([
+      expect.objectContaining({ id: body.id, title: "Alice's guide", shared: true, createdAt: START.toISOString(), addedAt: now.toISOString(), expiresAt: body.expiresAt }),
+    ]);
+    // Alice's own list shows it once, as hers.
+    expect((await call("GET", "/api/guides", { token: ALICE })).body.guides).toEqual([expect.objectContaining({ id: body.id, shared: false })]);
+    expect((await keep({})).status).toBe(401);
+    expect((await call("POST", "/api/guides/aaaaaaaaaaaaaaaa/keep", { token: BOB })).status).toBe(404);
+    expect((await call("GET", `/api/guides/${body.id}/keep`, { token: BOB })).status).toBe(405);
+  });
+
+  it("lets someone remove a shared guide from their list without deleting it", async () => {
+    const { body } = await save({ token: ALICE });
+    await call("POST", `/api/guides/${body.id}/keep`, { token: BOB });
+    expect((await call("DELETE", `/api/guides/${body.id}`, { token: BOB })).body).toEqual({ deleted: true });
+    expect((await call("GET", "/api/guides", { token: BOB })).body.guides).toEqual([]);
+    expect((await call("GET", `/api/guides/${body.id}`)).status).toBe(200);
+    expect((await call("GET", "/api/guides", { token: ALICE })).body.guides).toHaveLength(1);
+    expect((await call("DELETE", `/api/guides/${body.id}`, { token: BOB })).status).toBe(404);
+  });
+
+  it("takes a guide out of everyone's history when its owner deletes it, or when it expires", async () => {
+    const a = await save({ token: ALICE }, "Deleted");
+    const b = await save({ token: ALICE }, "Expires");
+    for (const g of [a, b]) {
+      await call("POST", `/api/guides/${g.body.id}/keep`, { token: BOB });
+      await call("POST", `/api/guides/${g.body.id}/keep`, { guest: GUEST });
+    }
+    await call("DELETE", `/api/guides/${a.body.id}`, { token: ALICE });
+    expect((await call("GET", "/api/guides", { token: BOB })).body.guides.map((g: { title: string }) => g.title)).toEqual(["Expires"]);
+    expect([...store.refs.values()].some((r) => r.guideId === a.body.id)).toBe(false);
+    now = new Date(START.getTime() + 30 * DAY);
+    expect((await call("GET", "/api/guides", { token: BOB })).body.guides).toEqual([]);
+    expect((await call("GET", "/api/guides", { guest: GUEST })).body.guides).toEqual([]);
+    expect((await call("POST", `/api/guides/${b.body.id}/keep`, { token: BOB })).status).toBe(404);
+  });
+
+  it("moves shared guides into the account too, without doubling up", async () => {
+    const alices = await save({ token: ALICE }, "Alice's");
+    const bobs = await save({ token: BOB }, "Bob's");
+    const charlies = await save({ guest: OTHER_GUEST }, "A friend's");
+    for (const g of [alices, bobs, charlies]) await call("POST", `/api/guides/${g.body.id}/keep`, { guest: GUEST });
+    await call("POST", `/api/guides/${bobs.body.id}/keep`, { token: ALICE });
+
+    await call("POST", "/api/guides/claim", { token: ALICE, guest: GUEST });
+    const list = (await call("GET", "/api/guides", { token: ALICE })).body.guides;
+    expect(list.map((g: { title: string; shared: boolean }) => [g.title, g.shared]).sort()).toEqual([
+      ["A friend's", true],
+      ["Alice's", false],
+      ["Bob's", true],
+    ]);
+    expect((await call("GET", "/api/guides", { guest: GUEST })).body.guides).toEqual([]);
+  });
+
+  it("limits how many shared guides can be added per day", async () => {
+    const { body } = await save({ token: ALICE });
+    for (let i = 0; i < 25; i++) expect((await call("POST", `/api/guides/${body.id}/keep`, { guest: `${i}`.padStart(40, "x") })).status).toBe(200);
+    // All guests together: 5 × GUEST_GUIDES_PER_DAY (5 here).
+    expect((await call("POST", `/api/guides/${body.id}/keep`, { guest: GUEST })).status).toBe(429);
+    expect(OWNER_DAILY_KEEPS).toBeGreaterThan(OWNER_DAILY_GUIDES);
   });
 
   it("refuses unknown paths and methods", async () => {

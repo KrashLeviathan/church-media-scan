@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { formatDate, GuideError, openGuide, type SavedRef } from "../lib/saved";
+import { initAccount, useAccount } from "../lib/account";
+import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
 import { decodeShareFragment, type SharePayload } from "../lib/share";
 import { Header } from "./Header";
 import { CameraIcon, ClockIcon, HeartIcon } from "./Icons";
@@ -15,9 +16,31 @@ type State =
 /**
  * A guide opened from a link: /r/<key> for a saved guide (fetched from the server while it lasts), or
  * /r#<packed guide> for older links and guides that couldn't be saved (decoded in the browser).
+ * A saved guide someone else made is added to the opener's history, so they can find it again.
  */
 export function SharedReportPage({ id }: { id?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const account = useAccount();
+  const [kept, setKept] = useState<{ added: boolean; mine: boolean } | null>(null);
+  const opened = state.kind === "ok" && !!state.saved;
+  const signedIn = account.status === "signedIn";
+
+  useEffect(() => {
+    if (id) initAccount();
+  }, [id]);
+
+  // Once we know who is reading (signed in, or a guest on this browser), add it to their history.
+  useEffect(() => {
+    if (!id || !opened || account.status === "loading") return;
+    let cancelled = false;
+    keepGuide(id, signedIn).then(
+      (r) => !cancelled && setKept(r),
+      () => {}, // Not being listed doesn't stop anyone reading the guide.
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [id, opened, account.status, signedIn && account.email]);
 
   useEffect(() => {
     if (id) {
@@ -44,7 +67,7 @@ export function SharedReportPage({ id }: { id?: string }) {
 
   return (
     <div className="app">
-      <Header />
+      <Header account={id ? account : undefined} />
       <main>
         {state.kind === "loading" && (
           <section className="card busy" aria-live="polite">
@@ -69,7 +92,16 @@ export function SharedReportPage({ id }: { id?: string }) {
             {state.saved ? (
               <p className="shared-banner">
                 <ClockIcon size={16} />
-                <span>This link works until {formatDate(state.saved.expiresAt)}.</span>
+                <span data-testid="opened-banner">
+                  This link works until {formatDate(state.saved.expiresAt)}.
+                  {kept?.mine && " It's one of your guides."}
+                  {kept && !kept.mine && (
+                    <>
+                      {" "}
+                      It's in <a href="/history">your History</a>, so you can find it again.
+                    </>
+                  )}
+                </span>
               </p>
             ) : (
               <p className="shared-banner">

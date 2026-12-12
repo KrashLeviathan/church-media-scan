@@ -341,7 +341,8 @@ Things to keep in step:
   lookup results for a day. `ai` runs with up to 10 instances of 512 MiB for up to 5 minutes per
   request, since guides take a minute or two. Free tier covers 2M invocations/month.
 - Firestore: each included-AI request writes four documents and each signed-in visit one; each
-  saved guide writes two or three (the guide and its daily save counters). The free tier covers
+  saved guide writes two or three (the guide and its daily save counters), and so does each shared
+  guide someone opens for the first time (a small entry in their history). The free tier covers
   20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).
 - Saved guides: about 5–20 KB each, kept 30 days, then deleted by Firestore's TTL policy. Guests
   together can save at most `GUEST_GUIDES_PER_DAY` guides a day (2,000 by default; change it with

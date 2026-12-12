@@ -13,7 +13,8 @@ the guide with a spouse or friend in one tap.
   again on `/history` and share them by a short link, then deleted.
 - **Private history, easy sharing:** only the person who made a guide can list or delete it (their
   Google account, or for guests a random key kept in their browser). Anyone they send a guide's
-  short link to can open that one guide until it expires.
+  short link to can open that one guide until it expires, and it's added to their own history so
+  they can find it again.
 - **Built on Firebase:** Hosting, Authentication, Firestore and Cloud Functions. Every local test runs
   against the Firebase emulators.
 
@@ -87,10 +88,11 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 | What is saved | The guide itself (the same JSON a share link carries: report, model, time), its title, creator, type and year for the list, and who owns it. Never the photo, the typed search, the research notes or any key. |
 | How long | 30 days from saving. After that the API refuses it, and Firestore's TTL policy on `expiresAt` deletes it, usually within a day (`infra/terraform/accounts.tf`). Owners can delete sooner. |
 | Who owns it | Signed in: the Google account (`user:<email>`), so the history follows them to any device. Guest: the browser. It keeps a random 256-bit key in `localStorage` (`cms.guestKey.v1`) and sends it as `X-Guest-Key`; the server stores only its SHA-256. Clearing site data loses the guest's list, though the links keep working until they expire. |
-| Who can see the list | Only the owner. `GET /api/guides` lists the caller's own guides and nothing else, and has no way to search or browse anyone else's. |
+| Who can see the list | Only the owner. `GET /api/guides` lists the caller's own history and nothing else, and has no way to search or browse anyone else's. |
+| Guides shared with you | Opening someone else's `/r/<key>` link adds it to your history (`POST /api/guides/<key>/keep`), marked "Shared with you", so you can find it again. That entry (`guideRefs` in Firestore) is a pointer plus the title for the list; it expires with the guide and disappears if the guide's owner deletes it. Removing it from your list leaves the guide alone. Opening your own guide adds nothing. |
 | Who can open a guide | Anyone with its link. The key is 96 random bits, so a guide can't be found by guessing: having the link means the owner (or someone they shared it with) passed it on. This is deliberate: it is how sharing works without accounts. |
-| Signing in later | Guides a browser saved as a guest move into the account the first time that person opens `/history` signed in (`POST /api/guides/claim`, which needs both the sign-in and the guest key). |
-| Abuse limits | Guides must have the guide's shape and be under 100 KB. Each account or guest browser can save 100 a day, and all guests together `GUEST_GUIDES_PER_DAY` (2,000 by default). When a limit is hit, the app shares the long self-contained link instead. |
+| Signing in later | Guides a browser saved or opened as a guest move into the account the first time that person opens `/history` signed in (`POST /api/guides/claim`, which needs both the sign-in and the guest key). |
+| Abuse limits | Guides must have the guide's shape and be under 100 KB. Each account or guest browser can save 100 a day, and all guests together `GUEST_GUIDES_PER_DAY` (2,000 by default). When a limit is hit, the app shares the long self-contained link instead. Shared guides added to histories: 300 a day per account or browser, 5 × `GUEST_GUIDES_PER_DAY` for all guests together; past that the guide still opens but isn't listed. |
 
 Why a key, not "owner only": a hard owner-only rule would mean a spouse needs to sign in, and be
 granted access, to read a guide sent to them. Keeping the list private and the individual guide
@@ -221,8 +223,9 @@ the Auth emulator. The e2e tests also check that:
 - the CSP doesn't block the app, Anthropic's SDK included,
 - the key isn't persisted unless the parent opts in, and
 - a shared link renders on a fresh browser with no key and no AI calls,
-- a guest's history is visible only on their own browser, deleting a guide breaks its link, and
-  guides saved before signing in move into the account,
+- a guest's history is visible only on their own browser, opening a shared link adds the guide to
+  the opener's history, removing it there leaves it for its owner, deleting a guide breaks its link
+  and takes it out of every history, and guides saved before signing in move into the account,
 - a signed-in person without access is told to ask an admin and can still use their own key, and
 - once an admin grants access, scans go only to the `ai` function, and the admin sees the usage.
 
