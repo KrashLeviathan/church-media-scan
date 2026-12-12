@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-church-media-scan"
+    "default": "demo-church-media-scan",
+    "prod": "churchmediascan-prod"
   }
 }
