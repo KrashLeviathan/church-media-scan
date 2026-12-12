@@ -559,7 +559,7 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
   padding: 10px 16px; border-radius: 999px; align-self: center;
   background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
 }
-.shared-banner svg { color: var(--gold); }
+.shared-banner svg { color: var(--gold); flex: none; }
 
 /* ─── Motion preferences ───────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -593,12 +593,15 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 .theme-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: var(--shadow-sm); }
 @media (max-width: 440px) {
   .header .ghost .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .header .ghost { padding: 9px; width: 40px; height: 40px; justify-content: center; }
-  .header-actions { gap: 6px; }
+  .header .ghost, .header button.account-button { padding: 8px; width: 36px; height: 36px; justify-content: center; }
+  .header-actions { gap: 4px; }
+  .theme-switch button { width: 28px; height: 28px; padding: 5px; }
 }
 /* The smallest phones keep just the mark so every header action stays on screen. */
 @media (max-width: 380px) {
   .brand-text { display: none; }
+  .header { gap: 8px; }
+  .app { padding-inline: 10px; }
 }
 
 /* ─── Account ──────────────────────────────────────────────── */
@@ -747,3 +750,19 @@ button.google { gap: 10px; }
 .facts dd { margin: 0; color: var(--ink); }
 .actions.tight { margin-top: 12px; }
 .saved { align-self: center; font-weight: 600; }
+
+/* ─── History ──────────────────────────────────────────────── */
+.history h1 { font-size: 1.5rem; margin: 0; }
+.history .access-note { margin: 4px 0 14px; }
+.history-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.history-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.history-list li:first-child { border-top: 0; }
+.history-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.history-title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.history-main .muted { font-size: 0.85rem; }
+.history-actions { display: flex; gap: 4px; flex: none; }
+.history-actions button.ghost { padding: 9px; width: 38px; height: 38px; justify-content: center; }
+.history-main .tag {
+  align-self: flex-start; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.02em; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+}

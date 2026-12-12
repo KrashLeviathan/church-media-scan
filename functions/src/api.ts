@@ -1,6 +1,7 @@
 import { defaultSettings } from "./aiProxy.js";
 import type { ServerConfig } from "./config.js";
-import { error, identify, isResult, json, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
+import { handleGuides } from "./guides.js";
+import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { dayOf, emptyDay, newMember, usedToday, type AppSettings, type DailyUsage, type Member, type Store } from "./store.js";
 import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
 
@@ -12,6 +13,7 @@ import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
  *   PUT  /api/admin/settings     { dailyRequestLimit, prices }
+ *   /api/guides/**               saved guides and history (see guides.ts)
  */
 
 export interface ApiDeps {
@@ -44,19 +46,10 @@ export type MemberView = Member & { isAdmin: boolean };
 
 const EMAIL = /^[^\s@/]{1,64}@[^\s@/]{1,255}\.[a-z]{2,}$/i;
 
-function parseBody(req: HttpRequest): Record<string, unknown> | null {
-  if (!req.rawBody || req.rawBody.length > 256 * 1024) return null;
-  try {
-    const v = JSON.parse(req.rawBody.toString("utf8")) as unknown;
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpResult> {
   const now = deps.now ?? (() => new Date());
   const path = req.path.replace(/^\/api(?=\/)/, "").replace(/\/+$/, "");
+  if (path === "/guides" || path.startsWith("/guides/")) return handleGuides(req, path, { ...deps, now });
   const known = ["/session", "/admin/members", "/admin/usage", "/admin/settings"];
   if (!known.includes(path)) return error(404, "not_found", "Not found.");
 

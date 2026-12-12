@@ -33,7 +33,8 @@ export function AboutPage() {
               read. If no source confirms that something is absent, the guide says "Not verified" rather than "None".
             </li>
             <li>
-              <strong>Lets you share it.</strong> Send the guide to a spouse or friend as a link.
+              <strong>Lets you share it.</strong> Send the guide to a spouse or friend as a short link, and find it
+              again later under History.
             </li>
           </ol>
 
@@ -57,12 +58,18 @@ export function AboutPage() {
               then pass through this site on their way to the AI provider, but are never saved or logged.
             </li>
             <li>
-              This site keeps no record of what you scan. If you sign in, it keeps your Google name, email and profile
-              picture link, when you signed in, whether you have access, and how much of the included AI you've used
-              (number of requests, not their content).
+              Your photos are never kept. Each finished guide is saved for 30 days so you can find it again and share it,
+              then deleted. You can delete one sooner from History.
             </li>
             <li>
-              Shared guides aren't stored anywhere. The whole guide lives inside the link itself.
+              Only you can see your list of guides: your Google account's, if you're signed in, or otherwise this
+              browser's. A guide's link opens that one guide for anyone you send it to, until it expires, and adds it
+              to their own list so they can find it again.
+            </li>
+            <li>
+              If you sign in, the site also keeps your Google name, email and profile picture link, when you signed in,
+              whether you have access, and how much of the included AI you've used (number of requests, not their
+              content).
             </li>
           </ul>
 

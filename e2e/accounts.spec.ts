@@ -139,6 +139,12 @@ test("an admin gives someone access; they scan with the included AI; the admin s
   expect(aiRequests.every((p) => p.startsWith("/api/ai/gemini/"))).toBe(true);
   expect(providerRequests).toEqual([]);
 
+  // The guide is in their history, which follows their account.
+  await expect(person.getByTestId("share-status")).toContainText("Saved until");
+  await person.goto("/history");
+  await expect(person.getByTestId("history-list").getByRole("link", { name: sampleReport.media.title })).toBeVisible();
+  await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
+
   // The admin sees the three requests on the usage page.
   await admin.getByRole("tab", { name: "Usage & costs" }).click();
   const byPerson = admin.getByTestId("usage-by-person");
@@ -151,7 +157,7 @@ test("an admin gives someone access; they scan with the included AI; the admin s
   await admin.getByRole("searchbox", { name: "Search people" }).fill(email);
   await admin.getByRole("switch", { name: `Included AI access for ${email}` }).click();
   await expect(admin.getByRole("switch", { name: `Included AI access for ${email}` })).not.toBeChecked();
-  await person.reload();
+  await person.goto("/");
   await expect(person.getByTestId("no-access")).toBeVisible();
 
   await person.context().close();
@@ -165,4 +171,35 @@ test("the admin page refuses people who aren't admins", async ({ page }) => {
   await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(page.getByText(`${email} isn't an admin of this site.`)).toBeVisible();
   await expect(page.getByRole("tab", { name: "People" })).toHaveCount(0);
+});
+
+test("guides saved before signing in move into the account", async ({ page }) => {
+  await allowAuthEmulator(page);
+  // Save a guide as a guest, straight through the API with this browser's guest key.
+  await page.goto("/history");
+  await expect(page.getByTestId("history-empty")).toBeVisible();
+  const status = await page.evaluate(async (report) => {
+    const key = "k".repeat(43);
+    localStorage.setItem("cms.guestKey.v1", key);
+    const res = await fetch("/api/guides", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Guest-Key": key },
+      body: JSON.stringify({ payload: { report, model: "gemini-e2e", generatedAt: new Date().toISOString() } }),
+    });
+    return res.status;
+  }, sampleReport);
+  expect(status).toBe(201);
+  await page.reload();
+  await expect(page.getByTestId("history-list")).toContainText(sampleReport.media.title);
+
+  const email = `claim-${Date.now()}@example.com`;
+  await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).first().click());
+  await expect(page.getByRole("button", { name: `Account: ${email}` })).toBeVisible();
+  await expect(page.getByTestId("guest-history-note")).toHaveCount(0);
+  await expect(page.getByTestId("history-list")).toContainText(sampleReport.media.title);
+
+  // Signed out again, this browser's guest list is empty: the guide now belongs to the account.
+  await page.getByRole("button", { name: `Account: ${email}` }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByTestId("history-empty")).toBeVisible();
 });

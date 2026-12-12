@@ -1,0 +1,153 @@
+import { useEffect, useState } from "react";
+import { initAccount, useAccount } from "../lib/account";
+import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
+import { SignInButton } from "./AccountMenu";
+import { Header } from "./Header";
+import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, TrashIcon } from "./Icons";
+
+type State = { kind: "loading" } | { kind: "ok"; guides: GuideSummary[] } | { kind: "error"; message: string };
+
+/**
+ * /history: the guides this person saved in the last 30 days. Signed in, that's their account's
+ * guides from any device (guides saved on this browser before signing in are moved into the account);
+ * signed out, the ones saved on this browser.
+ */
+export function HistoryPage() {
+  const account = useAccount();
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [notice, setNotice] = useState<string | null>(null);
+  const signedIn = account.status === "signedIn";
+
+  useEffect(initAccount, []);
+
+  useEffect(() => {
+    if (account.status === "loading") return;
+    let cancelled = false;
+    setState({ kind: "loading" });
+    (async () => {
+      if (signedIn) await claimGuestGuides().catch(() => 0);
+      return listGuides(signedIn);
+    })().then(
+      (guides) => !cancelled && setState({ kind: "ok", guides }),
+      (e: unknown) => !cancelled && setState({ kind: "error", message: e instanceof Error ? e.message : "Couldn't load your guides." }),
+    );
+    return () => {
+      cancelled = true;
+    };
+    // Reload when someone signs in or out (or as someone else).
+  }, [account.status, signedIn && account.email]);
+
+  async function remove(g: GuideSummary) {
+    const question = g.shared
+      ? `Remove “${g.title}” from your list? It stays available to whoever shared it.`
+      : `Delete the guide for “${g.title}”? Its share link will stop working, for everyone you sent it to.`;
+    if (!window.confirm(question)) return;
+    try {
+      await deleteGuide(g.id, signedIn);
+      setState((s) => (s.kind === "ok" ? { kind: "ok", guides: s.guides.filter((x) => x.id !== g.id) } : s));
+      setNotice(g.shared ? `Removed “${g.title}” from your list.` : `Deleted “${g.title}”.`);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Couldn't delete it. Try again.");
+    }
+  }
+
+  async function copy(g: GuideSummary) {
+    try {
+      await navigator.clipboard.writeText(guideUrl(g.id));
+      setNotice(`Link to “${g.title}” copied.`);
+    } catch {
+      setNotice("Couldn't copy. Open the guide and copy its link from there.");
+    }
+  }
+
+  return (
+    <div className="app">
+      <Header account={account} />
+      <main>
+        <section className="card history">
+          <div className="card-head">
+            <span className="card-icon gold">
+              <ClockIcon />
+            </span>
+            <h1>Your guides</h1>
+          </div>
+          <p className="muted">
+            Guides you make, and guides others share with you once you open their link, stay here for{" "}
+            {RETENTION_DAYS} days from when they were made. Only you can see this list. A guide's link opens that one
+            guide for anyone you send it to.
+          </p>
+
+          {account.status === "signedOut" && (
+            <div className="access-note" data-testid="guest-history-note">
+              <p>
+                You're not signed in, so this list belongs to this browser. Sign in with Google to keep your guides with
+                your account and see them on any device. Guides saved here move into your account when you sign in.
+              </p>
+              <SignInButton />
+            </div>
+          )}
+
+          {notice && (
+            <p className="hint ok" role="status">
+              {notice}
+            </p>
+          )}
+
+          {state.kind === "loading" && <p className="muted">Loading…</p>}
+          {state.kind === "error" && (
+            <div className="alert" role="alert">
+              <AlertIcon size={18} />
+              <span>{state.message}</span>
+            </div>
+          )}
+          {state.kind === "ok" && state.guides.length === 0 && <p data-testid="history-empty">No saved guides yet.</p>}
+          {state.kind === "ok" && state.guides.length > 0 && (
+            <ul className="history-list" data-testid="history-list">
+              {state.guides.map((g) => {
+                const TypeIcon = MEDIA_ICON[g.mediaType] ?? MEDIA_ICON.other;
+                return (
+                  <li key={g.id}>
+                    <span className="card-icon" aria-hidden="true">
+                      <TypeIcon size={18} />
+                    </span>
+                    <div className="history-main">
+                      <a className="history-title" href={`/r/${g.id}`}>
+                        {g.title}
+                      </a>
+                      {g.shared && <span className="tag">Shared with you</span>}
+                      <span className="muted">
+                        {[g.creator, g.year].filter(Boolean).join(" · ")}
+                        {g.creator || g.year ? " · " : ""}
+                        {g.shared ? `Opened ${formatDate(g.addedAt)}` : `Saved ${formatDate(g.createdAt)}`} · deleted{" "}
+                        {expiresIn(g.expiresAt)}
+                      </span>
+                    </div>
+                    <div className="history-actions">
+                      <button type="button" className="ghost" onClick={() => void copy(g)} aria-label={`Copy link to ${g.title}`}>
+                        <CopyIcon size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => void remove(g)}
+                        aria-label={g.shared ? `Remove ${g.title} from your list` : `Delete ${g.title}`}
+                      >
+                        <TrashIcon size={16} />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <div className="actions center">
+          <a className="button" href="/">
+            <CameraIcon size={18} />
+            Scan something
+          </a>
+        </div>
+      </main>
+    </div>
+  );
+}

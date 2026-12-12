@@ -13,8 +13,8 @@ Production runs at **https://churchmediascan.com**.
      │                   ├── /__/auth/*, /__/firebase/init.json  (Google sign-in, Firebase Auth)
      │                   ├── /api/lookup ──▶ Cloud Function `lookup` (2nd gen, us-central1)
      │                   │                    runs as lookup-fn@ (no IAM roles)
-     │                   └── /api/** ─────▶ Cloud Function `api` (session, admin)  ─┐ run as app-fn@:
-     │                                                                              ├ Firestore (members, usage)
+     │                   └── /api/** ─────▶ Cloud Function `api` (session, admin, ─┐ run as app-fn@:
+     │                                          saved guides)                       ├ Firestore (members, usage, guides)
      └── included AI ──────────────────────▶ Cloud Function `ai` (called directly) ─┘ + the AI key secret
                                               └▶ AI provider (Gemini by default)
 
@@ -28,7 +28,7 @@ Who manages what:
 | GCP project, billing link, Terraform state bucket | `scripts/bootstrap-gcp.sh` (once) | never |
 | APIs, Firebase, Hosting site, custom domains, IAM, keyless CI auth, budget alert | Terraform in `infra/terraform/` | rarely |
 | DNS records in Cloudflare | Terraform in `infra/terraform/cloudflare.tf` | rarely |
-| Firestore database and rules, AI key secret (placeholder), web app config | Terraform in `infra/terraform/accounts.tf` | rarely |
+| Firestore database, rules and TTL policies (saved guides), AI key secret (placeholder), web app config | Terraform in `infra/terraform/accounts.tf` | rarely |
 | App code (Hosting content + the functions) | `firebase deploy`, run by `.github/workflows/deploy.yml` | every release |
 | Admins, AI provider and models | GitHub Actions variables, read at deploy | when you change them |
 | Google sign-in provider, authorized domains, OAuth redirect URIs | Firebase and Google Cloud consoles (step 10) | once |
@@ -340,8 +340,14 @@ Things to keep in step:
 - Cloud Functions: `lookup` and `api` run with `maxInstances: 5` and 256 MiB; Hosting's CDN caches
   lookup results for a day. `ai` runs with up to 10 instances of 512 MiB for up to 5 minutes per
   request, since guides take a minute or two. Free tier covers 2M invocations/month.
-- Firestore: each included-AI request writes four documents and each signed-in visit one; the free
-  tier covers 20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).
+- Firestore: each included-AI request writes four documents and each signed-in visit one; each
+  saved guide writes two or three (the guide and its daily save counters), and so does each shared
+  guide someone opens for the first time (a small entry in their history). The free tier covers
+  20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).
+- Saved guides: about 5–20 KB each, kept 30 days, then deleted by Firestore's TTL policy. Guests
+  together can save at most `GUEST_GUIDES_PER_DAY` guides a day (2,000 by default; change it with
+  `gh variable set GUEST_GUIDES_PER_DAY --body "500"` and a new release), and each person or browser
+  at most 100, which bounds storage to a few GB even if someone abuses it.
 - A budget alert emails the billing account admins at 50 %, 90 % and 100 % of
   `budget_amount_usd`. It warns; it does not stop spending.
 - With their own key, AI calls are paid by each parent. **Included-AI calls are paid by the site's

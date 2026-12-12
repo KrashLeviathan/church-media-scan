@@ -27,9 +27,21 @@ export type ErrorCode =
   | "bad_request"
   | "not_found"
   | "method_not_allowed"
+  | "rate_limited"
   | "forbidden_origin"
   | "upstream_auth"
   | "upstream_unreachable";
+
+/** A JSON object body (at most 256 KB), or null. */
+export function parseBody(req: HttpRequest): Record<string, unknown> | null {
+  if (!req.rawBody || req.rawBody.length > 256 * 1024) return null;
+  try {
+    const v = JSON.parse(req.rawBody.toString("utf8")) as unknown;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function json(status: number, body: unknown, headers: Record<string, string> = {}): HttpResult {
   return {

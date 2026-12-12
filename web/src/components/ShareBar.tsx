@@ -1,23 +1,33 @@
 import { useEffect, useState } from "react";
+import { formatDate, guideUrl, RETENTION_DAYS, type SaveState } from "../lib/saved";
 import { buildShareUrl, reportToText, type SharePayload } from "../lib/share";
 import { CopyIcon, LinkIcon, MailIcon, ShareIcon } from "./Icons";
 
 type Status = { kind: "idle" } | { kind: "done"; message: string } | { kind: "error"; message: string };
 
-export function ShareBar({ payload }: { payload: SharePayload }) {
-  const [url, setUrl] = useState<string | null>(null);
+/**
+ * Share buttons for a guide. A saved guide is shared by its short link (/r/<key>). If saving failed,
+ * the whole guide is packed into the link's #fragment instead, which needs no server at all.
+ */
+export function ShareBar({ payload, save, justMade = true }: { payload: SharePayload; save: SaveState; justMade?: boolean }) {
+  const [packedUrl, setPackedUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const failed = save.status === "failed";
 
   useEffect(() => {
+    if (!failed) return;
     let cancelled = false;
     buildShareUrl(payload).then(
-      (u) => !cancelled && setUrl(u),
+      (u) => !cancelled && setPackedUrl(u),
       () => !cancelled && setStatus({ kind: "error", message: "Couldn't create a share link." }),
     );
     return () => {
       cancelled = true;
     };
-  }, [payload]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the payload of one guide doesn't change
+  }, [failed]);
+
+  const url = save.status === "saved" ? guideUrl(save.ref.id) : failed ? packedUrl : null;
 
   const title = `${payload.report.media.title}: a parent's guide`;
   const meta = { model: payload.model, generatedAt: payload.generatedAt };
@@ -90,10 +100,25 @@ export function ShareBar({ payload }: { payload: SharePayload }) {
           onFocus={(e) => e.target.select()}
         />
       )}
-      <p className={`hint ${status.kind === "done" ? "ok" : status.kind === "error" ? "err" : ""}`} aria-live="polite">
-        {status.kind !== "idle"
-          ? status.message
-          : "The whole guide is inside the link itself; nothing is stored on a server."}
+      <p className={`hint ${status.kind === "done" ? "ok" : status.kind === "error" ? "err" : ""}`} aria-live="polite" data-testid="share-status">
+        {status.kind !== "idle" ? (
+          status.message
+        ) : save.status === "saving" ? (
+          "Saving your guide…"
+        ) : save.status === "saved" ? (
+          <>
+            Saved until {formatDate(save.ref.expiresAt)}. Anyone with the link can open it until then; after{" "}
+            {RETENTION_DAYS} days it's deleted.
+            {justMade && (
+              <>
+                {" "}
+                Find it again in <a href="/history">your history</a>.
+              </>
+            )}
+          </>
+        ) : (
+          `${save.message} The whole guide is packed into this link instead, so nothing is stored.`
+        )}
       </p>
     </section>
   );

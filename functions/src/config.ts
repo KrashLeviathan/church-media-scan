@@ -19,6 +19,7 @@ const DEFAULT_MODELS: Record<ProviderId, { model: string; reviewModel: string }>
 };
 
 export const DEFAULT_DAILY_REQUEST_LIMIT = 60;
+export const DEFAULT_GUEST_GUIDES_PER_DAY = 2000;
 
 export interface ServerConfig {
   /** Lower-cased Google account emails that may use the admin pages. */
@@ -29,6 +30,8 @@ export interface ServerConfig {
   reviewModel: string;
   /** Default AI requests per person per day (a scan is about 3); admins can change it on /admin. */
   defaultDailyRequestLimit: number;
+  /** Guides all guests together may save per day (they need no account, so this bounds storage). */
+  guestGuidesPerDay: number;
   /** Origins allowed to call the AI proxy directly (it is reached cross-origin in production). */
   allowedOrigins: Set<string>;
   /** Tests only: send AI requests here (as <base>/<provider>/<path>) instead of the real APIs. */
@@ -65,6 +68,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     for (const o of ["http://127.0.0.1:5002", "http://localhost:5002", "http://127.0.0.1:5173", "http://localhost:5173"]) origins.add(o);
   }
   const limit = Number.parseInt(env.DAILY_REQUEST_LIMIT ?? "", 10);
+  const guestGuides = Number.parseInt(env.GUEST_GUIDES_PER_DAY ?? "", 10);
 
   return {
     adminEmails: new Set(list(env.ADMIN_EMAILS).map((e) => e.toLowerCase())),
@@ -72,6 +76,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     model,
     reviewModel,
     defaultDailyRequestLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_REQUEST_LIMIT,
+    guestGuidesPerDay: Number.isFinite(guestGuides) && guestGuides >= 0 ? guestGuides : DEFAULT_GUEST_GUIDES_PER_DAY,
     allowedOrigins: origins,
     // Never honoured outside the emulator, so a stray variable can't redirect production traffic.
     upstreamBaseUrl: emulator ? env.AI_UPSTREAM_BASE_URL?.replace(/\/+$/, "") || null : null,

@@ -1,6 +1,6 @@
 import type { AccountState } from "../lib/account";
 import { AccountMenu } from "./AccountMenu";
-import { BrandMark, InfoIcon, SettingsIcon } from "./Icons";
+import { BrandMark, ClockIcon, InfoIcon, SettingsIcon } from "./Icons";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function Header({ onSettings, settingsOpen, account }: { onSettings?: () => void; settingsOpen?: boolean; account?: AccountState }) {
@@ -18,6 +18,10 @@ export function Header({ onSettings, settingsOpen, account }: { onSettings?: () 
         <a className="button ghost" href="/about" aria-label="About this site">
           <InfoIcon size={16} />
           <span className="label">About</span>
+        </a>
+        <a className="button ghost" href="/history">
+          <ClockIcon size={16} />
+          <span className="label">History</span>
         </a>
         {onSettings && (
           <button type="button" className="ghost" onClick={onSettings} aria-expanded={settingsOpen}>

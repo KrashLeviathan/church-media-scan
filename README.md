@@ -9,9 +9,12 @@ the guide with a spouse or friend in one tap.
 - **Or sign in for the included AI:** people an admin has approved sign in with Google and scan with
   the site's own key, so they don't need one. Admins manage who has access and see usage and
   estimated costs on `/admin`.
-- **Nothing scanned is stored:** photos, guides and AI answers are never saved by this app. Accounts
-  keep only a name, email, photo URL and usage counts.
-- **Easy sharing:** the whole guide is packed into the share link itself.
+- **Photos are never stored.** Finished guides are saved for 30 days so their owner can find them
+  again on `/history` and share them by a short link, then deleted.
+- **Private history, easy sharing:** only the person who made a guide can list or delete it (their
+  Google account, or for guests a random key kept in their browser). Anyone they send a guide's
+  short link to can open that one guide until it expires, and it's added to their own history so
+  they can find it again.
 - **Built on Firebase:** Hosting, Authentication, Firestore and Cloud Functions. Every local test runs
   against the Firebase emulators.
 
@@ -25,7 +28,9 @@ the guide with a spouse or friend in one tap.
      ├── GET /api/lookup?q=title ──▶ Firebase Hosting ──▶ Cloud Function `lookup`
      │                                                      └▶ Open Library + Google Books
      │
-     ├── Share link: https://<site>/r#1.<compressed guide>   (the # part never reaches a server)
+     ├── POST /api/guides ──▶ Cloud Function `api` ──▶ Firestore guides/{key}  (30-day TTL)
+     │     Share link: https://<site>/r/<key>     History: /history  (owner only)
+     │     (if saving fails: https://<site>/r#1.<compressed guide>, which never reaches a server)
      │
      └── Signed in with access (included AI), instead of the parent's own key:
            photo + prompts + Firebase ID token ──▶ Cloud Function `ai` ──▶ AI provider
@@ -68,9 +73,30 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
    The review instructions can be edited on the unlinked `/prompt` page and are saved in
    `localStorage`. The app always appends its fixed instructions (the categories, the evidence rules
    and the prompt-injection guard).
-5. **Share:** the guide is compressed (deflate plus base64url) into the URL *fragment*. Parents can use
-   the native share sheet, copy the link, copy the whole guide as plain text, or send an email. Whoever opens
-   the link sees the guide without a key or an AI call.
+5. **Save and share:** the finished guide is saved for 30 days under a random 16-character key, which
+   makes a short link (`/r/<key>`). Parents can use the native share sheet, copy the link, copy the
+   whole guide as plain text, or send an email. Whoever opens the link sees the guide without a key or
+   an AI call. If saving fails, the app falls back to packing the whole guide into the link's
+   *fragment* (deflate plus base64url), as it did before; those links still work.
+6. **History:** `/history` lists the guides you saved in the last 30 days, with links to open, copy or
+   delete them. See "Saved guides" below.
+
+## Saved guides
+
+| Question | Answer |
+|---|---|
+| What is saved | The guide itself (the same JSON a share link carries: report, model, time), its title, creator, type and year for the list, and who owns it. Never the photo, the typed search, the research notes or any key. |
+| How long | 30 days from saving. After that the API refuses it, and Firestore's TTL policy on `expiresAt` deletes it, usually within a day (`infra/terraform/accounts.tf`). Owners can delete sooner. |
+| Who owns it | Signed in: the Google account (`user:<email>`), so the history follows them to any device. Guest: the browser. It keeps a random 256-bit key in `localStorage` (`cms.guestKey.v1`) and sends it as `X-Guest-Key`; the server stores only its SHA-256. Clearing site data loses the guest's list, though the links keep working until they expire. |
+| Who can see the list | Only the owner. `GET /api/guides` lists the caller's own history and nothing else, and has no way to search or browse anyone else's. |
+| Guides shared with you | Opening someone else's `/r/<key>` link adds it to your history (`POST /api/guides/<key>/keep`), marked "Shared with you", so you can find it again. That entry (`guideRefs` in Firestore) is a pointer plus the title for the list; it expires with the guide and disappears if the guide's owner deletes it. Removing it from your list leaves the guide alone. Opening your own guide adds nothing. |
+| Who can open a guide | Anyone with its link. The key is 96 random bits, so a guide can't be found by guessing: having the link means the owner (or someone they shared it with) passed it on. This is deliberate: it is how sharing works without accounts. |
+| Signing in later | Guides a browser saved or opened as a guest move into the account the first time that person opens `/history` signed in (`POST /api/guides/claim`, which needs both the sign-in and the guest key). |
+| Abuse limits | Guides must have the guide's shape and be under 100 KB. Each account or guest browser can save 100 a day, and all guests together `GUEST_GUIDES_PER_DAY` (2,000 by default). When a limit is hit, the app shares the long self-contained link instead. Shared guides added to histories: 300 a day per account or browser, 5 × `GUEST_GUIDES_PER_DAY` for all guests together; past that the guide still opens but isn't listed. |
+
+Why a key, not "owner only": a hard owner-only rule would mean a spouse needs to sign in, and be
+granted access, to read a guide sent to them. Keeping the list private and the individual guide
+open to its link holder keeps sharing one tap, while nothing is discoverable.
 
 Every guide also links to **Common Sense Media** and **Plugged In** (Focus on the Family) so parents
 can read an independent review. Neither site offers a public API, so the app links to them rather
@@ -82,9 +108,9 @@ than scraping them.
 |---|---|
 | API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Remember my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. The included AI's key lives in Secret Manager and is never sent to browsers. |
 | Photos | Re-encoded on the device, which strips metadata. With their own key, sent only to the AI provider. With the included AI, they pass through the `ai` function on the way to the provider; it neither stores nor logs request or response content. |
-| Server data | No logging of queries. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; and, per included-AI request, the time, email, model, token counts and estimated cost. Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
+| Server data | No logging of queries. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. |
-| Shared guides | Stored nowhere. The guide lives in the link's `#fragment`, which browsers never send to servers. Decoding is size-limited (including against decompression bombs) and validated with zod, and the result is rendered as plain text. |
+| Shared guides | Saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). Fallback links keep the guide in the `#fragment`, which browsers never send to servers. Either way the guide is size-limited (including against decompression bombs), validated with zod in the browser, and rendered as plain text. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
@@ -102,7 +128,9 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/providers/       Anthropic (official SDK), OpenAI (Responses API), Gemini adapters (lazy-loaded)
   src/lib/schema.ts        zod schemas for the identification and the guide, plus the portable JSON Schema
   src/lib/prompts.ts       System prompts (the Christian-worldview rubric lives here)
-  src/lib/share.ts         Link encoding/decoding and the plain-text summary
+  src/lib/share.ts         Fallback (self-contained) links and the plain-text summary
+  src/lib/saved.ts         Saved guides: short links, history, the guest key
+  src/components/HistoryPage.tsx  /history: your saved guides
   src/lib/image.ts         Client-side resize and EXIF stripping
   src/lib/account.ts       Google sign-in (Firebase Auth, lazy-loaded) and the signed-in session
   src/lib/managed.ts       Sends the provider SDKs' requests to the `ai` function in included-AI mode
@@ -111,6 +139,7 @@ functions/                 Cloud Functions (2nd gen, Node 22)
   src/lookup.ts            /api/lookup handler (pure and unit-tested)
   src/aiProxy.ts           `ai`: the included-AI proxy (auth, access, limits, allowed requests, usage)
   src/api.ts               `api`: /api/session and the admin API
+  src/guides.ts            /api/guides: save, open, list, delete and claim saved guides
   src/store.ts             Members, settings and usage (in-memory for tests, Firestore in firestoreStore.ts)
   src/usage.ts             Token counts from each provider's response, and cost estimates
   src/providers/           Open Library, Google Books
@@ -194,6 +223,9 @@ the Auth emulator. The e2e tests also check that:
 - the CSP doesn't block the app, Anthropic's SDK included,
 - the key isn't persisted unless the parent opts in, and
 - a shared link renders on a fresh browser with no key and no AI calls,
+- a guest's history is visible only on their own browser, opening a shared link adds the guide to
+  the opener's history, removing it there leaves it for its owner, deleting a guide breaks its link
+  and takes it out of every history, and guides saved before signing in move into the account,
 - a signed-in person without access is told to ask an admin and can still use their own key, and
 - once an admin grants access, scans go only to the `ai` function, and the admin sees the usage.
 
@@ -231,4 +263,5 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
 - The AI can misidentify media or get details wrong. The app asks the parent to confirm the match,
   shows a confidence level, and tells parents to verify against a trusted review.
 - Catalog grounding currently covers books only. Other media rely on the model's own knowledge.
-- Very long guides make long links. Typical guides compress to about 2 KB.
+- Saved guides last 30 days; after that their links stop working. Fallback links (used only when
+  saving fails) carry the whole guide and never expire, but are long: about 2 KB.

@@ -10,6 +10,7 @@ import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { ProviderError } from "./lib/providers";
+import { saveGuide, type SaveState } from "./lib/saved";
 import { analyzeMedia, identifyMedia, type AiSettings } from "./lib/scan";
 import type { Identification, Report } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, type Prefs } from "./lib/settings";
@@ -19,7 +20,7 @@ type Step =
   | { name: "identifying" }
   | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null }
   | { name: "analyzing"; identification: Identification }
-  | { name: "report"; report: Report; model: string; generatedAt: string };
+  | { name: "report"; report: Report; model: string; generatedAt: string; save: SaveState };
 
 function friendlyError(error: unknown): string {
   if (error instanceof ProviderError) return error.message;
@@ -136,8 +137,15 @@ export function App() {
       }
       const report = await analyzeMedia(settings, identification, catalog, loadReviewPrompt(), signal);
       if (signal.aborted) return;
-      setStep({ name: "report", report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() });
+      const payload = { report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() };
+      setStep({ name: "report", ...payload, save: { status: "saving" } });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      // Save it for 30 days: that makes the short share link and puts it in the person's history.
+      const settle = (save: SaveState) => setStep((s) => (s.name === "report" && s.report === report ? { ...s, save } : s));
+      saveGuide(payload, account.status === "signedIn").then(
+        (ref) => settle({ status: "saved", ref }),
+        (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
+      );
     } catch (e) {
       if (signal.aborted) return;
       setError(scanError(e));
@@ -222,7 +230,7 @@ export function App() {
         {step.name === "report" && (
           <>
             <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} />
-            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} />
+            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} save={step.save} />
             <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>
                 <CameraIcon size={18} />
@@ -236,8 +244,8 @@ export function App() {
         <ShieldIcon size={16} />
         <p>
           {usingIncluded
-            ? "Nothing you scan is stored by this site. Photos pass through it to the AI provider and are not kept; the site only counts how much AI each account uses."
-            : "Nothing you scan is stored by this site. Photos go straight from your device to the AI provider you choose, using your own key."}
+            ? "Photos pass through this site to the AI provider and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."
+            : "Photos go straight from your device to the AI provider you choose, using your own key, and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."}
         </p>
       </footer>
     </div>

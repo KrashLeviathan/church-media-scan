@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------------------------
 # Sign-in and the included AI: the Firebase web app config that Google sign-in reads, the
-# Firestore database that keeps members and usage, the AI key's secret, and the runtime identity
+# Firestore database that keeps members, usage and saved guides (with their 30-day TTL), the AI key's secret, and the runtime identity
 # of the `api` and `ai` functions. Google sign-in itself is switched on in the Firebase console
 # (docs/DEPLOYMENT.md, "Accounts and the included AI").
 # ---------------------------------------------------------------------------------------------
@@ -28,6 +28,52 @@ resource "google_firestore_database" "default" {
   deletion_policy         = "ABANDON"
 
   depends_on = [time_sleep.after_services]
+}
+
+# Saved guides (functions/src/guides.ts), the shared guides in people's histories, and the daily
+# counters expire: Firestore's TTL
+# policy deletes each document once its expiresAt has passed (usually within a day), so a guide is
+# gone about 30 days after it was saved. The functions refuse expired guides before then.
+# Nothing queries these fields, so they aren't indexed either: a timestamp index on a field that
+# always grows creates write hotspots, and the guide itself (payload) is large, opaque text.
+resource "google_firestore_field" "guides_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "guides"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
+}
+
+resource "google_firestore_field" "guides_payload_unindexed" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "guides"
+  field      = "payload"
+
+  index_config {}
+}
+
+# Shared guides in someone's history: they expire with the guide they point to.
+resource "google_firestore_field" "guide_refs_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "guideRefs"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
+}
+
+resource "google_firestore_field" "quotas_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "quotas"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
 }
 
 # Only the functions (through the Admin SDK, which ignores rules) read or write Firestore.
