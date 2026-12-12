@@ -7,6 +7,9 @@ resource "google_firebase_hosting_site" "default" {
   project  = var.project_id
   site_id  = var.project_id
 
+  # Hosting serves this web app's config at /__/firebase/init.json (used by Google sign-in).
+  app_id = google_firebase_web_app.default.app_id
+
   depends_on = [google_firebase_project.this]
 }
 

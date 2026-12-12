@@ -25,6 +25,15 @@ const emulator = process.env.FUNCTIONS_EMULATOR === "true";
 const managedAiKey = defineSecret("MANAGED_AI_API_KEY");
 const PLACEHOLDER = "not-set";
 
+/**
+ * The runtime identity of `api` and `ai` (infra/terraform/iam.tf). Spelled out in full because
+ * `firebase deploy` compares it with the secret's IAM members as written: the "app-fn@" shorthand
+ * would never match, so every deploy would try to grant the secret to an invalid member.
+ */
+const project = process.env.GCLOUD_PROJECT;
+const appAccount = project ? `app-fn@${project}.iam.gserviceaccount.com` : "app-fn@";
+const secrets = emulator ? [] : [managedAiKey];
+
 function readKey(): string | undefined {
   const value = (emulator ? process.env.MANAGED_AI_API_KEY : managedAiKey.value())?.trim();
   return value && value !== PLACEHOLDER ? value : undefined;
@@ -68,7 +77,8 @@ export const lookup = onRequest({ cors: false, invoker: "public", serviceAccount
 });
 
 /** Sign-in bookkeeping and the admin pages' API, behind the Hosting rewrite /api/**. */
-export const api = onRequest({ cors: false, invoker: "public", serviceAccount: "app-fn@", timeoutSeconds: 30 }, async (req, res) => {
+// `api` binds the secret too, only to tell signed-in people whether the included AI is set up.
+export const api = onRequest({ cors: false, invoker: "public", serviceAccount: appAccount, timeoutSeconds: 30, secrets }, async (req, res) => {
   send(res, await handleApi(toHttpRequest(req), { ...deps(), keyConfigured: !!readKey() }));
 });
 
@@ -81,13 +91,13 @@ export const ai = onRequest(
   {
     cors: false,
     invoker: "public",
-    serviceAccount: "app-fn@",
+    serviceAccount: appAccount,
     timeoutSeconds: 300,
     memory: "512MiB",
     cpu: 1,
     concurrency: 40,
     maxInstances: 10,
-    secrets: emulator ? [] : [managedAiKey],
+    secrets,
   },
   async (req, res) => {
     send(res, await handleAiProxy(toHttpRequest(req), { ...deps(), apiKey: readKey(), fetch: globalThis.fetch, log: console.warn }));

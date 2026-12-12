@@ -53,7 +53,41 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+
+      # Settings for the sign-in and included-AI functions, from the repository's Actions
+      # variables (see docs/DEPLOYMENT.md). firebase deploy reads functions/.env.<project id>.
+      - name: Function settings
+        env:
+          ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS }}
+          MANAGED_AI_PROVIDER: ${{ vars.MANAGED_AI_PROVIDER }}
+          MANAGED_AI_MODEL: ${{ vars.MANAGED_AI_MODEL }}
+          MANAGED_AI_REVIEW_MODEL: ${{ vars.MANAGED_AI_REVIEW_MODEL }}
+          DAILY_REQUEST_LIMIT: ${{ vars.DAILY_REQUEST_LIMIT }}
+          APP_ORIGINS: ${{ vars.APP_ORIGINS }}
+        run: |
+          set -euo pipefail
+          file="functions/.env.${PROJECT_ID}"
+          : > "$file"
+          for name in ADMIN_EMAILS MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL DAILY_REQUEST_LIMIT APP_ORIGINS; do
+            value="${!name}"
+            [[ -z "$value" ]] && continue
+            if [[ ! "$value" =~ ^[A-Za-z0-9@.,:/_+-]+$ ]]; then echo "::error::$name has unexpected characters"; exit 1; fi
+            echo "$name=$value" >> "$file"
+            echo "$name is set"
+          done
+          [[ -n "${ADMIN_EMAILS}" ]] || echo "::warning::ADMIN_EMAILS is not set: nobody can open the admin page."
+
+      # The page's Content-Security-Policy must allow the web app to call the `ai` function directly.
+      - name: Check the CSP allows the AI function
+        run: |
+          host="https://us-central1-${PROJECT_ID}.cloudfunctions.net"
+          grep -q "$host" firebase.json || { echo "::error::firebase.json's connect-src must include $host"; exit 1; }
+
       - run: npm run build
+        env:
+          # A guide can take longer than the 60 s Hosting allows a rewrite, so the browser calls
+          # the function itself.
+          VITE_AI_PROXY_URL: https://us-central1-${{ vars.GCP_PROJECT_ID }}.cloudfunctions.net/ai
 
       - uses: google-github-actions/auth@v2
         with:
@@ -72,9 +106,9 @@ jobs:
       - name: Smoke test
         run: |
           set -euo pipefail
-          check() { # url, accepted status codes (regex)
+          check() { # url, accepted status codes (regex), extra curl arguments
             for i in 1 2 3 4 5 6; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' "$1" || true)
+              code=$(curl -s -o /dev/null -w '%{http_code}' "${@:3}" "$1" || true)
               echo "$1 → $code"
               [[ "$code" =~ ^($2)$ ]] && return 0
               sleep 10
@@ -84,3 +118,8 @@ jobs:
           check "https://${PROJECT_ID}.web.app/" 200
           # 502 means the function ran but both public catalogs failed: not our deploy's fault.
           check "https://${PROJECT_ID}.web.app/api/lookup?q=hobbit" "200|502"
+          # Sign-in and the included AI answer, and refuse anyone who isn't signed in.
+          check "https://${PROJECT_ID}.web.app/api/session" 401 -X POST
+          check "https://us-central1-${PROJECT_ID}.cloudfunctions.net/ai/gemini/v1beta/models/x:generateContent" 204 \
+            -X OPTIONS -H "Origin: https://${PROJECT_ID}.web.app" -H "Access-Control-Request-Method: POST"
+          check "https://${PROJECT_ID}.web.app/__/firebase/init.json" 200

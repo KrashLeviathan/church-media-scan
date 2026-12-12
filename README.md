@@ -5,10 +5,15 @@ what's in it, a suggested age, and how its themes line up with a Christian world
 the guide with a spouse or friend in one tap.
 
 - **Bring your own AI:** works with Anthropic (Claude), OpenAI or Google (Gemini) using the parent's own API key.
-- **No accounts, no database:** nothing a parent scans is stored by this app.
+  No account needed.
+- **Or sign in for the included AI:** people an admin has approved sign in with Google and scan with
+  the site's own key, so they don't need one. Admins manage who has access and see usage and
+  estimated costs on `/admin`.
+- **Nothing scanned is stored:** photos, guides and AI answers are never saved by this app. Accounts
+  keep only a name, email, photo URL and usage counts.
 - **Easy sharing:** the whole guide is packed into the share link itself.
-- **Built on Firebase:** Hosting for the app and a Cloud Function for public catalog lookups. Every
-  local test runs against the Firebase emulators.
+- **Built on Firebase:** Hosting, Authentication, Firestore and Cloud Functions. Every local test runs
+  against the Firebase emulators.
 
 ## How it works
 
@@ -20,8 +25,26 @@ the guide with a spouse or friend in one tap.
      ├── GET /api/lookup?q=title ──▶ Firebase Hosting ──▶ Cloud Function `lookup`
      │                                                      └▶ Open Library + Google Books
      │
-     └── Share link: https://<site>/r#1.<compressed guide>   (the # part never reaches a server)
+     ├── Share link: https://<site>/r#1.<compressed guide>   (the # part never reaches a server)
+     │
+     └── Signed in with access (included AI), instead of the parent's own key:
+           photo + prompts + Firebase ID token ──▶ Cloud Function `ai` ──▶ AI provider
+                                                     checks the account, adds the site's key,
+                                                     records token counts and estimated cost
 ```
+
+**Two ways to use the AI.** With their own key, a parent's browser talks to the provider directly
+and our servers never see the request. With the **included AI**, the browser sends the same requests
+to the `ai` function instead, with the person's Firebase ID token in place of a key. The function
+only forwards the app's own request shapes (the configured models, the provider's web search tool,
+capped token limits), refuses anyone who isn't signed in with Google and approved, applies a daily
+request limit, adds the key from Secret Manager, and records token counts and an estimated cost for
+the admin page. Guides can take longer than the 60 s Firebase Hosting allows a rewrite, so in
+production the browser calls the function's own URL (CORS is limited to the site's origins).
+
+**Accounts.** Sign-in is Google only (Firebase Authentication). The first sign-in creates a member
+record in Firestore without access; an admin turns access on at `/admin`. Admins are the emails in
+the `ADMIN_EMAILS` deploy setting (never committed to this repository) and always have access.
 
 1. **Identify:** the photo is downscaled and re-encoded in the browser, which also strips EXIF and GPS
    data. It is then sent with the parent's key straight to their chosen AI provider, which returns
@@ -57,33 +80,43 @@ than scraping them.
 
 | Concern | What the app does |
 |---|---|
-| API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Remember my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. |
-| Photos | Re-encoded on the device, which strips metadata, and sent only to the AI provider. They are never uploaded to Firebase. |
-| Server data | No database and no logging of queries. The only server code is a stateless catalog proxy whose responses depend only on the title. |
+| API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Remember my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. The included AI's key lives in Secret Manager and is never sent to browsers. |
+| Photos | Re-encoded on the device, which strips metadata. With their own key, sent only to the AI provider. With the included AI, they pass through the `ai` function on the way to the provider; it neither stores nor logs request or response content. |
+| Server data | No logging of queries. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; and, per included-AI request, the time, email, model, token counts and estimated cost. Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
+| Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. |
 | Shared guides | Stored nowhere. The guide lives in the link's `#fragment`, which browsers never send to servers. Decoding is size-limited (including against decompression bombs) and validated with zod, and the result is rendered as plain text. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
-| Browser hardening | Strict CSP: `script-src 'self'`, no `unsafe-inline`, and `connect-src` limited to the three AI APIs. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
+| Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
-| Abuse of the function | GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
+| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, capped output and search counts, and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
 
-> Because people use their own keys, suggest they set a low monthly spending limit on the key.
+> Set a monthly spending limit on the included AI's key with its provider. People using their own
+> keys should do the same.
 
 ## Project layout
 
 ```
-firebase.json              Hosting (headers, CSP, rewrites), Functions, emulator ports
+firebase.json              Hosting (headers, CSP, rewrites), Functions, Firestore rules, emulator ports
+firestore.rules            Denies all browser access; only the functions use Firestore
 web/                       Vite + React + TypeScript single-page app
   src/lib/providers/       Anthropic (official SDK), OpenAI (Responses API), Gemini adapters (lazy-loaded)
   src/lib/schema.ts        zod schemas for the identification and the guide, plus the portable JSON Schema
   src/lib/prompts.ts       System prompts (the Christian-worldview rubric lives here)
   src/lib/share.ts         Link encoding/decoding and the plain-text summary
   src/lib/image.ts         Client-side resize and EXIF stripping
+  src/lib/account.ts       Google sign-in (Firebase Auth, lazy-loaded) and the signed-in session
+  src/lib/managed.ts       Sends the provider SDKs' requests to the `ai` function in included-AI mode
+  src/components/AdminPage.tsx  /admin: people and access, usage and costs, limits and prices
 functions/                 Cloud Functions (2nd gen, Node 22)
   src/lookup.ts            /api/lookup handler (pure and unit-tested)
+  src/aiProxy.ts           `ai`: the included-AI proxy (auth, access, limits, allowed requests, usage)
+  src/api.ts               `api`: /api/session and the admin API
+  src/store.ts             Members, settings and usage (in-memory for tests, Firestore in firestoreStore.ts)
+  src/usage.ts             Token counts from each provider's response, and cost estimates
   src/providers/           Open Library, Google Books
   test/                    Integration tests that run against the emulators
 e2e/                       Playwright tests against the Hosting + Functions emulators
-scripts/                   Emulator test runner, mock catalog server, bootstrap and release scripts
+scripts/                   Emulator test runner, mock catalog and AI servers, bootstrap and release scripts
 infra/terraform/           GCP project setup, Firebase Hosting domains, Cloudflare DNS, CI deploy identity
 docs/DEPLOYMENT.md         First-time setup, releases, rollbacks and troubleshooting
 .github/workflows/         ci.yml (tests on every push/PR) and deploy.yml (deploys v* tags)
@@ -95,8 +128,10 @@ Requirements: Node 22+.
 
 ```bash
 npm install
-npm run dev        # Functions emulator + Vite dev server → http://localhost:5173
+npm run dev        # Functions, Auth and Firestore emulators + Vite dev server → http://localhost:5173
 ```
+
+The Firestore emulator needs Java 11 or newer.
 
 Open the app, pick a provider, paste an API key and scan something. Gemini is the default provider.
 Settings has two models per provider: a cheap one for identifying covers (it must accept images) and a
@@ -120,6 +155,21 @@ To try the production build with the real Hosting headers and CSP:
 npm run serve      # builds, then serves via the Hosting emulator → http://127.0.0.1:5002
 ```
 
+**Accounts locally.** On `localhost` and `127.0.0.1` the app signs in through the Auth emulator, which
+lets you make up any Google account. `admin@example.com` is the admin (set in
+`functions/.env.demo-church-media-scan`). To try the included AI, put a real key and its provider in
+`functions/.env.local` (git-ignored):
+
+```bash
+MANAGED_AI_API_KEY=...
+MANAGED_AI_PROVIDER=gemini     # or anthropic, openai
+```
+
+If emulator sign-in hangs in Chrome, its Local Network Access checks are blocking the Auth emulator's
+helper frame (it loads inside a Google-hosted frame). For local testing, start Chrome with
+`--disable-features=LocalNetworkAccessChecks` (the e2e tests do this) or use another browser.
+Production sign-in doesn't use the emulator and isn't affected.
+
 The emulators use the `demo-church-media-scan` [demo project](https://firebase.google.com/docs/emulator-suite/connect_and_prototype#choose_a_firebase_project),
 so you don't need a Firebase account or any credentials to develop or test.
 
@@ -127,21 +177,25 @@ so you don't need a Firebase account or any credentials to develop or test.
 
 ```bash
 npm run test:unit       # web + functions unit tests (Vitest)
-npm run test:emulators  # builds, starts the Functions + Hosting emulators, then runs:
-                        #   - functions/test/*: the deployed-shape function, via the Hosting rewrite
-                        #   - e2e/*: Playwright through the real built app, for all three providers
+npm run test:emulators  # builds, starts the Functions, Hosting, Auth and Firestore emulators, then runs:
+                        #   - functions/test/*: the deployed-shape functions, via the Hosting rewrites
+                        #   - e2e/*: Playwright through the real built app, for all three providers,
+                        #     plus sign-in, admin access, included-AI scans and usage
 npm test                # both
 ```
 
 The emulator suite starts a small **mock catalog server** (`scripts/mock-catalog.mjs`) and points the
 function at it with environment variables, so tests are deterministic and never call Open Library or
-Google Books. The AI providers are faked at the browser network layer, so **no real keys are used**.
-The e2e tests also check that:
+Google Books. The AI providers are faked at the browser network layer, and the included-AI proxy
+forwards to a **mock AI server** (`scripts/mock-ai.mjs`), so **no real keys are used**. Sign-in uses
+the Auth emulator. The e2e tests also check that:
 
 - the API key never appears in any request to our own origin,
 - the CSP doesn't block the app, Anthropic's SDK included,
 - the key isn't persisted unless the parent opts in, and
-- a shared link renders on a fresh browser with no key and no AI calls.
+- a shared link renders on a fresh browser with no key and no AI calls,
+- a signed-in person without access is told to ask an admin and can still use their own key, and
+- once an admin grants access, scans go only to the `ai` function, and the admin sees the usage.
 
 The first e2e run may need `npx playwright install chromium`. If Chromium is already installed
 somewhere else, set `CHROMIUM_PATH=/path/to/chromium`.
@@ -164,7 +218,10 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
   for example TMDB or IGDB. Keep its key server-side with `defineSecret()` and put local values in
   `functions/.secret.local` for the emulator.
 - **Another AI provider:** add an adapter in `web/src/lib/providers/`, register it in `index.ts`, and
-  add its API host to `connect-src` in `firebase.json`.
+  add its API host to `connect-src` in `firebase.json`. For the included AI, also teach
+  `functions/src/aiProxy.ts` (allowed requests) and `functions/src/usage.ts` (token counts) about it.
+- **More privileges:** access is one switch per person (`allowed` on the member record). Further
+  features for approved people can check the same flag from `/api/session`.
 - **Rubric changes:** edit `web/src/lib/prompts.ts`. If you change the guide's fields, update
   `web/src/lib/schema.ts`. Shared links carry a version prefix (`1.`), so bump `VERSION` in
   `share.ts` when old links would no longer validate.
