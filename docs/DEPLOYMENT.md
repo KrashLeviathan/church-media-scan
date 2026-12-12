@@ -61,12 +61,36 @@ npx firebase login
 
 ### 2. Gather three values
 
-- **Project ID** you want, e.g. `churchmediascan-prod`. It must be globally unique, and it is also
-  the free Firebase URL: `https://<project-id>.web.app`.
-- **Billing account ID:** `gcloud billing accounts list`. Cloud Functions need billing turned on
-  (the Firebase "Blaze" plan). Expected cost for this app is pennies a month at low traffic.
-- **Cloudflare zone ID:** Cloudflare dashboard → churchmediascan.com → Overview → right-hand
-  column, "Zone ID".
+Step 5 needs these three values. Write them down as you find them.
+
+**a. Project ID: a name you choose.** This is the ID of the new Google Cloud project the
+bootstrap script will create. Pick something like `churchmediascan-prod`: 6–30 characters,
+lowercase letters, digits and hyphens, starting with a letter. It has to be unique across all of
+Google Cloud, so if the script says it's taken, pick another. It also becomes the app's free
+backup URL, `https://<project-id>.web.app`, and it can't be changed later.
+
+**b. Billing account ID: the Google Cloud account that pays the bill.** Cloud Functions only run
+on projects with billing turned on (Firebase calls this the "Blaze" plan). At this app's traffic
+the cost should be pennies a month. List your billing accounts:
+
+```bash
+gcloud billing accounts list
+```
+
+```
+ACCOUNT_ID            NAME                OPEN  MASTER_ACCOUNT_ID
+01A2B3-C4D5E6-F7A8B9  My Billing Account  True
+```
+
+You want the `ACCOUNT_ID` of an account where `OPEN` is `True`, e.g. `01A2B3-C4D5E6-F7A8B9`.
+If the list is empty, create one at https://console.cloud.google.com/billing (it asks for a credit
+card), then run the command again.
+
+**c. Cloudflare zone ID: Cloudflare's internal ID for churchmediascan.com.** Cloudflare calls each
+domain you manage a "zone". To find its ID: log in at https://dash.cloudflare.com, click
+**churchmediascan.com** in the list of domains to open its **Overview** page, and scroll down the
+right-hand column to the **API** section. Copy the **Zone ID**: 32 letters and digits, like
+`023e105f4ecef8ad9ca31a8372d0c353`. Don't use the "Account ID" just below it.
 
 ### 3. Create a Cloudflare API token
 
@@ -83,11 +107,20 @@ point elsewhere. Leave any other records alone.
 
 ### 5. Bootstrap the project
 
+From the repository root, run the script with the three values from step 2, in this order:
+
 ```bash
-scripts/bootstrap-gcp.sh churchmediascan-prod XXXXXX-XXXXXX-XXXXXX <cloudflare-zone-id>
+scripts/bootstrap-gcp.sh <project-id> <billing-account-id> <cloudflare-zone-id>
 ```
 
-This creates the project, links billing, creates the `<project-id>-tfstate` bucket, and writes
+For example, with the sample values from step 2:
+
+```bash
+scripts/bootstrap-gcp.sh churchmediascan-prod 01A2B3-C4D5E6-F7A8B9 023e105f4ecef8ad9ca31a8372d0c353
+```
+
+The script is safe to re-run if it stops partway (e.g. the project ID was taken). It creates the
+project, links billing, creates the `<project-id>-tfstate` bucket, and writes
 `infra/terraform/backend.hcl`, `infra/terraform/terraform.tfvars` (both git-ignored) and a `prod`
 alias in `.firebaserc`. Commit the `.firebaserc` change; the project ID is not a secret.
 
