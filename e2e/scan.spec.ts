@@ -99,7 +99,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.goto("/");
     // First visit: settings open because there is no key yet.
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
-    await page.getByLabel("API key").fill(provider.key);
+    await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
 
     await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
@@ -142,7 +142,7 @@ test("typed lookup works without a photo", async ({ page }) => {
   await fakeProvider(page, PROVIDERS.openai);
   await page.goto("/");
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
-  await page.getByLabel("API key").fill(PROVIDERS.openai.key);
+  await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByLabel("…or type a title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
@@ -151,12 +151,12 @@ test("typed lookup works without a photo", async ({ page }) => {
 
 test("API key is not persisted unless the user opts in", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("API key").fill("sk-ant-should-not-persist");
+  await page.getByLabel("API key", { exact: true }).fill("sk-ant-should-not-persist");
   await page.getByRole("button", { name: "Done" }).click();
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain("sk-ant-should-not-persist");
   await page.reload();
-  await expect(page.getByLabel("API key")).toHaveValue("");
+  await expect(page.getByLabel("API key", { exact: true })).toHaveValue("");
 });
 
 test("a broken or tampered share link shows a friendly message", async ({ page }) => {
