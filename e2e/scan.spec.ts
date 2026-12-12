@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
+import { encodeShareFragment } from "../web/src/lib/share";
 import { sampleIdentification, sampleReport } from "../web/src/lib/testFixtures";
 
 // A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
@@ -115,8 +116,10 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
     expect(calls).toEqual(["identification", "research", "report"]);
 
+    // The guide is saved for 30 days, so the share link is short.
+    await expect(page.getByTestId("share-status")).toContainText("Saved until");
     const shareUrl = await page.getByTestId("share-url").inputValue();
-    expect(shareUrl).toMatch(/^http:\/\/127\.0\.0\.1:5002\/r#1\.[\w-]+$/);
+    expect(shareUrl).toMatch(/^http:\/\/127\.0\.0\.1:5002\/r\/[\w-]{16}$/);
     expect(shareUrl).not.toContain(provider.key);
 
     // The API key must never be sent to our own origin, and the CSP must not block the app.
@@ -131,7 +134,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
       if (!r.url().startsWith("http://127.0.0.1")) aiRequests.push(r.url());
     });
     await spousePage.goto(shareUrl);
-    await expect(spousePage.getByText("Someone shared this guide with you.")).toBeVisible();
+    await expect(spousePage.getByText(/This link works until/)).toBeVisible();
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
     expect(aiRequests.filter((u) => !u.startsWith("https://covers.openlibrary.org"))).toEqual([]);
     await other.close();
@@ -162,4 +165,47 @@ test("API key is not persisted unless the user opts in", async ({ page }) => {
 test("a broken or tampered share link shows a friendly message", async ({ page }) => {
   await page.goto("/r#1.this-is-not-a-real-report");
   await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
+});
+
+test("older links that carry the whole guide still open", async ({ page }) => {
+  const fragment = await encodeShareFragment({ report: sampleReport, model: "gemini-e2e", generatedAt: "2026-12-01T00:00:00Z" });
+  await page.goto(`/r#${fragment}`);
+  await expect(page.getByText("Someone shared this guide with you.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+});
+
+test("a guest's guides are listed only on their own browser, and deleting one breaks its link", async ({ page, browser }) => {
+  await fakeProvider(page, PROVIDERS.gemini);
+  await page.goto("/history");
+  await expect(page.getByTestId("history-empty")).toBeVisible();
+  await expect(page.getByTestId("guest-history-note")).toBeVisible();
+
+  await page.goto("/");
+  await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.gemini.key);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByRole("button", { name: "Review it" }).click();
+  await expect(page.getByTestId("share-status")).toContainText("Saved until");
+  const shareUrl = await page.getByTestId("share-url").inputValue();
+
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  const list = page.getByTestId("history-list");
+  await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
+  await expect(list).toContainText("deleted in 29 days");
+
+  // Another browser can open the guide by its link, but its history is its own.
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await otherPage.goto(shareUrl);
+  await expect(otherPage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await otherPage.goto("/history");
+  await expect(otherPage.getByTestId("history-empty")).toBeVisible();
+  await other.close();
+
+  page.once("dialog", (d) => void d.accept());
+  await list.getByRole("button", { name: `Delete ${sampleReport.media.title}` }).click();
+  await expect(page.getByTestId("history-empty")).toBeVisible();
+  await page.goto(shareUrl);
+  await expect(page.getByRole("heading", { name: "This guide isn't available" })).toBeVisible();
 });

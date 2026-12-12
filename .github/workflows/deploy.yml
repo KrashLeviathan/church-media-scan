@@ -63,12 +63,13 @@ jobs:
           MANAGED_AI_MODEL: ${{ vars.MANAGED_AI_MODEL }}
           MANAGED_AI_REVIEW_MODEL: ${{ vars.MANAGED_AI_REVIEW_MODEL }}
           DAILY_REQUEST_LIMIT: ${{ vars.DAILY_REQUEST_LIMIT }}
+          GUEST_GUIDES_PER_DAY: ${{ vars.GUEST_GUIDES_PER_DAY }}
           APP_ORIGINS: ${{ vars.APP_ORIGINS }}
         run: |
           set -euo pipefail
           file="functions/.env.${PROJECT_ID}"
           : > "$file"
-          for name in ADMIN_EMAILS MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL DAILY_REQUEST_LIMIT APP_ORIGINS; do
+          for name in ADMIN_EMAILS MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL DAILY_REQUEST_LIMIT GUEST_GUIDES_PER_DAY APP_ORIGINS; do
             value="${!name}"
             [[ -z "$value" ]] && continue
             if [[ ! "$value" =~ ^[A-Za-z0-9@.,:/_+-]+$ ]]; then echo "::error::$name has unexpected characters"; exit 1; fi

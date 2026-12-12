@@ -73,6 +73,34 @@ export interface LoginProfile {
   photoURL: string | null;
 }
 
+/**
+ * A finished guide, saved so its owner can find it again and share it by a short link. Kept for
+ * GUIDE_RETENTION_DAYS, then hidden from everyone and deleted (by a Firestore TTL policy).
+ */
+export interface SavedGuide {
+  /** Random, unguessable key. Anyone holding it can open the guide: that is how sharing works. */
+  id: string;
+  /** Who may list and delete it: "user:<email>" (signed in) or "guest:<sha-256 of the device key>". */
+  owner: string;
+  title: string;
+  creator: string;
+  mediaType: string;
+  year: string;
+  /** The share payload ({ report, model, generatedAt }) as JSON text. The web app validates it before showing it. */
+  payload: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** What a history list shows: everything but the guide itself. */
+export type GuideSummary = Omit<SavedGuide, "owner" | "payload">;
+
+/** One counter of a rate limit: at most `limit` hits per UTC day for `key`. */
+export interface Quota {
+  key: string;
+  limit: number;
+}
+
 export interface Store {
   recordLogin(profile: LoginProfile, now: Date): Promise<Member>;
   getMember(email: string): Promise<Member | null>;
@@ -85,7 +113,28 @@ export interface Store {
   saveSettings(settings: AppSettings): Promise<void>;
   /** Daily totals from `sinceDay` (YYYY-MM-DD) onward, oldest first, plus the latest events. */
   usageReport(sinceDay: string, recentLimit: number): Promise<{ days: DailyUsage[]; recent: UsageEvent[] }>;
+
+  /** Counts one hit against every quota, if all of them still have room today. */
+  takeQuota(quotas: Quota[], now: Date): Promise<boolean>;
+  saveGuide(guide: SavedGuide): Promise<void>;
+  /** The guide, expired or not (callers check expiresAt). */
+  getGuide(id: string): Promise<SavedGuide | null>;
+  /** The owner's guides that haven't expired, newest first. */
+  listGuides(owner: string, now: Date, limit: number): Promise<GuideSummary[]>;
+  /** Deletes the guide if `owner` owns it. */
+  deleteGuide(id: string, owner: string): Promise<boolean>;
+  /** Moves every guide from one owner to another (a guest's guides into the account they sign in to). */
+  moveGuides(from: string, to: string): Promise<number>;
 }
+
+export const GUIDE_RETENTION_DAYS = 30;
+
+export function summarize(g: SavedGuide): GuideSummary {
+  const { owner: _o, payload: _p, ...rest } = g;
+  return rest;
+}
+
+export const byNewest = (a: { createdAt: string }, b: { createdAt: string }) => b.createdAt.localeCompare(a.createdAt);
 
 export const dayOf = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -139,6 +188,8 @@ export class MemoryStore implements Store {
   events: UsageEvent[] = [];
   days = new Map<string, DailyUsage>();
   settings: AppSettings | null = null;
+  guides = new Map<string, SavedGuide>();
+  quotas = new Map<string, number>();
 
   async recordLogin(p: LoginProfile, now: Date): Promise<Member> {
     const m = this.members.get(p.email) ?? newMember(p.email);
@@ -216,5 +267,45 @@ export class MemoryStore implements Store {
       days: [...this.days.values()].filter((d) => d.day >= sinceDay).sort((a, b) => a.day.localeCompare(b.day)),
       recent: [...this.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, recentLimit),
     };
+  }
+
+  async takeQuota(quotas: Quota[], now: Date) {
+    const keys = quotas.map((q) => `${q.key}:${dayOf(now)}`);
+    if (quotas.some((q, i) => (this.quotas.get(keys[i]!) ?? 0) >= q.limit)) return false;
+    for (const k of keys) this.quotas.set(k, (this.quotas.get(k) ?? 0) + 1);
+    return true;
+  }
+
+  async saveGuide(g: SavedGuide) {
+    this.guides.set(g.id, g);
+  }
+
+  async getGuide(id: string) {
+    return this.guides.get(id) ?? null;
+  }
+
+  async listGuides(owner: string, now: Date, limit: number) {
+    const at = now.toISOString();
+    return [...this.guides.values()]
+      .filter((g) => g.owner === owner && g.expiresAt > at)
+      .sort(byNewest)
+      .slice(0, limit)
+      .map(summarize);
+  }
+
+  async deleteGuide(id: string, owner: string) {
+    if (this.guides.get(id)?.owner !== owner) return false;
+    return this.guides.delete(id);
+  }
+
+  async moveGuides(from: string, to: string) {
+    let n = 0;
+    for (const g of this.guides.values()) {
+      if (g.owner === from) {
+        this.guides.set(g.id, { ...g, owner: to });
+        n++;
+      }
+    }
+    return n;
   }
 }

@@ -1,5 +1,6 @@
-import { FieldPath, FieldValue, type Firestore } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import {
+  byNewest,
   dayOf,
   decideReservation,
   emptyDay,
@@ -7,11 +8,19 @@ import {
   normalizeMember,
   type AppSettings,
   type DailyUsage,
+  type GuideSummary,
   type LoginProfile,
   type Member,
+  type Quota,
+  type SavedGuide,
   type Store,
   type UsageEvent,
 } from "./store.js";
+
+/** A guide as stored: expiresAt is a Timestamp so the TTL policy (infra/terraform/accounts.tf) can delete it. */
+type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
+
+const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt"] as const;
 
 /**
  * Collections (only the Cloud Functions read or write them; firestore.rules denies all client access):
@@ -19,6 +28,8 @@ import {
  *   usage/{auto-id}       one per AI request made with the included key
  *   usageDaily/{YYYY-MM-DD} running totals for the admin dashboard
  *   config/app            admin-editable settings (daily limit, prices)
+ *   guides/{key}          saved guides, deleted by a TTL policy on expiresAt (30 days)
+ *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
  */
 export class FirestoreStore implements Store {
   constructor(private readonly db: Firestore) {}
@@ -144,5 +155,65 @@ export class FirestoreStore implements Store {
         .sort((a, b) => a.day.localeCompare(b.day)),
       recent: recent.docs.map((d) => d.data() as UsageEvent),
     };
+  }
+
+  async takeQuota(quotas: Quota[], now: Date): Promise<boolean> {
+    const day = dayOf(now);
+    const refs = quotas.map((q) => this.db.collection("quotas").doc(`${q.key}:${day}`));
+    return this.db.runTransaction(async (tx) => {
+      const snaps = await tx.getAll(...refs);
+      const counts = snaps.map((s) => (s.get("count") as number | undefined) ?? 0);
+      if (quotas.some((q, i) => counts[i]! >= q.limit)) return false;
+      // Kept a couple of days, then removed by the TTL policy.
+      const expiresAt = Timestamp.fromMillis(now.getTime() + 2 * 86_400_000);
+      refs.forEach((ref, i) => tx.set(ref, { count: counts[i]! + 1, expiresAt }));
+      return true;
+    });
+  }
+
+  async saveGuide(g: SavedGuide): Promise<void> {
+    const doc: GuideDoc = { ...g, expiresAt: Timestamp.fromDate(new Date(g.expiresAt)) };
+    await this.db.collection("guides").doc(g.id).create(doc);
+  }
+
+  async getGuide(id: string): Promise<SavedGuide | null> {
+    const snap = await this.db.collection("guides").doc(id).get();
+    if (!snap.exists) return null;
+    const d = snap.data() as GuideDoc;
+    return { ...d, expiresAt: d.expiresAt.toDate().toISOString() };
+  }
+
+  async listGuides(owner: string, now: Date, limit: number): Promise<GuideSummary[]> {
+    // Equality on one field needs no composite index; there are at most a few hundred per person.
+    const snap = await this.db.collection("guides").where("owner", "==", owner).select(...SUMMARY_FIELDS).limit(1000).get();
+    const at = now.toISOString();
+    return snap.docs
+      .map((d) => {
+        const g = d.data() as Pick<GuideDoc, (typeof SUMMARY_FIELDS)[number]>;
+        return { ...g, expiresAt: g.expiresAt.toDate().toISOString() };
+      })
+      .filter((g) => g.expiresAt > at)
+      .sort(byNewest)
+      .slice(0, limit);
+  }
+
+  async deleteGuide(id: string, owner: string): Promise<boolean> {
+    const ref = this.db.collection("guides").doc(id);
+    return this.db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists || snap.get("owner") !== owner) return false;
+      tx.delete(ref);
+      return true;
+    });
+  }
+
+  async moveGuides(from: string, to: string): Promise<number> {
+    const snap = await this.db.collection("guides").where("owner", "==", from).limit(1000).get();
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = this.db.batch();
+      for (const d of snap.docs.slice(i, i + 400)) batch.update(d.ref, { owner: to });
+      await batch.commit();
+    }
+    return snap.size;
   }
 }
