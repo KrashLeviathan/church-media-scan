@@ -69,6 +69,16 @@ resource "google_service_account_iam_member" "deployer_acts_as_compute" {
   depends_on         = [time_sleep.after_services]
 }
 
+# `firebase deploy` refuses to deploy functions unless the caller can act as the App Engine
+# default service account, even though 2nd-gen functions never use it (checkServiceAccountIam in
+# firebase-tools). Firebase creates this account when it is added to the project.
+resource "google_service_account_iam_member" "deployer_acts_as_appspot" {
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${var.project_id}@appspot.gserviceaccount.com"
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.deployer.email}"
+  depends_on         = [google_firebase_project.this]
+}
+
 resource "google_iam_workload_identity_pool" "github" {
   project                   = var.project_id
   workload_identity_pool_id = "github"
