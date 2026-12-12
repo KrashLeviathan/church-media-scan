@@ -28,6 +28,7 @@ export type ErrorCode =
   | "not_found"
   | "method_not_allowed"
   | "rate_limited"
+  | "too_large"
   | "forbidden_origin"
   | "upstream_auth"
   | "upstream_unreachable";

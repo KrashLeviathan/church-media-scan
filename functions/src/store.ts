@@ -33,6 +33,12 @@ export interface AppSettings {
   dailyRequestLimit: number;
   /** Price overrides by model name (see usage.ts for the defaults). */
   prices: Record<string, Price>;
+  /** Most images one included-AI request may carry (the app sends one photo, on the first step). */
+  maxImagesPerRequest: number;
+  /** Largest image the included AI accepts, in KB of image data (before base64). */
+  maxImageKB: number;
+  /** Largest included-AI request body, in KB (images are base64, about 4/3 their size). */
+  maxRequestKB: number;
 }
 
 export interface UsageEvent {

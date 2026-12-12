@@ -662,7 +662,8 @@ button.google { gap: 10px; }
 .card-head.spread { justify-content: space-between; flex-wrap: wrap; }
 .card-head.spread .card-head { margin: 0; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tabs button[aria-selected="true"],
+.tabs button[aria-selected="true"]:hover:not(:disabled) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 .segmented {
   display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; flex-wrap: wrap;
@@ -735,7 +736,8 @@ button.google { gap: 10px; }
 }
 .chart-tip strong { color: var(--ink); }
 
-.table-wrap { overflow-x: auto; margin: 0 -4px; }
+/* position: relative keeps absolutely positioned content (visually hidden labels) inside the scroller, so it can't widen the page. */
+.table-wrap { position: relative; overflow-x: auto; margin: 0 -4px; }
 .admin table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 .admin th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
 .admin td { padding: 8px 6px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
@@ -750,6 +752,7 @@ button.google { gap: 10px; }
 .facts dd { margin: 0; color: var(--ink); }
 .actions.tight { margin-top: 12px; }
 .saved { align-self: center; font-weight: 600; }
+.size-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 16px; }
 
 /* ─── History ──────────────────────────────────────────────── */
 .history h1 { font-size: 1.5rem; margin: 0; }

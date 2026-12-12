@@ -50,9 +50,16 @@ interface Price {
   perSearch?: number;
 }
 
+interface SizeLimits {
+  maxImagesPerRequest: number;
+  maxImageKB: number;
+  maxRequestKB: number;
+}
+
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price> };
+  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits;
   defaultPrices: Record<string, Price>;
+  defaultSizeLimits: SizeLimits;
   managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
 }
 
@@ -591,10 +598,17 @@ const toRows = (prices: Record<string, Price>): PriceRow[] =>
     perSearch: p.perSearch === undefined ? "" : String(p.perSearch),
   }));
 
+const toSizeFields = (s: SizeLimits): Record<keyof SizeLimits, string> => ({
+  maxImagesPerRequest: String(s.maxImagesPerRequest),
+  maxImageKB: String(s.maxImageKB),
+  maxRequestKB: String(s.maxRequestKB),
+});
+
 function SettingsTab() {
   const [view, setView] = useState<SettingsView | null>(null);
   const [limit, setLimit] = useState("");
   const [rows, setRows] = useState<PriceRow[]>([]);
+  const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -604,6 +618,7 @@ function SettingsTab() {
     setView(v);
     setLimit(String(v.settings.dailyRequestLimit));
     setRows(toRows(v.settings.prices));
+    setSizes(toSizeFields(v.settings));
   }
 
   useEffect(() => {
@@ -632,7 +647,16 @@ function SettingsTab() {
     }
     setSaving(true);
     try {
-      apply(await apiFetch<SettingsView>("/api/admin/settings", { method: "PUT", body: { dailyRequestLimit: Number(limit), prices } }));
+      apply(await apiFetch<SettingsView>("/api/admin/settings", {
+        method: "PUT",
+        body: {
+          dailyRequestLimit: Number(limit),
+          prices,
+          maxImagesPerRequest: Number(sizes.maxImagesPerRequest),
+          maxImageKB: Number(sizes.maxImageKB),
+          maxRequestKB: Number(sizes.maxRequestKB),
+        },
+      }));
       setSaved(true);
     } catch (err) {
       setError((err as Error).message);
@@ -684,6 +708,35 @@ function SettingsTab() {
         A guide takes about 3 requests, so {Number(limit) > 0 ? `${limit} allows about ${Math.max(1, Math.floor(Number(limit) / 3))} guides a day` : "0 means no limit"}.
         Admins have no limit.
       </p>
+
+      <h2>Size limits</h2>
+      <p className="hint">
+        These stop anyone from sending large or many images, or very long requests, on the site's key. The app sends one
+        photo per scan, shrunk to 1024 px (usually 100–400 KB), so the defaults leave plenty of room. They apply to admins too.
+      </p>
+      <div className="size-limits">
+        <div>
+          <label htmlFor={`${id}-images`}>Photos per request</label>
+          <input id={`${id}-images`} type="number" min={1} max={10} step={1} value={sizes.maxImagesPerRequest} onChange={(e) => setSizes((s) => ({ ...s, maxImagesPerRequest: e.target.value }))} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-image-kb`}>Largest photo (KB)</label>
+          <input id={`${id}-image-kb`} type="number" min={500} max={7168} step={1} value={sizes.maxImageKB} onChange={(e) => setSizes((s) => ({ ...s, maxImageKB: e.target.value }))} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-request-kb`}>Largest request (KB)</label>
+          <input id={`${id}-request-kb`} type="number" min={1024} max={10240} step={1} value={sizes.maxRequestKB} onChange={(e) => setSizes((s) => ({ ...s, maxRequestKB: e.target.value }))} />
+        </div>
+      </div>
+      <p className="hint">
+        Photos are sent as base64, which is a third larger, so the largest request should stay above the largest photo
+        × 1.34 plus room for the text.
+      </p>
+      <div className="actions tight">
+        <button type="button" className="secondary" onClick={() => setSizes(toSizeFields(view.defaultSizeLimits))}>
+          Restore default limits
+        </button>
+      </div>
 
       <h2>Prices</h2>
       <p className="hint">
