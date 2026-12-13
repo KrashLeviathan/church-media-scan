@@ -35,7 +35,7 @@ export function PromptPage() {
   return (
     <div className="app">
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="card prompt-page">
           <p className="eyebrow">Review prompt</p>
           <h1>Prompt customization</h1>

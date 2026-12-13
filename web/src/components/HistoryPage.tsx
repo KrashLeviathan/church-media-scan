@@ -63,7 +63,7 @@ export function HistoryPage() {
   return (
     <div className="app">
       <Header account={account} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="card history">
           <div className="card-head">
             <span className="card-icon gold">

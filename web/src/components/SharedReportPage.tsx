@@ -69,7 +69,7 @@ export function SharedReportPage({ id }: { id?: string }) {
   return (
     <div className="app">
       <Header account={id ? account : undefined} />
-      <main>
+      <main id="main" tabIndex={-1}>
         {state.kind === "loading" && (
           <section className="card busy" aria-live="polite">
             <div className="orb" aria-hidden="true" />

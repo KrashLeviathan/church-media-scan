@@ -35,7 +35,8 @@ export function App() {
   const managed = managedAi(account);
   const usingIncluded = !!managed && prefs.useIncluded;
   // null until decided: opened automatically when there's no way to run the AI yet, then the person's choice.
-  const [settingsChoice, setSettingsChoice] = useState<boolean | null>(null);
+  // "/?settings" (the AI settings link on other pages) opens them.
+  const [settingsChoice, setSettingsChoice] = useState<boolean | null>(() => (new URLSearchParams(window.location.search).has("settings") ? true : null));
   const accountSettled = account.status === "signedOut" || (account.status === "signedIn" && (!!account.session || !!account.error));
   const settingsOpen = settingsChoice ?? false;
   const [noticeDismissed, setNoticeDismissed] = useState(false);
@@ -46,6 +47,10 @@ export function App() {
   const managedRef = useRef<ManagedClient | null>(null);
 
   useEffect(initAccount, []);
+
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, "", "/");
+  }, []);
 
   // Once we know whether the included AI is available, open settings if there's no way to run the AI yet.
   useEffect(() => {
@@ -163,7 +168,7 @@ export function App() {
   return (
     <div className="app">
       <Header onSettings={() => setSettingsChoice(!settingsOpen)} settingsOpen={settingsOpen} account={account} />
-      <main>
+      <main id="main" tabIndex={-1}>
         {settingsOpen && (
           <SettingsPanel
             prefs={prefs}
