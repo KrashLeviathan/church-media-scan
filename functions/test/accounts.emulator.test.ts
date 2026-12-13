@@ -102,6 +102,33 @@ describe("accounts and the included AI (emulated)", () => {
     expect(evil.headers.get("access-control-allow-origin")).toBeNull();
   });
 
+  it("applies the photo size limits an admin saves", async () => {
+    const admin = await googleToken(ADMIN);
+    const photo = (kb: number) => ({ inlineData: { mimeType: "image/jpeg", data: Buffer.alloc(kb * 1024, 7).toString("base64") } });
+    const aiCall = (...parts: unknown[]) =>
+      fetch(`${HOSTING}/api/ai/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${admin}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...geminiRequest("You identify media"), contents: [{ role: "user", parts: [...parts, { text: "cover" }] }] }),
+      });
+
+    const before = (await api("/api/admin/settings", admin)).body.settings;
+    expect(before).toMatchObject({ maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 });
+    try {
+      expect((await aiCall(photo(600))).status).toBe(200);
+      expect((await aiCall(photo(10), photo(10))).status).toBe(400);
+
+      const saved = await api("/api/admin/settings", admin, { method: "PUT", body: { ...before, maxImagesPerRequest: 2, maxImageKB: 500 } });
+      expect(saved.status).toBe(200);
+      const tooBig = await aiCall(photo(600));
+      expect(tooBig.status).toBe(413);
+      expect(tooBig.headers.get("x-cms-error")).toBe("too_large");
+      expect((await aiCall(photo(10), photo(10))).status).toBe(200);
+    } finally {
+      await api("/api/admin/settings", admin, { method: "PUT", body: before });
+    }
+  });
+
   it("rejects requests without a valid sign-in", async () => {
     expect((await fetch(`${HOSTING}/api/session`, { method: "POST" })).status).toBe(401);
     expect((await fetch(`${HOSTING}/api/session`, { method: "POST", headers: { Authorization: "Bearer not-a-real-token-at-all" } })).status).toBe(401);

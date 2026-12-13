@@ -51,8 +51,8 @@ production the browser calls the function's own URL (CORS is limited to the site
 record in Firestore without access; an admin turns access on at `/admin`. Admins are the emails in
 the `ADMIN_EMAILS` deploy setting (never committed to this repository) and always have access.
 
-1. **Identify:** the photo is downscaled and re-encoded in the browser, which also strips EXIF and GPS
-   data. It is then sent with the parent's key straight to their chosen AI provider, which returns
+1. **Identify:** the photo is downscaled (to 1024 px on its longest side) and re-encoded as a new JPEG
+   in the browser, which also strips EXIF and GPS data and anything else hidden in the original file. It is then sent with the parent's key straight to their chosen AI provider, which returns
    the title, creator and media type as JSON.
 2. **Confirm:** the parent checks or corrects the match. For books, the `lookup` Cloud Function fetches
    public metadata (cover, description, subjects and a maturity flag) to ground the analysis.
@@ -114,7 +114,7 @@ than scraping them.
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
-| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, capped output and search counts, and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
+| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
 
 > Set a monthly spending limit on the included AI's key with its provider. People using their own
 > keys should do the same.

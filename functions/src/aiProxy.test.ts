@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { handleAiProxy, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
@@ -135,13 +135,13 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {} });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {} });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
   });
@@ -211,5 +211,66 @@ describe("AI proxy", () => {
     expect(upstream.mock.calls[1]![1].headers["x-goog-api-key"]).toBe("sk-ant-server-key");
     const badModel = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-ultra:generateContent", query: "", body: { contents: [] } }), gemini);
     expect(badModel.status).toBe(400);
+  });
+
+  describe("size limits", () => {
+    /** Base64 for `kb` KB of image data. */
+    const b64 = (kb: number) => Buffer.alloc(kb * 1024, 7).toString("base64");
+    const anthropicImage = (kb: number, mediaType = "image/jpeg") => ({ type: "image", source: { type: "base64", media_type: mediaType, data: b64(kb) } });
+    const withContent = (...content: unknown[]) => request({ body: { model: "claude-haiku-5-5", max_tokens: 10, messages: [{ role: "user", content }] } });
+
+    it("forwards one normal photo", async () => {
+      const res = await handleAiProxy(withContent(anthropicImage(300), { type: "text", text: "Identify this cover." }), deps);
+      expect(res.status).toBe(200);
+    });
+
+    it("refuses extra photos, large photos, other types and non-inline attachments, without using up the daily count", async () => {
+      const cases: [HttpRequest, number, RegExp][] = [
+        [withContent(anthropicImage(10), anthropicImage(10)), 400, /one photo at a time/],
+        [withContent(anthropicImage(1501)), 413, /too large.*1500 KB/],
+        [withContent(anthropicImage(10, "image/gif")), 400, /JPEG, PNG or WebP/],
+        [withContent({ type: "image", source: { type: "url", url: "https://example.com/x.jpg" } }), 400, /inline/],
+        [withContent({ type: "document", source: { type: "base64", media_type: "application/pdf", data: "AAAA" } }), 400, /Only photos/],
+        // Hidden deeper in the request, e.g. in a tool result, still counts.
+        [withContent(anthropicImage(10), { type: "tool_result", tool_use_id: "t", content: [anthropicImage(10)] }), 400, /one photo/],
+        [withContent({ type: "text", text: "x".repeat(4097 * 1024) }), 413, /request is too large.*4096 KB/],
+      ];
+      for (const [req, status, message] of cases) {
+        const res = await handleAiProxy(req, deps);
+        expect(res.status, String(message)).toBe(status);
+        expect(JSON.parse(res.body).error.message).toMatch(message);
+      }
+      expect(upstream).not.toHaveBeenCalled();
+      expect((await store.getMember("alice@example.com"))?.usageDayRequests ?? 0).toBe(0);
+    });
+
+    it("uses the limits an admin sets", async () => {
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048 });
+      expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
+      expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
+      expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);
+      expect((await handleAiProxy(withContent({ type: "text", text: "x".repeat(2049 * 1024) }), deps)).status).toBe(413);
+    });
+
+    it("finds photos in OpenAI and Gemini requests too", async () => {
+      const openai = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "openai" }) };
+      const oReq = (...content: unknown[]) => request({ path: "/openai/v1/responses", query: "", body: { model: "gpt-5.5", input: [{ role: "user", content }] } });
+      const oImg = (kb: number, type = "image/jpeg") => ({ type: "input_image", image_url: `data:${type};base64,${b64(kb)}` });
+      expect((await handleAiProxy(oReq(oImg(10)), openai)).status).toBe(200);
+      expect((await handleAiProxy(oReq(oImg(10), oImg(10)), openai)).status).toBe(400);
+      expect((await handleAiProxy(oReq(oImg(1501)), openai)).status).toBe(413);
+      expect((await handleAiProxy(oReq({ type: "input_image", image_url: "https://example.com/x.jpg" }), openai)).status).toBe(400);
+      expect((await handleAiProxy(oReq({ type: "input_file", file_data: "AAAA" }), openai)).status).toBe(400);
+
+      const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+      const gReq = (...parts: unknown[]) =>
+        request({ path: "/gemini/v1beta/models/gemini-3.8-flash:generateContent", query: "", body: { contents: [{ role: "user", parts }] } });
+      const gImg = (kb: number, mimeType = "image/jpeg") => ({ inlineData: { mimeType, data: b64(kb) } });
+      expect((await handleAiProxy(gReq(gImg(10), { text: "hi" }), gemini)).status).toBe(200);
+      expect((await handleAiProxy(gReq(gImg(10), gImg(10)), gemini)).status).toBe(400);
+      expect((await handleAiProxy(gReq(gImg(1501)), gemini)).status).toBe(413);
+      expect((await handleAiProxy(gReq(gImg(10, "application/pdf")), gemini)).status).toBe(400);
+      expect((await handleAiProxy(gReq({ fileData: { fileUri: "gs://x/y.jpg", mimeType: "image/jpeg" } }), gemini)).status).toBe(400);
+    });
   });
 });

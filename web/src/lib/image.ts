@@ -1,6 +1,11 @@
 import type { AiImage } from "./providers";
 
-const MAX_EDGE = 1280;
+/**
+ * Longest side sent to the AI. 1024 px keeps small print on a cover (an author's name) readable,
+ * and costs about a third fewer image tokens than 1280 px. The included AI also limits the size of
+ * a photo on the server (an admin setting), well above what this produces.
+ */
+export const MAX_EDGE = 1024;
 
 /**
  * Downscale and re-encode a photo in the browser before it is sent to the AI provider.

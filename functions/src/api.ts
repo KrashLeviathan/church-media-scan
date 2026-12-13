@@ -1,4 +1,4 @@
-import { defaultSettings } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, MAX_BODY_BYTES, defaultSettings } from "./aiProxy.js";
 import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
@@ -12,7 +12,7 @@ import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
  *   POST /api/admin/members      { email, allowed } grant or remove access (adds the email if new)
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
- *   PUT  /api/admin/settings     { dailyRequestLimit, prices }
+ *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB }
  *   /api/guides/**               saved guides and history (see guides.ts)
  */
 
@@ -198,6 +198,7 @@ async function settingsView(deps: ApiDeps) {
   return {
     settings,
     defaultPrices: DEFAULT_PRICES,
+    defaultSizeLimits: DEFAULT_SIZE_LIMITS,
     managed: {
       provider: deps.config.provider,
       model: deps.config.model,
@@ -206,6 +207,13 @@ async function settingsView(deps: ApiDeps) {
     },
   };
 }
+
+/** Allowed ranges. The image floor stays well above a normal photo (the app sends at most 1024 px JPEGs). */
+const SIZE_RANGES: [keyof typeof DEFAULT_SIZE_LIMITS, number, number][] = [
+  ["maxImagesPerRequest", 1, 10],
+  ["maxImageKB", 500, 7 * 1024],
+  ["maxRequestKB", 1024, MAX_BODY_BYTES / 1024],
+];
 
 function parseSettings(body: Record<string, unknown> | null): AppSettings | string {
   const limit = body?.dailyRequestLimit;
@@ -223,5 +231,12 @@ function parseSettings(body: Record<string, unknown> | null): AppSettings | stri
     const { input, output, cachedInput, perSearch } = price;
     out[model] = { input, output, ...(cachedInput !== undefined ? { cachedInput } : {}), ...(perSearch !== undefined ? { perSearch } : {}) };
   }
-  return { dailyRequestLimit: limit, prices: out };
+  // Size limits: older admin pages don't send them, so a missing one keeps its default.
+  const sizes = { ...DEFAULT_SIZE_LIMITS } as Record<keyof typeof DEFAULT_SIZE_LIMITS, number>;
+  for (const [key, min, max] of SIZE_RANGES) {
+    const v = body?.[key] ?? DEFAULT_SIZE_LIMITS[key];
+    if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) return `${key} must be a whole number from ${min} to ${max}.`;
+    sizes[key] = v;
+  }
+  return { dailyRequestLimit: limit, prices: out, ...sizes };
 }

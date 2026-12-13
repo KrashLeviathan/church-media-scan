@@ -22,7 +22,10 @@ const UPSTREAMS: Record<ProviderId, string> = {
 
 const PROVIDER_LABEL: Record<ProviderId, string> = { anthropic: "Anthropic", openai: "OpenAI", gemini: "Google" };
 
-const MAX_BODY_BYTES = 12 * 1024 * 1024;
+/** Hard ceiling, checked before anything else; admins set the real limit (maxRequestKB) below it. */
+export const MAX_BODY_BYTES = 10 * 1024 * 1024;
+/** Image types the app sends (it re-encodes every photo as JPEG) and the providers all accept. */
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_OUTPUT_TOKENS = 16_000;
 const MAX_SEARCHES = 8;
 const UPSTREAM_TIMEOUT_MS = 280_000;
@@ -38,8 +41,15 @@ export interface ProxyDeps {
   log?: (message: string, data?: unknown) => void;
 }
 
+/**
+ * Size limits for included-AI requests. The app sends one photo of at most 1024 px (usually
+ * 100–400 KB), so these leave plenty of room while stopping anyone who calls the function directly
+ * from sending many or huge images, files or long texts on the site's key.
+ */
+export const DEFAULT_SIZE_LIMITS = { maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 } as const;
+
 export function defaultSettings(config: ServerConfig): AppSettings {
-  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES };
+  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS };
 }
 
 function corsHeaders(req: HttpRequest, config: ServerConfig): Record<string, string> | null {
@@ -103,6 +113,83 @@ function checkRequest(r: Route, query: string, body: Json): { model: string } | 
   return { model: m[1]! };
 }
 
+interface FoundImage {
+  mediaType: string;
+  base64: string;
+}
+
+/**
+ * Finds the images in a request, wherever they sit, and refuses other kinds of attachment: images
+ * by URL or uploaded file id (the provider would fetch them, and their size can't be checked here),
+ * and documents or files such as PDFs. Returns the images, or an error.
+ */
+function findImages(provider: ProviderId, body: Json): FoundImage[] | string {
+  const images: FoundImage[] = [];
+  const stack: unknown[] = [body];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || typeof node !== "object") continue;
+    if (Array.isArray(node)) {
+      stack.push(...node);
+      continue;
+    }
+    const o = node as Json;
+    if (provider === "anthropic") {
+      if (o.type === "document" || o.type === "container_upload") return "Only photos can be attached.";
+      if (o.type === "image") {
+        const src = o.source as Json | undefined;
+        if (src?.type !== "base64") return "Photos must be sent inline.";
+        images.push({ mediaType: String(src.media_type), base64: String(src.data ?? "") });
+        continue;
+      }
+    } else if (provider === "openai") {
+      if (o.type === "input_file") return "Only photos can be attached.";
+      if (o.type === "input_image") {
+        const m = /^data:([\w/+.-]+);base64,/.exec(typeof o.image_url === "string" ? o.image_url : "");
+        if (!m) return "Photos must be sent inline.";
+        images.push({ mediaType: m[1]!, base64: (o.image_url as string).slice(m[0].length) });
+        continue;
+      }
+    } else {
+      if ("fileData" in o || "file_data" in o) return "Photos must be sent inline.";
+      const inline = (o.inlineData ?? o.inline_data) as Json | undefined;
+      if (inline && typeof inline === "object") {
+        images.push({ mediaType: String(inline.mimeType ?? inline.mime_type), base64: String(inline.data ?? "") });
+        continue;
+      }
+    }
+    stack.push(...Object.values(o));
+  }
+  return images;
+}
+
+/** Checks a request's size and photos against the admin's limits; returns the refusal, or null. */
+function checkSize(provider: ProviderId, rawBytes: number, body: Json, settings: AppSettings): HttpResult | null {
+  if (rawBytes > settings.maxRequestKB * 1024) {
+    return error(413, "too_large", `That request is too large for the included AI (${settings.maxRequestKB} KB max).`);
+  }
+  const images = findImages(provider, body);
+  if (typeof images === "string") return error(400, "bad_request", images);
+  if (images.length > settings.maxImagesPerRequest) {
+    return error(
+      400,
+      "bad_request",
+      settings.maxImagesPerRequest === 1
+        ? "The included AI accepts one photo at a time."
+        : `The included AI accepts at most ${settings.maxImagesPerRequest} photos at a time.`,
+    );
+  }
+  for (const img of images) {
+    if (!IMAGE_TYPES.has(img.mediaType)) return error(400, "bad_request", "Photos must be JPEG, PNG or WebP.");
+    // Decoded size of the base64 data, without decoding it.
+    const bytes = Math.floor((img.base64.length * 3) / 4) - (img.base64.endsWith("==") ? 2 : img.base64.endsWith("=") ? 1 : 0);
+    if (bytes > settings.maxImageKB * 1024) {
+      return error(413, "too_large", `That photo is too large for the included AI (${settings.maxImageKB} KB max).`);
+    }
+  }
+  return null;
+}
+
 function upstreamHeaders(provider: ProviderId, req: HttpRequest, apiKey: string): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   if (provider === "anthropic") {
@@ -160,6 +247,9 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   }
 
   const settings = await store.getSettings(defaultSettings(config));
+  // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
+  const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
+  if (tooBig) return withCors(tooBig);
   const reservation = await store.reserveRequest(who.email, { isAdmin: who.isAdmin, limit: settings.dailyRequestLimit, now: now() });
   if (!reservation.ok) {
     return withCors(

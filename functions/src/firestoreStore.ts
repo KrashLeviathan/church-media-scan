@@ -35,7 +35,7 @@ const iso = (t: Timestamp) => t.toDate().toISOString();
  *   members/{email}       one per person: profile, access, lifetime usage, today's request count
  *   usage/{auto-id}       one per AI request made with the included key
  *   usageDaily/{YYYY-MM-DD} running totals for the admin dashboard
- *   config/app            admin-editable settings (daily limit, prices)
+ *   config/app            admin-editable settings (daily limit, prices, size limits)
  *   guides/{key}          saved guides, deleted by a TTL policy on expiresAt (30 days)
  *   guideRefs/{hash}      shared guides in someone's history (hash of owner and guide key), same TTL
  *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
@@ -143,9 +143,15 @@ export class FirestoreStore implements Store {
   async getSettings(defaults: AppSettings): Promise<AppSettings> {
     const snap = await this.db.collection("config").doc("app").get();
     const data = (snap.data() ?? {}) as Partial<AppSettings>;
+    // Settings saved before a field existed fall back to its default.
+    const num = (k: "dailyRequestLimit" | "maxImagesPerRequest" | "maxImageKB" | "maxRequestKB") =>
+      typeof data[k] === "number" ? data[k] : defaults[k];
     return {
-      dailyRequestLimit: typeof data.dailyRequestLimit === "number" ? data.dailyRequestLimit : defaults.dailyRequestLimit,
+      dailyRequestLimit: num("dailyRequestLimit"),
       prices: data.prices && typeof data.prices === "object" ? data.prices : defaults.prices,
+      maxImagesPerRequest: num("maxImagesPerRequest"),
+      maxImageKB: num("maxImageKB"),
+      maxRequestKB: num("maxRequestKB"),
     };
   }
 

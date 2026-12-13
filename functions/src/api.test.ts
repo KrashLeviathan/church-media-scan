@@ -124,7 +124,21 @@ describe("admin", () => {
 
     const saved = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } } });
     expect(saved.status).toBe(200);
-    expect(saved.body.settings).toEqual({ dailyRequestLimit: 30, prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } } });
+    // Size limits not sent keep their defaults.
+    expect(saved.body.settings).toEqual({
+      dailyRequestLimit: 30,
+      prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } },
+      maxImagesPerRequest: 1,
+      maxImageKB: 1500,
+      maxRequestKB: 4096,
+    });
+    expect(res.body.defaultSizeLimits).toEqual({ maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 });
+
+    const sized = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, maxImagesPerRequest: 2, maxImageKB: 800, maxRequestKB: 2048 });
+    expect(sized.body.settings).toMatchObject({ maxImagesPerRequest: 2, maxImageKB: 800, maxRequestKB: 2048 });
+    for (const bad of [{ maxImagesPerRequest: 0 }, { maxImageKB: 100 }, { maxRequestKB: 20_000 }, { maxImageKB: 1.5 }, { maxRequestKB: "2048" }]) {
+      expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    }
 
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: -1, prices: {} })).status).toBe(400);
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: { x: { input: "1", output: 1 } } })).status).toBe(400);
