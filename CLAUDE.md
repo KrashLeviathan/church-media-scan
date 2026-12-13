@@ -26,4 +26,4 @@ screenshots.
 
 - In cloud sessions, launch Chromium with `executablePath: "/opt/pw-browsers/chromium"`, or set
   `CHROMIUM_PATH=/opt/pw-browsers/chromium` for `npm run test:emulators`.
-- Run `npm run test:unit` and `npm run test:emulators` before you call a change done.
+- Run `npm run lint`, `npm run test:unit` and `npm run test:emulators` before you call a change done.

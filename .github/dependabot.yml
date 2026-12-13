@@ -23,6 +23,11 @@ updates:
     groups:
       web-and-tooling:
         update-types: [minor, patch]
+    ignore:
+      # The root's TypeScript 6 is only for typescript-eslint, which doesn't support TypeScript 7 yet
+      # (see eslint.config.mjs). Move it once typescript-eslint does. web/ updates its own TypeScript.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     # Wait a week after a release before proposing it, so a compromised version is likely to be
     # caught and pulled first.
     cooldown:

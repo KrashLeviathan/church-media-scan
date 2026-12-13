@@ -212,10 +212,12 @@ so you don't need a Firebase account or any credentials to develop or test.
 ```bash
 npm run test:unit       # web + functions unit tests (Vitest)
 npm run test:emulators  # builds, starts the Functions, Hosting, Auth and Firestore emulators, then runs:
-                        #   - functions/test/*: the deployed-shape functions, via the Hosting rewrites
+                        #   - functions/test/*: the deployed-shape functions, via the Hosting rewrites,
+                        #     and firestore.rules (no browser, signed in or not, reads or writes anything)
                         #   - e2e/*: Playwright through the real built app, for all three providers,
                         #     plus sign-in, admin access, included-AI scans and usage
 npm test                # both
+npm run lint            # ESLint (eslint.config.mjs): TypeScript, React hooks, risky patterns in the functions
 npm run check:bundle    # after a build: fails if anything shaped like an API key is in web/dist
 ```
 

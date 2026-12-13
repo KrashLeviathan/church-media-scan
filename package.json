@@ -12,6 +12,7 @@
     "serve": "npm run build && firebase emulators:start --project demo-church-media-scan --only functions,hosting,auth,firestore",
     "build": "npm run build -w web && npm --prefix functions run build",
     "check:bundle": "node scripts/check-bundle-keys.mjs web/dist",
+    "lint": "eslint .",
     "typecheck": "npm run typecheck -w web && npm --prefix functions run typecheck",
     "test": "npm run test:unit && npm run test:emulators",
     "test:unit": "npm run test -w web && npm --prefix functions test",
@@ -24,8 +25,15 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "concurrently": "^10.1.0",
-    "firebase-tools": "^15.39.0"
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-security": "^4.2.1",
+    "firebase-tools": "^15.39.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

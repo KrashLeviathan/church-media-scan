@@ -41,7 +41,7 @@ const LEADING_ARTICLE = /^(the|a|an)\s+/;
 export function normalizeTitle(title: string): string {
   return title
     .toLowerCase()
-    .replace(/\s*[:(\[].*$/, "")
+    .replace(/\s*[:([].*$/, "")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/&/g, " and ")

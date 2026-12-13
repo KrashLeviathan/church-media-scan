@@ -30,6 +30,7 @@ jobs:
       # tools) is left out: it never runs in production.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --prefix functions --omit=dev --audit-level=high
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npx playwright install --with-deps chromium
