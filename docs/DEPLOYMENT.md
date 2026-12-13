@@ -314,6 +314,24 @@ Things to keep in step:
   `serviceAccount` as a full email (see `functions/src/index.ts`).
 - **Adding email to the domain:** set `lock_down_email = false` first; it publishes SPF/DMARC
   records saying the domain sends no mail.
+- **Moving or forking the repository:** GCP gives deploy credentials only to the repository whose
+  name *and* numeric IDs match `github_repository`, `github_repository_id` and
+  `github_repository_owner_id` in `variables.tf`. Update all three, and `terraform apply`.
+
+## Hardening checklist
+
+Settings that live outside this repository. Check them once after the first deployment.
+
+- **Protect releases.** A pushed `v*` tag deploys. GitHub → Settings → Rules → add a tag ruleset for
+  `v*` that only you can bypass, and under Environments → production add yourself as a *Required
+  reviewer*, so a deploy waits for your click.
+- **Restrict the browser API key to Firebase Auth.** Google Cloud console → APIs & Services →
+  Credentials → *Browser key (auto created by Firebase)* → API restrictions → *Restrict key* → allow
+  only Identity Toolkit API and Token Service API. Don't add *website* (HTTP referrer) restrictions:
+  the site sends `Referrer-Policy: no-referrer`, so they would block sign-in.
+- **Remove `localhost` from Authentication → Settings → Authorized domains.** Local development uses
+  the Auth emulator and a demo project, never production sign-in.
+- **Spending limits** on the included AI's key with its provider (step 10), and the budget alert.
 
 ## Troubleshooting
 

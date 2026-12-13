@@ -49,6 +49,19 @@ variable "github_repository" {
   default     = "KrashLeviathan/church-media-scan"
 }
 
+# gh api repos/<owner>/<name> --jq '{id, owner_id: .owner.id}'
+variable "github_repository_id" {
+  description = "Numeric ID of github_repository. Deploy credentials go only to this exact repository, even if its name is later reused."
+  type        = string
+  default     = "1490778791"
+}
+
+variable "github_repository_owner_id" {
+  description = "Numeric ID of the account that owns github_repository."
+  type        = string
+  default     = "8837587"
+}
+
 variable "github_environment" {
   description = "GitHub Actions environment that deploy jobs must run in to get GCP credentials."
   type        = string

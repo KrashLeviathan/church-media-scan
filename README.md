@@ -114,7 +114,7 @@ than scraping them.
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
-| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
+| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, only the request fields and settings the app itself sends (so no other service tier, stored prompts, cached context, higher reasoning effort or output limits), capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
 
 > Set a monthly spending limit on the included AI's key with its provider. People using their own
 > keys should do the same.
@@ -251,7 +251,9 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
   `functions/.secret.local` for the emulator.
 - **Another AI provider:** add an adapter in `web/src/lib/providers/`, register it in `index.ts`, and
   add its API host to `connect-src` in `firebase.json`. For the included AI, also teach
-  `functions/src/aiProxy.ts` (allowed requests) and `functions/src/usage.ts` (token counts) about it.
+  `functions/src/aiProxy.ts` (allowed requests and fields) and `functions/src/usage.ts` (token counts)
+  about it, and add it to `web/src/lib/proxyContract.test.ts`, which runs the app's real requests
+  through the proxy's checks.
 - **More privileges:** access is one switch per person (`allowed` on the member record). Further
   features for approved people can check the same flag from `/api/session`.
 - **Rubric changes:** edit `web/src/lib/prompts.ts`. If you change the guide's fields, update

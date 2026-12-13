@@ -99,8 +99,15 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.ref"         = "assertion.ref"
   }
 
-  # Only jobs in this repository that run in the protected deploy environment get tokens.
-  attribute_condition = "assertion.repository == \"${var.github_repository}\" && assertion.environment == \"${var.github_environment}\""
+  # Only jobs in this repository that run in the protected deploy environment get tokens. The
+  # numeric IDs pin the repository and its owner for good: a name can be registered again by
+  # someone else if the account or repository is ever renamed or deleted, an ID can't.
+  attribute_condition = join(" && ", [
+    "assertion.repository == \"${var.github_repository}\"",
+    "assertion.repository_id == \"${var.github_repository_id}\"",
+    "assertion.repository_owner_id == \"${var.github_repository_owner_id}\"",
+    "assertion.environment == \"${var.github_environment}\"",
+  ])
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"

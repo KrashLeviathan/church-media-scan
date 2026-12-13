@@ -80,12 +80,46 @@ function route(path: string): Route | null {
 type Json = Record<string, unknown>;
 
 /**
+ * The request fields the app's own provider code sends (web/src/lib/providers/*), and nothing else.
+ * Anything more (another service tier, a stored prompt or cached context, a higher output limit,
+ * extended thinking, ...) is refused, so the site's key can only be used the way the app uses it.
+ * web/src/lib/proxyContract.test.ts runs the app's real requests through these checks.
+ */
+const ALLOWED_FIELDS: Record<ProviderId, ReadonlySet<string>> = {
+  anthropic: new Set(["model", "max_tokens", "system", "messages", "output_config", "tools", "container", "fallbacks"]),
+  openai: new Set(["model", "instructions", "input", "tools", "max_tool_calls", "max_output_tokens", "reasoning", "text", "store"]),
+  gemini: new Set(["systemInstruction", "contents", "generationConfig", "tools"]),
+};
+
+/** The reasoning effort levels the app asks for. */
+const EFFORTS = new Set(["low", "medium"]);
+
+/** An error if `value` is present and isn't an object with only `allowed` keys. */
+function onlyKeys(value: unknown, allowed: string[], what: string): string | null {
+  if (value === undefined) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return `Unsupported ${what}.`;
+  const extra = Object.keys(value).find((k) => !allowed.includes(k));
+  return extra ? `Unsupported ${what} setting "${extra.slice(0, 50)}".` : null;
+}
+
+function badEffort(effort: unknown): string | null {
+  return effort === undefined || EFFORTS.has(effort as string) ? null : "Unsupported reasoning effort.";
+}
+
+/**
  * Checks the request is one the app makes and tightens it; returns the model, or an error.
  * Only non-streaming generate calls are allowed, with output and web searches capped.
  */
 function checkRequest(r: Route, query: string, body: Json): { model: string } | string {
   if (body.stream === true) return "Streaming isn't supported.";
+  const extra = Object.keys(body).find((k) => !ALLOWED_FIELDS[r.provider].has(k));
+  if (extra) return `Unsupported request field "${extra.slice(0, 50)}".`;
+  if ("tools" in body && !Array.isArray(body.tools)) return "Unsupported tool.";
   if (r.provider === "anthropic") {
+    const config = body.output_config as Json | undefined;
+    const bad = onlyKeys(config, ["effort", "format"], "output") ?? badEffort(config?.effort);
+    if (bad) return bad;
+    if (body.fallbacks !== undefined && body.fallbacks !== "default") return "Unsupported request.";
     if (r.upstreamPath !== "/v1/messages" || !/^(beta=true)?$/.test(query)) return "Unsupported endpoint.";
     body.max_tokens = Math.min(Number(body.max_tokens) || MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS);
     if (Array.isArray(body.tools)) {
@@ -95,13 +129,15 @@ function checkRequest(r: Route, query: string, body: Json): { model: string } | 
       }
     }
     // A container id is sent back when resuming a paused web-search turn; nothing else is needed.
-    if ("mcp_servers" in body || ("container" in body && typeof body.container !== "string")) return "Unsupported request.";
+    if ("container" in body && typeof body.container !== "string") return "Unsupported request.";
     return { model: String(body.model ?? "") };
   }
   if (r.provider === "openai") {
     if (r.upstreamPath !== "/v1/responses" || query) return "Unsupported endpoint.";
     body.store = false;
-    if ("previous_response_id" in body || "background" in body) return "Unsupported request.";
+    const reasoning = body.reasoning as Json | undefined;
+    const bad = onlyKeys(reasoning, ["effort"], "reasoning") ?? badEffort(reasoning?.effort) ?? onlyKeys(body.text, ["format"], "text");
+    if (bad) return bad;
     if (Array.isArray(body.tools) && (body.tools as Json[]).some((t) => t?.type !== "web_search")) return "Unsupported tool.";
     if ("max_tool_calls" in body || Array.isArray(body.tools)) body.max_tool_calls = Math.min(Number(body.max_tool_calls) || MAX_SEARCHES, MAX_SEARCHES);
     if (body.max_output_tokens === undefined || Number(body.max_output_tokens) > 32_000) body.max_output_tokens = 32_000;
@@ -110,6 +146,14 @@ function checkRequest(r: Route, query: string, body: Json): { model: string } | 
   const m = /^\/v1beta\/models\/([\w.-]+):generateContent$/.exec(r.upstreamPath);
   if (!m || query) return "Unsupported endpoint.";
   if (Array.isArray(body.tools) && (body.tools as Json[]).some((t) => !t || Object.keys(t).join() !== "googleSearch")) return "Unsupported tool.";
+  // No output limit or thinking budget of the caller's choosing: the model's defaults apply.
+  const config = body.generationConfig as Json | undefined;
+  const thinking = config?.thinkingConfig as Json | undefined;
+  const bad =
+    onlyKeys(config, ["responseMimeType", "responseJsonSchema", "thinkingConfig"], "generation") ??
+    onlyKeys(thinking, ["thinkingLevel"], "thinking") ??
+    badEffort(thinking?.thinkingLevel);
+  if (bad) return bad;
   return { model: m[1]! };
 }
 
@@ -130,7 +174,7 @@ function findImages(provider: ProviderId, body: Json): FoundImage[] | string {
     const node = stack.pop();
     if (!node || typeof node !== "object") continue;
     if (Array.isArray(node)) {
-      stack.push(...node);
+      for (const item of node) stack.push(item);
       continue;
     }
     const o = node as Json;
@@ -158,7 +202,7 @@ function findImages(provider: ProviderId, body: Json): FoundImage[] | string {
         continue;
       }
     }
-    stack.push(...Object.values(o));
+    for (const value of Object.values(o)) stack.push(value);
   }
   return images;
 }
@@ -194,7 +238,8 @@ function upstreamHeaders(provider: ProviderId, req: HttpRequest, apiKey: string)
   const h: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   if (provider === "anthropic") {
     h["x-api-key"] = apiKey;
-    h["anthropic-version"] = req.headers["anthropic-version"] ?? "2023-06-01";
+    const version = req.headers["anthropic-version"];
+    h["anthropic-version"] = version && /^\d{4}-\d{2}-\d{2}$/.test(version) ? version : "2023-06-01";
     const beta = req.headers["anthropic-beta"];
     if (beta && /^[\w.,-]{1,500}$/.test(beta)) h["anthropic-beta"] = beta;
   } else if (provider === "openai") {
@@ -204,6 +249,9 @@ function upstreamHeaders(provider: ProviderId, req: HttpRequest, apiKey: string)
   }
   return h;
 }
+
+const notAllowed = () =>
+  error(403, "not_allowed", "Your account doesn't have access to the included AI. Ask an admin for access, or use your own API key.");
 
 export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<HttpResult> {
   const { config, store } = deps;
@@ -227,6 +275,10 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   if (isResult(who)) return withCors(who);
 
   if (!deps.apiKey) return withCors(error(503, "not_configured", "The included AI isn't set up yet. Use your own API key for now."));
+
+  // Anyone with a Google account gets this far. Turn away people without access before reading
+  // what could be megabytes of JSON; reserveRequest checks again, atomically, before forwarding.
+  if (!who.isAdmin && !(await store.getMember(who.email))?.allowed) return withCors(notAllowed());
 
   if (!req.rawBody || req.rawBody.length === 0 || req.rawBody.length > MAX_BODY_BYTES) {
     return withCors(error(400, "bad_request", "Missing or oversized request."));
@@ -254,7 +306,7 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   if (!reservation.ok) {
     return withCors(
       reservation.reason === "not_allowed"
-        ? error(403, "not_allowed", "Your account doesn't have access to the included AI. Ask an admin for access, or use your own API key.")
+        ? notAllowed()
         : error(429, "daily_limit", "You've reached today's limit for the included AI. Try again tomorrow, or use your own API key."),
     );
   }

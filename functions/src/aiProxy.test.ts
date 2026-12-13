@@ -164,6 +164,60 @@ describe("AI proxy", () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
+  it("only allows the request fields and settings the app sends", async () => {
+    const base = { model: "claude-haiku-5-5", max_tokens: 10, messages: [] };
+    const anthropic: [unknown, number][] = [
+      [{ ...base, output_config: { effort: "low", format: { type: "json_schema", schema: {} } }, fallbacks: "default", container: "c1" }, 200],
+      [{ ...base, thinking: { type: "enabled", budget_tokens: 10_000 } }, 400],
+      [{ ...base, mcp_servers: [] }, 400],
+      [{ ...base, service_tier: "priority" }, 400],
+      [{ ...base, output_config: { effort: "max" } }, 400],
+      [{ ...base, output_config: { effort: "low", task_budget: 1 } }, 400],
+      [{ ...base, fallbacks: [{ model: "claude-fable-5-2" }] }, 400],
+      [{ ...base, tools: { type: "web_search_20260318" } }, 400],
+    ];
+    for (const [body, status] of anthropic) {
+      const res = await handleAiProxy(request({ body, token: "token-admin-xxxxxxxxxxxxxxxx" }), deps);
+      expect(res.status, JSON.stringify(body)).toBe(status);
+    }
+    expect(upstream).toHaveBeenCalledTimes(1);
+
+    const openai = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "openai" }) };
+    const o = (extra: Record<string, unknown>) =>
+      handleAiProxy(request({ path: "/openai/v1/responses", query: "", body: { model: "gpt-5.5", input: [], ...extra } }), openai);
+    expect((await o({ reasoning: { effort: "medium" }, text: { format: { type: "json_schema" } }, instructions: "x" })).status).toBe(200);
+    for (const extra of [{ service_tier: "priority" }, { conversation: "conv_1" }, { prompt: { id: "pmpt_1" } }, { previous_response_id: "r" }, { background: true }, { reasoning: { effort: "high" } }, { reasoning: { effort: "low", summary: "detailed" } }, { text: { verbosity: "high" } }]) {
+      expect((await o(extra)).status, JSON.stringify(extra)).toBe(400);
+    }
+
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    const g = (extra: Record<string, unknown>) =>
+      handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-3.8-flash:generateContent", query: "", body: { contents: [], ...extra } }), gemini);
+    expect((await g({ generationConfig: { responseMimeType: "application/json", responseJsonSchema: {}, thinkingConfig: { thinkingLevel: "low" } }, systemInstruction: {} })).status).toBe(200);
+    for (const extra of [
+      { cachedContent: "cachedContents/abc" },
+      { generationConfig: { maxOutputTokens: 1_000_000 } },
+      { generationConfig: { thinkingConfig: { thinkingBudget: 32_768 } } },
+      { generationConfig: { thinkingConfig: { thinkingLevel: "high" } } },
+      { tools: [{ codeExecution: {} }] },
+    ]) {
+      expect((await g(extra)).status, JSON.stringify(extra)).toBe(400);
+    }
+  });
+
+  it("turns away people without access before reading the request", async () => {
+    const res = await handleAiProxy(request({ token: "token-bob-xxxxxxxxxxxxxxxxxx", rawBody: Buffer.from("not json") }), deps);
+    expect(res.status).toBe(403);
+    expect(res.headers["x-cms-error"]).toBe("not_allowed");
+  });
+
+  it("copes with huge arrays, and forwards only a well-formed anthropic-version", async () => {
+    const many = { model: "claude-haiku-5-5", max_tokens: 10, messages: [{ role: "user", content: new Array(1_500_000).fill(0) }] }; // 3 MB, under the size limits
+    expect((await handleAiProxy(request({ body: many }), deps)).status).toBe(200);
+    await handleAiProxy(request({ headers: { authorization: "Bearer token-alice-xxxxxxxxxxxxxxxx", "anthropic-version": "2023-06-01\u0000x" } }), deps);
+    expect(upstream.mock.calls[1]![1].headers["anthropic-version"]).toBe("2023-06-01");
+  });
+
   it("caps web searches", async () => {
     await handleAiProxy(
       request({ body: { model: "claude-opus-5-5", max_tokens: 100, messages: [], tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 50 }] } }),
