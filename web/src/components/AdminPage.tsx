@@ -3,7 +3,7 @@ import { apiFetch, initAccount, useAccount } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
-import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
+import { AlertIcon, BoltIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
 
 /* Shapes returned by functions/src/api.ts. */
 interface Member {
@@ -62,7 +62,7 @@ interface SpendLimits {
 }
 
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits & SpendLimits;
+  settings: { dailyRequestLimit: number; prices: Record<string, Price>; useDecisionModel: boolean } & SizeLimits & SpendLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
   /** What a request for a model with no price counts as toward the spending limits. */
@@ -621,6 +621,7 @@ function SettingsTab() {
   const [rows, setRows] = useState<PriceRow[]>([]);
   const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
   const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
+  const [useDecision, setUseDecision] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -632,6 +633,7 @@ function SettingsTab() {
     setRows(toRows(v.settings.prices));
     setSizes(toSizeFields(v.settings));
     setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
+    setUseDecision(v.settings.useDecisionModel);
   }
 
   useEffect(() => {
@@ -670,6 +672,7 @@ function SettingsTab() {
           maxRequestKB: Number(sizes.maxRequestKB),
           dailySpendLimitUsd: Number(spend.dailySpendLimitUsd),
           monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
+          useDecisionModel: useDecision,
         },
       }));
       setSaved(true);
@@ -693,7 +696,7 @@ function SettingsTab() {
   }
 
   const m = view.managed;
-  const unpricedModels = [m.model, m.reviewModel, ...(m.decisionModel ? [m.decisionModel] : [])].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
+  const unpricedModels = [m.model, m.reviewModel, ...(m.decisionModel && useDecision ? [m.decisionModel] : [])].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
   return (
     <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
       <div className="card-head">
@@ -709,12 +712,14 @@ function SettingsTab() {
         <dd><code>{m.model}</code></dd>
         <dt>Writing guides</dt>
         <dd><code>{m.reviewModel}</code></dd>
-        {m.decisionModel && (
-          <>
-            <dt>Fast mode answers</dt>
-            <dd><code>{m.decisionModel}</code></dd>
-          </>
-        )}
+        <dt>Fast mode</dt>
+        <dd>
+          {m.decisionModel && view.settings.useDecisionModel ? (
+            <><code>{m.model}</code> reads the cover, then <code>{m.decisionModel}</code> answers</>
+          ) : (
+            <><code>{m.model}</code> with web search</>
+          )}
+        </dd>
         <dt>Status</dt>
         <dd className={m.configured ? "good" : "caution"}>{m.configured ? "On" : "Off: MANAGED_AI_ENABLED isn't true"}</dd>
       </dl>
@@ -722,6 +727,35 @@ function SettingsTab() {
         These come from the deployment (see docs/DEPLOYMENT.md, "Included AI"). The key lives in Secret Manager and never
         reaches browsers. If scans say the included AI isn't set up while this says On, the key hasn't been added yet.
       </p>
+
+      {m.decisionModel && (
+        <label className={`fast-toggle admin-fast${useDecision ? " on" : ""}`} data-testid="admin-decision-model">
+          <span className="fast-icon" aria-hidden="true">
+            <BoltIcon size={18} />
+          </span>
+          <span className="fast-text">
+            <strong>Answer fast mode with {m.decisionModel}</strong>
+            <span id={`${id}-decision-sub`}>
+              {useDecision
+                ? `On: ${m.model} reads the cover, then Gemini's Decisions API answers the quick questions as likelihoods from what it already knows (no web search; input tokens only). If it fails, fast mode searches instead.`
+                : `Off: ${m.model} reads the cover, searches the web briefly and answers the quick questions in one request, with sources.`}
+            </span>
+          </span>
+          <span className="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label="Use the decisions model for fast mode"
+              aria-describedby={`${id}-decision-sub`}
+              checked={useDecision}
+              onChange={(e) => setUseDecision(e.target.checked)}
+            />
+          </span>
+        </label>
+      )}
+      {m.decisionModel && useDecision !== view.settings.useDecisionModel && (
+        <p className="hint" data-testid="admin-decision-unsaved">Save to apply. People who have the site open pick it up when they reload.</p>
+      )}
 
       <label htmlFor={`${id}-limit`}>AI requests per person per day</label>
       <input id={`${id}-limit`} type="number" min={0} max={100000} step={1} value={limit} onChange={(e) => setLimit(e.target.value)} />

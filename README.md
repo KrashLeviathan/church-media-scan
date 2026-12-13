@@ -123,7 +123,11 @@ the identify model with web search, and, when the provider is Gemini, the decisi
 (`MANAGED_AI_DECISION_MODEL`, default `gemini-decision-1`) on the decisions endpoint only, with text
 input only (no media or URLs) and at most 20 questions. Its usage is counted from
 `total_input_tokens` and priced at $0.10 per million input tokens by default (editable on `/admin`).
-A quick check counts as one request, or two with Gemini's Decisions API.
+A quick check counts as one request, or two with Gemini's Decisions API. Admins can switch the
+decisions model off under **Settings** on `/admin` ("Answer fast mode with gemini-decision-1", on by
+default): the sign-in session then offers no decisions model, so fast mode searches with the identify
+model, and the proxy refuses decisions requests from pages opened before the change, which fall back
+on their own.
 
 ## Saved guides
 

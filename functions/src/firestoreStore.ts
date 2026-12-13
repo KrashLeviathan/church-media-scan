@@ -161,6 +161,7 @@ export class FirestoreStore implements Store {
       maxRequestKB: num("maxRequestKB"),
       dailySpendLimitUsd: num("dailySpendLimitUsd"),
       monthlySpendLimitUsd: num("monthlySpendLimitUsd"),
+      useDecisionModel: typeof data.useDecisionModel === "boolean" ? data.useDecisionModel : defaults.useDecisionModel,
     };
   }
 

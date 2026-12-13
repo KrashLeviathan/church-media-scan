@@ -55,7 +55,7 @@ export const DEFAULT_SIZE_LIMITS = { maxImagesPerRequest: 1, maxImageKB: 1500, m
 export const DEFAULT_SPEND_LIMITS = { dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 } as const;
 
 export function defaultSettings(config: ServerConfig): AppSettings {
-  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS };
+  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true };
 }
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -339,6 +339,11 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   }
 
   const settings = await store.getSettings(defaultSettings(config));
+  // Admins can turn the decisions model off; the app then searches with the identify model instead.
+  // A page signed in before the switch still asks for it, gets this 400 and falls back on its own.
+  if (checked.decision && !settings.useDecisionModel) {
+    return withCors(error(400, "bad_request", "The included AI's fast mode doesn't use the decisions model right now."));
+  }
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
   const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
   if (tooBig) return withCors(tooBig);

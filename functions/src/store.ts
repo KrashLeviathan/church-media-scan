@@ -50,6 +50,11 @@ export interface AppSettings {
   /** Estimated USD of included-AI requests per person per UTC day and month. 0 means no limit. */
   dailySpendLimitUsd: number;
   monthlySpendLimitUsd: number;
+  /**
+   * Whether fast mode asks the decisions model (Gemini only). Off, it searches with the identify model
+   * instead. Has no effect when the deployment has no decisions model.
+   */
+  useDecisionModel: boolean;
 }
 
 export interface UsageEvent {

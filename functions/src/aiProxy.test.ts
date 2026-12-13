@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, defaultSettings, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
@@ -136,20 +136,20 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
   });
 
   it("stops each person at the daily and monthly spending limits, but not admins", async () => {
     // Each request costs $0.02035 (see the first test). No request-count limit here.
-    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1 });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, useDecisionModel: true });
     const statuses = async (n: number, token?: string) => {
       const out: number[] = [];
       for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
@@ -175,7 +175,7 @@ describe("AI proxy", () => {
   });
 
   it("counts requests for a model with no price at a fixed estimate toward the spending limits", async () => {
-    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5 });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, useDecisionModel: true });
     const statuses: number[] = [];
     for (let i = 0; i < 4; i++) statuses.push((await handleAiProxy(request(), deps)).status);
     // $0, $0.05, $0.10 counted before each: the fourth is refused.
@@ -383,6 +383,13 @@ describe("AI proxy", () => {
     expect(misuse.status).toBe(400);
     expect(loadConfig({ MANAGED_AI_PROVIDER: "openai" }).decisionModel).toBeNull();
     expect(upstream).toHaveBeenCalledTimes(1);
+
+    // An admin can switch the decisions model off; fast mode then searches with the identify model.
+    await store.saveSettings({ ...defaultSettings(gemini.config), useDecisionModel: false });
+    const off = await decide({ model: "gemini-decision-1", input: "The Hobbit", questions });
+    expect(off.status).toBe(400);
+    expect(JSON.parse(off.body).error.message).toContain("doesn't use the decisions model");
+    expect(upstream).toHaveBeenCalledTimes(1);
   });
 
   describe("size limits", () => {
@@ -417,7 +424,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);
