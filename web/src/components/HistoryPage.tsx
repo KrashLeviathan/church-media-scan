@@ -17,6 +17,8 @@ export function HistoryPage() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [notice, setNotice] = useState<string | null>(null);
   const signedIn = account.status === "signedIn";
+  // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
+  const viewer = signedIn ? account.email : null;
 
   useEffect(initAccount, []);
 
@@ -35,7 +37,7 @@ export function HistoryPage() {
       cancelled = true;
     };
     // Reload when someone signs in or out (or as someone else).
-  }, [account.status, signedIn && account.email]);
+  }, [account.status, signedIn, viewer]);
 
   async function remove(g: GuideSummary) {
     const question = g.shared

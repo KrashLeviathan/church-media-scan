@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -25,6 +25,12 @@ jobs:
             functions/package-lock.json
       # Also installs functions/, which has its own lockfile (the root postinstall script).
       - run: npm ci
+      # A known high or critical vulnerability in a dependency that ships (the web app, including
+      # its workspace, and the functions) fails the build. Dev tooling (firebase-tools and the test
+      # tools) is left out: it never runs in production.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --prefix functions --omit=dev --audit-level=high
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npx playwright install --with-deps chromium
@@ -33,6 +39,8 @@ jobs:
       - run: npm run test:emulators
         env:
           CI: "true"
+      # test:emulators built web/dist; fail if a key-like string made it into the bundle.
+      - run: npm run check:bundle
 
   terraform:
     runs-on: ubuntu-latest
@@ -41,8 +49,8 @@ jobs:
       run:
         working-directory: infra/terraform
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
       - run: terraform fmt -check -recursive
       # No backend and no credentials: this only checks that the configuration is well formed.
       - run: terraform init -backend=false -input=false

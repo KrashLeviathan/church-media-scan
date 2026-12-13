@@ -4,7 +4,9 @@
   var pref = "system";
   try {
     pref = localStorage.getItem("theme") || "system";
-  } catch (e) {}
+  } catch (e) {
+    // Storage disabled: follow the system setting.
+  }
   var dark = pref === "dark" || (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 })();

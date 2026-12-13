@@ -25,6 +25,8 @@ export function SharedReportPage({ id }: { id?: string }) {
   const [keepFailed, setKeepFailed] = useState(false);
   const opened = state.kind === "ok" && !!state.saved;
   const signedIn = account.status === "signedIn";
+  // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
+  const viewer = signedIn ? account.email : null;
 
   useEffect(() => {
     if (id) initAccount();
@@ -41,7 +43,7 @@ export function SharedReportPage({ id }: { id?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id, opened, account.status, signedIn && account.email]);
+  }, [id, opened, account.status, signedIn, viewer]);
 
   useEffect(() => {
     if (id) {

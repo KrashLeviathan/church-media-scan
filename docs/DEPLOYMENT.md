@@ -345,6 +345,10 @@ Settings that live outside this repository. Check them once after the first depl
 - **Remove `localhost` from Authentication → Settings → Authorized domains.** Local development uses
   the Auth emulator and a demo project, never production sign-in.
 - **Spending limits** on the included AI's key with its provider (step 10), and the budget alert.
+- **Code security.** GitHub → Settings → Code security: turn on *Secret scanning* and *Push
+  protection*, *Dependabot alerts* and *Dependabot security updates* (`.github/dependabot.yml`
+  handles the weekly version updates), and *Code scanning → CodeQL analysis → Default setup*
+  (JavaScript/TypeScript and Actions).
 
 ## Troubleshooting
 
