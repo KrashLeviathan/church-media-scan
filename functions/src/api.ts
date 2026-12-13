@@ -3,7 +3,7 @@ import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { dayOf, emptyDay, newMember, usedToday, type AppSettings, type DailyUsage, type Member, type Store } from "./store.js";
-import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
+import { DEFAULT_PRICES, isPrice, UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
  * Same-origin JSON API behind the Hosting rewrite /api/** (paths may arrive with or without /api):
@@ -200,6 +200,7 @@ async function settingsView(deps: ApiDeps) {
     defaultPrices: DEFAULT_PRICES,
     defaultSizeLimits: DEFAULT_SIZE_LIMITS,
     defaultSpendLimits: DEFAULT_SPEND_LIMITS,
+    unpricedRequestUsd: UNPRICED_REQUEST_USD,
     managed: {
       provider: deps.config.provider,
       model: deps.config.model,

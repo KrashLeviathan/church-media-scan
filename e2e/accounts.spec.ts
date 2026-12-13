@@ -1,11 +1,17 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { sampleReport } from "../web/src/lib/testFixtures";
+import { mockWebSource, sampleReport } from "../web/src/lib/testFixtures";
 
 // Sign-in and the included AI, against the Auth + Firestore emulators. The AI proxy forwards to
-// scripts/mock-ai.mjs (see scripts/test-with-emulators.mjs), so no provider is called.
+// scripts/mock-ai.mjs (see scripts/test-with-emulators.mjs), so no provider is called. That script
+// runs the @included-ai test once per provider and says which in E2E_AI_PROVIDER.
 
 const ADMIN = "admin@example.com"; // ADMIN_EMAILS in functions/.env.demo-church-media-scan
 const AUTH_EMULATOR = "http://127.0.0.1:9099";
+/** The Functions emulator: the app calls the `ai` function here directly, as it does in production. */
+const FUNCTIONS_EMULATOR = "http://127.0.0.1:5001";
+const AI_PROVIDER = process.env.E2E_AI_PROVIDER || "gemini";
+/** An included-AI request, through the Hosting rewrite or straight to the function; group 1 is the provider. */
+const AI_PATH = /^(?:\/api\/ai|\/[\w-]+\/us-central1\/ai)\/(\w+)\//;
 const PROVIDER_HOSTS = ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com"];
 
 const PNG_1PX = Buffer.from(
@@ -14,10 +20,11 @@ const PNG_1PX = Buffer.from(
 );
 
 /**
- * The production CSP (served by the Hosting emulator) only allows Google's real sign-in hosts.
- * Add the local Auth emulator to it, and nothing else, so the rest of the policy is still tested.
+ * The production CSP (served by the Hosting emulator) only allows Google's real sign-in hosts and the
+ * real `ai` function. Add the local Auth and Functions emulators to it, and nothing else, so the rest
+ * of the policy is still tested.
  */
-async function allowAuthEmulator(page: Page) {
+async function allowEmulators(page: Page) {
   await page.route(
     (url) => url.origin === "http://127.0.0.1:5002",
     async (route) => {
@@ -25,7 +32,7 @@ async function allowAuthEmulator(page: Page) {
       const res = await route.fetch();
       const headers = res.headers();
       headers["content-security-policy"] = (headers["content-security-policy"] ?? "")
-        .replace("connect-src 'self'", `connect-src 'self' ${AUTH_EMULATOR}`)
+        .replace("connect-src 'self'", `connect-src 'self' ${AUTH_EMULATOR} ${FUNCTIONS_EMULATOR}`)
         .replace("frame-src 'self'", `frame-src 'self' ${AUTH_EMULATOR}`);
       await route.fulfill({ response: res, headers });
     },
@@ -63,13 +70,13 @@ async function signInWithPopup(page: Page, email: string, start: () => Promise<v
 async function newPage(browser: Browser) {
   const context = await browser.newContext({ ...test.info().project.use });
   const page = await context.newPage();
-  await allowAuthEmulator(page);
+  await allowEmulators(page);
   return page;
 }
 
 test("a signed-in person without access is told to ask an admin, and can still bring their own key", async ({ page }) => {
   const csp = watchCsp(page);
-  await allowAuthEmulator(page);
+  await allowEmulators(page);
   await page.goto("/");
   const email = `no-access-${Date.now()}@example.com`;
   await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).click());
@@ -91,7 +98,7 @@ test("a signed-in person without access is told to ask an admin, and can still b
   await expect(page.getByRole("region", { name: "Account" }).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
 });
 
-test("an admin gives someone access; they scan with the included AI; the admin sees the usage", async ({ browser }) => {
+test(`an admin gives someone access; they scan with the included AI (${AI_PROVIDER}); the admin sees the usage`, { tag: "@included-ai" }, async ({ browser }) => {
   test.setTimeout(90_000);
   const email = `person-${Date.now()}@example.com`;
 
@@ -119,10 +126,12 @@ test("an admin gives someone access; they scan with the included AI; the admin s
   // The person reloads and can now scan with no key at all.
   const aiRequests: string[] = [];
   const providerRequests: string[] = [];
+  const personCsp = watchCsp(person);
   person.on("request", (r) => {
     const url = new URL(r.url());
     if (PROVIDER_HOSTS.includes(url.hostname)) providerRequests.push(r.url());
-    if (url.pathname.startsWith("/api/ai/") && r.method() === "POST") aiRequests.push(url.pathname);
+    const ai = AI_PATH.exec(url.pathname);
+    if (ai && r.method() === "POST") aiRequests.push(ai[1]!);
   });
   await person.reload();
   await person.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
@@ -134,11 +143,14 @@ test("an admin gives someone access; they scan with the included AI; the admin s
   await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(person.getByRole("heading", { name: "Is this right?" })).toBeVisible();
   await person.getByRole("button", { name: "Review it" }).click();
-  await expect(person.getByTestId("report").getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  const report = person.getByTestId("report");
+  await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  // The research step's web search came back through the proxy in the provider's own shape.
+  await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
   // Identify, research and write-up, all through our proxy; nothing goes to a provider from the browser.
-  expect(aiRequests).toHaveLength(3);
-  expect(aiRequests.every((p) => p.startsWith("/api/ai/gemini/"))).toBe(true);
+  expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
   expect(providerRequests).toEqual([]);
+  expect(personCsp).toEqual([]);
 
   // The guide is in their history, which follows their account.
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
@@ -166,7 +178,7 @@ test("an admin gives someone access; they scan with the included AI; the admin s
 });
 
 test("the admin page refuses people who aren't admins", async ({ page }) => {
-  await allowAuthEmulator(page);
+  await allowEmulators(page);
   await page.goto("/admin");
   const email = `not-admin-${Date.now()}@example.com`;
   await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).click());
@@ -175,7 +187,7 @@ test("the admin page refuses people who aren't admins", async ({ page }) => {
 });
 
 test("guides saved before signing in move into the account", async ({ page }) => {
-  await allowAuthEmulator(page);
+  await allowEmulators(page);
   // Save a guide as a guest, straight through the API with this browser's guest key.
   await page.goto("/history");
   await expect(page.getByTestId("history-empty")).toBeVisible();

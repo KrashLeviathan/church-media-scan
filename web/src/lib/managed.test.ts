@@ -63,6 +63,23 @@ describe("included-AI client", () => {
     expect(client.lastError()).toBe("Ask an admin for access.");
   });
 
+  it("forgets the proxy's explanation once a later request succeeds", async () => {
+    let busy = true;
+    const { fetchImpl } = recorder(() => {
+      if (!busy) return new Response(JSON.stringify(RESPONSES.gemini), { status: 200, headers: { "content-type": "application/json" } });
+      busy = false;
+      return new Response(JSON.stringify({ error: { code: 503, message: "Google is busy right now (HTTP 503). Try again in a minute." } }), {
+        status: 503,
+        headers: { "content-type": "application/json", "x-cms-error": "upstream_error" },
+      });
+    });
+    const client = createManagedClient("gemini", async () => "t", fetchImpl, "/api/ai");
+    await client.fetch("https://generativelanguage.googleapis.com/v1beta/models/m:generateContent", { method: "POST" });
+    expect(client.lastError()).toMatch(/busy/);
+    await client.fetch("https://generativelanguage.googleapis.com/v1beta/models/m:generateContent", { method: "POST" });
+    expect(client.lastError()).toBeNull();
+  });
+
   it("refuses to send anywhere but the provider it was made for", async () => {
     const client = createManagedClient("gemini", async () => "t", recorder(new Response("{}")).fetchImpl);
     await expect(client.fetch("https://evil.example/steal")).rejects.toThrow();

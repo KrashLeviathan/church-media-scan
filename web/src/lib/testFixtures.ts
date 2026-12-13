@@ -46,3 +46,6 @@ export const sampleReport: Report = {
   caveats: "",
   sources: [{ title: "pluggedin.com", url: "https://www.pluggedin.com/book-reviews/the-lion-the-witch-and-the-wardrobe/" }],
 };
+
+/** The page the mock providers' research step "reads" (scripts/mock-ai.mjs), for the e2e tests to find in the guide. */
+export const mockWebSource = { title: "Plugged In review", url: "https://www.pluggedin.com/book-reviews/mock/" };

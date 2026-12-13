@@ -8,6 +8,7 @@ import {
   mergeHistory,
   newMember,
   normalizeMember,
+  spendFor,
   summarize,
   summarizeRef,
   type AppSettings,
@@ -120,7 +121,7 @@ export class FirestoreStore implements Store {
           outputTokens: inc(e.outputTokens),
           searches: inc(e.searches),
           lastUsedAt: e.at,
-          ...addSpend(m, cost, new Date(e.at)),
+          ...addSpend(m, spendFor(e), new Date(e.at)),
         },
         { merge: true },
       );

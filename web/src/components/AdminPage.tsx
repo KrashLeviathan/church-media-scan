@@ -65,6 +65,8 @@ interface SettingsView {
   settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits & SpendLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
+  /** What a request for a model with no price counts as toward the spending limits. */
+  unpricedRequestUsd: number;
   managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
 }
 
@@ -724,9 +726,9 @@ function SettingsTab() {
 
       <h2>Spending limits</h2>
       <p className="hint">
-        The most each person's included-AI requests may cost, in US dollars, estimated from the prices below. Each request
-        is checked before it starts, so the one that crosses a limit still finishes. Days and months are UTC. 0 means no
-        limit. Admins have no limit.
+        The most each person's included-AI requests may cost, in US dollars, estimated from the prices below (a request
+        for a model with no price counts as {usd(view.unpricedRequestUsd)}). Each request is checked before it starts, so
+        the one that crosses a limit still finishes. Days and months are UTC. 0 means no limit. Admins have no limit.
       </p>
       <div className="size-limits">
         <div>
@@ -776,8 +778,9 @@ function SettingsTab() {
       </p>
       {unpricedModels.length > 0 && (
         <p className="field-error">
-          No price set for {unpricedModels.join(" and ")}, so {unpricedModels.length > 1 ? "their" : "its"} cost shows as $0
-          and doesn't count toward the spending limits.
+          No price set for {unpricedModels.join(" and ")}, so {unpricedModels.length > 1 ? "their" : "its"} costs show as
+          “no price”, and each request counts as {usd(view.unpricedRequestUsd)} toward the spending limits. Add{" "}
+          {unpricedModels.length > 1 ? "their prices" : "its price"} so the limits match what it really costs.
         </p>
       )}
       <div className="table-wrap">
