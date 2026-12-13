@@ -84,7 +84,10 @@ export const lookup = onRequest({ cors: false, invoker: "public", serviceAccount
  * It handles the most varied public input, so it runs as its own account, api-fn@, which can use
  * Firestore but can't read the AI key. Whether the included AI is on comes from MANAGED_AI_ENABLED.
  */
-export const api = onRequest({ cors: false, invoker: "public", serviceAccount: "api-fn@", timeoutSeconds: 30 }, async (req, res) => {
+// `secrets: []` rather than leaving it out: firebase deploy only updates a function's secrets when
+// the option is present, so without it Cloud Run would keep the key `api` used to have and refuse
+// to start api-fn@, which can't read it.
+export const api = onRequest({ cors: false, invoker: "public", serviceAccount: "api-fn@", timeoutSeconds: 30, secrets: [] }, async (req, res) => {
   send(res, await handleApi(toHttpRequest(req), deps()));
 });
 
