@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildShareUrl, decodeShareFragment, encodeShareFragment, reportToText, type SharePayload } from "./share";
-import { sampleReport } from "./testFixtures";
+import { sampleQuickReport, sampleReport } from "./testFixtures";
 
 const payload: SharePayload = { report: sampleReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "claude-opus-5-5" };
 
@@ -59,5 +59,24 @@ describe("share links", () => {
     expect(text).toContain(sampleReport.worldview.overview);
     expect(text).toContain(sampleReport.audience.ageNote);
     expect(text).not.toMatch(/\n\n\n/);
+  });
+});
+
+describe("quick checks (fast mode)", () => {
+  const quick: SharePayload = { report: sampleQuickReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "gemini-3.5-flash-lite" };
+
+  it("round-trip through a share link like a full guide", async () => {
+    expect(await decodeShareFragment(`#${await encodeShareFragment(quick)}`)).toEqual(quick);
+  });
+
+  it("copy as text: answers, levels and the fast-mode warning", () => {
+    const text = reportToText(sampleQuickReport, "https://example.app/r/abc");
+    expect(text).toContain("Quick check (fast mode, less thorough than a full guide)");
+    expect(text).toContain("✅ LGBTQ characters or relationships? No");
+    expect(text).toContain("🟠 Violence & gore: Moderate");
+    expect(text).toContain("  Source: Plugged In");
+    expect(text).toContain("Quick check: https://example.app/r/abc");
+    expect(text).toContain("Fast mode can miss things");
+    expect(text).not.toContain("\n\n\n");
   });
 });

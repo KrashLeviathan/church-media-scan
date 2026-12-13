@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { encodeShareFragment } from "../web/src/lib/share";
-import { sampleIdentification, sampleReport } from "../web/src/lib/testFixtures";
+import { sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures";
 
 // A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
 const PNG_1PX = Buffer.from(
@@ -15,10 +15,12 @@ const CORS = {
   "content-type": "application/json",
 };
 
-type Kind = "identification" | "research" | "report";
-const answer = (kind: Kind) =>
-  kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(kind === "identification" ? sampleIdentification : sampleReport);
+type Kind = "identification" | "research" | "report" | "quick";
+const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport };
+const answer = (kind: Kind) => (kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(ANSWERS[kind]));
 const isResearch = (body: string) => body.includes("You research the content");
+/** Fast mode's one request. */
+const isQuick = (body: string) => body.includes("quick answers");
 
 /** Fake each provider's API at the network layer so no real AI calls (or keys) are used. */
 const PROVIDERS = {
@@ -27,7 +29,13 @@ const PROVIDERS = {
     key: "sk-ant-e2e-secret-key",
     pattern: "https://api.anthropic.com/**",
     kindOf: (body: string): Kind =>
-      isResearch(body) ? "research" : body.includes('"identification') || body.includes("You identify") ? "identification" : "report",
+      isQuick(body)
+        ? "quick"
+        : isResearch(body)
+          ? "research"
+          : body.includes('"identification') || body.includes("You identify")
+            ? "identification"
+            : "report",
     respond: (kind: Kind) => ({
       id: "msg_e2e",
       type: "message",
@@ -44,7 +52,7 @@ const PROVIDERS = {
     key: "sk-e2e-secret-key",
     pattern: "https://api.openai.com/**",
     kindOf: (body: string): Kind =>
-      isResearch(body) ? "research" : JSON.parse(body).text.format.name === "identification" ? "identification" : "report",
+      isQuick(body) ? "quick" : isResearch(body) ? "research" : JSON.parse(body).text.format.name === "identification" ? "identification" : "report",
     respond: (kind: Kind) => ({
       status: "completed",
       output: [{ type: "message", content: [{ type: "output_text", text: answer(kind) }] }],
@@ -54,7 +62,8 @@ const PROVIDERS = {
     label: "Google (Gemini)",
     key: "AIza-e2e-secret-key",
     pattern: "https://generativelanguage.googleapis.com/**",
-    kindOf: (body: string): Kind => (isResearch(body) ? "research" : body.includes("You identify") ? "identification" : "report"),
+    kindOf: (body: string): Kind =>
+      isQuick(body) ? "quick" : isResearch(body) ? "research" : body.includes("You identify") ? "identification" : "report",
     respond: (kind: Kind) => ({ candidates: [{ content: { parts: [{ text: answer(kind) }] }, finishReason: "STOP" }] }),
   },
 } as const;
@@ -138,6 +147,54 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
     expect(aiRequests.filter((u) => !u.startsWith("https://covers.openlibrary.org"))).toEqual([]);
     await other.close();
+  });
+}
+
+for (const [id, provider] of Object.entries(PROVIDERS)) {
+  test(`fast mode: one step to a quick check, shared by link, then the full guide (${id})`, async ({ page, browser }) => {
+    const calls = await fakeProvider(page, provider);
+    const security = watchSecurity(page, provider.key);
+
+    await page.goto("/");
+    await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
+    await page.getByLabel("API key", { exact: true }).fill(provider.key);
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("switch", { name: "Fast mode" }).check();
+    await expect(page.getByRole("list", { name: "Progress" })).toHaveText(/Scan.*Quick check/);
+
+    await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+
+    // No confirm step: straight to the dashboard, with its accuracy warning.
+    const report = page.getByTestId("report");
+    await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleQuickDraft.media.title);
+    await expect(report.getByTestId("quick-warning")).toContainText("less accurate");
+    await expect(report.getByTestId("quick-answers")).toContainText("LGBTQ characters or relationships");
+    await expect(report.getByTestId("quick-levels").getByRole("listitem").filter({ hasText: "Violence & gore" })).toContainText("Moderate");
+    expect(calls).toEqual(["quick"]);
+
+    await expect(page.getByTestId("share-status")).toContainText("Saved until");
+    const shareUrl = await page.getByTestId("share-url").inputValue();
+    expect(security.leaks).toEqual([]);
+    expect(security.cspErrors).toEqual([]);
+
+    // The link opens the quick check on another browser, still labelled as one.
+    const other = await browser.newContext();
+    const spousePage = await other.newPage();
+    await spousePage.goto(shareUrl);
+    await expect(spousePage.getByTestId("quick-warning")).toBeVisible();
+    await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleQuickDraft.media.title);
+    await other.close();
+
+    // From the quick check to a full guide: the confirm step, filled in.
+    await page.getByRole("button", { name: "Get the full guide" }).click();
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(sampleQuickDraft.media.title);
+    await page.getByRole("button", { name: "Review it" }).click();
+    await expect(report.getByText("Substitutionary atonement")).toBeVisible();
+    expect(calls).toEqual(["quick", "research", "report"]);
+
+    // Fast mode stays on for next time.
+    await page.reload();
+    await expect(page.getByRole("switch", { name: "Fast mode" })).toBeChecked();
   });
 }
 

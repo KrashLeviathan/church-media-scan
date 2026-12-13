@@ -41,6 +41,12 @@ export function AboutPage() {
               again later under History.
             </li>
           </ol>
+          <p>
+            <strong>In a hurry?</strong> Turn on <strong>Fast mode</strong> on the scan page. It skips the confirm step
+            and the full review: one quick step answers the big questions (LGBTQ characters? nudity? how much violence or
+            bad language?) on a single dashboard. It searches less, so it is less accurate than a full guide and can
+            miss things. You can turn any quick check into a full guide with one tap.
+          </p>
 
           <h2>Take it with a grain of salt</h2>
           <p>

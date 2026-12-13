@@ -6,6 +6,7 @@ import {
   statusToError,
   type CallOptions,
   type Effort,
+  type GroundedResult,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -89,26 +90,66 @@ async function run(
   }
 }
 
-export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
-  const blocks = await run(opts, {
-    system: req.system,
-    content: [
-      ...(req.image
-        ? [{ type: "image" as const, source: { type: "base64" as const, media_type: req.image.mediaType, data: req.image.base64 } }]
-        : []),
-      { type: "text" as const, text: req.userText },
-    ],
-    webSearch: req.webSearch,
-    effort: req.effort,
-    format: { type: "json_schema", schema: req.jsonSchema },
-  });
-  // The JSON answer is the text after the last search; earlier text blocks are the model's notes between searches.
+function userContent(req: StructuredRequest): Anthropic.Beta.BetaContentBlockParam[] {
+  return [
+    ...(req.image
+      ? [{ type: "image" as const, source: { type: "base64" as const, media_type: req.image.mediaType, data: req.image.base64 } }]
+      : []),
+    { type: "text" as const, text: req.userText },
+  ];
+}
+
+/** The JSON answer is the text after the last search; earlier text blocks are the model's notes between searches. */
+function jsonAnswer(blocks: Block[]): unknown {
   const lastToolIndex = blocks.findLastIndex((b) => b.type !== "text");
   const text = blocks
     .slice(lastToolIndex + 1)
     .flatMap((b) => (b.type === "text" ? [b.text] : []))
     .join("");
   return parseJsonOutput("Claude", text);
+}
+
+function searchQueries(blocks: Block[]): string[] {
+  return blocks.flatMap((b) =>
+    b.type === "server_tool_use" && b.name === "web_search" && typeof (b.input as { query?: unknown })?.query === "string"
+      ? [(b.input as { query: string }).query]
+      : [],
+  );
+}
+
+/** Prefer the pages Claude actually cited; fall back to everything the searches returned. */
+function searchSources(blocks: Block[]) {
+  const cited = blocks.flatMap((b) =>
+    b.type === "text" ? (b.citations ?? []).flatMap((c) => ("url" in c ? [{ title: c.title, url: c.url }] : [])) : [],
+  );
+  const found = blocks.flatMap((b) =>
+    b.type === "web_search_tool_result" && Array.isArray(b.content) ? b.content.map((r) => ({ title: r.title, url: r.url })) : [],
+  );
+  return cleanSources(cited.length ? cited : found);
+}
+
+export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+  const blocks = await run(opts, {
+    system: req.system,
+    content: userContent(req),
+    webSearch: req.webSearch,
+    maxSearches: req.maxSearches,
+    effort: req.effort,
+    format: { type: "json_schema", schema: req.jsonSchema },
+  });
+  return jsonAnswer(blocks);
+}
+
+export async function generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult> {
+  const blocks = await run(opts, {
+    system: req.system,
+    content: userContent(req),
+    webSearch: true,
+    maxSearches: req.maxSearches,
+    effort: req.effort,
+    format: { type: "json_schema", schema: req.jsonSchema },
+  });
+  return { value: jsonAnswer(blocks), sources: searchSources(blocks), queries: searchQueries(blocks) };
 }
 
 export async function research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult> {
@@ -121,17 +162,5 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
   });
   const notes = blocks.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
   if (!notes) throw new ProviderError("Claude returned an empty response.", "bad_output");
-  const queries = blocks.flatMap((b) =>
-    b.type === "server_tool_use" && b.name === "web_search" && typeof (b.input as { query?: unknown })?.query === "string"
-      ? [(b.input as { query: string }).query]
-      : [],
-  );
-  // Prefer the pages Claude actually cited; fall back to everything the searches returned.
-  const cited = blocks.flatMap((b) =>
-    b.type === "text" ? (b.citations ?? []).flatMap((c) => ("url" in c ? [{ title: c.title, url: c.url }] : [])) : [],
-  );
-  const found = blocks.flatMap((b) =>
-    b.type === "web_search_tool_result" && Array.isArray(b.content) ? b.content.map((r) => ({ title: r.title, url: r.url })) : [],
-  );
-  return { notes, sources: cleanSources(cited.length ? cited : found), queries };
+  return { notes, sources: searchSources(blocks), queries: searchQueries(blocks) };
 }

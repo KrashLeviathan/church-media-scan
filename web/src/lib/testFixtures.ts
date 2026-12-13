@@ -1,4 +1,4 @@
-import type { Identification, Report } from "./schema";
+import type { Identification, QuickDraft, QuickReport, Report } from "./schema";
 
 export const sampleIdentification: Identification = {
   found: true,
@@ -49,3 +49,38 @@ export const sampleReport: Report = {
 
 /** The page the mock providers' research step "reads" (scripts/mock-ai.mjs), for the e2e tests to find in the guide. */
 export const mockWebSource = { title: "Plugged In review", url: "https://www.pluggedin.com/book-reviews/mock/" };
+
+/** What the AI answers in fast mode for the same book. */
+export const sampleQuickDraft: QuickDraft = {
+  found: true,
+  media: { title: "The Lion, the Witch and the Wardrobe", creator: "C. S. Lewis", mediaType: "book", year: "1950" },
+  officialRating: "Ages 8-12",
+  suggestedMinimumAge: 7,
+  questions: {
+    lgbtq: { answer: "no", note: "", source: "Plugged In" },
+    nudity: { answer: "no", note: "", source: "Plugged In" },
+    selfHarm: { answer: "no", note: "", source: "Common Sense Media" },
+    mocksFaith: { answer: "no", note: "", source: "Plugged In" },
+  },
+  levels: {
+    violence: { level: "moderate", note: "A battle; Aslan is killed on the Stone Table.", source: "Plugged In" },
+    sex: { level: "none", note: "", source: "Plugged In" },
+    language: { level: "none", note: "", source: "Common Sense Media" },
+    substances: { level: "mild", note: "Wine at a celebration.", source: "Plugged In" },
+    occult: { level: "mild", note: "The White Witch's magic is portrayed as evil.", source: "Plugged In" },
+  },
+  faith: "An intentional allegory of the gospel: sin, sacrifice, resurrection and restoration.",
+  bottomLine: "A classic with a strong gospel picture. A battle and Aslan's death may upset sensitive readers.",
+  confidence: "high",
+  caveats: "",
+};
+
+const { found: _found, ...quickBase } = sampleQuickDraft;
+
+/** The quick check the app makes from sampleQuickDraft after a search that read Plugged In. */
+export const sampleQuickReport: QuickReport = {
+  ...quickBase,
+  kind: "quick",
+  confidence: "medium",
+  sources: [{ title: "pluggedin.com", url: "https://www.pluggedin.com/book-reviews/the-lion-the-witch-and-the-wardrobe/" }],
+};

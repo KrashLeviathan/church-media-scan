@@ -30,6 +30,8 @@ export interface GuideSummary extends SavedRef {
   addedAt: string;
   /** Someone else's guide, added when this person opened its link. */
   shared: boolean;
+  /** "quick" for a quick check from fast mode; absent for a full guide. */
+  kind?: "quick";
 }
 
 export interface OpenedGuide extends SavedRef {

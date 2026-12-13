@@ -20,6 +20,18 @@ export interface StructuredRequest {
   jsonSchema: Record<string, unknown>;
   /** Let the model use the provider's built-in web search before answering. */
   webSearch?: boolean;
+  /** Upper bound on web searches, where the provider supports one. */
+  maxSearches?: number;
+}
+
+/** A structured answer written after searching the web, with what the search found. */
+export interface GroundedResult {
+  /** The model's JSON output (not yet validated). */
+  value: unknown;
+  /** Pages the provider says the model read or cited (https only, deduplicated). */
+  sources: WebSource[];
+  /** Search queries the model actually ran, when the provider reports them. */
+  queries: string[];
 }
 
 /** A free-text research request: the model searches the web and writes notes. */
@@ -66,6 +78,8 @@ export interface ProviderInfo {
   listModels?(opts: CallOptions): Promise<string[]>;
   /** Returns the model's JSON output (not yet validated). */
   generate(req: StructuredRequest, opts: CallOptions): Promise<unknown>;
+  /** Searches the web, then returns JSON output plus the sources behind it (fast mode). */
+  generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult>;
   /** Searches the web and returns notes plus the sources behind them. */
   research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult>;
 }
@@ -105,7 +119,17 @@ export function cleanSources(raw: { title?: string | null; url?: string | null }
 export class ProviderError extends Error {
   constructor(
     message: string,
-    readonly kind: "auth" | "billing" | "rate_limit" | "unavailable" | "refused" | "truncated" | "bad_output" | "network" | "other" = "other",
+    readonly kind:
+      | "auth"
+      | "billing"
+      | "rate_limit"
+      | "unavailable"
+      | "refused"
+      | "truncated"
+      | "bad_output"
+      | "network"
+      | "bad_request"
+      | "other" = "other",
   ) {
     super(message);
     this.name = "ProviderError";
@@ -127,6 +151,8 @@ export function statusToError(provider: string, status: number, detail?: string 
     );
   }
   if (status === 404) return new ProviderError(`${provider} doesn't recognise that model name. Check it in Settings.`, "other");
+  // E.g. a model that can't combine web search with structured output.
+  if (status === 400) return new ProviderError(`${provider} request failed (HTTP 400).`, "bad_request");
   if (RETRYABLE_STATUSES.has(status)) {
     return new ProviderError(`${provider} is overloaded or temporarily unavailable (HTTP ${status}). Wait a minute and try again.`, "unavailable");
   }

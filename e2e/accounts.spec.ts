@@ -149,19 +149,30 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
   // Identify, research and write-up, all through our proxy; nothing goes to a provider from the browser.
   expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
+  await expect(person.getByTestId("share-status")).toContainText("Saved until");
+
+  // Fast mode: one request through the proxy, which reads the cover, searches and answers.
+  await person.getByRole("button", { name: "Scan something else" }).click();
+  await person.getByRole("switch", { name: "Fast mode" }).check();
+  await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(report.getByTestId("quick-warning")).toBeVisible();
+  await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
+  expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
   expect(providerRequests).toEqual([]);
   expect(personCsp).toEqual([]);
 
-  // The guide is in their history, which follows their account.
+  // Both are in their history, which follows their account; the quick check is labelled.
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
   await person.goto("/history");
-  await expect(person.getByTestId("history-list").getByRole("link", { name: sampleReport.media.title })).toBeVisible();
+  const history = person.getByTestId("history-list");
+  await expect(history.getByRole("link", { name: sampleReport.media.title })).toHaveCount(2);
+  await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
-  // The admin sees the three requests on the usage page.
+  // The admin sees the four requests on the usage page.
   await admin.getByRole("tab", { name: "Usage & costs" }).click();
   const byPerson = admin.getByTestId("usage-by-person");
-  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText("3");
+  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText("4");
   await expect(admin.getByTestId("usage-totals")).toBeVisible();
   expect(adminCsp).toEqual([]);
 

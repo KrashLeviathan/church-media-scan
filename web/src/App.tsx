@@ -3,7 +3,7 @@ import { idToken, initAccount, managedAi, useAccount } from "./lib/account";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
-import { AlertIcon, ArrowLeftIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
+import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
 import { ReportView } from "./components/ReportView";
 import { ScanStep, type ScanInput } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
@@ -11,16 +11,18 @@ import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { ProviderError } from "./lib/providers";
 import { saveGuide, type SaveState } from "./lib/saved";
-import { analyzeMedia, identifyMedia, type AiSettings } from "./lib/scan";
-import type { Identification, Report } from "./lib/schema";
-import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, type Prefs } from "./lib/settings";
+import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
+import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
+import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, savePrefs, type Prefs } from "./lib/settings";
 
 type Step =
   | { name: "scan" }
   | { name: "identifying" }
   | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null }
   | { name: "analyzing"; identification: Identification }
-  | { name: "report"; report: Report; model: string; generatedAt: string; save: SaveState };
+  /** Fast mode: identifying and answering in one step. */
+  | { name: "checking" }
+  | { name: "report"; report: AnyReport; model: string; generatedAt: string; save: SaveState };
 
 function friendlyError(error: unknown): string {
   if (error instanceof ProviderError) return error.message;
@@ -101,10 +103,29 @@ export function App() {
     return matchingRecords(records, id.title);
   }
 
+  function setFastMode(fastMode: boolean) {
+    const next = { ...prefs, fastMode };
+    savePrefs(next);
+    setPrefs(next);
+  }
+
+  /** Shows a finished guide or quick check, then saves it for 30 days (the short share link and the history). */
+  function showReport(payload: { report: AnyReport; model: string; generatedAt: string }) {
+    const { report } = payload;
+    setStep({ name: "report", ...payload, save: { status: "saving" } });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const settle = (save: SaveState) => setStep((s) => (s.name === "report" && s.report === report ? { ...s, save } : s));
+    saveGuide(payload, account.status === "signedIn").then(
+      (ref) => settle({ status: "saved", ref }),
+      (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
+    );
+  }
+
   async function handleScan(input: ScanInput) {
     if (!requireKey()) return;
     setError(null);
     setPreviewUrl(input.previewUrl ?? null);
+    if (prefs.fastMode) return handleQuick(input);
     const { signal } = newController();
     setStep({ name: "identifying" });
     const settings = aiSettings();
@@ -127,6 +148,47 @@ export function App() {
     }
   }
 
+  /** Fast mode: one call reads the cover and answers the quick questions; no confirm step. */
+  async function handleQuick(input: ScanInput) {
+    const { signal } = newController();
+    setStep({ name: "checking" });
+    const settings = aiSettings();
+    try {
+      const report = await quickCheck(settings, { image: input.image, typedQuery: input.typedQuery }, signal);
+      if (signal.aborted) return;
+      showReport({ report, model: settings.model, generatedAt: new Date().toISOString() });
+    } catch (e) {
+      if (signal.aborted) return;
+      setError(scanError(e));
+      setStep({ name: "scan" });
+    }
+  }
+
+  /** From a quick check to the full guide: the usual confirm step, filled in with what fast mode found. */
+  async function handleFullGuide(report: QuickReport) {
+    setError(null);
+    const { signal } = newController();
+    const { media } = report;
+    const identification: Identification = {
+      found: true,
+      title: media.title,
+      creator: media.creator,
+      mediaType: media.mediaType,
+      year: media.year,
+      isbn: "",
+      confidence: "medium",
+      notes: "Fast mode found this title.",
+    };
+    setStep({ name: "confirm", identification, catalog: null });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    try {
+      const catalog = await findCatalog(identification, signal);
+      if (!signal.aborted) setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
+    } catch {
+      if (!signal.aborted) setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog: [] } : s));
+    }
+  }
+
   async function handleAnalyze(identification: Identification, found: CatalogRecord[]) {
     if (!requireKey()) return;
     setError(null);
@@ -142,21 +204,16 @@ export function App() {
       }
       const report = await analyzeMedia(settings, identification, catalog, loadReviewPrompt(), signal);
       if (signal.aborted) return;
-      const payload = { report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() };
-      setStep({ name: "report", ...payload, save: { status: "saving" } });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      // Save it for 30 days: that makes the short share link and puts it in the person's history.
-      const settle = (save: SaveState) => setStep((s) => (s.name === "report" && s.report === report ? { ...s, save } : s));
-      saveGuide(payload, account.status === "signedIn").then(
-        (ref) => settle({ status: "saved", ref }),
-        (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
-      );
+      showReport({ report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() });
     } catch (e) {
       if (signal.aborted) return;
       setError(scanError(e));
       setStep({ name: "confirm", identification, catalog });
     }
   }
+
+  // Fast mode's steps: scan, then the answers. Switching modes on the scan page switches the list.
+  const quickFlow = step.name === "checking" || (step.name === "report" ? isQuick(step.report) : step.name === "scan" && prefs.fastMode);
 
   function startOver() {
     abortRef.current?.abort();
@@ -193,7 +250,7 @@ export function App() {
           </div>
         )}
 
-        <StepProgress current={stepIndex(step.name)} />
+        <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
 
         {error && (
           <div className="alert" role="alert">
@@ -202,7 +259,16 @@ export function App() {
           </div>
         )}
 
-        {step.name === "scan" && <ScanStep onSubmit={handleScan} />}
+        {step.name === "scan" && <ScanStep onSubmit={handleScan} fast={prefs.fastMode} onFastChange={setFastMode} />}
+
+        {step.name === "checking" && (
+          <Busy
+            label="Quick check"
+            sub="Reading the cover, then a quick search for the big questions. Fast mode is quicker than a full guide, but less thorough."
+            previewUrl={previewUrl}
+            onCancel={startOver}
+          />
+        )}
 
         {step.name === "identifying" && (
           <Busy
@@ -235,6 +301,9 @@ export function App() {
         {step.name === "report" && (
           <>
             <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} />
+            {isQuick(step.report) && (
+              <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
+            )}
             <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} save={step.save} />
             <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>
@@ -257,24 +326,27 @@ export function App() {
   );
 }
 
-const STEPS = ["Scan", "Confirm", "Guide"] as const;
+const STEPS = ["Scan", "Confirm", "Guide"];
+const QUICK_STEPS = ["Scan", "Quick check"];
 
 function stepIndex(name: Step["name"]): number {
-  if (name === "scan" || name === "identifying") return 0;
+  if (name === "scan" || name === "identifying" || name === "checking") return 0;
   if (name === "confirm" || name === "analyzing") return 1;
+  // The last step: the guide, or the quick check (StepProgress caps it at fast mode's two steps).
   return 2;
 }
 
-function StepProgress({ current }: { current: number }) {
+function StepProgress({ steps, current }: { steps: string[]; current: number }) {
+  const at = Math.min(current, steps.length - 1);
   return (
     <ol className="steps" aria-label="Progress">
-      {STEPS.map((label, i) => (
+      {steps.map((label, i) => (
         <li
           key={label}
-          className={i < current ? "done" : i === current ? "current" : ""}
-          aria-current={i === current ? "step" : undefined}
+          className={i < at ? "done" : i === at ? "current" : ""}
+          aria-current={i === at ? "step" : undefined}
         >
-          <span className="dot">{i < current ? <CheckIcon size={14} strokeWidth={2.6} /> : i + 1}</span>
+          <span className="dot">{i < at ? <CheckIcon size={14} strokeWidth={2.6} /> : i + 1}</span>
           {label}
         </li>
       ))}
@@ -310,6 +382,25 @@ function Busy({
       <button type="button" className="link" onClick={onCancel}>
         <ArrowLeftIcon size={16} />
         Cancel
+      </button>
+    </section>
+  );
+}
+
+/** After a quick check: the way to a full guide, with the same title filled in. */
+function FullGuideOffer({ report, onFullGuide }: { report: QuickReport; onFullGuide: (r: QuickReport) => void }) {
+  return (
+    <section className="card full-offer">
+      <div>
+        <h2>Want the whole picture?</h2>
+        <p className="muted">
+          A full guide searches more sources, rates every content area with its source, and adds worldview notes and
+          questions to talk about. It takes a minute or two.
+        </p>
+      </div>
+      <button type="button" onClick={() => onFullGuide(report)}>
+        Get the full guide
+        <ArrowRightIcon size={18} />
       </button>
     </section>
   );

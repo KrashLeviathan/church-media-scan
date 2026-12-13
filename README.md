@@ -9,6 +9,9 @@ the guide with a spouse or friend in one tap.
 - **Or sign in for the included AI:** people an admin has approved sign in with Google and scan with
   the site's own key, so they don't need one. Admins manage who has access and see usage and
   estimated costs on `/admin`.
+- **Fast mode** (a switch on the scan page): one step from photo to a dashboard of quick answers
+  (LGBTQ characters? nudity? how much violence, language, ...), with no confirm step. It's quicker
+  and cheaper, but less accurate than a full guide, and says so. One tap turns it into a full guide.
 - **Photos are never stored.** Finished guides are saved for 30 days so their owner can find them
   again on `/history` and share them by a short link, then deleted.
 - **Private history, easy sharing:** only the person who made a guide can list or delete it (their
@@ -81,11 +84,36 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 6. **History:** `/history` lists the guides you saved in the last 30 days, with links to open, copy or
    delete them. See "Saved guides" below.
 
+### Fast mode
+
+With the **Fast mode** switch on (it is remembered in this browser), steps 1 to 4 become one request:
+
+- The **identify model** (the cheap, fast one: Flash-Lite, Haiku or GPT mini by default) gets the
+  photo or typed title, the provider's web search (at most 3 searches; Gemini has no cap to set),
+  low reasoning effort, and a fixed JSON schema (`QuickDraft` in `web/src/lib/schema.ts`). It
+  identifies the work, runs a quick search, and answers four yes/no questions (LGBTQ characters or
+  relationships, nudity, suicide or self-harm, mocking God or faith) and five how-much questions
+  (violence and gore, sex and romance, language, drugs and alcohol, occult and magic), each with a
+  one-line note and its source, plus a suggested age, a one-sentence Christian-lens note and a bottom
+  line.
+- The same evidence rules apply: a "no" or "none" without a named source from a real search becomes
+  "Not sure" or "Not verified", a quick check is never rated high confidence, and it is low when
+  nothing was searched. If the provider refuses the search (no quota, or a model that can't search
+  and answer in JSON at once), it answers from the model's knowledge and says so.
+- If the AI can't tell what the photo shows, the parent is asked for a clearer photo or the title.
+- The result is a dashboard, labelled as a quick check that is less accurate than a full guide. It is
+  saved and shared like a guide (history marks it "Quick check"), and **Get the full guide** opens
+  the usual confirm step with the title filled in.
+
+The review instructions on `/prompt` apply to full guides only. The included AI needs no new
+settings: fast mode uses the same identify model and web search tool the proxy already allows, and
+each quick check counts as one request.
+
 ## Saved guides
 
 | Question | Answer |
 |---|---|
-| What is saved | The guide itself (the same JSON a share link carries: report, model, time), its title, creator, type and year for the list, and who owns it. Never the photo, the typed search, the research notes or any key. |
+| What is saved | The guide itself (the same JSON a share link carries: report, model, time), its title, creator, type and year for the list, whether it's a quick check, and who owns it. Never the photo, the typed search, the research notes or any key. |
 | How long | 30 days from saving. After that the API refuses it, and Firestore's TTL policy on `expiresAt` deletes it, usually within a day (`infra/terraform/accounts.tf`). Owners can delete sooner. |
 | Who owns it | Signed in: the Google account (`user:<email>`), so the history follows them to any device. Guest: the browser. It keeps a random 256-bit key in `localStorage` (`cms.guestKey.v1`) and sends it as `X-Guest-Key`; the server stores only its SHA-256. Clearing site data loses the guest's list, though the links keep working until they expire. |
 | Who can see the list | Only the owner. `GET /api/guides` lists the caller's own history and nothing else, and has no way to search or browse anyone else's. |
@@ -131,6 +159,7 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/share.ts         Fallback (self-contained) links and the plain-text summary
   src/lib/saved.ts         Saved guides: short links, history, the guest key
   src/components/HistoryPage.tsx  /history: your saved guides
+  src/components/QuickReportView.tsx  Fast mode's quick-check dashboard
   src/lib/image.ts         Client-side resize and EXIF stripping
   src/lib/account.ts       Google sign-in (Firebase Auth, lazy-loaded) and the signed-in session
   src/lib/managed.ts       Sends the provider SDKs' requests to the `ai` function in included-AI mode
@@ -280,6 +309,8 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
 
 ## Limitations
 
+- Fast mode skips the confirm step and searches less, so it misidentifies and misses more than a
+  full guide. Its dashboard says so and offers the full guide.
 - The AI can misidentify media or get details wrong. The app asks the parent to confirm the match,
   shows a confidence level, and tells parents to verify against a trusted review.
 - Catalog grounding currently covers books only. Other media rely on the model's own knowledge.

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { ServerConfig } from "./config.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type VerifyIdToken } from "./http.js";
-import { GUIDE_RETENTION_DAYS, type Quota, type SavedGuide, type Store } from "./store.js";
+import { GUIDE_RETENTION_DAYS, kindField, type Quota, type SavedGuide, type Store } from "./store.js";
 
 /**
  * Saved guides: a short share link for every finished guide, and a 30-day history for its owner.
@@ -176,6 +176,8 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
     payload,
     createdAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + GUIDE_RETENTION_DAYS * DAY_MS).toISOString(),
+    // Quick checks from fast mode are labelled as such in history lists.
+    ...kindField(parsed.data.report.kind),
   };
   await deps.store.saveGuide(guide);
   return json(201, { id: guide.id, createdAt: guide.createdAt, expiresAt: guide.expiresAt });
@@ -189,6 +191,17 @@ async function keepGuide(id: string, who: Caller, deps: GuidesDeps, now: Date): 
   if (await deps.store.hasRef(who.owner, id)) return json(200, { added: false, mine: false });
   if (!(await deps.store.takeQuota(who.quotas.keep, now))) return error(429, "rate_limited", "Too many guides added to your history today.");
   const { title, creator, mediaType, year, createdAt, expiresAt } = guide;
-  const added = await deps.store.addRef({ owner: who.owner, guideId: id, title, creator, mediaType, year, createdAt, addedAt: now.toISOString(), expiresAt });
+  const added = await deps.store.addRef({
+    owner: who.owner,
+    guideId: id,
+    title,
+    creator,
+    mediaType,
+    year,
+    createdAt,
+    addedAt: now.toISOString(),
+    expiresAt,
+    ...kindField(guide.kind),
+  });
   return json(200, { added, mine: false });
 }

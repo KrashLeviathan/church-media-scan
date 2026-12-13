@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { createManagedClient } from "./managed";
 import type { ProviderId } from "./providers";
-import { analyzeMedia, identifyMedia } from "./scan";
-import { sampleIdentification, sampleReport } from "./testFixtures";
+import { analyzeMedia, identifyMedia, quickCheck } from "./scan";
+import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 /**
  * The included-AI proxy (functions/src/aiProxy.ts) forwards only the request fields the app sends.
@@ -23,10 +23,15 @@ const MODELS: Record<ProviderId, { model: string; reviewModel: string }> = {
   gemini: { model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash" },
 };
 
-/** What each provider answers: a web search during research, else the JSON the step asks for. */
+/** What each provider answers: a web search during research (and fast mode), else the JSON the step asks for. */
 function upstreamAnswer(provider: ProviderId, requestBody: string): unknown {
-  const research = requestBody.includes("You research the content");
-  const text = research ? "Research notes: Plugged In says ..." : JSON.stringify(requestBody.includes("You identify") ? sampleIdentification : sampleReport);
+  const quick = requestBody.includes("quick answers");
+  const research = quick || requestBody.includes("You research the content");
+  const text = quick
+    ? JSON.stringify(sampleQuickDraft)
+    : research
+      ? "Research notes: Plugged In says ..."
+      : JSON.stringify(requestBody.includes("You identify") ? sampleIdentification : sampleReport);
   if (provider === "anthropic") {
     return {
       id: "msg_1",
@@ -86,10 +91,13 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
 
       await identifyMedia(settings, { image: { mediaType: "image/jpeg", base64: "AAAA" } });
       const report = await analyzeMedia(settings, sampleIdentification, [], "Review prompt");
+      const quick = await quickCheck(settings, { image: { mediaType: "image/jpeg", base64: "AAAA" } });
 
       expect(refusals).toEqual([]);
-      expect(forwarded).toHaveLength(3); // identify, research, write the guide
+      expect(forwarded).toHaveLength(4); // identify, research, write the guide; then fast mode's one request
       expect(report.media.title).toBe(sampleReport.media.title);
+      expect(quick.media.title).toBe(sampleQuickDraft.media.title);
+      expect(quick.sources).toEqual([]); // the fake search reports a query but no pages
     });
   }
 });

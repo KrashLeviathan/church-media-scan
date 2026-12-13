@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { researchUserText } from "./prompts";
-import { NO_SEARCH_CAVEAT, NOT_SEARCHED_CAVEAT, applyEvidenceRules } from "./scan";
-import type { ReportDraft } from "./schema";
-import { sampleIdentification, sampleReport } from "./testFixtures";
+import { NO_SEARCH_CAVEAT, NOT_SEARCHED_CAVEAT, QUICK_NOT_SEARCHED_CAVEAT, applyEvidenceRules, applyQuickEvidenceRules } from "./scan";
+import { QuickReport, type ReportDraft } from "./schema";
+import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 const { sources: _sources, ...base } = sampleReport;
 const draft = (areas: Partial<Record<string, { level: ReportDraft["contentAreas"][number]["level"]; evidence: string }>>): ReportDraft => ({
@@ -42,6 +42,57 @@ describe("evidence rules", () => {
     expect(r.confidence).toBe("low");
     expect(r.caveats.startsWith(NOT_SEARCHED_CAVEAT)).toBe(true);
     expect(applyEvidenceRules(draft({}), null, NO_SEARCH_CAVEAT).caveats).toContain("Web search wasn't available");
+  });
+});
+
+describe("quick check evidence rules", () => {
+  const search = { sources: [{ title: "pluggedin.com", url: "https://www.pluggedin.com/x" }] };
+
+  it("keeps sourced answers, lists the pages read, and never claims high confidence", () => {
+    const r = applyQuickEvidenceRules(sampleQuickDraft, search);
+    expect(QuickReport.parse(r)).toEqual(r);
+    expect(r.kind).toBe("quick");
+    expect("found" in r).toBe(false);
+    expect(r.questions.lgbtq.answer).toBe("no");
+    expect(r.levels.sex.level).toBe("none");
+    expect(r.confidence).toBe("medium");
+    expect(r.sources).toEqual(search.sources);
+    expect(r.caveats).toBe("");
+  });
+
+  it("turns an unsourced 'no' into 'unsure' and an unsourced 'none' into 'unknown'", () => {
+    const r = applyQuickEvidenceRules(
+      {
+        ...sampleQuickDraft,
+        questions: { ...sampleQuickDraft.questions, lgbtq: { answer: "no", note: "", source: "own knowledge" } },
+        levels: { ...sampleQuickDraft.levels, language: { level: "none", note: "Clean.", source: "" } },
+      },
+      search,
+    );
+    expect(r.questions.lgbtq.answer).toBe("unsure");
+    expect(r.questions.lgbtq.note).toContain("No source the AI found confirmed this");
+    expect(r.levels.language.level).toBe("unknown");
+    expect(r.levels.language.note).toContain("Clean.");
+    expect(r.questions.lgbtq.source).toBe("");
+    expect(r.caveats).toBe("Not confirmed by any source: LGBTQ characters or relationships, Bad language.");
+  });
+
+  it("leaves 'yes' answers alone, sourced or not", () => {
+    const r = applyQuickEvidenceRules(
+      { ...sampleQuickDraft, questions: { ...sampleQuickDraft.questions, nudity: { answer: "yes", note: "Brief.", source: "" } } },
+      null,
+    );
+    expect(r.questions.nudity.answer).toBe("yes");
+  });
+
+  it("without a search: every 'no' and 'none' is unverified and confidence is low", () => {
+    const r = applyQuickEvidenceRules(sampleQuickDraft, null);
+    expect(Object.values(r.questions).every((q) => q.answer === "unsure")).toBe(true);
+    expect(r.levels.sex).toEqual({ level: "unknown", note: "No source the AI found confirmed this.", source: "" });
+    expect(r.levels.violence.level).toBe("moderate");
+    expect(r.confidence).toBe("low");
+    expect(r.sources).toEqual([]);
+    expect(r.caveats.startsWith(QUICK_NOT_SEARCHED_CAVEAT)).toBe(true);
   });
 });
 

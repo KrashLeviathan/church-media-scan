@@ -3,7 +3,7 @@
 // Paths: /<provider>/<provider path>. Answers depend on which step of a scan the request is for,
 // and the research step's answer carries a web search and a cited page in each provider's own shape.
 import http from "node:http";
-import { mockWebSource as MOCK_SOURCE, sampleIdentification, sampleReport } from "../web/src/lib/testFixtures.ts";
+import { mockWebSource as MOCK_SOURCE, sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures.ts";
 
 export const MOCK_AI_KEY = "test-included-key";
 
@@ -16,14 +16,16 @@ const ENDPOINTS = {
 
 function kindOf(body) {
   if (body.includes("You research the content")) return "research";
+  if (body.includes("quick answers")) return "quick";
   return body.includes("You identify") ? "identification" : "report";
 }
 
-const answer = (kind) =>
-  kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(kind === "identification" ? sampleIdentification : sampleReport);
+const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport };
+const answer = (kind) => (kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(ANSWERS[kind]));
 
 function respond(provider, kind) {
-  const research = kind === "research";
+  // Fast mode searches too, in the same request that writes its JSON answer.
+  const research = kind === "research" || kind === "quick";
   if (provider === "anthropic") {
     const search = [
       { type: "server_tool_use", id: "srvtoolu_mock", name: "web_search", input: { query: "mock parents guide" } },

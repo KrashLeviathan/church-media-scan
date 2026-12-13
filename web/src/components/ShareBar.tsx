@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatDate, guideUrl, RETENTION_DAYS, type SaveState } from "../lib/saved";
-import { buildShareUrl, reportToText, type SharePayload } from "../lib/share";
+import { buildShareUrl, reportToText, shareTitle, type SharePayload } from "../lib/share";
 import { CopyIcon, LinkIcon, MailIcon, ShareIcon } from "./Icons";
 
 type Status = { kind: "idle" } | { kind: "done"; message: string } | { kind: "error"; message: string };
@@ -29,7 +29,7 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
 
   const url = save.status === "saved" ? guideUrl(save.ref.id) : failed ? packedUrl : null;
 
-  const title = `${payload.report.media.title}: a parent's guide`;
+  const title = shareTitle(payload.report);
   const meta = { model: payload.model, generatedAt: payload.generatedAt };
   const text = url ? reportToText(payload.report, url, meta) : "";
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";

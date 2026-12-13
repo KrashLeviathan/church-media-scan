@@ -14,6 +14,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     keyUrl: "https://platform.claude.com/settings/keys",
     keyPlaceholder: "sk-ant-…",
     generate: async (req, opts) => (await import("./anthropic")).generate(req, opts),
+    generateWithSearch: async (req, opts) => (await import("./anthropic")).generateWithSearch(req, opts),
     research: async (req, opts) => (await import("./anthropic")).research(req, opts),
   },
   openai: {
@@ -26,6 +27,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     keyUrl: "https://platform.openai.com/api-keys",
     keyPlaceholder: "sk-…",
     generate: async (req, opts) => (await import("./openai")).generate(req, opts),
+    generateWithSearch: async (req, opts) => (await import("./openai")).generateWithSearch(req, opts),
     research: async (req, opts) => (await import("./openai")).research(req, opts),
   },
   gemini: {
@@ -40,6 +42,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     keyUrl: "https://aistudio.google.com/apikey",
     keyPlaceholder: "AIza…",
     generate: async (req, opts) => (await import("./gemini")).generate(req, opts),
+    generateWithSearch: async (req, opts) => (await import("./gemini")).generateWithSearch(req, opts),
     research: async (req, opts) => (await import("./gemini")).research(req, opts),
   },
 };

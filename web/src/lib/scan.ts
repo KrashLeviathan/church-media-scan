@@ -1,7 +1,28 @@
 import type { z } from "zod";
-import { analysisSystem, analysisUserText, identifyUserText, IDENTIFY_SYSTEM, MAX_RESEARCH_SEARCHES, RESEARCH_SYSTEM, researchUserText } from "./prompts";
-import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type ProviderId, type ResearchResult } from "./providers";
-import { CONTENT_CATEGORIES, Identification, ReportDraft, toPortableJsonSchema, type Report } from "./schema";
+import {
+  analysisSystem,
+  analysisUserText,
+  identifyUserText,
+  IDENTIFY_SYSTEM,
+  MAX_QUICK_SEARCHES,
+  MAX_RESEARCH_SEARCHES,
+  QUICK_SYSTEM,
+  quickUserText,
+  RESEARCH_SYSTEM,
+  researchUserText,
+} from "./prompts";
+import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type GroundedResult, type ProviderId, type ResearchResult } from "./providers";
+import {
+  CONTENT_CATEGORIES,
+  Identification,
+  QUICK_LEVELS,
+  QUICK_QUESTIONS,
+  QuickDraft,
+  ReportDraft,
+  toPortableJsonSchema,
+  type QuickReport,
+  type Report,
+} from "./schema";
 import type { CatalogRecord } from "./lookup";
 
 export interface AiSettings {
@@ -17,6 +38,7 @@ export interface AiSettings {
 
 const identificationJson = toPortableJsonSchema(Identification);
 const reportJson = toPortableJsonSchema(ReportDraft);
+const quickJson = toPortableJsonSchema(QuickDraft);
 
 function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T {
   const parsed = schema.safeParse(value);
@@ -171,4 +193,112 @@ export async function analyzeMedia(
     opts,
   );
   return applyEvidenceRules(validate(ReportDraft, raw, provider.label), research, noResearchCaveat);
+}
+
+export const QUICK_NO_SEARCH_CAVEAT =
+  "The AI couldn't search the web for this quick check (the provider refused it), so the answers come from its own knowledge only and may miss details.";
+
+export const QUICK_NOT_SEARCHED_CAVEAT =
+  "The AI didn't find any web sources for this title, so the answers come from its own knowledge only and may miss details.";
+
+/** Shown with every quick check, whatever the AI says about itself. */
+export const QUICK_CAVEAT = "Fast mode checks quickly and searches less than a full guide, so it can miss things.";
+
+const UNCONFIRMED_NOTE = "No source the AI found confirmed this.";
+
+/** The AI couldn't tell what was in the photo, or the typed title matched nothing. */
+export class NotFoundError extends Error {
+  constructor() {
+    super("We couldn't tell what this is. Try a clearer photo of the front cover, or type the title.");
+    this.name = "NotFoundError";
+  }
+}
+
+/**
+ * The evidence rules for a quick check, as for full guides (see applyEvidenceRules):
+ * - "no" or "none" needs a named source from a real search, else it becomes "unsure" or "unknown"
+ *   (and the source it named, which no search confirmed, is dropped);
+ * - confidence is "low" without a search and at most "medium" with one, since fast mode searches
+ *   less than a full guide;
+ * - the check lists the web pages the search actually read.
+ */
+export function applyQuickEvidenceRules(
+  draft: QuickDraft,
+  search: Pick<GroundedResult, "sources"> | null,
+  noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT,
+): QuickReport {
+  const confirmed = (source: string) => !!search && !unsupported(source);
+  const unverified: string[] = [];
+  const unconfirmed = (note: string) => (note ? `${UNCONFIRMED_NOTE} The AI's own impression: ${note}` : UNCONFIRMED_NOTE);
+
+  const questions = { ...draft.questions };
+  for (const id of Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]) {
+    const q = questions[id];
+    if (q.answer === "no" && !confirmed(q.source)) questions[id] = { answer: "unsure", note: unconfirmed(q.note), source: "" };
+    if (questions[id].answer === "unsure") unverified.push(QUICK_QUESTIONS[id]);
+  }
+  const levels = { ...draft.levels };
+  for (const id of Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[]) {
+    const l = levels[id];
+    if (l.level === "none" && !confirmed(l.source)) levels[id] = { level: "unknown", note: unconfirmed(l.note), source: "" };
+    if (levels[id].level === "unknown") unverified.push(QUICK_LEVELS[id]);
+  }
+
+  const { found: _found, ...rest } = draft;
+  const caveats = [draft.caveats];
+  let confidence = draft.confidence === "high" ? "medium" : draft.confidence;
+  if (!search) {
+    confidence = "low";
+    caveats.unshift(noSearchCaveat);
+  } else if (unverified.length > 0) {
+    caveats.push(`Not confirmed by any source: ${unverified.join(", ")}.`);
+  }
+  return {
+    ...rest,
+    kind: "quick",
+    questions,
+    levels,
+    confidence,
+    caveats: caveats.filter(Boolean).join(" "),
+    sources: search?.sources ?? [],
+  };
+}
+
+/**
+ * Fast mode: one request with the cheaper identify model, which reads the cover, runs a quick
+ * web search and answers fixed questions. No confirm step and no separate research step.
+ */
+export async function quickCheck(
+  settings: AiSettings,
+  input: { image?: AiImage; typedQuery?: string },
+  signal?: AbortSignal,
+  fetchImpl?: typeof fetch,
+): Promise<QuickReport> {
+  const provider = PROVIDERS[settings.provider];
+  const opts = callOpts(settings, signal, fetchImpl);
+  const req = {
+    system: QUICK_SYSTEM,
+    effort: "low" as const,
+    userText: quickUserText(input.typedQuery ?? null),
+    image: input.image,
+    schemaName: "quick_check",
+    jsonSchema: quickJson,
+    maxSearches: MAX_QUICK_SEARCHES,
+  };
+  let result: GroundedResult;
+  let noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT;
+  try {
+    result = await provider.generateWithSearch(req, opts);
+  } catch (error) {
+    // A key without search quota (429), or a model that can't search and answer in JSON together (400):
+    // answer from the model's own knowledge instead, and say so.
+    if (!(error instanceof ProviderError) || (error.kind !== "rate_limit" && error.kind !== "bad_request")) throw error;
+    result = { value: await provider.generate(req, opts), sources: [], queries: [] };
+    noSearchCaveat = QUICK_NO_SEARCH_CAVEAT;
+  }
+  // An answer without a single search is only the model's memory; don't present it as researched.
+  const searched = result.queries.length > 0 || result.sources.length > 0;
+  const draft = validate(QuickDraft, result.value, provider.label);
+  if (!draft.found || !draft.media.title.trim()) throw new NotFoundError();
+  return applyQuickEvidenceRules(draft, searched ? result : null, noSearchCaveat);
 }

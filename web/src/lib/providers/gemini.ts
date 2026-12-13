@@ -7,6 +7,7 @@ import {
   statusToError,
   type CallOptions,
   type Effort,
+  type GroundedResult,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -75,16 +76,34 @@ async function call(opts: CallOptions, body: Record<string, unknown>): Promise<{
   return { text, grounding: candidate?.groundingMetadata };
 }
 
-export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+function structuredBody(req: StructuredRequest, model: string): Record<string, unknown> {
   const parts: unknown[] = [{ text: req.userText }];
   if (req.image) parts.unshift({ inlineData: { mimeType: req.image.mediaType, data: req.image.base64 } });
-  const { text } = await call(opts, {
+  return {
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: "user", parts }],
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema, ...thinking(opts.model, req.effort) },
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema, ...thinking(model, req.effort) },
     ...(req.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
-  });
+  };
+}
+
+/** Gemini links go through a Google redirect; the title is the site's domain. */
+function grounded(grounding: GroundingMetadata | undefined) {
+  return {
+    sources: cleanSources((grounding?.groundingChunks ?? []).map((c) => ({ title: c.web?.title, url: c.web?.uri }))),
+    queries: (grounding?.webSearchQueries ?? []).filter((q) => typeof q === "string"),
+  };
+}
+
+export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+  const { text } = await call(opts, structuredBody(req, opts.model));
   return parseJsonOutput("Gemini", text);
+}
+
+/** Google Search grounding with structured output (Gemini 3 and later). Gemini has no search limit to set. */
+export async function generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult> {
+  const { text, grounding } = await call(opts, structuredBody({ ...req, webSearch: true }, opts.model));
+  return { value: parseJsonOutput("Gemini", text), ...grounded(grounding) };
 }
 
 export async function research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult> {
@@ -95,12 +114,7 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
     ...(req.effort ? { generationConfig: thinking(opts.model, req.effort) } : {}),
   });
   if (!text.trim()) throw new ProviderError("Gemini returned an empty response.", "bad_output");
-  return {
-    notes: text,
-    // Gemini links go through a Google redirect; the title is the site's domain.
-    sources: cleanSources((grounding?.groundingChunks ?? []).map((c) => ({ title: c.web?.title, url: c.web?.uri }))),
-    queries: (grounding?.webSearchQueries ?? []).filter((q) => typeof q === "string"),
-  };
+  return { notes: text, ...grounded(grounding) };
 }
 
 interface ListModelsResponse {

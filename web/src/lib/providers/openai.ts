@@ -7,6 +7,7 @@ import {
   statusToError,
   type CallOptions,
   type Effort,
+  type GroundedResult,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -54,17 +55,38 @@ async function call(opts: CallOptions, body: Record<string, unknown>) {
   return { data, text };
 }
 
-export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+function structuredBody(req: StructuredRequest, model: string): Record<string, unknown> {
   const content: unknown[] = [{ type: "input_text", text: req.userText }];
   if (req.image) content.unshift({ type: "input_image", image_url: `data:${req.image.mediaType};base64,${req.image.base64}` });
-  const { text } = await call(opts, {
+  return {
     instructions: req.system,
     input: [{ role: "user", content }],
-    ...(req.webSearch ? { tools: [{ type: "web_search" }] } : {}),
-    ...reasoning(opts.model, req.effort),
+    ...(req.webSearch ? { tools: [{ type: "web_search" }], ...(req.maxSearches ? { max_tool_calls: req.maxSearches } : {}) } : {}),
+    ...reasoning(model, req.effort),
     text: { format: { type: "json_schema", name: req.schemaName, schema: req.jsonSchema, strict: true } },
-  });
+  };
+}
+
+type OutputText = Awaited<ReturnType<typeof call>>["text"];
+
+function searchQueries(data: ResponsesOutput): string[] {
+  return (data.output ?? [])
+    .filter((o) => o.type === "web_search_call")
+    .flatMap((o) => o.action?.queries ?? (o.action?.query ? [o.action.query] : []));
+}
+
+function citedSources(text: OutputText) {
+  return cleanSources(text.flatMap((p) => p.annotations ?? []).filter((a) => a.type === "url_citation"));
+}
+
+export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+  const { text } = await call(opts, structuredBody(req, opts.model));
   return parseJsonOutput("OpenAI", text.map((p) => p.text ?? "").join(""));
+}
+
+export async function generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult> {
+  const { data, text } = await call(opts, structuredBody({ ...req, webSearch: true }, opts.model));
+  return { value: parseJsonOutput("OpenAI", text.map((p) => p.text ?? "").join("")), sources: citedSources(text), queries: searchQueries(data) };
 }
 
 export async function research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult> {
@@ -77,9 +99,5 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
   });
   const notes = text.map((p) => p.text ?? "").join("");
   if (!notes.trim()) throw new ProviderError("OpenAI returned an empty response.", "bad_output");
-  const queries = (data.output ?? [])
-    .filter((o) => o.type === "web_search_call")
-    .flatMap((o) => o.action?.queries ?? (o.action?.query ? [o.action.query] : []));
-  const cited = text.flatMap((p) => p.annotations ?? []).filter((a) => a.type === "url_citation");
-  return { notes, sources: cleanSources(cited), queries };
+  return { notes, sources: citedSources(text), queries: searchQueries(data) };
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Report } from "./schema";
+import { AnyReport, isQuick, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
 
 /**
  * Sharing without a database: the whole report is compressed into the URL
@@ -13,7 +13,8 @@ const MAX_ENCODED_CHARS = 60_000;
 const MAX_JSON_BYTES = 200_000;
 
 export const SharePayload = z.object({
-  report: Report,
+  /** A full guide, or a quick check from fast mode. */
+  report: AnyReport,
   generatedAt: z.string().max(40),
   model: z.string().max(80),
 });
@@ -83,8 +84,61 @@ const LEVEL_EMOJI = { none: "✅", mild: "🟢", moderate: "🟠", significant: 
 const LEVEL_TEXT = { none: "None", mild: "Mild", moderate: "Moderate", significant: "Significant", unknown: "Not verified" } as const;
 const MEDIA_TEXT = { book: "Book", movie: "Movie", tv: "TV show", game: "Video game", music: "Music", other: "Media" } as const;
 
-/** The whole guide as plain text, for pasting into a text message or email. */
-export function reportToText(report: Report, url?: string, meta?: { model?: string; generatedAt?: string }): string {
+type Meta = { model?: string; generatedAt?: string };
+
+/** Drops a blank line that follows another. */
+const tidy = (lines: string[]) => lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
+
+/** The whole guide (or quick check) as plain text, for pasting into a text message or email. */
+export function reportToText(report: AnyReport, url?: string, meta?: Meta): string {
+  return isQuick(report) ? quickToText(report, url, meta) : guideToText(report, url, meta);
+}
+
+/** Share titles: "<title>: a parent's guide", or "...: a quick check" for fast mode. */
+export function shareTitle(report: AnyReport): string {
+  return `${report.media.title}: ${isQuick(report) ? "a quick check" : "a parent's guide"}`;
+}
+
+const ANSWER_TEXT = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
+const ANSWER_EMOJI = { yes: "⚠️", no: "✅", unsure: "❔" } as const;
+
+function quickToText(report: QuickReport, url?: string, meta?: Meta): string {
+  const { media } = report;
+  const note = (n: string, source: string) => [...(n ? [`  ${n}`] : []), ...(source ? [`  Source: ${source}`] : [])];
+  const lines = [
+    `${media.title}${media.creator ? ` — ${media.creator}` : ""}${media.year ? ` (${media.year})` : ""}`,
+    `${MEDIA_TEXT[media.mediaType] ?? "Media"} · Quick check (fast mode, less thorough than a full guide)`,
+    "",
+    "BOTTOM LINE",
+    report.bottomLine,
+    "",
+    `Suggested age: ${report.suggestedMinimumAge}+${report.officialRating ? ` (rated ${report.officialRating})` : ""}`,
+    "",
+    "QUICK ANSWERS",
+    ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).flatMap((id) => {
+      const q = report.questions[id];
+      return [`${ANSWER_EMOJI[q.answer]} ${QUICK_QUESTIONS[id]}? ${ANSWER_TEXT[q.answer]}`, ...note(q.note, q.source)];
+    }),
+    "",
+    "HOW MUCH",
+    ...(Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[]).flatMap((id) => {
+      const l = report.levels[id];
+      return [`${LEVEL_EMOJI[l.level]} ${QUICK_LEVELS[id]}: ${LEVEL_TEXT[l.level]}`, ...note(l.note, l.source)];
+    }),
+    "",
+    "THROUGH A CHRISTIAN LENS",
+    report.faith,
+    "",
+    `Confidence: ${report.confidence}${report.caveats ? `. ${report.caveats}` : ""}`,
+  ];
+  if (report.sources.length) lines.push("", "Pages the AI read:", ...report.sources.map((s) => `- ${s.title}: ${s.url}`));
+  if (url) lines.push("", `Quick check: ${url}`);
+  const made = [meta?.model, meta?.generatedAt?.slice(0, 10)].filter(Boolean).join(", ");
+  lines.push("", `AI-generated quick check${made ? ` (${made})` : ""}. Fast mode can miss things; please verify before deciding.`);
+  return tidy(lines);
+}
+
+function guideToText(report: Report, url?: string, meta?: Meta): string {
   const { media, audience, worldview } = report;
   const points = (list: typeof worldview.positives, mark: string) =>
     list.flatMap((p) => [`${mark} ${p.theme}${p.scripture ? ` (${p.scripture})` : ""}`, `  ${p.explanation}`]);
@@ -121,5 +175,5 @@ export function reportToText(report: Report, url?: string, meta?: { model?: stri
   if (url) lines.push("", `Full guide: ${url}`);
   const made = [meta?.model, meta?.generatedAt?.slice(0, 10)].filter(Boolean).join(", ");
   lines.push("", `AI-generated guide${made ? ` (${made})` : ""}. Please verify before deciding.`);
-  return lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
+  return tidy(lines);
 }
