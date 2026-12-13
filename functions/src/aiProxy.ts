@@ -368,13 +368,78 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
 
   // The provider rejected *our* key: that's for an admin to fix, not "check your key in Settings".
   if (res.status === 401 || res.status === 403) {
-    log("upstream rejected the included key", { provider: r.provider, status: res.status });
+    log("upstream rejected the included key", { provider: r.provider, status: res.status, ...providerError(parsed) });
     return withCors(error(502, "upstream_auth", "The included AI key isn't working right now. Tell an admin, or use your own API key."));
   }
   const headers: Record<string, string> = { "Content-Type": res.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" };
   const retryAfter = res.headers.get("retry-after");
   if (retryAfter && /^\d{1,5}$/.test(retryAfter)) headers["Retry-After"] = retryAfter;
-  return withCors({ status: res.status, headers, body: text });
+  if (res.ok) return withCors({ status: res.status, headers, body: text });
+
+  // The provider's own error message can name the key's Cloud project, organisation or quotas, so
+  // it stays in the logs; the browser gets a message of our own in the provider's error shape.
+  log("upstream error", { provider: r.provider, model: checked.model, status: res.status, ...providerError(parsed) });
+  const message = upstreamMessage(r.provider, res.status);
+  return withCors({
+    status: res.status,
+    headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "x-cms-error": "upstream_error" },
+    body: JSON.stringify(errorBody(r.provider, res.status, message)),
+  });
+}
+
+/** What the person sees when the provider refuses or fails a request (not 401/403, handled above). */
+export function upstreamMessage(provider: ProviderId, status: number): string {
+  const p = PROVIDER_LABEL[provider];
+  if (status === 429) return `The included AI has reached ${p}'s rate limit or quota (HTTP 429). Try again in a few minutes, or use your own API key.`;
+  if (status === 402) return `The included AI's ${p} account needs attention (HTTP 402). Tell an admin, or use your own API key.`;
+  if (status === 404) return `${p} doesn't recognise the included AI's model (HTTP 404). Tell an admin, or use your own API key.`;
+  if (status === 408 || status >= 500) return `${p} is busy right now (HTTP ${status}). Try again in a minute.`;
+  return `${p} couldn't handle this request (HTTP ${status}). Try again, or use your own API key.`;
+}
+
+const ANTHROPIC_ERROR_TYPES: Record<number, string> = {
+  400: "invalid_request_error",
+  402: "billing_error",
+  404: "not_found_error",
+  408: "timeout_error",
+  413: "request_too_large",
+  429: "rate_limit_error",
+  529: "overloaded_error",
+};
+
+const GOOGLE_STATUSES: Record<number, string> = {
+  400: "INVALID_ARGUMENT",
+  404: "NOT_FOUND",
+  408: "DEADLINE_EXCEEDED",
+  409: "ABORTED",
+  429: "RESOURCE_EXHAUSTED",
+  499: "CANCELLED",
+  501: "UNIMPLEMENTED",
+  503: "UNAVAILABLE",
+  504: "DEADLINE_EXCEEDED",
+};
+
+/** An error body in the provider's own shape, so its client code (the Anthropic SDK included) reads it as usual. */
+export function errorBody(provider: ProviderId, status: number, message: string): Json {
+  if (provider === "anthropic") {
+    return { type: "error", error: { type: ANTHROPIC_ERROR_TYPES[status] ?? (status >= 500 ? "api_error" : "invalid_request_error"), message } };
+  }
+  if (provider === "openai") {
+    return { error: { message, type: status >= 500 ? "server_error" : "invalid_request_error", param: null, code: null } };
+  }
+  return { error: { code: status, message, status: GOOGLE_STATUSES[status] ?? (status >= 500 ? "INTERNAL" : "FAILED_PRECONDITION") } };
+}
+
+/** The provider's error type and message, trimmed, for the logs. Never the request. */
+function providerError(parsed: unknown): { type?: string; message?: string } {
+  const e = (parsed as { error?: unknown } | null)?.error;
+  if (!e || typeof e !== "object") return {};
+  const { type, status, message } = e as Json;
+  const kind = typeof type === "string" ? type : typeof status === "string" ? status : undefined;
+  return {
+    ...(kind ? { type: kind.slice(0, 100) } : {}),
+    ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
+  };
 }
 
 async function recordSafely(deps: ProxyDeps, event: Parameters<Store["recordUsage"]>[0]) {

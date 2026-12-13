@@ -25,7 +25,7 @@ const KEY_HEADERS = ["x-api-key", "x-goog-api-key", "authorization", "anthropic-
 
 export interface ManagedClient {
   fetch: typeof fetch;
-  /** The proxy's own explanation of the last request it refused (no access, daily limit, ...). */
+  /** The proxy's own explanation, if it refused the latest request (no access, daily limit, the provider failed, ...). */
   lastError(): string | null;
 }
 
@@ -43,6 +43,8 @@ export function createManagedClient(
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
     for (const h of KEY_HEADERS) headers.delete(h);
     headers.set("Authorization", `Bearer ${await getToken()}`);
+    // Only the latest answer counts: a busy provider's message shouldn't outlive a retry that worked.
+    lastError = null;
     const res = await baseFetch(`${proxyUrl}/${provider}${url.pathname}${url.search}`, { ...init, headers });
     if (res.headers.get("x-cms-error")) {
       const body = (await res.clone().json().catch(() => null)) as { error?: { message?: unknown } } | null;

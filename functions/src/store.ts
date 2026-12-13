@@ -1,4 +1,4 @@
-import type { Price } from "./usage.js";
+import { UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
  * Everyone who has signed in, plus anyone an admin has added by email before they signed in.
@@ -26,7 +26,10 @@ export interface Member {
   /** Requests on `usageDay` (UTC), for the daily limit. */
   usageDay: string | null;
   usageDayRequests: number;
-  /** Estimated cost of requests on `spendDay` (UTC) and in `spendMonth` (YYYY-MM, UTC), for the spending limits. */
+  /**
+   * Estimated cost of requests on `spendDay` (UTC) and in `spendMonth` (YYYY-MM, UTC), for the
+   * spending limits. Requests for a model with no price count as UNPRICED_REQUEST_USD here.
+   */
   spendDay: string | null;
   spendDayUsd: number;
   spendMonth: string | null;
@@ -271,6 +274,14 @@ export function addSpend(member: Member, costUsd: number, at: Date): Pick<Member
   return { spendDay: dayOf(at), spendDayUsd: s.day + costUsd, spendMonth: monthOf(at), spendMonthUsd: s.month + costUsd };
 }
 
+/**
+ * What a finished request adds to its person's spending: its estimated cost, or for a successful
+ * request with no price, UNPRICED_REQUEST_USD, so that a model without a price still counts.
+ */
+export function spendFor(e: Pick<UsageEvent, "costUsd" | "status">): number {
+  return e.costUsd ?? (e.status < 400 ? UNPRICED_REQUEST_USD : 0);
+}
+
 /** The decision reserveRequest makes, shared by both stores. Admins are never limited. */
 export function decideReservation(member: Member | null, opts: Limits): Reservation {
   const used = usedToday(member, opts.now);
@@ -339,7 +350,7 @@ export class MemoryStore implements Store {
       outputTokens: m.outputTokens + e.outputTokens,
       searches: m.searches + e.searches,
       lastUsedAt: e.at,
-      ...addSpend(m, e.costUsd ?? 0, new Date(e.at)),
+      ...addSpend(m, spendFor(e), new Date(e.at)),
     });
     const day = this.days.get(e.at.slice(0, 10)) ?? emptyDay(e.at.slice(0, 10));
     const model = day.byModel[e.model] ?? { requests: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, searches: 0 };

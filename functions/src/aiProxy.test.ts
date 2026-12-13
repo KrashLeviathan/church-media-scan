@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
@@ -174,6 +174,24 @@ describe("AI proxy", () => {
     expect(await statuses(1)).toEqual([200]);
   });
 
+  it("counts requests for a model with no price at a fixed estimate toward the spending limits", async () => {
+    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5 });
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) statuses.push((await handleAiProxy(request(), deps)).status);
+    // $0, $0.05, $0.10 counted before each: the fourth is refused.
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    // The reported cost still says "no price", rather than passing the estimate off as a real cost.
+    expect(store.events.map((e) => e.costUsd)).toEqual([null, null, null]);
+    const alice = await store.getMember("alice@example.com");
+    expect(alice?.costUsd).toBe(0);
+    expect(alice?.spendDayUsd).toBeCloseTo(0.15, 6);
+
+    // A failed request costs nothing, priced or not.
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "busy" } }), { status: 503 }));
+    expect((await handleAiProxy(request({ token: "token-admin-xxxxxxxxxxxxxxxx" }), deps)).status).toBe(503);
+    expect((await store.getMember("admin@example.com"))?.spendDayUsd).toBe(0);
+  });
+
   it("only allows the configured provider, endpoints, models and tools", async () => {
     const cases: [Partial<HttpRequest> & { body?: unknown }, number][] = [
       [{ path: "/openai/v1/responses", query: "" }, 400],
@@ -268,12 +286,51 @@ describe("AI proxy", () => {
     expect(res.body).not.toContain("sk-ant-server-key");
   });
 
-  it("passes provider errors such as overload through, with Retry-After", async () => {
-    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "overloaded" } }), { status: 529, headers: { "retry-after": "5" } }));
+  it("replaces provider errors with its own message in the provider's shape, keeping the status and Retry-After", async () => {
+    const leaky = "Quota exceeded for quota metric 'Generate requests' of service 'generativelanguage.googleapis.com' for consumer 'project_number:123456789012'.";
+    const logged: unknown[] = [];
+    deps.log = (message, data) => logged.push({ message, data });
+    upstream.mockResolvedValueOnce(
+      new Response(JSON.stringify({ type: "error", error: { type: "overloaded_error", message: `Overloaded. ${leaky}` } }), { status: 529, headers: { "retry-after": "5" } }),
+    );
     const res = await handleAiProxy(request(), deps);
     expect(res.status).toBe(529);
     expect(res.headers["Retry-After"]).toBe("5");
+    expect(res.headers["x-cms-error"]).toBe("upstream_error");
+    expect(res.body).not.toContain("123456789012");
+    expect(JSON.parse(res.body)).toEqual({
+      type: "error",
+      error: { type: "overloaded_error", message: "Anthropic is busy right now (HTTP 529). Try again in a minute." },
+    });
     expect(store.events[0]).toMatchObject({ status: 529, costUsd: 0 });
+    // Admins can still find the provider's own words in the logs, but never the request.
+    expect(logged).toEqual([
+      { message: "upstream error", data: { provider: "anthropic", model: "claude-haiku-5-5", status: 529, type: "overloaded_error", message: `Overloaded. ${leaky}` } },
+    ]);
+
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 429, message: leaky, status: "RESOURCE_EXHAUSTED" } }), { status: 429 }));
+    const g = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-3.8-flash:generateContent", query: "", body: { contents: [] } }), gemini);
+    expect(g.status).toBe(429);
+    expect(JSON.parse(g.body)).toEqual({
+      error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "The included AI has reached Google's rate limit or quota (HTTP 429). Try again in a few minutes, or use your own API key." },
+    });
+
+    const openai = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "openai" }) };
+    upstream.mockResolvedValueOnce(new Response("<html>Bad gateway</html>", { status: 502, headers: { "content-type": "text/html" } }));
+    const o = await handleAiProxy(request({ path: "/openai/v1/responses", query: "", body: { model: "gpt-5.5", input: [] } }), openai);
+    expect(o.status).toBe(502);
+    expect(o.headers["Content-Type"]).toMatch(/^application\/json/);
+    expect(JSON.parse(o.body)).toEqual({ error: { type: "server_error", param: null, code: null, message: "OpenAI is busy right now (HTTP 502). Try again in a minute." } });
+  });
+
+  it("has a message for each kind of provider failure", () => {
+    expect(upstreamMessage("gemini", 400)).toMatch(/^Google couldn't handle this request \(HTTP 400\)/);
+    expect(upstreamMessage("openai", 402)).toMatch(/OpenAI account needs attention.*Tell an admin/);
+    expect(upstreamMessage("anthropic", 404)).toMatch(/doesn't recognise the included AI's model.*Tell an admin/);
+    expect(upstreamMessage("gemini", 503)).toBe("Google is busy right now (HTTP 503). Try again in a minute.");
+    expect(errorBody("gemini", 500, "x")).toEqual({ error: { code: 500, message: "x", status: "INTERNAL" } });
+    expect(errorBody("anthropic", 500, "x")).toEqual({ type: "error", error: { type: "api_error", message: "x" } });
   });
 
   it("handles OpenAI and Gemini routes", async () => {

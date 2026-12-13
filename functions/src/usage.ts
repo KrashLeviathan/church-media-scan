@@ -74,6 +74,13 @@ export const DEFAULT_PRICES: Record<string, Price> = {
   "gpt-5-nano": { input: 0.05, output: 0.4 },
 };
 
+/**
+ * What a successful request for a model with no price counts as toward the spending limits (not
+ * in the reported costs, which say "no price"). A guide takes about 3 requests and usually costs a
+ * few cents in all, so this errs high: without it, a model nobody priced would never hit a limit.
+ */
+export const UNPRICED_REQUEST_USD = 0.05;
+
 export interface Usage {
   /** All input tokens, cached ones included. */
   inputTokens: number;

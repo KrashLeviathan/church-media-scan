@@ -16,8 +16,8 @@
     "typecheck": "npm run typecheck -w web && npm --prefix functions run typecheck",
     "test": "npm run test:unit && npm run test:emulators",
     "test:unit": "npm run test -w web && npm --prefix functions test",
-    "test:emulators": "npm run build && node scripts/test-with-emulators.mjs",
-    "test:e2e": "npm run build && node scripts/test-with-emulators.mjs e2e",
+    "test:emulators": "node scripts/test-with-emulators.mjs",
+    "test:e2e": "node scripts/test-with-emulators.mjs e2e",
     "deploy": "npm run build && firebase deploy --only hosting,functions --project prod",
     "release": "bash scripts/release.sh"
   },

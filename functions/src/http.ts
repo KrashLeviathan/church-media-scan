@@ -32,7 +32,8 @@ export type ErrorCode =
   | "too_large"
   | "forbidden_origin"
   | "upstream_auth"
-  | "upstream_unreachable";
+  | "upstream_unreachable"
+  | "upstream_error";
 
 /** A JSON object body (at most 256 KB), or null. */
 export function parseBody(req: HttpRequest): Record<string, unknown> | null {

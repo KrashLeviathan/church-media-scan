@@ -366,6 +366,7 @@ Settings that live outside this repository. Check them once after the first depl
 | Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
 | Sign-in popup: *Access blocked … has not completed the Google verification process* | The OAuth app is in *Testing*. Publish it, or add the person as a test user (step 10). |
 | Signed in, but "the included AI isn't set up" | `MANAGED_AI_ENABLED` isn't `true` (the admin page's *Settings* tab says *Off*), or the secret still holds only the placeholder, or the functions weren't redeployed after either change. |
+| Included AI: *Google is busy right now (HTTP 503)*, *… reached Google's rate limit or quota (HTTP 429)* or similar | The provider refused or failed the request. People see only the status; the provider's own message (which can name the key's project or quotas) is in the `ai` function's logs: `gcloud logging read 'resource.labels.service_name="ai" AND textPayload:"upstream error"' --project <project-id> --limit 20`. For 429s, check the key's quota and spending limit with the provider. |
 | Your account isn't treated as an admin | `ADMIN_EMAILS` isn't set or doesn't match your Google email; set it and redeploy the functions. |
 | Domain stuck in *needs setup* | Ensure there are no extra `A`/`AAAA`/`CNAME` records for the name and the records are grey-cloud (DNS-only). Compare with `terraform output firebase_dns_requirements`. |
 | Site is up but not in search results | `web/public/robots.txt` disallows all crawlers. Change it if you want the site indexed. |
@@ -390,7 +391,7 @@ Settings that live outside this repository. Check them once after the first depl
   key.** Set a spending limit on that key with the provider; the per-person daily limit and the
   admin page's cost estimates help, but the budget alert above may not cover the provider's bill.
 - Each person (not admins) can spend at most $0.50 a day and $5 a month of included AI by default,
-  estimated from the prices on the admin page's *Settings* tab. **A model with no price there isn't
-  counted**, and the tab warns when one of the configured models has none. Change the limits on
-  the same tab. Prices saved before
+  estimated from the prices on the admin page's *Settings* tab. **A request for a model with no
+  price there counts as $0.05**, whatever it really cost, and the tab warns when one of the
+  configured models has none: add its price so the limits match. Change the limits on the same tab. Prices saved before
   an update keep their old values: *Restore default prices* and *Save* pick up the new built-in ones.
