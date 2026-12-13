@@ -1,11 +1,15 @@
+import { useEffect } from "react";
+import { initAccount, useAccount } from "../lib/account";
 import { Header } from "./Header";
 import { CameraIcon } from "./Icons";
 
 export function AboutPage() {
+  const account = useAccount();
+  useEffect(initAccount, []);
   return (
     <div className="app">
-      <Header />
-      <main>
+      <Header account={account} />
+      <main id="main" tabIndex={-1}>
         <article className="card about">
           <p className="eyebrow">About Media Scan</p>
           <h1>A quick first pass, not the final word</h1>

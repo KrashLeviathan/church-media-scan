@@ -149,7 +149,7 @@ export function AdminPage() {
   return (
     <div className="app admin">
       <Header account={account} />
-      <main>{body}</main>
+      <main id="main" tabIndex={-1}>{body}</main>
     </div>
   );
 }

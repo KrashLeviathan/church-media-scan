@@ -85,9 +85,10 @@ test("a signed-in person without access is told to ask an admin, and can still b
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
   // Signing out from the account menu.
-  await page.getByRole("button", { name: `Account: ${email}` }).click();
+  await page.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Account" }).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
 });
 
 test("an admin gives someone access; they scan with the included AI; the admin sees the usage", async ({ browser }) => {
@@ -124,7 +125,7 @@ test("an admin gives someone access; they scan with the included AI; the admin s
     if (url.pathname.startsWith("/api/ai/") && r.method() === "POST") aiRequests.push(url.pathname);
   });
   await person.reload();
-  await expect(person.getByRole("button", { name: `Account: ${email}` })).toBeVisible();
+  await person.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
   await person.getByRole("button", { name: "AI settings" }).click();
   await expect(person.getByRole("radio", { name: /Included AI/ })).toBeChecked();
   await expect(person.getByLabel("API key", { exact: true })).toHaveCount(0);
@@ -194,12 +195,12 @@ test("guides saved before signing in move into the account", async ({ page }) =>
 
   const email = `claim-${Date.now()}@example.com`;
   await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).first().click());
-  await expect(page.getByRole("button", { name: `Account: ${email}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Menu, signed in as ${email}` })).toBeVisible();
   await expect(page.getByTestId("guest-history-note")).toHaveCount(0);
   await expect(page.getByTestId("history-list")).toContainText(sampleReport.media.title);
 
   // Signed out again, this browser's guest list is empty: the guide now belongs to the account.
-  await page.getByRole("button", { name: `Account: ${email}` }).click();
+  await page.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByTestId("history-empty")).toBeVisible();
 });

@@ -190,6 +190,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
   const shareUrl = await page.getByTestId("share-url").inputValue();
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "History", exact: true }).click();
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);

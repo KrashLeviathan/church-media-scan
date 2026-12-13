@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import { signIn, signOut, type AccountState } from "../lib/account";
-import { ChartIcon, GoogleIcon, LogOutIcon, UserIcon } from "./Icons";
+import { ChartIcon, GoogleIcon, LogOutIcon } from "./Icons";
 
 export function Avatar({ name, photoURL, size = 28 }: { name: string; photoURL: string | null; size?: number }) {
   const [broken, setBroken] = useState(false);
@@ -23,83 +23,58 @@ export function SignInButton({ className = "secondary", label = "Sign in with Go
   );
 }
 
-/** The header's sign-in button, or the signed-in person's menu. */
-export function AccountMenu({ account }: { account: AccountState }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
-
-  if (account.status === "loading") return null;
+/** The account part of the site menu: sign in, or who's signed in, their access, and sign out. */
+export function AccountSection({ account, path }: { account: AccountState; path: string }) {
+  if (account.status === "loading") {
+    return (
+      <section className="menu-section menu-account" aria-label="Account">
+        <p className="muted">Checking sign-in…</p>
+      </section>
+    );
+  }
   if (account.status === "signedOut") {
     return (
-      <button type="button" className="ghost" onClick={() => void signIn()}>
-        <UserIcon size={16} />
-        <span className="label">Sign in</span>
-      </button>
+      <section className="menu-section menu-account" aria-label="Account">
+        <p className="menu-note">{account.error ?? "Sign in to use the included AI, if an admin has given you access."}</p>
+        <SignInButton />
+      </section>
     );
   }
 
   const name = account.displayName || account.email;
   const session = account.session;
   return (
-    <div className="account" ref={ref}>
-      <button
-        type="button"
-        className="ghost account-button"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-label={`Account: ${account.email}`}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Avatar name={name} photoURL={account.photoURL} size={22} />
-      </button>
-      {open && (
-        <div className="account-panel card" id={id}>
-          <div className="account-who">
-            <Avatar name={name} photoURL={account.photoURL} size={36} />
-            <div>
-              <strong>{name}</strong>
-              {account.displayName && <span className="muted">{account.email}</span>}
-            </div>
-          </div>
-          <p className="account-access">
-            {account.error
-              ? account.error
-              : !session
-                ? "Checking your access…"
-                : session.isAdmin
-                  ? "Admin. You can use the included AI."
-                  : session.allowed
-                    ? "You can use the included AI."
-                    : "No access to the included AI yet. Ask an admin."}
-          </p>
-          <div className="account-actions">
-            {session?.isAdmin && (
-              <a className="button secondary" href="/admin">
-                <ChartIcon size={16} />
-                Admin
-              </a>
-            )}
-            <button type="button" className="secondary" onClick={() => void signOut().then(() => setOpen(false))}>
-              <LogOutIcon size={16} />
-              Sign out
-            </button>
-          </div>
+    <section className="menu-section menu-account" aria-label="Account">
+      <div className="account-who">
+        <Avatar name={name} photoURL={account.photoURL} size={40} />
+        <div>
+          <strong>{name}</strong>
+          {account.displayName && <span className="muted">{account.email}</span>}
         </div>
-      )}
-    </div>
+      </div>
+      <p className="menu-note">
+        {account.error
+          ? account.error
+          : !session
+            ? "Checking your access…"
+            : session.isAdmin
+              ? "Admin. You can use the included AI."
+              : session.allowed
+                ? "You can use the included AI."
+                : "No access to the included AI yet. Ask an admin."}
+      </p>
+      <div className="account-actions">
+        {session?.isAdmin && (
+          <a className="button secondary" href="/admin" aria-current={path === "/admin" ? "page" : undefined}>
+            <ChartIcon size={16} />
+            Admin
+          </a>
+        )}
+        <button type="button" className="secondary" onClick={() => void signOut()}>
+          <LogOutIcon size={16} />
+          Sign out
+        </button>
+      </div>
+    </section>
   );
 }
