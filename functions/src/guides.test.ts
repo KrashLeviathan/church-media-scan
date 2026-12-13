@@ -43,7 +43,6 @@ beforeEach(() => {
   now = START;
   deps = {
     config: loadConfig({ ADMIN_EMAILS: "admin@example.com", GUEST_GUIDES_PER_DAY: "5" }),
-    keyConfigured: true,
     store,
     verify: async (t) => {
       if (!TOKENS[t]) throw new Error("bad token");

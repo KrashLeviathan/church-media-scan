@@ -19,7 +19,6 @@ import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
 
 export interface ApiDeps {
   config: ServerConfig;
-  keyConfigured: boolean;
   store: Store;
   verify: VerifyIdToken;
   now?: () => Date;
@@ -112,7 +111,7 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
           provider: deps.config.provider,
           model: deps.config.model,
           reviewModel: deps.config.reviewModel,
-          configured: deps.keyConfigured,
+          configured: deps.config.managedAiEnabled,
           dailyRequestLimit: who.isAdmin ? 0 : settings.dailyRequestLimit,
           usedToday: usedToday(member, now),
         }
@@ -205,7 +204,7 @@ async function settingsView(deps: ApiDeps) {
       provider: deps.config.provider,
       model: deps.config.model,
       reviewModel: deps.config.reviewModel,
-      configured: deps.keyConfigured,
+      configured: deps.config.managedAiEnabled,
     },
   };
 }

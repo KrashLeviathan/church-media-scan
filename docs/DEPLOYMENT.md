@@ -13,10 +13,10 @@ Production runs at **https://churchmediascan.com**.
      │                   ├── /__/auth/*, /__/firebase/init.json  (Google sign-in, Firebase Auth)
      │                   ├── /api/lookup ──▶ Cloud Function `lookup` (2nd gen, us-central1)
      │                   │                    runs as lookup-fn@ (no IAM roles)
-     │                   └── /api/** ─────▶ Cloud Function `api` (session, admin, ─┐ run as app-fn@:
-     │                                          saved guides)                       ├ Firestore (members, usage, guides)
-     └── included AI ──────────────────────▶ Cloud Function `ai` (called directly) ─┘ + the AI key secret
-                                              └▶ AI provider (Gemini by default)
+     │                   └── /api/** ─────▶ Cloud Function `api` (session, admin,   runs as api-fn@: Firestore only
+     │                                          saved guides)
+     └── included AI ──────────────────────▶ Cloud Function `ai` (called directly)   runs as app-fn@: Firestore
+                                              └▶ AI provider (Gemini by default)      + the AI key secret
 
   GitHub Actions ──(OIDC, no keys)──▶ Workload Identity Federation ──▶ github-deployer@ ──▶ firebase deploy
 ```
@@ -30,7 +30,7 @@ Who manages what:
 | DNS records in Cloudflare | Terraform in `infra/terraform/cloudflare.tf` | rarely |
 | Firestore database, rules and TTL policies (saved guides), AI key secret (placeholder), web app config | Terraform in `infra/terraform/accounts.tf` | rarely |
 | App code (Hosting content + the functions) | `firebase deploy`, run by `.github/workflows/deploy.yml` | every release |
-| Admins, AI provider and models | GitHub Actions variables, read at deploy | when you change them |
+| Admins, whether the included AI is on, AI provider and models | GitHub Actions variables, read at deploy | when you change them |
 | Google sign-in provider, authorized domains, OAuth redirect URIs | Firebase and Google Cloud consoles (step 10) | once |
 | The AI key itself | `gcloud secrets versions add` (step 10) | when you rotate it |
 
@@ -243,14 +243,24 @@ then add it as a new version of the secret. `read -s` keeps it out of your shell
 read -rs KEY && printf %s "$KEY" | gcloud secrets versions add MANAGED_AI_API_KEY --project <project-id> --data-file=- && unset KEY
 ```
 
+**Switch the included AI on.** The site shows it only while this is `true`. It's a setting rather than
+a check on the key because only the `ai` function may read the key; `api`, which tells the browser
+whether the included AI is available, can't:
+
+```bash
+gh variable set MANAGED_AI_ENABLED --body "true"
+```
+
+To switch the included AI off again, set it to `false` and redeploy the functions.
+
 **Deploy the functions** so they pick up the key and the settings (a deploy pins the secret's latest
 version): GitHub → Actions → Deploy → *Run workflow* → `functions`, or cut a release.
 
 **Try it.** Sign in on the site with an admin account, open the account menu → *Admin*, and give
 someone access on the People tab. Anyone else who signs in is told to ask an admin, and can still use
-their own key. The admin page also shows requests, tokens and estimated costs. Claude models have
-prices built in; for Gemini or OpenAI models, enter the prices from the provider's pricing page on
-*Settings* so costs can be estimated. Estimates are a guide; the provider's billing page (linked on
+their own key. The admin page also shows requests, tokens and estimated costs, from prices on
+*Settings*. Prices for current Claude, Gemini and OpenAI models are built in (as of December 2026);
+check them against the provider's pricing page, and add any model that the page says has no price. Estimates are a guide; the provider's billing page (linked on
 the Usage tab) is the real bill.
 
 **Rotate the key:** add a new version as above, redeploy the functions, then disable the old version:
@@ -342,12 +352,12 @@ Settings that live outside this repository. Check them once after the first depl
 | `terraform apply`: compute service account not found | The Compute API was still provisioning. Run `terraform apply` again. |
 | Cloudflare: *record already exists* | Delete the old record in the Cloudflare dashboard (step 4), or import it with `terraform import`. |
 | Deploy job: *Unable to acquire impersonated credentials* / *permission denied on WIF* | The job isn't in the `production` environment, or ran from a branch other than `main`/a `v*` tag, or the repository variables are missing. Re-run `scripts/set-github-vars.sh`. |
-| Deploy job: *missing permission … actAs* | Check that `iam.tf` and `accounts.tf` were applied; the deployer needs `serviceAccountUser` on `lookup-fn@`, `app-fn@` and the default compute service account. |
+| Deploy job: *missing permission … actAs* | Check that `iam.tf` and `accounts.tf` were applied; the deployer needs `serviceAccountUser` on `lookup-fn@`, `api-fn@`, `app-fn@` and the default compute service account. |
 | Deploy job: *Failed to validate secret versions* | `terraform apply` hasn't created `MANAGED_AI_API_KEY` and its placeholder yet, or every version is disabled. |
 | Sign-in: *This domain isn't authorized* | Add the domain under Authentication → Settings → Authorized domains (step 10). |
 | Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
 | Sign-in popup: *Access blocked … has not completed the Google verification process* | The OAuth app is in *Testing*. Publish it, or add the person as a test user (step 10). |
-| Signed in, but "the included AI isn't set up" | The secret still holds only the placeholder, or the functions weren't redeployed after adding the key. |
+| Signed in, but "the included AI isn't set up" | `MANAGED_AI_ENABLED` isn't `true` (the admin page's *Settings* tab says *Off*), or the secret still holds only the placeholder, or the functions weren't redeployed after either change. |
 | Your account isn't treated as an admin | `ADMIN_EMAILS` isn't set or doesn't match your Google email; set it and redeploy the functions. |
 | Domain stuck in *needs setup* | Ensure there are no extra `A`/`AAAA`/`CNAME` records for the name and the records are grey-cloud (DNS-only). Compare with `terraform output firebase_dns_requirements`. |
 | Site is up but not in search results | `web/public/robots.txt` disallows all crawlers. Change it if you want the site indexed. |
@@ -372,6 +382,7 @@ Settings that live outside this repository. Check them once after the first depl
   key.** Set a spending limit on that key with the provider; the per-person daily limit and the
   admin page's cost estimates help, but the budget alert above may not cover the provider's bill.
 - Each person (not admins) can spend at most $0.50 a day and $5 a month of included AI by default,
-  estimated from the prices on the admin page's *Settings* tab. Only Claude models have prices built
-  in: **for Gemini or OpenAI, enter the configured models' prices there, or the limits can't count
-  their cost.** Change the limits on the same tab.
+  estimated from the prices on the admin page's *Settings* tab. **A model with no price there isn't
+  counted**, and the tab warns when one of the configured models has none (OpenAI's default
+  `gpt-5.5-mini` isn't in the built-in list). Change the limits on the same tab. Prices saved before
+  an update keep their old values: *Restore default prices* and *Save* pick up the new built-in ones.

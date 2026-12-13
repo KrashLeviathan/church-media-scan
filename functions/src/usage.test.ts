@@ -38,11 +38,30 @@ describe("cost", () => {
     expect(estimateCost({ inputTokens: 2e6, cachedInputTokens: 1e6, outputTokens: 1e6, searches: 2 }, price)).toBeCloseTo(24.22, 6);
   });
 
-  it("is null without a price, and matches dated model names by prefix", () => {
+  it("is null without a price, and matches dated and preview versions but not other models", () => {
     expect(estimateCost({ inputTokens: 1, cachedInputTokens: 0, outputTokens: 1, searches: 0 }, null)).toBeNull();
-    const prices = { "gpt-5.5": { input: 1, output: 2 }, "gpt-5.5-mini": { input: 0.1, output: 0.2 } };
+    const prices = { "gpt-5.5": { input: 1, output: 2 }, "gpt-5.5-mini": { input: 0.1, output: 0.2 }, "gemini-3.8-flash": { input: 3, output: 4 } };
     expect(priceFor("gpt-5.5-mini-2026-01-01", prices)).toEqual({ input: 0.1, output: 0.2 });
+    expect(priceFor("gpt-5.5-2026-03-05", prices)).toEqual({ input: 1, output: 2 });
     expect(priceFor("gpt-5.5", prices)).toEqual({ input: 1, output: 2 });
+    expect(priceFor("gemini-3.8-flash-preview-12-2026", prices)).toEqual({ input: 3, output: 4 });
+    expect(priceFor("gemini-3.8-flash-001", prices)).toEqual({ input: 3, output: 4 });
+    // Other models that only share the first letters aren't priced as each other.
+    expect(priceFor("gpt-5.5-nano", prices)).toBeNull();
+    expect(priceFor("gemini-3.8-flash-lite", prices)).toBeNull();
+    expect(priceFor("gpt-5.55", prices)).toBeNull();
     expect(priceFor("other", prices)).toBeNull();
+  });
+
+  it("has a default price for each provider's default models, except OpenAI's identify model", () => {
+    for (const model of ["claude-haiku-5-5", "claude-opus-5-5", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gpt-5.5"]) {
+      expect(priceFor(model, DEFAULT_PRICES), model).not.toBeNull();
+    }
+    // Not in the December 2026 price list; the admin page asks for it.
+    expect(priceFor("gpt-5.5-mini", DEFAULT_PRICES)).toBeNull();
+    for (const [model, p] of Object.entries(DEFAULT_PRICES)) {
+      expect(p.output, model).toBeGreaterThan(p.input);
+      expect(p.cachedInput ?? p.input, model).toBeLessThanOrEqual(p.input);
+    }
   });
 });

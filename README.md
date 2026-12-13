@@ -43,7 +43,7 @@ and our servers never see the request. With the **included AI**, the browser sen
 to the `ai` function instead, with the person's Firebase ID token in place of a key. The function
 only forwards the app's own request shapes (the configured models, the provider's web search tool,
 capped token limits), refuses anyone who isn't signed in with Google and approved, applies a daily
-request limit, adds the key from Secret Manager, and records token counts and an estimated cost for
+request limit and spending limits, adds the key from Secret Manager, and records token counts and an estimated cost for
 the admin page. Guides can take longer than the 60 s Firebase Hosting allows a rewrite, so in
 production the browser calls the function's own URL (CORS is limited to the site's origins).
 

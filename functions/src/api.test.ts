@@ -31,8 +31,7 @@ const ALICE = "token-alice-xxxxxxxxxxxxxxxx";
 beforeEach(() => {
   store = new MemoryStore();
   deps = {
-    config: loadConfig({ ADMIN_EMAILS: "admin@example.com", MANAGED_AI_PROVIDER: "gemini" }),
-    keyConfigured: true,
+    config: loadConfig({ ADMIN_EMAILS: "admin@example.com", MANAGED_AI_PROVIDER: "gemini", MANAGED_AI_ENABLED: "true" }),
     store,
     verify: async (t) => {
       if (!TOKENS[t]) throw new Error("bad token");
@@ -115,6 +114,12 @@ describe("admin", () => {
       { email: "bob@example.com", requests: 1, costUsd: 0 },
     ]);
     expect(res.body.recent).toHaveLength(3);
+  });
+
+  it("reports the included AI as off when MANAGED_AI_ENABLED isn't true", async () => {
+    deps = { ...deps, config: loadConfig({ ADMIN_EMAILS: "admin@example.com", MANAGED_AI_PROVIDER: "gemini" }) };
+    expect((await call("POST", "/api/session", ADMIN)).body.managed.configured).toBe(false);
+    expect((await call("GET", "/api/admin/settings", ADMIN)).body.managed.configured).toBe(false);
   });
 
   it("reads and validates settings", async () => {

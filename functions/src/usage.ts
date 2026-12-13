@@ -10,13 +10,68 @@ export interface Price {
 }
 
 /**
- * Starting prices, from each provider's published price list. Admins can change these, and add
- * prices for other models, on the admin page; costs are always labelled as estimates.
+ * Starting prices in USD per million tokens (standard, non-batch rates), from the providers' price
+ * lists as of December 2026. Admins can change these, and add prices for other models, on the admin
+ * page; costs are always labelled as estimates.
+ *
+ * - Gemini 3.8 and 3.6 Flash are at the prices that apply from 1 January 2027 (their introductory
+ *   half price ends 31 December 2026), so spending limits err high rather than low.
+ * - Tiered prices use the lower tier, which is all a scan needs: Gemini 3.1 Pro up to 200K prompt
+ *   tokens, Claude Haiku 5.5 up to 100K.
+ * - Searches: Claude $10 per 1,000; Gemini grounding $14 per 1,000 after 5,000 free a month.
+ *   OpenAI's web search price isn't set; add it on the admin page if you use OpenAI.
  */
 export const DEFAULT_PRICES: Record<string, Price> = {
+  // Anthropic
+  "claude-fable-5-2": { input: 8, output: 40, cachedInput: 0.2, perSearch: 0.01 },
+  "claude-mythos-5-2": { input: 8, output: 40, perSearch: 0.01 },
   "claude-opus-5-5": { input: 4, output: 20, cachedInput: 0.2, perSearch: 0.01 },
   "claude-sonnet-5-5": { input: 2, output: 10, cachedInput: 0.1, perSearch: 0.01 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cachedInput: 0.01, perSearch: 0.01 },
+  "claude-fable-5-1": { input: 10, output: 50, perSearch: 0.01 },
+  "claude-opus-5": { input: 10, output: 50, perSearch: 0.01 },
+  "claude-opus-4-8": { input: 5, output: 25, cachedInput: 0.5, perSearch: 0.01 },
+  "claude-opus-4-7": { input: 5, output: 25, cachedInput: 0.5, perSearch: 0.01 },
+  "claude-opus-4-6": { input: 5, output: 25, cachedInput: 0.5, perSearch: 0.01 },
+  "claude-opus-4-5": { input: 5, output: 25, cachedInput: 0.5, perSearch: 0.01 },
+  "claude-sonnet-4-6": { input: 3, output: 15, cachedInput: 0.3, perSearch: 0.01 },
+  "claude-sonnet-4-5": { input: 3, output: 15, cachedInput: 0.3, perSearch: 0.01 },
+  "claude-haiku-4-5": { input: 1, output: 5, cachedInput: 0.1, perSearch: 0.01 },
+  // Google
+  "gemini-4-carbon": { input: 4, output: 20, cachedInput: 0.2, perSearch: 0.014 },
+  "gemini-4-neon": { input: 3, output: 15, cachedInput: 0.15, perSearch: 0.014 },
+  "gemini-4-hydrogen": { input: 1.5, output: 7.5, cachedInput: 0.075, perSearch: 0.014 },
+  "gemini-3.1-pro-preview": { input: 2, output: 12, cachedInput: 0.2, perSearch: 0.014 },
+  "gemini-3.8-flash": { input: 1.5, output: 7.5, cachedInput: 0.15, perSearch: 0.014 },
+  "gemini-3.6-flash": { input: 1.5, output: 7.5, cachedInput: 0.15, perSearch: 0.014 },
+  "gemini-3.5-flash": { input: 1.5, output: 9, perSearch: 0.014 },
+  "gemini-3-flash-preview": { input: 0.5, output: 3, perSearch: 0.014 },
+  "gemini-3.5-flash-lite": { input: 0.3, output: 2.5, cachedInput: 0.03, perSearch: 0.014 },
+  "gemini-3.1-flash-lite": { input: 0.25, output: 1.5, cachedInput: 0.025, perSearch: 0.014 },
+  // OpenAI
+  "gpt-6.3-astra": { input: 8, output: 40, cachedInput: 0.4 },
+  "gpt-6.2-astra": { input: 8, output: 40, cachedInput: 0.4 },
+  "gpt-6-astra": { input: 10, output: 50, cachedInput: 1 },
+  "gpt-6.2-sol": { input: 2, output: 10, cachedInput: 0.1 },
+  "gpt-6.1-sol": { input: 2, output: 10, cachedInput: 0.1 },
+  "gpt-6-sol": { input: 2, output: 10, cachedInput: 0.2 },
+  "gpt-6.1-terra": { input: 1, output: 5, cachedInput: 0.05 },
+  "gpt-6-luna": { input: 0.1, output: 0.5, cachedInput: 0.01 },
+  "gpt-5.5-pro": { input: 30, output: 180 },
+  "gpt-5.4-pro": { input: 30, output: 180 },
+  "gpt-5.6-sol": { input: 5, output: 30, cachedInput: 0.5 },
+  "gpt-5.5": { input: 5, output: 30, cachedInput: 0.5 },
+  "gpt-5.4": { input: 2.5, output: 15, cachedInput: 0.25 },
+  "gpt-5.6-terra": { input: 2, output: 12, cachedInput: 0.2 },
+  "gpt-5.3-codex": { input: 1.75, output: 14 },
+  "gpt-5.2": { input: 1.75, output: 14 },
+  "gpt-5.1": { input: 1.25, output: 10, cachedInput: 0.125 },
+  "gpt-5": { input: 1.25, output: 10, cachedInput: 0.125 },
+  "gpt-5.4-mini": { input: 0.75, output: 4.5, cachedInput: 0.075 },
+  "gpt-5-mini": { input: 0.25, output: 2 },
+  "gpt-5.4-nano": { input: 0.2, output: 1.25, cachedInput: 0.02 },
+  "gpt-5.6-luna": { input: 0.2, output: 1.2, cachedInput: 0.02 },
+  "gpt-5-nano": { input: 0.05, output: 0.4 },
 };
 
 export interface Usage {
@@ -69,11 +124,21 @@ export function extractUsage(provider: ProviderId, body: unknown): Usage | null 
   };
 }
 
-/** The price for a model: an exact match, else the longest configured prefix (for dated model names). */
+/**
+ * Whether a price entry covers a model: the same name, or a dated or preview version of it
+ * ("claude-haiku-5-5-20261001", "gpt-5.5-2026-03-05", "gemini-3.8-flash-preview-12-2026"). A
+ * different model that merely starts with the same letters ("gpt-5.5-mini" for "gpt-5.5") doesn't
+ * match. web/src/components/AdminPage.tsx has the same rule.
+ */
+export function priceCovers(key: string, model: string): boolean {
+  return model === key || (model.startsWith(key) && /^-(\d{3}|preview|latest|exp)/.test(model.slice(key.length)));
+}
+
+/** The price for a model: an exact match, else the longest entry that covers it. */
 export function priceFor(model: string, prices: Record<string, Price>): Price | null {
   if (prices[model]) return prices[model]!;
   const key = Object.keys(prices)
-    .filter((k) => model.startsWith(k))
+    .filter((k) => priceCovers(k, model))
     .sort((a, b) => b.length - a.length)[0];
   return key ? prices[key]! : null;
 }

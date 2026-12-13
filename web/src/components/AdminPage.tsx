@@ -593,6 +593,10 @@ interface PriceRow {
 }
 
 let rowKey = 0;
+/** Same rule as functions/src/usage.ts: the same model, or a dated or preview version of it. */
+const priceCovers = (key: string, model: string) =>
+  model === key || (model.startsWith(key) && /^-(\d{3}|preview|latest|exp)/.test(model.slice(key.length)));
+
 const toRows = (prices: Record<string, Price>): PriceRow[] =>
   Object.entries(prices).map(([model, p]) => ({
     key: rowKey++,
@@ -687,7 +691,7 @@ function SettingsTab() {
   }
 
   const m = view.managed;
-  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && model.startsWith(r.model.trim())));
+  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
   return (
     <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
       <div className="card-head">
@@ -703,12 +707,12 @@ function SettingsTab() {
         <dd><code>{m.model}</code></dd>
         <dt>Writing guides</dt>
         <dd><code>{m.reviewModel}</code></dd>
-        <dt>API key</dt>
-        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "Configured" : "Not set: the included AI is off"}</dd>
+        <dt>Status</dt>
+        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "On" : "Off: MANAGED_AI_ENABLED isn't true"}</dd>
       </dl>
       <p className="hint">
         These come from the deployment (see docs/DEPLOYMENT.md, "Included AI"). The key lives in Secret Manager and never
-        reaches browsers.
+        reaches browsers. If scans say the included AI isn't set up while this says On, the key hasn't been added yet.
       </p>
 
       <label htmlFor={`${id}-limit`}>AI requests per person per day</label>
@@ -766,8 +770,9 @@ function SettingsTab() {
 
       <h2>Prices</h2>
       <p className="hint">
-        US dollars per million tokens, and per web search. Used only to estimate costs; a model name also matches longer
-        names that start with it. Check your provider's price list.
+        US dollars per million tokens, and per web search. Used to estimate costs and for the spending limits. A model
+        name also covers its dated and preview versions (such as <code>gpt-5.5-2026-03-05</code>), not other models that
+        start the same way. Check your provider's price list.
       </p>
       {unpricedModels.length > 0 && (
         <p className="field-error">

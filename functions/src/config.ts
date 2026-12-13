@@ -28,6 +28,12 @@ export interface ServerConfig {
   provider: ProviderId;
   model: string;
   reviewModel: string;
+  /**
+   * Whether the included AI is switched on (MANAGED_AI_ENABLED=true). Set by the deploy, not read
+   * from the key: `api` reports this to the browser and has no access to the key, and `ai` treats
+   * the key as missing while it's off. In the emulator it defaults to whether a key is set.
+   */
+  managedAiEnabled: boolean;
   /** Default AI requests per person per day (a scan is about 3); admins can change it on /admin. */
   defaultDailyRequestLimit: number;
   /** Guides all guests together may save per day (they need no account, so this bounds storage). */
@@ -67,6 +73,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (emulator) {
     for (const o of ["http://127.0.0.1:5002", "http://localhost:5002", "http://127.0.0.1:5173", "http://localhost:5173"]) origins.add(o);
   }
+  const enabled = env.MANAGED_AI_ENABLED?.trim().toLowerCase();
+  const managedAiEnabled = enabled ? enabled === "true" : emulator && !!env.MANAGED_AI_API_KEY?.trim();
   const limit = Number.parseInt(env.DAILY_REQUEST_LIMIT ?? "", 10);
   const guestGuides = Number.parseInt(env.GUEST_GUIDES_PER_DAY ?? "", 10);
 
@@ -75,6 +83,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     provider,
     model,
     reviewModel,
+    managedAiEnabled,
     defaultDailyRequestLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_REQUEST_LIMIT,
     guestGuidesPerDay: Number.isFinite(guestGuides) && guestGuides >= 0 ? guestGuides : DEFAULT_GUEST_GUIDES_PER_DAY,
     allowedOrigins: origins,
