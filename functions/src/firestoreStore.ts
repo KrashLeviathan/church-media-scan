@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { FieldPath, FieldValue, Timestamp, type DocumentReference, type Firestore } from "firebase-admin/firestore";
 import {
+  addSpend,
   dayOf,
   decideReservation,
   emptyDay,
@@ -13,6 +14,7 @@ import {
   type DailyUsage,
   type GuideRef,
   type GuideSummary,
+  type Limits,
   type LoginProfile,
   type Member,
   type Quota,
@@ -89,7 +91,7 @@ export class FirestoreStore implements Store {
     });
   }
 
-  async reserveRequest(email: string, opts: { isAdmin: boolean; limit: number; now: Date }) {
+  async reserveRequest(email: string, opts: Limits) {
     const ref = this.member(email);
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
@@ -103,48 +105,52 @@ export class FirestoreStore implements Store {
   async recordUsage(e: UsageEvent): Promise<void> {
     const inc = FieldValue.increment;
     const cost = e.costUsd ?? 0;
-    const batch = this.db.batch();
-    batch.create(this.db.collection("usage").doc(), e);
-    batch.set(
-      this.member(e.email),
-      {
-        email: e.email,
-        requests: inc(1),
-        costUsd: inc(cost),
-        inputTokens: inc(e.inputTokens),
-        outputTokens: inc(e.outputTokens),
-        searches: inc(e.searches),
-        lastUsedAt: e.at,
-      },
-      { merge: true },
-    );
-    // Nested objects (not dotted field paths) so model names and emails with dots stay single keys.
-    batch.set(
-      this.db.collection("usageDaily").doc(e.at.slice(0, 10)),
-      {
-        day: e.at.slice(0, 10),
-        requests: inc(1),
-        errors: inc(e.status >= 400 ? 1 : 0),
-        inputTokens: inc(e.inputTokens),
-        outputTokens: inc(e.outputTokens),
-        searches: inc(e.searches),
-        costUsd: inc(cost),
-        unpricedRequests: inc(e.costUsd === null && e.status < 400 ? 1 : 0),
-        byModel: {
-          [e.model]: { requests: inc(1), costUsd: inc(cost), inputTokens: inc(e.inputTokens), outputTokens: inc(e.outputTokens), searches: inc(e.searches) },
+    const memberRef = this.member(e.email);
+    // A transaction, because today's and this month's spending start afresh on a new day or month.
+    await this.db.runTransaction(async (tx) => {
+      const m = normalizeMember(e.email, (await tx.get(memberRef)).data() as Partial<Member> | undefined);
+      tx.create(this.db.collection("usage").doc(), e);
+      tx.set(
+        memberRef,
+        {
+          email: e.email,
+          requests: inc(1),
+          costUsd: inc(cost),
+          inputTokens: inc(e.inputTokens),
+          outputTokens: inc(e.outputTokens),
+          searches: inc(e.searches),
+          lastUsedAt: e.at,
+          ...addSpend(m, cost, new Date(e.at)),
         },
-        byUser: { [e.email]: { requests: inc(1), costUsd: inc(cost) } },
-      },
-      { merge: true },
-    );
-    await batch.commit();
+        { merge: true },
+      );
+      // Nested objects (not dotted field paths) so model names and emails with dots stay single keys.
+      tx.set(
+        this.db.collection("usageDaily").doc(e.at.slice(0, 10)),
+        {
+          day: e.at.slice(0, 10),
+          requests: inc(1),
+          errors: inc(e.status >= 400 ? 1 : 0),
+          inputTokens: inc(e.inputTokens),
+          outputTokens: inc(e.outputTokens),
+          searches: inc(e.searches),
+          costUsd: inc(cost),
+          unpricedRequests: inc(e.costUsd === null && e.status < 400 ? 1 : 0),
+          byModel: {
+            [e.model]: { requests: inc(1), costUsd: inc(cost), inputTokens: inc(e.inputTokens), outputTokens: inc(e.outputTokens), searches: inc(e.searches) },
+          },
+          byUser: { [e.email]: { requests: inc(1), costUsd: inc(cost) } },
+        },
+        { merge: true },
+      );
+    });
   }
 
   async getSettings(defaults: AppSettings): Promise<AppSettings> {
     const snap = await this.db.collection("config").doc("app").get();
     const data = (snap.data() ?? {}) as Partial<AppSettings>;
     // Settings saved before a field existed fall back to its default.
-    const num = (k: "dailyRequestLimit" | "maxImagesPerRequest" | "maxImageKB" | "maxRequestKB") =>
+    const num = (k: "dailyRequestLimit" | "maxImagesPerRequest" | "maxImageKB" | "maxRequestKB" | "dailySpendLimitUsd" | "monthlySpendLimitUsd") =>
       typeof data[k] === "number" ? data[k] : defaults[k];
     return {
       dailyRequestLimit: num("dailyRequestLimit"),
@@ -152,6 +158,8 @@ export class FirestoreStore implements Store {
       maxImagesPerRequest: num("maxImagesPerRequest"),
       maxImageKB: num("maxImageKB"),
       maxRequestKB: num("maxRequestKB"),
+      dailySpendLimitUsd: num("dailySpendLimitUsd"),
+      monthlySpendLimitUsd: num("monthlySpendLimitUsd"),
     };
   }
 

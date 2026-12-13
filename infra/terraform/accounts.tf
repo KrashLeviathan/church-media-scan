@@ -132,12 +132,12 @@ resource "google_secret_manager_secret_version" "managed_ai_key_placeholder" {
   }
 }
 
-# Runtime identity of `api` and `ai` (functions/src/index.ts): reads and writes Firestore and
-# reads the AI key, nothing else.
+# Runtime identity of `ai`, the included-AI proxy (functions/src/index.ts): reads and writes
+# Firestore and reads the AI key, nothing else. (Named app-fn because `api` used to share it.)
 resource "google_service_account" "app_runtime" {
   project      = var.project_id
   account_id   = "app-fn"
-  display_name = "Cloud Functions: api and ai (runtime)"
+  display_name = "Cloud Function: ai (runtime)"
   depends_on   = [time_sleep.after_services]
 }
 
@@ -156,6 +156,28 @@ resource "google_secret_manager_secret_iam_member" "app_runtime_reads_key" {
 
 resource "google_service_account_iam_member" "deployer_acts_as_app_runtime" {
   service_account_id = google_service_account.app_runtime.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+# Runtime identity of `api` (sign-in, saved guides, admin): Firestore only. It handles the most
+# varied public input, so it gets no access to the AI key; it learns whether the included AI is on
+# from the MANAGED_AI_ENABLED setting instead.
+resource "google_service_account" "api_runtime" {
+  project      = var.project_id
+  account_id   = "api-fn"
+  display_name = "Cloud Function: api (runtime)"
+  depends_on   = [time_sleep.after_services]
+}
+
+resource "google_project_iam_member" "api_runtime_firestore" {
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = "serviceAccount:${google_service_account.api_runtime.email}"
+}
+
+resource "google_service_account_iam_member" "deployer_acts_as_api_runtime" {
+  service_account_id = google_service_account.api_runtime.name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"
 }

@@ -171,6 +171,7 @@ test("older links that carry the whole guide still open", async ({ page }) => {
   const fragment = await encodeShareFragment({ report: sampleReport, model: "gemini-e2e", generatedAt: "2026-12-01T00:00:00Z" });
   await page.goto(`/r#${fragment}`);
   await expect(page.getByText("Someone shared this guide with you.")).toBeVisible();
+  await expect(page.getByTestId("shared-note")).toContainText("Media Scan doesn't check shared guides");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
 });
 
@@ -198,6 +199,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   // Opening your own link doesn't add it twice.
   await page.goto(shareUrl);
   await expect(page.getByTestId("opened-banner")).toContainText("It's one of your guides.");
+  await expect(page.getByTestId("shared-note")).toHaveCount(0);
 
   // A friend opens the link on another browser: it joins their history, marked as shared.
   const other = await browser.newContext();
@@ -205,6 +207,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await friend.goto(shareUrl);
   await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
   await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
+  await expect(friend.getByTestId("shared-note")).toBeVisible();
   await friend.getByRole("link", { name: "your History" }).click();
   const friendList = friend.getByTestId("history-list");
   await expect(friendList.getByRole("link", { name: sampleReport.media.title })).toBeVisible();

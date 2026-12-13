@@ -26,15 +26,18 @@ const managedAiKey = defineSecret("MANAGED_AI_API_KEY");
 const PLACEHOLDER = "not-set";
 
 /**
- * The runtime identity of `api` and `ai` (infra/terraform/iam.tf). Spelled out in full because
- * `firebase deploy` compares it with the secret's IAM members as written: the "app-fn@" shorthand
- * would never match, so every deploy would try to grant the secret to an invalid member.
+ * The runtime identity of `ai`, the only function that may read the key (infra/terraform/accounts.tf).
+ * Spelled out in full because `firebase deploy` compares it with the secret's IAM members as
+ * written: the "app-fn@" shorthand would never match, so every deploy would try to grant the secret
+ * to an invalid member.
  */
 const project = process.env.GCLOUD_PROJECT;
-const appAccount = project ? `app-fn@${project}.iam.gserviceaccount.com` : "app-fn@";
+const aiAccount = project ? `app-fn@${project}.iam.gserviceaccount.com` : "app-fn@";
 const secrets = emulator ? [] : [managedAiKey];
 
-function readKey(): string | undefined {
+/** The key, or undefined while it's the placeholder or MANAGED_AI_ENABLED is off. */
+function readKey(enabled: boolean): string | undefined {
+  if (!enabled) return undefined;
   const value = (emulator ? process.env.MANAGED_AI_API_KEY : managedAiKey.value())?.trim();
   return value && value !== PLACEHOLDER ? value : undefined;
 }
@@ -76,10 +79,13 @@ export const lookup = onRequest({ cors: false, invoker: "public", serviceAccount
   res.status(result.status).set(result.headers).send(JSON.stringify(result.body));
 });
 
-/** Sign-in bookkeeping and the admin pages' API, behind the Hosting rewrite /api/**. */
-// `api` binds the secret too, only to tell signed-in people whether the included AI is set up.
-export const api = onRequest({ cors: false, invoker: "public", serviceAccount: appAccount, timeoutSeconds: 30, secrets }, async (req, res) => {
-  send(res, await handleApi(toHttpRequest(req), { ...deps(), keyConfigured: !!readKey() }));
+/**
+ * Sign-in bookkeeping, saved guides and the admin pages' API, behind the Hosting rewrite /api/**.
+ * It handles the most varied public input, so it runs as its own account, api-fn@, which can use
+ * Firestore but can't read the AI key. Whether the included AI is on comes from MANAGED_AI_ENABLED.
+ */
+export const api = onRequest({ cors: false, invoker: "public", serviceAccount: "api-fn@", timeoutSeconds: 30 }, async (req, res) => {
+  send(res, await handleApi(toHttpRequest(req), deps()));
 });
 
 /**
@@ -91,7 +97,7 @@ export const ai = onRequest(
   {
     cors: false,
     invoker: "public",
-    serviceAccount: appAccount,
+    serviceAccount: aiAccount,
     timeoutSeconds: 300,
     memory: "512MiB",
     cpu: 1,
@@ -100,6 +106,7 @@ export const ai = onRequest(
     secrets,
   },
   async (req, res) => {
-    send(res, await handleAiProxy(toHttpRequest(req), { ...deps(), apiKey: readKey(), fetch: globalThis.fetch, log: console.warn }));
+    const d = deps();
+    send(res, await handleAiProxy(toHttpRequest(req), { ...d, apiKey: readKey(d.config.managedAiEnabled), fetch: globalThis.fetch, log: console.warn }));
   },
 );

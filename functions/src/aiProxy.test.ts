@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
+import { DEFAULT_PRICES } from "./usage.js";
 
 const NOW = new Date("2026-12-12T15:00:00Z");
 const ORIGIN = "https://churchmediascan.com";
@@ -135,15 +136,42 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
+  });
+
+  it("stops each person at the daily and monthly spending limits, but not admins", async () => {
+    // Each request costs $0.02035 (see the first test). No request-count limit here.
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1 });
+    const statuses = async (n: number, token?: string) => {
+      const out: number[] = [];
+      for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
+      return out;
+    };
+    // $0, $0.02, $0.04 spent before each: the third crosses $0.05 but was allowed to start.
+    expect(await statuses(4)).toEqual([200, 200, 200, 429]);
+    const refused = await handleAiProxy(request(), deps);
+    expect(refused.headers["x-cms-error"]).toBe("spend_limit");
+    expect(JSON.parse(refused.body).error.message).toMatch(/today's \$0\.05/);
+    expect(await statuses(3, "token-admin-xxxxxxxxxxxxxxxx")).toEqual([200, 200, 200]);
+
+    // A new day: the daily limit starts again, the month's spending ($0.061) carries on.
+    deps.now = () => new Date("2026-12-13T09:00:00Z");
+    expect(await statuses(3)).toEqual([200, 200, 429]);
+    const monthly = await handleAiProxy(request(), deps);
+    expect(JSON.parse(monthly.body).error.message).toMatch(/this month's \$0\.10.*on the 1st/);
+    expect(await store.getMember("alice@example.com")).toMatchObject({ spendDay: "2026-12-13", spendMonth: "2026-12" });
+
+    // A new month starts again.
+    deps.now = () => new Date("2027-01-01T00:00:01Z");
+    expect(await statuses(1)).toEqual([200]);
   });
 
   it("only allows the configured provider, endpoints, models and tools", async () => {
@@ -162,6 +190,60 @@ describe("AI proxy", () => {
       expect((await handleAiProxy(request(over), deps)).status, JSON.stringify(over)).toBe(status);
     }
     expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("only allows the request fields and settings the app sends", async () => {
+    const base = { model: "claude-haiku-5-5", max_tokens: 10, messages: [] };
+    const anthropic: [unknown, number][] = [
+      [{ ...base, output_config: { effort: "low", format: { type: "json_schema", schema: {} } }, fallbacks: "default", container: "c1" }, 200],
+      [{ ...base, thinking: { type: "enabled", budget_tokens: 10_000 } }, 400],
+      [{ ...base, mcp_servers: [] }, 400],
+      [{ ...base, service_tier: "priority" }, 400],
+      [{ ...base, output_config: { effort: "max" } }, 400],
+      [{ ...base, output_config: { effort: "low", task_budget: 1 } }, 400],
+      [{ ...base, fallbacks: [{ model: "claude-fable-5-2" }] }, 400],
+      [{ ...base, tools: { type: "web_search_20260318" } }, 400],
+    ];
+    for (const [body, status] of anthropic) {
+      const res = await handleAiProxy(request({ body, token: "token-admin-xxxxxxxxxxxxxxxx" }), deps);
+      expect(res.status, JSON.stringify(body)).toBe(status);
+    }
+    expect(upstream).toHaveBeenCalledTimes(1);
+
+    const openai = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "openai" }) };
+    const o = (extra: Record<string, unknown>) =>
+      handleAiProxy(request({ path: "/openai/v1/responses", query: "", body: { model: "gpt-5.5", input: [], ...extra } }), openai);
+    expect((await o({ reasoning: { effort: "medium" }, text: { format: { type: "json_schema" } }, instructions: "x" })).status).toBe(200);
+    for (const extra of [{ service_tier: "priority" }, { conversation: "conv_1" }, { prompt: { id: "pmpt_1" } }, { previous_response_id: "r" }, { background: true }, { reasoning: { effort: "high" } }, { reasoning: { effort: "low", summary: "detailed" } }, { text: { verbosity: "high" } }]) {
+      expect((await o(extra)).status, JSON.stringify(extra)).toBe(400);
+    }
+
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    const g = (extra: Record<string, unknown>) =>
+      handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-3.8-flash:generateContent", query: "", body: { contents: [], ...extra } }), gemini);
+    expect((await g({ generationConfig: { responseMimeType: "application/json", responseJsonSchema: {}, thinkingConfig: { thinkingLevel: "low" } }, systemInstruction: {} })).status).toBe(200);
+    for (const extra of [
+      { cachedContent: "cachedContents/abc" },
+      { generationConfig: { maxOutputTokens: 1_000_000 } },
+      { generationConfig: { thinkingConfig: { thinkingBudget: 32_768 } } },
+      { generationConfig: { thinkingConfig: { thinkingLevel: "high" } } },
+      { tools: [{ codeExecution: {} }] },
+    ]) {
+      expect((await g(extra)).status, JSON.stringify(extra)).toBe(400);
+    }
+  });
+
+  it("turns away people without access before reading the request", async () => {
+    const res = await handleAiProxy(request({ token: "token-bob-xxxxxxxxxxxxxxxxxx", rawBody: Buffer.from("not json") }), deps);
+    expect(res.status).toBe(403);
+    expect(res.headers["x-cms-error"]).toBe("not_allowed");
+  });
+
+  it("copes with huge arrays, and forwards only a well-formed anthropic-version", async () => {
+    const many = { model: "claude-haiku-5-5", max_tokens: 10, messages: [{ role: "user", content: new Array(1_500_000).fill(0) }] }; // 3 MB, under the size limits
+    expect((await handleAiProxy(request({ body: many }), deps)).status).toBe(200);
+    await handleAiProxy(request({ headers: { authorization: "Bearer token-alice-xxxxxxxxxxxxxxxx", "anthropic-version": "2023-06-01\u0000x" } }), deps);
+    expect(upstream.mock.calls[1]![1].headers["anthropic-version"]).toBe("2023-06-01");
   });
 
   it("caps web searches", async () => {
@@ -245,7 +327,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048 });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);

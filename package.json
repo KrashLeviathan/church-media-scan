@@ -4,16 +4,16 @@
   "version": "0.2.0",
   "description": "Scan a book, movie, show or game and get a Christian-worldview media guide for parents.",
   "workspaces": [
-    "web",
-    "functions"
+    "web"
   ],
   "scripts": {
-    "dev": "npm run build -w functions && concurrently -k -n fn,emu,web \"npm run build -w functions -- --watch --preserveWatchOutput\" \"firebase emulators:start --project demo-church-media-scan --only functions,auth,firestore\" \"npm run dev -w web\"",
+    "postinstall": "npm ci --prefix functions",
+    "dev": "npm --prefix functions run build && concurrently -k -n fn,emu,web \"npm --prefix functions run build -- --watch --preserveWatchOutput\" \"firebase emulators:start --project demo-church-media-scan --only functions,auth,firestore\" \"npm run dev -w web\"",
     "serve": "npm run build && firebase emulators:start --project demo-church-media-scan --only functions,hosting,auth,firestore",
-    "build": "npm run build -w web && npm run build -w functions",
-    "typecheck": "npm run typecheck -w web && npm run typecheck -w functions",
+    "build": "npm run build -w web && npm --prefix functions run build",
+    "typecheck": "npm run typecheck -w web && npm --prefix functions run typecheck",
     "test": "npm run test:unit && npm run test:emulators",
-    "test:unit": "npm run test -w web && npm run test -w functions",
+    "test:unit": "npm run test -w web && npm --prefix functions test",
     "test:emulators": "npm run build && node scripts/test-with-emulators.mjs",
     "test:e2e": "npm run build && node scripts/test-with-emulators.mjs e2e",
     "deploy": "npm run build && firebase deploy --only hosting,functions --project prod",

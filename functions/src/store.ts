@@ -26,6 +26,11 @@ export interface Member {
   /** Requests on `usageDay` (UTC), for the daily limit. */
   usageDay: string | null;
   usageDayRequests: number;
+  /** Estimated cost of requests on `spendDay` (UTC) and in `spendMonth` (YYYY-MM, UTC), for the spending limits. */
+  spendDay: string | null;
+  spendDayUsd: number;
+  spendMonth: string | null;
+  spendMonthUsd: number;
 }
 
 export interface AppSettings {
@@ -39,6 +44,9 @@ export interface AppSettings {
   maxImageKB: number;
   /** Largest included-AI request body, in KB (images are base64, about 4/3 their size). */
   maxRequestKB: number;
+  /** Estimated USD of included-AI requests per person per UTC day and month. 0 means no limit. */
+  dailySpendLimitUsd: number;
+  monthlySpendLimitUsd: number;
 }
 
 export interface UsageEvent {
@@ -70,7 +78,20 @@ export interface DailyUsage {
   byUser: Record<string, { requests: number; costUsd: number }>;
 }
 
-export type Reservation = { ok: true; used: number } | { ok: false; reason: "not_allowed" | "daily_limit"; used: number };
+export type Reservation =
+  | { ok: true; used: number }
+  | { ok: false; reason: "not_allowed" | "daily_limit" | "daily_spend" | "monthly_spend"; used: number };
+
+/** What reserveRequest checks a person against. */
+export interface Limits {
+  isAdmin: boolean;
+  /** Requests per day; 0 means no limit. */
+  limit: number;
+  /** USD per day and per month; 0 means no limit. */
+  dailySpendUsd: number;
+  monthlySpendUsd: number;
+  now: Date;
+}
 
 export interface LoginProfile {
   email: string;
@@ -145,8 +166,8 @@ export interface Store {
   getMember(email: string): Promise<Member | null>;
   listMembers(): Promise<Member[]>;
   setAllowed(email: string, allowed: boolean, by: string, now: Date): Promise<Member>;
-  /** Checks access and the daily limit, and counts the request if it may go ahead. */
-  reserveRequest(email: string, opts: { isAdmin: boolean; limit: number; now: Date }): Promise<Reservation>;
+  /** Checks access, the daily limit and the spending limits, and counts the request if it may go ahead. */
+  reserveRequest(email: string, opts: Limits): Promise<Reservation>;
   recordUsage(event: UsageEvent): Promise<void>;
   getSettings(defaults: AppSettings): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
@@ -195,6 +216,7 @@ export function mergeHistory(own: GuideSummary[], shared: GuideSummary[], now: D
 }
 
 export const dayOf = (d: Date): string => d.toISOString().slice(0, 10);
+export const monthOf = (d: Date): string => d.toISOString().slice(0, 7);
 
 export function newMember(email: string): Member {
   return {
@@ -216,6 +238,10 @@ export function newMember(email: string): Member {
     lastUsedAt: null,
     usageDay: null,
     usageDayRequests: 0,
+    spendDay: null,
+    spendDayUsd: 0,
+    spendMonth: null,
+    spendMonthUsd: 0,
   };
 }
 
@@ -228,11 +254,32 @@ export function usedToday(member: Member | null, now: Date): number {
   return member && member.usageDay === dayOf(now) ? member.usageDayRequests : 0;
 }
 
-/** The decision reserveRequest makes, shared by both stores. */
-export function decideReservation(member: Member | null, opts: { isAdmin: boolean; limit: number; now: Date }): Reservation {
+/** Estimated USD a person has spent today and this month (UTC). */
+export function spent(member: Member | null, now: Date): { day: number; month: number } {
+  return {
+    day: member && member.spendDay === dayOf(now) ? member.spendDayUsd : 0,
+    month: member && member.spendMonth === monthOf(now) ? member.spendMonthUsd : 0,
+  };
+}
+
+/**
+ * A member's spending after one more request's cost, starting afresh on a new day or month. Costs
+ * are known only once a request finishes, so the request that crosses a limit still completes.
+ */
+export function addSpend(member: Member, costUsd: number, at: Date): Pick<Member, "spendDay" | "spendDayUsd" | "spendMonth" | "spendMonthUsd"> {
+  const s = spent(member, at);
+  return { spendDay: dayOf(at), spendDayUsd: s.day + costUsd, spendMonth: monthOf(at), spendMonthUsd: s.month + costUsd };
+}
+
+/** The decision reserveRequest makes, shared by both stores. Admins are never limited. */
+export function decideReservation(member: Member | null, opts: Limits): Reservation {
   const used = usedToday(member, opts.now);
-  if (!opts.isAdmin && !member?.allowed) return { ok: false, reason: "not_allowed", used };
-  if (!opts.isAdmin && opts.limit > 0 && used >= opts.limit) return { ok: false, reason: "daily_limit", used };
+  if (opts.isAdmin) return { ok: true, used: used + 1 };
+  if (!member?.allowed) return { ok: false, reason: "not_allowed", used };
+  if (opts.limit > 0 && used >= opts.limit) return { ok: false, reason: "daily_limit", used };
+  const s = spent(member, opts.now);
+  if (opts.monthlySpendUsd > 0 && s.month >= opts.monthlySpendUsd) return { ok: false, reason: "monthly_spend", used };
+  if (opts.dailySpendUsd > 0 && s.day >= opts.dailySpendUsd) return { ok: false, reason: "daily_spend", used };
   return { ok: true, used: used + 1 };
 }
 
@@ -274,7 +321,7 @@ export class MemoryStore implements Store {
     return next;
   }
 
-  async reserveRequest(email: string, opts: { isAdmin: boolean; limit: number; now: Date }) {
+  async reserveRequest(email: string, opts: Limits) {
     const m = this.members.get(email) ?? null;
     const r = decideReservation(m, opts);
     if (r.ok) this.members.set(email, { ...(m ?? newMember(email)), usageDay: dayOf(opts.now), usageDayRequests: r.used });
@@ -292,6 +339,7 @@ export class MemoryStore implements Store {
       outputTokens: m.outputTokens + e.outputTokens,
       searches: m.searches + e.searches,
       lastUsedAt: e.at,
+      ...addSpend(m, e.costUsd ?? 0, new Date(e.at)),
     });
     const day = this.days.get(e.at.slice(0, 10)) ?? emptyDay(e.at.slice(0, 10));
     const model = day.byModel[e.model] ?? { requests: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, searches: 0 };

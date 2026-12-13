@@ -56,8 +56,13 @@ interface SizeLimits {
   maxRequestKB: number;
 }
 
+interface SpendLimits {
+  dailySpendLimitUsd: number;
+  monthlySpendLimitUsd: number;
+}
+
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits;
+  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits & SpendLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
   managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
@@ -588,6 +593,10 @@ interface PriceRow {
 }
 
 let rowKey = 0;
+/** Same rule as functions/src/usage.ts: the same model, or a dated or preview version of it. */
+const priceCovers = (key: string, model: string) =>
+  model === key || (model.startsWith(key) && /^-(\d{3}|preview|latest|exp)/.test(model.slice(key.length)));
+
 const toRows = (prices: Record<string, Price>): PriceRow[] =>
   Object.entries(prices).map(([model, p]) => ({
     key: rowKey++,
@@ -609,6 +618,7 @@ function SettingsTab() {
   const [limit, setLimit] = useState("");
   const [rows, setRows] = useState<PriceRow[]>([]);
   const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
+  const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -619,6 +629,7 @@ function SettingsTab() {
     setLimit(String(v.settings.dailyRequestLimit));
     setRows(toRows(v.settings.prices));
     setSizes(toSizeFields(v.settings));
+    setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
   }
 
   useEffect(() => {
@@ -655,6 +666,8 @@ function SettingsTab() {
           maxImagesPerRequest: Number(sizes.maxImagesPerRequest),
           maxImageKB: Number(sizes.maxImageKB),
           maxRequestKB: Number(sizes.maxRequestKB),
+          dailySpendLimitUsd: Number(spend.dailySpendLimitUsd),
+          monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
         },
       }));
       setSaved(true);
@@ -678,7 +691,7 @@ function SettingsTab() {
   }
 
   const m = view.managed;
-  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && model.startsWith(r.model.trim())));
+  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
   return (
     <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
       <div className="card-head">
@@ -694,12 +707,12 @@ function SettingsTab() {
         <dd><code>{m.model}</code></dd>
         <dt>Writing guides</dt>
         <dd><code>{m.reviewModel}</code></dd>
-        <dt>API key</dt>
-        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "Configured" : "Not set: the included AI is off"}</dd>
+        <dt>Status</dt>
+        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "On" : "Off: MANAGED_AI_ENABLED isn't true"}</dd>
       </dl>
       <p className="hint">
         These come from the deployment (see docs/DEPLOYMENT.md, "Included AI"). The key lives in Secret Manager and never
-        reaches browsers.
+        reaches browsers. If scans say the included AI isn't set up while this says On, the key hasn't been added yet.
       </p>
 
       <label htmlFor={`${id}-limit`}>AI requests per person per day</label>
@@ -708,6 +721,23 @@ function SettingsTab() {
         A guide takes about 3 requests, so {Number(limit) > 0 ? `${limit} allows about ${Math.max(1, Math.floor(Number(limit) / 3))} guides a day` : "0 means no limit"}.
         Admins have no limit.
       </p>
+
+      <h2>Spending limits</h2>
+      <p className="hint">
+        The most each person's included-AI requests may cost, in US dollars, estimated from the prices below. Each request
+        is checked before it starts, so the one that crosses a limit still finishes. Days and months are UTC. 0 means no
+        limit. Admins have no limit.
+      </p>
+      <div className="size-limits">
+        <div>
+          <label htmlFor={`${id}-spend-day`}>Per person per day ($)</label>
+          <input id={`${id}-spend-day`} type="number" min={0} max={10000} step={0.01} value={spend.dailySpendLimitUsd} onChange={(e) => setSpend((s) => ({ ...s, dailySpendLimitUsd: e.target.value }))} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-spend-month`}>Per person per month ($)</label>
+          <input id={`${id}-spend-month`} type="number" min={0} max={10000} step={0.01} value={spend.monthlySpendLimitUsd} onChange={(e) => setSpend((s) => ({ ...s, monthlySpendLimitUsd: e.target.value }))} />
+        </div>
+      </div>
 
       <h2>Size limits</h2>
       <p className="hint">
@@ -740,11 +770,15 @@ function SettingsTab() {
 
       <h2>Prices</h2>
       <p className="hint">
-        US dollars per million tokens, and per web search. Used only to estimate costs; a model name also matches longer
-        names that start with it. Check your provider's price list.
+        US dollars per million tokens, and per web search. Used to estimate costs and for the spending limits. A model
+        name also covers its dated and preview versions (such as <code>gpt-5.5-2026-03-05</code>), not other models that
+        start the same way. Check your provider's price list.
       </p>
       {unpricedModels.length > 0 && (
-        <p className="field-error">No price set for {unpricedModels.join(" and ")}, so its cost shows as $0.</p>
+        <p className="field-error">
+          No price set for {unpricedModels.join(" and ")}, so {unpricedModels.length > 1 ? "their" : "its"} cost shows as $0
+          and doesn't count toward the spending limits.
+        </p>
       )}
       <div className="table-wrap">
         <table className="price-table">
