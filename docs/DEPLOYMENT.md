@@ -322,6 +322,9 @@ Things to keep in step:
   `accounts.tf`: the secret, `roles/secretmanager.secretAccessor` on it for the function's runtime
   account, and the `functionsSecretDeployCheck` role on it for the deployer. Give the function's
   `serviceAccount` as a full email (see `functions/src/index.ts`).
+- **Function stops using its last secret:** give it `secrets: []` rather than removing the option.
+  `firebase deploy` leaves a function's secrets as they were when the option is missing, so the old
+  secret stays bound (see `api` in `functions/src/index.ts`).
 - **Adding email to the domain:** set `lock_down_email = false` first; it publishes SPF/DMARC
   records saying the domain sends no mail.
 - **Moving or forking the repository:** GCP gives deploy credentials only to the repository whose
@@ -353,6 +356,7 @@ Settings that live outside this repository. Check them once after the first depl
 | Cloudflare: *record already exists* | Delete the old record in the Cloudflare dashboard (step 4), or import it with `terraform import`. |
 | Deploy job: *Unable to acquire impersonated credentials* / *permission denied on WIF* | The job isn't in the `production` environment, or ran from a branch other than `main`/a `v*` tag, or the repository variables are missing. Re-run `scripts/set-github-vars.sh`. |
 | Deploy job: *missing permission … actAs* | Check that `iam.tf` and `accounts.tf` were applied; the deployer needs `serviceAccountUser` on `lookup-fn@`, `api-fn@`, `app-fn@` and the default compute service account. |
+| Deploy job: *Could not create or update Cloud Run service … Permission denied on secret … for Revision service account* | The function still has a secret bound from an earlier deploy that its account may not read. If it no longer needs the secret, set `secrets: []` on it (see above) and deploy again; otherwise grant that account access to the secret in `accounts.tf`. |
 | Deploy job: *Failed to validate secret versions* | `terraform apply` hasn't created `MANAGED_AI_API_KEY` and its placeholder yet, or every version is disabled. |
 | Sign-in: *This domain isn't authorized* | Add the domain under Authentication → Settings → Authorized domains (step 10). |
 | Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
