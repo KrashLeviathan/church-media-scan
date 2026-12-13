@@ -1,0 +1,60 @@
+{
+  "id": "book-melissa-george",
+  "title": "Melissa (originally published as George)",
+  "creator": "Alex Gino",
+  "mediaType": "book",
+  "year": "2015",
+  "officialRating": "Publisher (Scholastic): ages 8-12",
+  "summary": "A fourth grader whom everyone sees as a boy named George knows she is a girl, Melissa, and longs to play Charlotte in the class play of Charlotte's Web. With help from her best friend Kelly and her older brother, she finds a way to be seen as herself and comes out to her mother.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "The protagonist, Melissa, is a transgender girl (assigned male, called George by others); her gender identity and coming out are the whole story. Other characters also ask whether she is a gay boy." },
+    "nudity": { "answer": "no", "note": "No nudity is described; a bath scene refers to Melissa's private parts and her discomfort with her body, without explicit description." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm; Melissa feels anxious and unhappy and throws up after being punched, but nothing more." },
+    "mocksFaith": { "answer": "no", "note": "Religion is not part of the story; nothing mocks God or faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Classmates taunt Melissa and a bully punches her, after which she throws up." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No sexual activity or romance; her older brother jokes about porn and 'dirty magazines', a bath scene refers to private parts, and gender-reassignment surgery is mentioned ('maybe someday')." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Bullies call Melissa a 'freak' and similar insults; no strong profanity." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "Not present." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "Not present." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bullying, taunts and one punch; emotionally tense moments with her mother." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Insults such as 'freak'; no strong profanity." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Brother's references to porn and 'dirty magazines' (contrasted with Melissa's hidden girls' magazines), an anatomy reference in the bath, mention of possible future surgery; no sexual activity." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "A transgender fourth grader is the protagonist; the book affirms social transition, and characters wonder whether she is gay." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "Not present." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual content of any kind." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Melissa hides her magazines and identity from her mother, and she and Kelly secretly swap roles in the play without the teacher's permission; the mother's initial resistance is presented as something she must grow past." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "Not present." }
+  },
+  "age": { "suggested": 13, "min": 11, "max": 16, "note": "Written for ages 8-12 (Common Sense 10+), but its central message affirms a child's gender transition and it includes porn and anatomy references; most evangelical parents would hold it until a teen can discuss it with them, if at all." },
+  "faith": { "score": 1, "acceptable": [1], "note": "Not hostile to faith, but its core message (a child's true self is a gender different from their body, and the parent who resists must accept it) runs against historic Christian teaching on sex and the body." },
+  "keyFacts": [
+    "The main character is a transgender girl in fourth grade; the book is written to affirm her identity and her social transition.",
+    "Her older brother jokes about looking at porn and 'dirty magazines'.",
+    "A bath scene refers to Melissa's private parts and her wish that her body were different; gender-reassignment surgery comes up as 'maybe someday'.",
+    "Melissa and her friend secretly swap roles in the school play so Melissa can perform as Charlotte, without the teacher's permission.",
+    "Her mother at first rejects the idea, and the story frames her eventual acceptance as growth; the principal and brother are supportive.",
+    "Originally titled George; republished as Melissa in 2021-2022, and among the most-challenged US library books of 2016-2020."
+  ],
+  "worldviewPositives": [
+    "Shows compassion toward a lonely, bullied child and condemns bullying.",
+    "Friendship and loyalty between Kelly and Melissa."
+  ],
+  "worldviewConcerns": [
+    "Affirms that a child's gender identity can differ from their biological sex and should be embraced, contrary to a Christian view of the body.",
+    "Frames a parent's hesitation as something to be overcome rather than respected.",
+    "Casual references to pornography in a book for 8-12-year-olds."
+  ],
+  "certainty": "high",
+  "uncertainties": "Exact wording of the bath and magazine scenes could not be checked against the text; details rest on Common Sense Media, Wikipedia and search excerpts.",
+  "sources": [
+    { "title": "Common Sense Media: Melissa", "url": "https://www.commonsensemedia.org/book-reviews/melissa" },
+    { "title": "Wikipedia: Melissa (novel)", "url": "https://en.wikipedia.org/wiki/Melissa_(novel)" },
+    { "title": "NPR: Read an excerpt from George", "url": "https://www.npr.org/2015/08/24/434370326/read-an-excerpt-george" },
+    { "title": "Lambda Literary Review: George by Alex Gino", "url": "https://lambdaliteraryreview.org/?p=42436" },
+    { "title": "Marshall University Libraries: Banned Books 2024 - Melissa", "url": "https://www.marshall.edu/library/bannedbooks/melissa/" }
+  ]
+}

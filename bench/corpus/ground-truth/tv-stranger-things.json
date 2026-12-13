@@ -1,0 +1,66 @@
+{
+  "id": "tv-stranger-things",
+  "title": "Stranger Things",
+  "creator": "The Duffer Brothers",
+  "mediaType": "tv",
+  "year": "2016",
+  "officialRating": "TV-14 (Netflix); later seasons flagged for violence, gore, language and frightening images",
+  "summary": "In 1980s Hawkins, Indiana, a group of Dungeons & Dragons-loving kids, their older siblings and a small-town police chief battle monsters from a dark parallel dimension, the Upside Down, after a boy vanishes and a girl with psychokinetic powers escapes a government lab. Across five seasons (2016-2025) the threat grows from a single creature into the villain Vecna's plan to destroy the town.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Robin Buckley (main cast from season 3) comes out as a lesbian to Steve in season 3, has a crush on a girl in season 4 and is in a relationship with Vickie in season 5, including a kiss. Will Byers, a core main character, is hinted to have feelings for Mike from season 2 onward and comes out as gay to friends and family in a long scene in season 5, episode 7 (\"The Bridge\")." },
+    "nudity": { "answer": "yes", "note": "Brief, non-sexual partial nudity: shirtless men (Hopper with pants unbuttoned in season 1, Billy), a man bathing with private parts hidden, an adult nearly exposed under a blanket, and a teen girl down to her bra during a make-out. No explicit nudity." },
+    "selfHarm": { "answer": "yes", "note": "Season 4: Max is depressed after her stepbrother Billy's death and writes goodbye letters expecting to die; a flashback shows Victor Creel gouging out his own eyes. Season 5: Eleven contemplates sacrificing her life, and Plugged In notes Hopper appears ready to kill himself and a couple seems to make a suicide pact." },
+    "mocksFaith": { "answer": "borderline", "note": "No direct attack on God, but religious characters are mostly portrayed poorly: in season 4 the Christian jock Jason Carver quotes Romans 12:21 while leading a violent \"Satanic panic\" mob against the D&D Hellfire Club, a Mormon character's community is called \"super-religious White people,\" and God's and Jesus' names are misused frequently. Most critics read it as satire of moral panic rather than of Christianity itself." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Escalating horror and gore: children and teens killed by Vecna (bones snapped, eyes gouged), Demogorgons tearing people apart, shootings, beatings, torture, a massacre of children at Hawkins Lab, people turned to goo, exploding rats." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent teen kissing and making out; Nancy and Steve's first time is implied in season 1, Nancy and Jonathan are shown sleeping together in season 3; Billy's lewd flirting with a married mother; Penthouse magazines; innuendo." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Plugged In counts roughly 13-34 s-words per episode in later seasons, plus f-words, 'a--hole', 'bitch', 'goddamn', 'Jesus Christ', the slur 'f-g', and frequent middle fingers." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Hopper drinks heavily, smokes and pops pills; teens drink at parties; Jonathan and Argyle are often high on marijuana in season 4; a teen drug deal; characters steal hospital benzos to drug a family in season 5." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Demon-like monsters named after D&D demons (Demogorgon, Mind Flayer), possession of Will and Billy, Vecna's trance-like psychic killings and cult-like imagery, Eleven's psychic powers; Dungeons & Dragons is central." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Intense horror, gore and frequent deaths, including of children; intensity rises sharply from season 3 on." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive s-words, some f-words, frequent misuse of God's and Jesus' names, slurs and crude gestures." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Teen romance and make-outs, implied teen sex, innuendo, brief non-sexual partial nudity." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Robin is an openly lesbian main character with a girlfriend in season 5; Will's long-hinted gay identity becomes a major emotional thread and coming-out scene in season 5." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Adult alcohol and pill abuse, underage drinking, frequent marijuana use, smoking." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Demonic monsters, possession, psychic powers and Vecna's trances; D&D framed positively; a Satanic-panic storyline casts a Bible-quoting Christian as a villain; a church and prayers appear briefly." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Kids lie to parents, sneak out and break rules (usually for a good cause); adults and government are untrustworthy; bullying; strong counterweight of loyalty and courage." },
+    "Consumerism": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Heavy 1980s product placement (Eggo, Coca-Cola, Dr Pepper, KFC, McDonald's and more), rated 'a lot' by Common Sense Media; a vast merchandise franchise." }
+  },
+  "age": { "suggested": 15, "min": 14, "max": 17, "note": "Common Sense Media says 14+ (TV-14), but later seasons are much gorier and the language is pervasive; with the occult horror, drug use and LGBTQ storylines most evangelical parents would wait until mid-teens and preview seasons 3-5." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Friendship, loyalty, courage and self-sacrifice are strong positives, but the series is steeped in demonic horror and profanity, celebrates a gay coming-out as an act of courage against evil, and its main portrayal of Christianity is a Bible-quoting mob leader." },
+  "keyFacts": [
+    "Violence and gore are intense and escalate each season, with children and teens brutally killed by monsters and by Vecna.",
+    "Robin is an openly lesbian main character (girlfriend Vickie in season 5), and Will Byers comes out as gay in a central scene in season 5, episode 7.",
+    "Profanity is pervasive: dozens of s-words per episode in later seasons, some f-words and frequent misuse of God's and Jesus' names.",
+    "Season 4 deals with Max's depression and suicidal-feeling goodbye letters after her brother's death, and shows a man gouging out his own eyes.",
+    "The supernatural threats are demon-like monsters, possession and a psychic villain; Dungeons & Dragons is central and defended against a Christian-led Satanic panic in season 4.",
+    "Adults abuse alcohol and pills, teens drink and smoke marijuana.",
+    "Teens make out and two teen couples are implied to have sex; brief non-sexual partial nudity."
+  ],
+  "worldviewPositives": [
+    "Deep loyalty, friendship and self-sacrifice for others.",
+    "Evil is real and must be fought; courage in the face of fear.",
+    "Devoted parents (Joyce, Hopper) who love and protect their children."
+  ],
+  "worldviewConcerns": [
+    "Demonic and occult horror imagery throughout.",
+    "Same-sex identity and romance celebrated as central to the story.",
+    "Pervasive profanity and blasphemy; Christian characters portrayed as fanatics.",
+    "Substance abuse and teen sexual activity largely unchallenged."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the season-4 Satanic-panic storyline counts as mocking faith is debated (marked borderline). Some season-5 details (an apparent suicide pact, Hopper's apparent readiness to kill himself) come from Plugged In and were not double-checked against a second source.",
+  "sources": [
+    { "title": "Common Sense Media: Stranger Things", "url": "https://www.commonsensemedia.org/tv-reviews/stranger-things" },
+    { "title": "Common Sense Media: Stranger Things Season 5", "url": "https://www.commonsensemedia.org/tv-reviews/stranger-things-season-5" },
+    { "title": "Plugged In: Stranger Things", "url": "https://www.pluggedin.com/tv-reviews/stranger-things/" },
+    { "title": "Movieguide: Stranger Things Season 5, Chapter One", "url": "https://www.movieguide.org/?p=606452" },
+    { "title": "Netflix Tudum: Noah Schnapp on Will's coming-out scene (S5E7)", "url": "https://www.netflix.com/tudum/articles/stranger-things-5-noah-schnapp-will-coming-out" },
+    { "title": "TVLine: Will Byers coming out in Season 5 Volume 2", "url": "https://www.tvline.com/2060673/stranger-things-season-5-volume-2-will-byers-coming-out/" },
+    { "title": "Religion Unplugged: Satanic panic in Stranger Things 4", "url": "https://religionunplugged.com/news/2022/6/27/satanic-panic-drives-a-small-down-to-unjust-violence-in-stranger-things-4" },
+    { "title": "EPPC: Stranger Things 4", "url": "https://eppc.org/publication/stranger-things-4-back-on-track-but-near-the-end-of-the-line/" }
+  ]
+}

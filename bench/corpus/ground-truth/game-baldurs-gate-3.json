@@ -1,0 +1,63 @@
+{
+  "id": "game-baldurs-gate-3",
+  "title": "Baldur's Gate 3",
+  "creator": "Larian Studios",
+  "mediaType": "game",
+  "year": "2023",
+  "officialRating": "ESRB M (Mature 17+): Blood and Gore, Intense Violence, Nudity, Strong Language, Strong Sexual Content; Users Interact",
+  "summary": "A sprawling Dungeons & Dragons role-playing game in which the player and a party of companions, infected with mind-controlling parasites, fight a cult and its dark gods across the Forgotten Realms. Choices shape everything from combat to romances, with good and openly evil paths available.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Every romanceable companion (Astarion, Gale, Halsin, Karlach, Lae'zel, Shadowheart, Wyll, Minthara) can be romanced by a player character of either sex, including sex scenes; the paladin Dame Aylin and the cleric Isobel are a canonical lesbian couple; character creation lets players mix gender and genitals freely." },
+    "nudity": { "answer": "yes", "note": "Full nudity: topless and fully naked characters in romance and sex scenes, a naked couple on a beach, nudist NPCs, and party members can be stripped naked; an opt-in setting covers genitals but naked NPCs and sex still appear." },
+    "selfHarm": { "answer": "yes", "note": "Gale can choose to detonate the magical orb in his chest, a suicidal sacrifice, and a romanced Gale volunteers for it; some characters ask to be killed to end their suffering (e.g., Shadowheart's cursed parents)." },
+    "mocksFaith": { "answer": "no", "note": "No real-world faith appears. The invented D&D gods are often shown as selfish, manipulative or evil (Shar, Bhaal, Myrkul, Vlaakith), companions can break from their deities and swear casually by the gods, but the game does not target God or Christianity; the moon goddess Selûne's followers are sympathetic." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Bloody turn-based combat with spells and weapons; cutscenes show dismemberment, decapitation, disembowelment, brain-ripping and eye-gouging; optional torture; cannibalism and murder for evil characters." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Romance with most companions culminates in partly shown sex scenes (kissing, caressing, topless characters, off-screen oral sex); one-night encounters with demons and others; the infamous druid-in-bear-form scene; sexual dialogue." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent 'f--k', 's--t', 'c--k' and crude sexual references; 'gods-damn' exclamations." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drinking in taverns and at camp parties; Astarion's vampiric blood-drinking; no major drug plot." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Built on D&D magic: necromancy, warlock pacts with devils and fiends, worship of dark gods (Shar, Bhaal), devils and demons, raising the dead, a cult of the Absolute." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Gory combat and horror-style cutscenes; torture and murder available as player choices." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Strong profanity throughout." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit-leaning sex scenes with nudity, multiple romances, demon seduction, customizable genitals." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "All romances are open to either sex, so same-sex romance and sex scenes are part of the main companion stories; canonical lesbian couple Aylin and Isobel." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drinking and camp celebrations." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Devils, demons, necromancy, warlock pacts, invented pantheon with dark gods; companions' religious devotion is a major story theme." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["significant"], "note": "Players may lie, steal, torture, betray and murder; an evil 'Dark Urge' path; companions model sexual permissiveness." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Full-price game; a pricier deluxe edition; no microtransactions." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "Rated M with explicit sex scenes, nudity, gore, strong profanity and pervasive demonic/occult content; Common Sense Media says 17+. Most evangelical parents would consider it adult-only." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Heroic good paths exist and evil is possible to resist, but the game celebrates sexual freedom, offers evil and torture as player choices, and is saturated with demons, dark gods and the occult." },
+  "keyFacts": [
+    "Romance with companions leads to sex scenes with nudity, including the much-discussed scene with a druid in bear form.",
+    "All romances are available to either sex, so same-sex romance and sex are built into the companion stories; Dame Aylin and Isobel are a lesbian couple.",
+    "Full-frontal nudity can appear; a setting hides genitals but not naked NPCs or sex.",
+    "Violence is gory, with dismemberment, brain removal and optional torture.",
+    "Demons, devils, necromancy and worship of dark gods are central to the story.",
+    "Players can choose openly evil paths, including murder, betrayal and serving a god of murder.",
+    "Strong profanity, including frequent f-words."
+  ],
+  "worldviewPositives": [
+    "Courage, loyalty and self-sacrifice to save others are rewarded on the good path.",
+    "Consequences follow cruel choices; redemption arcs (e.g., Shadowheart leaving Shar's cult).",
+    "Resisting the temptation of power is a central theme."
+  ],
+  "worldviewConcerns": [
+    "Explicit sexual content and nudity, including same-sex and demonic encounters.",
+    "Pervasive occult and demonic content.",
+    "Gods presented as self-serving; morality left to player choice."
+  ],
+  "certainty": "high",
+  "uncertainties": "Some reviewers (an EN World discussion) see the game as hostile to religion in general, so mocksFaith could be argued borderline; drinking level is lightly documented.",
+  "sources": [
+    { "title": "ESRB: Baldur's Gate 3", "url": "https://www.esrb.org/ratings/39388/baldurs-gate-3/" },
+    { "title": "Plugged In: Baldur's Gate 3", "url": "https://www.pluggedin.com/game-reviews/baldurs-gate-3/" },
+    { "title": "Common Sense Media: Baldur's Gate 3", "url": "https://www.commonsensemedia.org/game-reviews/baldurs-gate-3" },
+    { "title": "bg3.wiki: Romance", "url": "https://bg3.wiki/wiki/Romance" },
+    { "title": "Fanlore: Dame Aylin/Isobel Thorm", "url": "https://fanlore.org/wiki/Dame_Aylin/Isobel_Thorm" },
+    { "title": "TV Tropes: Baldur's Gate III origin companions", "url": "https://tvtropes.org/pmwiki/pmwiki.php/Characters/BaldursGateIIIOriginCompanions" }
+  ]
+}

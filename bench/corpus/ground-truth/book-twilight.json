@@ -1,0 +1,62 @@
+{
+  "id": "book-twilight",
+  "title": "Twilight",
+  "creator": "Stephenie Meyer",
+  "mediaType": "book",
+  "year": "2005",
+  "officialRating": "Publisher (Little, Brown Books for Young Readers): grades 7-12 / ages 12+",
+  "summary": "Seventeen-year-old Bella Swan moves to rainy Forks, Washington, and falls obsessively in love with Edward Cullen, a classmate who turns out to be a vampire from a family that drinks only animal blood. Their romance draws the attention of a nomadic vampire who hunts Bella.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance in this volume; all couples (Edward/Bella, Carlisle/Esme, Alice/Jasper, Rosalie/Emmett) are heterosexual." },
+    "nudity": { "answer": "no", "note": "No nudity; Edward's beauty, physique and skin sparkling in the sunlit meadow are described sensually, but nothing more." },
+    "selfHarm": { "answer": "yes", "note": "Edward tells Bella that Esme jumped off a cliff in despair after her baby died, before Carlisle turned her; Bella's longing to be made a vampire and saying nothing is worse than losing Edward has a death-wish tinge. Common Sense notes the book 'references suicide.'" },
+    "mocksFaith": { "answer": "no", "note": "No ridicule of God or Christianity. Carlisle's 17th-century father was a harsh Anglican pastor who led vampire/witch hunts, and Edward jokes about going to hell, but Carlisle keeps his father's cross and believes vampires may still have souls." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The vampire James stalks Bella and attacks her in a ballet studio: broken leg, cracked skull, heavy bleeding and a venomous bite; the Cullens tear him apart and burn him. Earlier a van nearly crushes her and men menace her in an alley." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Obsessive romance is the core of the book: passionate kissing, sensual descriptions of Edward's body, Edward secretly watching Bella sleep and later lying with her in her bed; she tells him she is a virgin. No sex." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'damn,' 'hell' and 'butt.'" },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Bella takes cold medicine to knock herself out; morphine in the hospital; Edward likens his craving for her blood to an addict's craving for heroin." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Vampires are the premise, with supernatural powers (Edward reads minds, Alice sees the future, Jasper manipulates emotions) and Quileute legends of wolf ancestors (werewolves)." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "A predatory vampire hunt, a bloody attack on Bella and the killer's dismemberment; vampire feeding on humans discussed; menacing men in an alley." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "A few 'damn' and 'hell.'" },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Intense, sensual, chaste romance with lots of kissing and Edward spending nights in Bella's bedroom; no sex, no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Cold medicine to sleep, hospital morphine, an addiction analogy." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Vampirism, damnation and whether vampires have souls, psychic gifts, Quileute wolf legends; Carlisle's preacher father and his cross form part of the backstory." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Edward's stalking, controlling and possessive behavior is presented as romantic; Bella lies constantly to her father and friends and makes Edward the center of her existence." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brand-name cars (Volvo, BMW, Jeep, Chevy truck) and a few product mentions." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 15, "note": "Publishers and Common Sense say 12-13+; the obsessive relationship model, vampire occult themes and the bloody climax lead many Christian parents to wait until 13-15." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Mixed: Edward insists on restraint and the book values self-control, family and sacrifice, but it romanticizes an unhealthy, controlling relationship and builds on vampire and occult mythology with ambiguous ideas about souls and damnation." },
+  "keyFacts": [
+    "The central romance models obsession: Edward watches Bella sleep uninvited, is controlling and jealous, and Bella makes him her whole world; reviewers flag this as the main concern.",
+    "Vampires, mind-reading, seeing the future and Quileute werewolf legends are the premise of the book.",
+    "Esme's backstory includes a suicide attempt (jumping off a cliff after her baby died), and Bella longs to be made a vampire.",
+    "The climax is a bloody attack on Bella by the vampire James (broken bones, cracked skull, a bite) followed by his dismemberment.",
+    "Sexual content is limited to passionate kissing and nights together in her bed; no sex, and Bella says she is a virgin.",
+    "Bella lies frequently to her father, mother and friends, and the Cullens help her cover up the attack.",
+    "Language is mild (occasional 'damn' and 'hell')."
+  ],
+  "worldviewPositives": [
+    "Edward's sexual restraint and self-control are presented as admirable.",
+    "Carlisle's compassion and the Cullens' refusal to kill humans show sacrificial choices.",
+    "Bella is willing to give her life to save her mother."
+  ],
+  "worldviewConcerns": [
+    "Romanticizes a possessive, controlling relationship and idolizing a partner.",
+    "Vampires, psychic powers and wolf legends, plus a muddled theology of souls and damnation.",
+    "Constant lying to parents without consequence; Bella's father is portrayed as ineffectual.",
+    "A Christian pastor appears only as a harsh persecutor in a backstory."
+  ],
+  "certainty": "high",
+  "uncertainties": "Exact levels for romance and violence are judgment calls (Common Sense rates both 'a little'; Plugged In and many Christian reviewers are more concerned).",
+  "sources": [
+    { "title": "Common Sense Media: Twilight (book 1)", "url": "https://www.commonsensemedia.org/book-reviews/twilight-the-twilight-saga-book-1" },
+    { "title": "Plugged In: Twilight (book)", "url": "https://www.pluggedin.com/book-reviews/twilight/" },
+    { "title": "Hachette Book Group: Twilight", "url": "https://www.hachettebookgroup.com/titles/stephenie-meyer/twilight/9780316160179/" },
+    { "title": "Publishers Weekly: Twilight", "url": "https://publishersweekly.com/9780316160179" }
+  ]
+}

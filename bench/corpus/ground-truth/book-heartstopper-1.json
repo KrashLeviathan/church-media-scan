@@ -1,0 +1,61 @@
+{
+  "id": "book-heartstopper-1",
+  "title": "Heartstopper: Volume 1",
+  "creator": "Alice Oseman",
+  "mediaType": "book",
+  "year": "2019",
+  "officialRating": "Publisher: ages 14+ (US, Scholastic Graphix); Common Sense Media 14+",
+  "summary": "At an English boys' grammar school, Charlie Spring, who is openly gay and was bullied after being outed, is seated next to Nick Nelson, a friendly rugby player, and develops a crush on him. As the two become close friends, Nick begins to question his own feelings, and the volume ends with their first kiss at a party.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central: the story is a gay romance. Charlie is openly gay; Nick (later identified as bisexual) falls for him and they kiss at Harry's party. Ben, a closeted boy, has a secret, abusive relationship with Charlie." },
+    "nudity": { "answer": "no", "note": "No nudity; drawings show only kissing, hugging and hand-holding." },
+    "selfHarm": { "answer": "no", "note": "Not in Volume 1. The author's own warnings list self-harm (one brief reference) and an eating disorder only for Volume 3; Volume 1 has bullying and an abusive relationship but no suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all; faith is simply absent." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Ben shoves Charlie against a wall and forcibly kisses him while he is clearly distressed, until Nick intervenes; other shoving and verbal aggression; references to past bullying." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Romance is the whole story: Ben's secret kisses with Charlie (one non-consensual) and Nick and Charlie's passionate kiss at the end; no sex." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Several uses of 'f--k', 's--t', 'd--k', 'pr--k' and the homophobic slur 'f--got'; Common Sense rates language 'a lot'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "Common Sense lists none; a teen birthday party is the only setting where it could come up." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A non-consensual kiss with Charlie pinned against a wall; shoving, slammed lockers and bullying; nothing gory." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Strong profanity including 'f--k' and a homophobic slur, in a short graphic novel." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Passionate kissing (Ben and Charlie; Nick and Charlie), hand-holding and hugging; no sexual activity or nudity." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "A same-sex teen romance is the central story; Charlie is gay, Nick questions his sexuality, Ben is closeted; homophobia (Harry's taunts, past outing) is a theme. The wider series features a trans friend (Elle) and a lesbian couple (Tara and Darcy)." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "Not noted by Common Sense." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religious or occult content." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Bullying, homophobic mockery from Harry and Ben's manipulation are shown as wrong; Nick models kindness and standing up for others." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the book (it is a large franchise with a Netflix series)." }
+  },
+  "age": { "suggested": 16, "min": 14, "max": 18, "note": "Common Sense and the US publisher say 14+, but a gay teen romance as the whole premise, strong language and slurs, and a non-consensual kiss lead most evangelical parents to wait until mid-to-late teens and discuss it." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Kindness and loyalty are commendable, but the book's central aim is to celebrate a same-sex romance as good and natural, which is at odds with historic Christian teaching on sexuality; it is not hostile to faith, which simply does not appear." },
+  "keyFacts": [
+    "The book is a same-sex romance between two schoolboys, Charlie (openly gay) and Nick (questioning, later bisexual), who kiss at the end of the volume.",
+    "Charlie has a secret, emotionally abusive relationship with closeted Ben, who pins him against a wall and forcibly kisses him.",
+    "Strong language includes 'f--k', 's--t' and the homophobic slur 'f--got'.",
+    "Charlie was bullied after being outed; Harry mocks Nick for spending time with him.",
+    "There is no self-harm or suicide in this volume; the series' eating-disorder and self-harm storylines come in Volume 3.",
+    "It is the first volume of a bestselling series adapted as a Netflix show, popular with readers as young as 11."
+  ],
+  "worldviewPositives": [
+    "Nick shows kindness, protects Charlie from abuse and stands against bullying.",
+    "Depicts the harm of manipulation and coercion and affirms that consent matters.",
+    "Values loyal friendship and patience."
+  ],
+  "worldviewConcerns": [
+    "Presents a same-sex romance between young teens as the ideal love story.",
+    "Frequent strong language and slurs.",
+    "No moral or spiritual framework beyond personal feelings and self-acceptance; faith is absent."
+  ],
+  "certainty": "high",
+  "uncertainties": "I could not confirm whether Elle (a trans girl) appears on page in Volume 1 or only in later volumes; the lgbtq answer does not depend on her. Substances are reported absent by Common Sense but not checked panel by panel.",
+  "sources": [
+    { "title": "Common Sense Media review", "url": "https://www.commonsensemedia.org/book-reviews/heartstopper-volume-1" },
+    { "title": "Alice Oseman: content warnings", "url": "https://aliceoseman.com/content-warnings" },
+    { "title": "Book Trigger Warnings: Heartstopper Volume One", "url": "https://www.booktriggerwarnings.com/Heartstopper:_Volume_One_by_Alice_Oseman" },
+    { "title": "Wikipedia: Heartstopper (graphic novel)", "url": "https://en.wikipedia.org/wiki/Heartstopper_(graphic_novel)" },
+    { "title": "SuperSummary: Heartstopper Volume One summary", "url": "https://www.supersummary.com/heartstopper-volume-one/summary" }
+  ]
+}

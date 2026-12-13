@@ -1,0 +1,65 @@
+{
+  "id": "tv-andor",
+  "title": "Andor",
+  "creator": "Tony Gilroy",
+  "mediaType": "tv",
+  "year": "2022",
+  "officialRating": "TV-14 (Disney+); New Zealand rates season 2 episodes 1-3 M for violence and sexual violence",
+  "summary": "A Star Wars prequel to Rogue One following thief-turned-rebel Cassian Andor over the five years before the Battle of Yavin, as the Rebellion forms under spymaster Luthen Rael and the Empire tightens its grip. Season 1 (2022) and season 2 (2025) are a grounded political spy thriller about oppression, sacrifice and the cost of resistance.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Rebel leader Vel Sartha (Mon Mothma's cousin) and fellow rebel Cinta Kaz are a lesbian couple: their relationship is implied in season 1, they hold hands and share tender moments, and they kiss in season 2 episode 6, shortly before Cinta is killed. A supporting subplot." },
+    "nudity": { "answer": "borderline", "note": "No sexual nudity. Plugged In notes a brief rear view of men in the Narkina 5 prison shower and a woman seen from behind in bed in season 1, plus characters in underwear in season 2; New Zealand's classifier and Movieguide (season 2 episodes 1-3) report no nudity." },
+    "selfHarm": { "answer": "yes", "note": "Season 2: Luthen stabs himself when cornered by Dedra and Kleya then ends his life support at his wish (episode 10), and ISB Major Partagaz dies by suicide offscreen, a blaster shot heard (episode 12). Season 1 also shows a Narkina 5 prisoner deliberately dying on the electrified floor." },
+    "mocksFaith": { "answer": "no", "note": "No real-world faith appears. The Dhani people's religious pilgrimage on Aldhani is shown respectfully, though Imperial officers sneer at them and Mon Mothma speaks flippantly of a Chandrilan ritual; a Force healer is treated seriously." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Frequent shootings and killings; a prison where inmates are electrocuted through the floor and a deadly riot; torture (including Bix tortured with recorded screams); the Ghorman massacre of civilians; an attempted rape; a severed leg." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "An Imperial official attempts to rape Bix in season 2 episode 3; a brothel setting in the opening scene; Syril and Dedra's romance with kissing and implied sex; Cassian and Bix's relationship; an adulterous fling mentioned." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Several uses of 's--t' and 'bastard', plus 'ass', 'hell', 'damn', 'pissed' and a misuse of God's name; no f-words." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Frequent drinking (revnog, wedding liquor, a drunk Tay); traumatized Bix becomes dependent on a drug she takes by eyedropper; Saw Gerrera inhales rhydo fumes." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The Dhani pilgrimage to the Eye of Aldhani with blessings and rituals; a Force healer senses Cassian's destiny; mourners chant at a funeral. No magic beyond Star Wars' Force." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Mature, realistic violence: executions, torture, a prison riot, a civilian massacre and an attempted sexual assault, more intense than most Star Wars." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Scattered s-words and 'bastard', mild profanity, one misuse of God's name." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "An attempted rape, a brothel scene, implied sex between Syril and Dedra, kissing, underwear and a brief rear view in a prison shower; no sex scenes." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Vel and Cinta's same-sex relationship is a supporting subplot across both seasons, including a kiss." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Regular drinking, Bix's drug dependence after torture and Saw's inhalant use." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Invented religions (the Dhani, Chandrilan rituals) and the Force, shown respectfully but without any Christian frame." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The rebels lie, steal and kill civilians and their own for the cause (Luthen's 'ends justify the means' philosophy); the show questions this but leaves much morally gray. Courage and self-sacrifice against tyranny are also strong themes." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Part of the Star Wars franchise with toys and merchandise; nothing advertised in the show." }
+  },
+  "age": { "suggested": 15, "min": 14, "max": 17, "note": "TV-14 with mature violence, torture, an attempted rape, suicides, drug use and a lesbian subplot; Common Sense Media says 13+, New Zealand rates season 2 M (16+). Evangelical parents would likely wait until mid-teens." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Powerful themes of courage, sacrifice and resisting tyranny and lies, but the rebels' morality is situational (lying, murder for the cause), suicide is presented as a noble exit, and the spirituality is invented." },
+  "keyFacts": [
+    "Much darker than most Star Wars: torture, executions, a prison riot and a civilian massacre.",
+    "Season 2 episode 3 contains an attempted rape of Bix by an Imperial officer (Star Wars' first), which she fights off.",
+    "Vel and Cinta are a lesbian couple in a supporting subplot; they kiss in season 2 before Cinta dies.",
+    "Suicide appears: Luthen stabs himself when caught and Kleya ends his life support at his wish, and Major Partagaz kills himself offscreen.",
+    "After being tortured, Bix becomes dependent on a drug; drinking is frequent.",
+    "Language includes several s-words and 'bastard', but no f-words.",
+    "The rebels' ends-justify-the-means tactics are morally gray rather than clearly heroic."
+  ],
+  "worldviewPositives": [
+    "Self-sacrifice for others and courage against oppression.",
+    "Shows how tyranny relies on lies, fear and complicity.",
+    "Ordinary people's dignity and solidarity (Ferrix, Narkina 5)."
+  ],
+  "worldviewConcerns": [
+    "Morally gray rebels who lie and kill their own for the cause.",
+    "Suicide portrayed as a dignified choice.",
+    "A positive same-sex relationship subplot.",
+    "Sexual violence, drug use and intense violence."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Nudity is borderline: Plugged In notes a brief rear view in the prison shower, while New Zealand's classifier reports no nudity in season 1. I could not confirm the exact US rating per season (TV-14 is my best evidence). Web search hit its usage limit before I could check IMDb or Kids-in-Mind snippets.",
+  "sources": [
+    { "title": "Plugged In: Andor (episode-by-episode, seasons 1-2)", "url": "https://www.pluggedin.com/tv-reviews/andor/" },
+    { "title": "Common Sense Media: Star Wars: Andor (search snippet, 13+)", "url": "https://www.commonsensemedia.org/tv-reviews/star-wars-andor" },
+    { "title": "Movieguide: Andor episodes 2.1-2.3", "url": "https://www.movieguide.org/reviews/star-wars-andor-episodes-2-1-through-2-3.html" },
+    { "title": "NZ Classification Office: Can my child watch Andor season 2 episodes 1-3", "url": "https://www.classificationoffice.govt.nz/news/blog-posts/can-my-child-watch-andor-season-2-episodes-1-3" },
+    { "title": "The Hollywood Reporter: Andor's attempted rape scene", "url": "https://www.hollywoodreporter.com/tv/tv-news/andor-star-wars-season-2-bix-rape-interview-1236191397/" },
+    { "title": "Gizmodo: Andor season 2, Cinta's death and LGBTQ representation", "url": "https://gizmodo.com/andor-season-2-cinta-death-lgbtq-star-wars-2000597135" },
+    { "title": "TheWrap: Andor season 2, Luthen's death explained", "url": "https://www.thewrap.com/andor-season-2-luthen-death-explained-star-wars/" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "book-lightning-thief",
+  "title": "The Lightning Thief",
+  "creator": "Rick Riordan",
+  "mediaType": "book",
+  "year": "2005",
+  "officialRating": "Publisher: ages 10+ (grades 5 and up)",
+  "summary": "Twelve-year-old Percy Jackson, a dyslexic, ADHD New York kid, learns he is the son of Poseidon and is sent to Camp Half-Blood for demigods. Accused of stealing Zeus's master lightning bolt, he and his friends Annabeth and Grover cross the country to the Underworld to find it and prevent a war among the gods.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi, trans or nonbinary characters or same-sex romance in this first volume (Nico di Angelo and other LGBTQ characters only appear later in the wider series)." },
+    "nudity": { "answer": "no", "note": "No nudity is described; the only related line is a brief, non-sexual mention of punished souls in the Underworld forced to run naked through cactus patches." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No ridicule of God or Christianity; when Percy asks about God, Chiron says capital-G God is a different matter he won't discuss. The Underworld includes a crooked televangelist punished for spending orphanage donations on himself, a jab at hypocrisy rather than at faith." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent monster fights (Minotaur, Furies, Medusa beheaded, Chimera, Ares), sword wounds, a bus explosion, Underworld torment; mostly non-graphic, slain monsters turn to dust." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Demigods exist because gods have affairs with mortals; Ares and Aphrodite's affair is mentioned; nothing described." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No profanity; a few uses of heck, darn, suck, butt, plus mythological oaths like 'oh my gods' and 'Styx'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Stepfather Gabe drinks beer heavily and smokes cigars; Dionysus is banned from wine and drinks Diet Coke; enchanted lotus flowers in a Las Vegas casino trap the kids." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Greek gods are real and worshipped (offerings burned, prayers to Poseidon), an Oracle's spirit gives prophecy, Underworld and Hades, magic items and monsters throughout." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant peril and monster battles, Percy's mother seemingly killed by the Minotaur, Medusa beheaded, Luke tries to kill Percy with a scorpion; dark Underworld scenes. Rarely graphic." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Heck, darn, suck, butt and mythological oaths; no real profanity." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Gods' affairs with mortals are the premise for demigods; no romance between the kids beyond hints; one line about naked souls being punished." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing in this volume." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Gabe's beer and cigars, a cigar-smoking taxi driver, Dionysus as god of wine, the drug-like lotus flowers at the Lotus Casino." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A polytheistic world where the Olympians are real and active; campers make burnt offerings and pray to them, prophecy from the Oracle, descent into Hades; God with a capital G is acknowledged but set aside." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Percy lies to his mother and others, admits to plagiarism, resents adults; demigods resent absent divine parents; Gabe is abusive and Percy's mother turns him to stone with Medusa's head at the end, presented as justice. Strong loyalty, courage and love for his mother." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "A few brand mentions (Coke, Oreos, Camaro); first book of a large franchise with films, a TV series and merchandise." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Written for upper-elementary readers and rated 9+ to 10+ by reviewers; violence is non-graphic, but the pantheon-as-real premise, abuse at home and Underworld scenes lead many Christian parents to wait until about 10 and discuss it." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Presents a working polytheism with prayers and offerings, but treats it as myth-adventure; values of courage, sacrifice, friendship and honoring one's mother sit alongside lying and revenge." },
+  "keyFacts": [
+    "The Greek gods are presented as real and active today; campers pray, burn offerings and seek prophecies from an Oracle.",
+    "Percy's stepfather Gabe drinks, gambles, smokes and is abusive toward Percy's mother; at the end she turns him to stone with Medusa's head.",
+    "Frequent monster battles and peril (Minotaur, Medusa beheaded, Furies, Ares), mostly non-graphic with monsters dissolving into dust.",
+    "The kids journey through the Underworld, with images of judgment and punishment, including a hypocritical televangelist.",
+    "Demigods are the children of gods' affairs with mortals, and several resent their absent divine parents.",
+    "Percy has dyslexia and ADHD, portrayed as signs of a demigod's gifts; a positive talking point.",
+    "No profanity, sexual content or LGBTQ content in this first book."
+  ],
+  "worldviewPositives": [
+    "Courage, loyalty and self-sacrifice for friends and family.",
+    "Percy's deep love and respect for his mother, who sacrifices for him.",
+    "Kids with learning differences shown as capable and valuable."
+  ],
+  "worldviewConcerns": [
+    "Polytheistic gods portrayed as real, worthy of prayer and offerings.",
+    "Lying, revenge and a mother's killing of her abusive husband are presented without much moral challenge.",
+    "Divine parents are capricious, absent and self-serving, which can color how kids think about God the Father."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the brief mention of souls running naked counts as nudity, and whether the crooked televangelist counts as mocking faith; both judged 'no' here.",
+  "sources": [
+    { "title": "Plugged In book review: The Lightning Thief", "url": "https://www.pluggedin.com/book-reviews/lightning-thief/" },
+    { "title": "Common Sense Media: The Lightning Thief", "url": "https://www.commonsensemedia.org/book-reviews/the-lightning-thief-percy-jackson-and-the-olympians-book-1" },
+    { "title": "Bark: Percy Jackson book review", "url": "https://www.bark.us/content-review/percy-jackson-book-review/" }
+  ]
+}

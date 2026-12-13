@@ -1,0 +1,60 @@
+{
+  "id": "book-acotar",
+  "title": "A Court of Thorns and Roses",
+  "creator": "Sarah J. Maas",
+  "mediaType": "book",
+  "year": "2015",
+  "officialRating": "Publisher (Bloomsbury): originally marketed as YA, ages 14-18; later reissued and shelved as adult/new adult",
+  "summary": "Nineteen-year-old huntress Feyre kills a wolf that turns out to be a faerie and is taken as penance to the faerie lands by the High Lord Tamlin, whose court lies under a curse. A loose Beauty and the Beast retelling, it moves from slow-burn romance to a brutal series of trials in a wicked faerie queen's court Under the Mountain.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters or same-sex romance in this first volume; bisexual characters (such as Mor and Helion) appear only in later books of the series." },
+    "nudity": { "answer": "yes", "note": "Explicit sex scenes describe nudity; under the Mountain Feyre is drugged and dressed in barely-there gauze and body paint, and Rhysand is kept as the queen's sexual consort." },
+    "selfHarm": { "answer": "no", "note": "Feyre faces despair and expects to die, but the book does not depict suicide attempts, suicidal ideation or self-harm; her PTSD and depression are explored in the sequel." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion; the invented human sect 'Children of the Blessed', who idolize faeries, is portrayed as naive and foolish, but nothing targets God or Christianity." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Torture, mutilation (eyes carved out, a girl nailed to a wall), disembowelment, monster attacks, a near-fatal trial against a giant worm and Feyre's own death and resurrection." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Explicit sex including intercourse and oral sex with Tamlin (around ch. 27), a ritual fertility rite, a past casual sexual relationship, an attempted gang rape, a forced kiss and sexual coercion." },
+    "language": { "level": "moderate", "acceptable": ["moderate"], "note": "Recurring 's--t', 'bastard', 'bitch', 'prick', 'whore', 'hell', 'damn'." },
+    "substances": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Feyre is repeatedly drugged with faerie wine Under the Mountain and wakes with no memory; drinking and hangovers." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "A world of faeries, magic, curses, shape-shifting and a divining creature (the Suriel); a pagan fertility rite (Calanmai) involving ritual sex; faerie gods such as the Cauldron and the Mother." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Frequent gory violence and torture, monsters, killings of innocents, a family dying in a fire." },
+    "Language": { "level": "moderate", "acceptable": ["moderate"], "note": "Strong language recurs, including 's--t', 'bitch', 'bastard', 'prick' and 'whore'." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit, detailed sex scenes and nudity; ritual sex; attempted sexual assault and a coercive drugging subplot; romance drives the plot." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ content in book one." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Forced nightly drugging with faerie wine; drinking." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive magic and faerie powers, curses, a seer-like creature, pagan fertility ritual, invented deities." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Romanticized possessive and violent male love interests, blurred consent, manipulation and revenge; Feyre's self-sacrifice and loyalty are admirable." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "A BookTok phenomenon with special editions and merchandise; nothing inside the book." }
+  },
+  "age": { "suggested": 18, "min": 16, "max": 18, "note": "Explicit sex, sexual violence and gore put it at adult level; Common Sense says 16+, Bark 17+, and most evangelical parents would treat it as adult reading." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Romanticizes sex outside marriage and morally ambiguous, violent heroes in a pagan magical world; self-sacrificial love is its main redeeming theme." },
+  "keyFacts": [
+    "Contains explicit sex scenes, including oral sex, between Feyre and Tamlin (around chapter 27), plus ritual sex at the Calanmai fertility rite.",
+    "Sexual violence: a group of faeries tries to drag Feyre off to rape her, Tamlin forcibly bites and pins her, and Rhysand drugs her nightly with faerie wine Under the Mountain.",
+    "Graphic violence and torture, including mutilation and a young woman's body nailed to a wall.",
+    "Frequent strong language ('s--t', 'bitch', 'bastard', 'prick', 'whore').",
+    "Saturated with faerie magic, curses and pagan ritual; the Suriel is a truth-telling creature consulted for knowledge.",
+    "Originally shelved as YA and hugely popular with teens through BookTok, but now widely treated as adult/new adult; later books in the series are more explicit and add LGBTQ characters."
+  ],
+  "worldviewPositives": [
+    "Feyre sacrifices herself to save others and provides for her family.",
+    "Love is shown as worth fighting for, and cruelty (Amarantha) is clearly evil."
+  ],
+  "worldviewConcerns": [
+    "Celebrates sex outside marriage, described explicitly.",
+    "Romanticizes possessive, violent and coercive male behavior.",
+    "Immersive pagan and magical worldview, including a sexual fertility rite."
+  ],
+  "certainty": "high",
+  "uncertainties": "Reader-generated StoryGraph tags list 'suicidal thoughts' for this book, but no scene-level source found confirms it for book one (Book Trigger Warnings, Common Sense and Bark do not list it); chapter numbers for the sex scenes vary by edition.",
+  "sources": [
+    { "title": "Common Sense Media: A Court of Thorns and Roses", "url": "https://www.commonsensemedia.org/book-reviews/a-court-of-thorns-and-roses" },
+    { "title": "Bark: A Court of Thorns and Roses review", "url": "https://www.bark.us/content-review/a-court-thorns-and-roses-review/" },
+    { "title": "Book Trigger Warnings: A Court of Thorns and Roses", "url": "https://booktriggerwarnings.com/A_Court_of_Thorns_and_Roses_by_Sarah_J._Maas" },
+    { "title": "The Literary Lifestyle: ACOTAR spicy chapters list", "url": "https://theliterarylifestyle.com/acotar-spicy-chapters-list/" },
+    { "title": "Goodreads Q&A: Does this series feature any LGBTQ", "url": "https://www.goodreads.com/questions/1925917-does-this-series-feature-any-lgbtq" }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "tv-wednesday",
+  "title": "Wednesday",
+  "creator": "Alfred Gough and Miles Millar / Tim Burton",
+  "mediaType": "tv",
+  "year": "2022",
+  "officialRating": "TV-14 (fear, language, violence)",
+  "summary": "Netflix's Addams Family spin-off follows deadpan teen Wednesday Addams at Nevermore Academy, a boarding school for supernatural 'outcasts', where she uses psychic visions to solve murders. Season 1 (2022) and the darker Season 2 (2025) mix horror, mystery and macabre comedy.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Minor: Wednesday's friend Eugene has two moms (Season 1), and two girls hold hands at a town festival. The Wednesday-Enid friendship is read as queer by fans, but the creators say it is platonic." },
+    "nudity": { "answer": "no", "note": "No nudity found in reviews; Morticia wears low-cut dresses." },
+    "selfHarm": { "answer": "yes", "note": "Brief, flippant references in Wednesday's deadpan humor: she says she would rather self-harm than do things she dislikes (NZ Classification Office), references Ophelia's suicide, and cuts her hand on razor blades (Plugged In). Not treated as a serious theme." },
+    "mocksFaith": { "answer": "borderline", "note": "The main Season 1 villain is Joseph Crackstone, a fanatical Puritan witch-hunter, and Wednesday sneers that the Pilgrims were 'religious zealots' who committed genocide while mocking the town's Pilgrim World. Christianity itself and God are not directly ridiculed." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Monster killings with dismembered bodies and gore, piranhas eating a boy, crows pecking out eyes, a scalping, a neck-breaking car crash, a girl with blood pouring from her eyes; Season 2 is notably darker and bloodier." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Teen flirting and kissing; Gomez and Morticia kiss passionately and ogle each other; an adulterous couple kisses secretly (Season 2)." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "'S--t', 'b--ch', 'hell', 'crap', 'goddamn'; a rude hand gesture from Thing." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "A passing remark about a clique getting 'stoned'; no depicted drug use." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Psychic visions, séances and a 'Séance Society', spellbooks, ghosts of ancestors (Goody Addams), raising the dead, werewolves, vampires, sirens, Pugsley reviving a zombie; supernatural powers drive the plot." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "A horror-mystery with monster killings, gore, jump scares, kidnapping and torture threats; Season 2 is darker." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Occasional s-word and b-word, 'goddamn', 'hell'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Kissing, teen romance triangles, Gomez and Morticia's passionate affection; no sex scenes or nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Eugene's two moms, two girls holding hands; queer fan subtext around Wednesday and Enid." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only a passing 'stoned' reference." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Séances, psychic visions, spells, necromancy and witches are central and portrayed positively; Puritans are the villains." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Wednesday is rude, disrespectful to her mother, threatening and vengeful, and enjoys others' pain (e.g., releasing piranhas on bullies), though she grows in loyalty to friends." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No product placement noted; heavy merchandising and viral-dance tie-ins." }
+  },
+  "age": { "suggested": 14, "min": 12, "max": 16, "note": "TV-14 horror violence and gore, constant occult content celebrated as identity, morbid self-harm jokes and a contemptuous view of Puritans; Common Sense says 11+ and Bark 13, but Season 2 is darker and most evangelical parents would wait until mid-teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Loyalty, protecting the weak and family love are positives, but the show celebrates the occult and macabre, makes religious Puritans the villains and treats morbidity and vengeance as charming." },
+  "keyFacts": [
+    "Occult content is central: séances, psychic visions, spellbooks, ghosts, raising the dead and supernatural 'outcasts' are celebrated.",
+    "Violence is gory for TV-14, with monster killings, dismembered bodies and a scalping; Season 2 is darker.",
+    "The Season 1 villain is a fanatical Puritan, and Wednesday scorns the Pilgrims as 'religious zealots'.",
+    "Wednesday's deadpan humor includes flippant references to self-harm and suicide.",
+    "A minor character, Eugene, has two moms, and fans read Wednesday and Enid as a couple though the creators say they are just friends.",
+    "Wednesday is often rude, vengeful and disrespectful to her mother, played as admirable quirkiness.",
+    "Language includes occasional s-words and 'goddamn'."
+  ],
+  "worldviewPositives": [
+    "Wednesday protects bullied and vulnerable friends and pursues justice.",
+    "Loyal friendship (Wednesday and Enid) and a loving, if eccentric, family.",
+    "Truth-seeking and exposing hidden wrongdoing."
+  ],
+  "worldviewConcerns": [
+    "Pervasive occult practices presented as good and empowering.",
+    "Hostile portrayal of Puritan Christians as villains and zealots.",
+    "Morbid humor, vengeance and disrespect toward parents glamorized."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Season 2 has fewer detailed scene-level reviews; Plugged In reviewed only the two premieres, so the razor-blade and Ophelia references are not pinned to a specific episode. Whether the Puritan villain counts as mocking faith is debatable (borderline).",
+  "sources": [
+    { "title": "Plugged In: Wednesday", "url": "https://www.pluggedin.com/tv-reviews/wednesday/" },
+    { "title": "Common Sense Media: Wednesday", "url": "https://www.commonsensemedia.org/tv-reviews/wednesday" },
+    { "title": "Movieguide: Wednesday Episode 2.1", "url": "https://www.movieguide.org/reviews/wednesday-episode-2-1.html" },
+    { "title": "NZ Classification Office: Wednesday (Season 1)", "url": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/wednesday" },
+    { "title": "NZ Classification Office: Wednesday Season 2 Part 1", "url": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/wednesday-s2/" },
+    { "title": "Bark: Wednesday content review", "url": "https://www.bark.us/content-review/wednesday-review/" },
+    { "title": "PinkNews: Wednesday creators on Wednesday and Enid", "url": "https://www.thepinknews.com/2025/08/12/wednesday-creators-wednesday-addams-enid-sinclair" }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "tv-avatar-last-airbender",
+  "title": "Avatar: The Last Airbender",
+  "creator": "Michael Dante DiMartino and Bryan Konietzko",
+  "mediaType": "tv",
+  "year": "2005",
+  "officialRating": "TV-Y7-FV (fantasy violence)",
+  "summary": "In a world where people can 'bend' water, earth, fire and air, twelve-year-old Aang wakes from a century frozen in ice to learn he is the Avatar, the reincarnated bridge between the human and spirit worlds, and must master all four elements to end the Fire Nation's hundred-year war. Over three seasons (2005-2008) he travels with Katara, Sokka and Toph while the exiled prince Zuko hunts him.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in the original three seasons; queer characters appear only in the later Legend of Korra, comics and the 2024 Netflix remake." },
+    "nudity": { "answer": "no", "note": "No nudity; Australian classification lists none. Aang, Sokka and Zuko are sometimes shirtless or in underwear or swimwear for training or swimming." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Princess Yue gives her life to restore the Moon Spirit, framed as heroic self-sacrifice; Azula's breakdown in the finale includes hacking at her own hair, not self-injury." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion appears; the invented spirituality is treated respectfully. Sokka's scoffing at a village fortune-teller is about superstition, not faith." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Bending battles in nearly every episode with fire, lightning and rock, but bloodless; a century-long war and the genocide of the Air Nomads (skeletons shown); Zuko's facial burn scar from his father; Aang is briefly killed by Azula's lightning." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Preteen and teen crushes and a few kisses (Aang and Katara, Sokka with Yue and Suki, Zuko and Mai)." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; mild insults only." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Sokka gets loopy from hallucinogenic cactus juice in 'The Desert', played for laughs; occasional adult drinking or pipe-smoking in the background; Uncle Iroh loves tea." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Reincarnation of the Avatar, travel to the Spirit World, communing with past lives, nature spirits (Moon and Ocean spirits, Koh the Face Stealer), chakra-opening and meditation, a fortune-teller, and Hama's sinister bloodbending." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant but bloodless martial-arts combat; war, a past genocide, prison camps, a burned face, and scary spirit and bloodbending scenes." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Innocent crushes and kisses; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None in the original series." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "A comic cactus-juice high and background adult drinking." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "The whole premise rests on Eastern spirituality: a reincarnating Avatar spirit, a Spirit World, chi and chakras, spirits of nature, visions in meditation; Plugged In calls this its biggest concern." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Kids defy adults and break rules and there is some sarcasm, but characters apologize and grow; Sokka's early sexism is rebuked." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No ads in the show; large franchise of toys, games and spin-offs." }
+  },
+  "age": { "suggested": 9, "min": 7, "max": 11, "note": "Rated TV-Y7-FV and Common Sense Media 8+; frequent fighting, war themes and pervasive Eastern spirituality lead many Christian parents to wait until 9 or 10 and watch together." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong moral themes (mercy over vengeance, Aang's refusal to kill, Zuko's repentance and forgiveness, sacrifice) sit inside a worldview of reincarnation, spirits, chi and balance drawn from Buddhism and Taoism." },
+  "keyFacts": [
+    "The premise is built on Eastern spirituality: Aang is a reincarnated Avatar who meditates, opens chakras and visits the Spirit World and his past lives.",
+    "Fighting with fire, earth, water and air happens almost every episode, but it is bloodless.",
+    "The story involves a century of war and the genocide of Aang's people, which he discovers in an early episode.",
+    "Zuko's arc from villain to hero shows repentance and forgiveness; his father scarred his face as a punishment.",
+    "Romance is limited to innocent crushes and a few kisses; no language, nudity or LGBTQ content.",
+    "Some episodes are frightening for young children, such as Koh the Face Stealer and Hama's bloodbending."
+  ],
+  "worldviewPositives": [
+    "Mercy, restraint and refusing to kill even an enemy are honoured.",
+    "Zuko's story is a strong picture of repentance, forgiveness and restored relationship with Uncle Iroh.",
+    "Friendship, courage, humility and responsibility to others."
+  ],
+  "worldviewConcerns": [
+    "Reincarnation, spirit communication and chakra/chi teaching presented as true.",
+    "Harmony and balance of opposing forces stand in for a sovereign God.",
+    "Constant combat presented as exciting for young viewers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Violence level (moderate vs significant) depends on how heavily one weighs frequent but bloodless fights. Pipe-smoking or drinking in background scenes is from memory of the series and was not confirmed by a review.",
+  "sources": [
+    { "title": "Common Sense Media: Avatar: The Last Airbender", "url": "https://www.commonsensemedia.org/tv-reviews/avatar-the-last-airbender" },
+    { "title": "Plugged In: Avatar: The Last Airbender", "url": "https://www.pluggedin.com/tv-reviews/avatarthelastairbender/" },
+    { "title": "Plugged In: The Theology Of ... Avatar: The Last Airbender", "url": "https://www.pluggedin.com/blog/the-theology-of-avatar-the-last-airbender/" },
+    { "title": "Australian Classification: Avatar Book One: Water", "url": "https://www.classification.gov.au/titles/avatar-last-airbender-book-one-water" },
+    { "title": "Screen Rant: Avatar upcoming movies and LGBTQ representation", "url": "https://screenrant.com/avatar-last-airbender-upcoming-movies-great-lgbtq-representation/" },
+    { "title": "Wikipedia: Nickelodeon and LGBTQ representation", "url": "https://en.wikipedia.org/wiki/Nickelodeon_and_LGBTQ_representation" }
+  ]
+}

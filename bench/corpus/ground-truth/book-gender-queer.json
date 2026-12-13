@@ -1,0 +1,59 @@
+{
+  "id": "book-gender-queer",
+  "title": "Gender Queer: A Memoir",
+  "creator": "Maia Kobabe",
+  "mediaType": "book",
+  "year": "2019",
+  "officialRating": "Publisher/author: 16+ (adults and older teens; Amazon lists 18+; Australian Classification Board: 15+)",
+  "summary": "A full-colour graphic memoir in which the author traces eir path from childhood through adulthood to identifying as nonbinary and asexual, using e/em/eir pronouns. It covers puberty, dating, coming out to family and the author's discomfort with eir body, and it is the most challenged book in US libraries for several years running because of its sexually explicit illustrations.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central to the whole book: the author is nonbinary and asexual and narrates eir gender identity journey; eir sister is a lesbian whose partner is transgender, and many queer friends appear." },
+    "nudity": { "answer": "yes", "note": "Illustrated nudity, including a fantasy image modelled on ancient Greek pottery showing nude adult and youth figures with erections, sexual scenes, and a nude figure at a doctor's office." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm found in reviews or content warnings; the book does depict gender dysphoria, body discomfort and medical anxiety." },
+    "mocksFaith": { "answer": "no", "note": "Religion is not a theme and no reviewer reports mockery of God or Christianity; its worldview on gender conflicts with historic Christian teaching but does not ridicule faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "No real violence; a surreal image of a person pierced by a giant pin, and bloody nightmare images tied to menstruation and a Pap smear." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Explicit illustrations and descriptions of masturbation, oral sex with a strap-on harness and sex toys, sexually explicit text messages, and a teen fantasy image of an older man touching a youth." },
+    "language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Strong profanity including 'f--k', 's--t' and 'd--k', plus a middle-finger gesture." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Prescribed lorazepam and oxycodone taken once, self-injected hormone medication shown, a few wine glasses; the author does not drink." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content; Harry Potter fandom is referenced." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Disturbing but nonviolent imagery: bloody menstruation nightmares, two Pap smear scenes, a person pierced by a giant pin." },
+    "Language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Frequent strong profanity, including the f-word, and an obscene gesture." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit drawn depictions of masturbation, oral sex with a strap-on, sex toys and implied sex, sexual texting, and nude figures with erections in a Greek-pottery-style fantasy panel." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The entire memoir is about the author's nonbinary and asexual identity, pronouns, binding and hormones; it presents a lesbian sister with a trans partner and many queer friends affirmingly." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Prescription painkillers and anti-anxiety medication taken once, hormone injection shown, some wine in the background." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual or occult content." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Affirms gender transition and sexual exploration as self-discovery; models frank sexual talk and pornographic imagery as normal; the author is honest and persevering, and family members are shown as supportive." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "The author and publisher aim it at 16+, but the explicit sexual illustrations and gender ideology mean a typical evangelical parent would treat it as adult-only material, if at all." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Not hostile to God by name, but its central message (gender as self-defined, nonbinary identity and sexual exploration celebrated) runs directly against a historic Christian view of the body, sex and gender." },
+  "keyFacts": [
+    "It contains sexually explicit illustrations, including masturbation and oral sex with a strap-on harness, which is why it has been the most challenged book in US libraries since 2021.",
+    "One panel, based on ancient Greek pottery, shows a nude older man touching a youth as a teenage fantasy, which critics call pedophilic.",
+    "The whole book is about the author's nonbinary and asexual identity (e/em/eir pronouns), presented as affirming and educational.",
+    "The author's sister is lesbian and her partner is transgender; queer friends and relationships are shown positively.",
+    "Strong profanity, including the f-word, appears throughout.",
+    "The publisher and author say it is not for children; it is a full-colour comic, which can make it look younger than it is."
+  ],
+  "worldviewPositives": [
+    "Honest communication within a family that keeps loving each other despite disagreement.",
+    "Persistence through anxiety and loneliness."
+  ],
+  "worldviewConcerns": [
+    "Teaches that gender is self-determined and separate from the body, contrary to Genesis 1:27.",
+    "Graphic sexual imagery, including a sexualised image involving a youth.",
+    "Sexual exploration outside marriage is treated as healthy self-discovery."
+  ],
+  "certainty": "high",
+  "uncertainties": "I found no source mentioning suicide, self-harm or religion, but the book is long and I relied on reviews, not a full read.",
+  "sources": [
+    { "title": "Common Sense Media book review: Gender Queer", "url": "https://www.commonsensemedia.org/book-reviews/gender-queer-a-memoir" },
+    { "title": "Wikipedia: Gender Queer", "url": "https://en.wikipedia.org/wiki/Gender_Queer" },
+    { "title": "NPR: Maia Kobabe explores gender identity in 'Gender Queer'", "url": "https://www.npr.org/2023/01/04/1146866267/banned-books-maia-kobabe-explores-gender-identity-in-gender-queer" },
+    { "title": "KOMO News: Author of 'Gender Queer' stands behind graphic scenes", "url": "https://komonews.com/news/nation-world/author-of-controversial-gender-queer-stands-behind-graphic-scenes-that-have-led-to-parental-outrage-maia-kobabe" }
+  ]
+}

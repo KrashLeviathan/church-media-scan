@@ -1,0 +1,64 @@
+{
+  "id": "tv-percy-jackson-series",
+  "title": "Percy Jackson and the Olympians",
+  "creator": "Disney+ / Rick Riordan and Jonathan E. Steinberg",
+  "mediaType": "tv",
+  "year": "2023",
+  "officialRating": "TV-PG",
+  "summary": "Twelve-year-old Percy Jackson learns he is a demigod, the son of Poseidon, and with friends Annabeth and Grover goes on quests across America to stop a war among the Greek gods. Three seasons so far adapt The Lightning Thief, The Sea of Monsters and The Titan's Curse (finale December 11, 2026).",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as LGBTQ in seasons 1-3 per Plugged In, Common Sense Media and Movieguide. Nico di Angelo appears in season 3 but is only revealed as gay in later Riordan books; the all-female Hunters of Artemis renounce romance with boys, which is not a same-sex storyline." },
+    "nudity": { "answer": "no", "note": "No character nudity. Plugged In notes a classical nude male statue in the museum in S1E1 and a character waking in underwear and a shirt in season 2." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Characters die heroically (Bianca di Angelo sacrifices herself in season 3), but nothing is framed as suicide." },
+    "mocksFaith": { "answer": "no", "note": "Christianity is not targeted; in S1E1 Percy jokingly asks whether his mother 'fell in love with Jesus' when she talks about his father. The Greek gods are presented as real, which is a worldview issue rather than mockery." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent bloodless fantasy combat: swords, arrows and fireballs; monsters disintegrate into dust; Percy's mother appears killed by the Minotaur; deaths of supporting characters in season 3; an abusive-implied stepfather." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Tween and teen crushes (Percy and Annabeth), a slow dance, oblique references to gods fathering children with mortals and Poseidon's infidelity, occasional sexual quips." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Occasional 'oh my god', one 'bloody', put-downs like 'loser'; no profanity beyond that." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Percy's stepdad Gabe drinks and appears drunk; Mr. D is Dionysus, god of wine, kept from drinking; the Lotus Casino's lotus flowers make guests forget time." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "The Greek gods, oracles, prophecies, monsters, offerings and prayers to Pan and other gods are presented as real; a spirit Oracle delivers prophecies; Hades and the Underworld appear." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant peril and monster fights, bloodless but sometimes frightening; parent-figure and child deaths; Common Sense Media calls it 'a lot'." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "A few 'oh my god's, 'bloody', insults." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Innocent crushes, flirtation, a dance, references to gods' affairs with mortals; a nude classical statue in the background." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None shown through season 3." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "A drunk stepfather; the wine god; enchanted lotus food." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "A world where the Olympian gods are real and worshipped, with prophecy, oracles, burnt offerings, the Underworld and magic; Christianity only appears in a passing joke." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Percy is sarcastic and defies adult and divine authority; the gods are petty, unfaithful and neglectful parents; bullying; but friendship, loyalty and self-sacrifice are central." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No in-show promotion, but a large book and merchandise franchise." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "TV-PG with bloodless but frequent fantasy violence and frightening monsters; Common Sense Media says 9+, Movieguide urges caution for older children. Evangelical parents will weigh the Greek-gods-as-real worldview." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong themes of loyalty, courage, sacrifice and family love, but the spiritual framework is a pagan pantheon presented as true, with gods who are capricious and immoral." },
+  "keyFacts": [
+    "The Greek gods are real in this world; characters pray and make offerings to them, consult oracles and visit the Underworld.",
+    "Fantasy violence is frequent: sword fights and monsters that turn to dust, with Percy's mother seemingly killed in episode one and a young character dying in season 3.",
+    "No LGBTQ characters appear through season 3, though Nico di Angelo, introduced in season 3, is gay in later books.",
+    "Language is very mild: a few 'oh my god's and one 'bloody'.",
+    "Romance is limited to Percy and Annabeth's growing crush; there are occasional references to gods fathering children with mortals.",
+    "Percy's stepdad Gabe is a drunk, mean presence, implied to mistreat Percy's mother.",
+    "Percy has ADHD and dyslexia, recast as demigod traits."
+  ],
+  "worldviewPositives": [
+    "Friendship, loyalty, courage and self-sacrifice for others.",
+    "A mother's sacrificial love for her son.",
+    "Kids with learning differences are shown as capable heroes."
+  ],
+  "worldviewConcerns": [
+    "Pagan gods, prophecy and offerings presented as real.",
+    "Divine authority figures are selfish, unfaithful and neglectful.",
+    "Frequent, sometimes frightening fantasy violence for young viewers."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Season 3 finished airing December 11, 2026 and full parent-guide coverage of its later episodes was not found; the LGBTQ 'no' rests on the source book, recaps and Plugged In's S3E1 review. The nude museum statue in S1E1 is noted by Plugged In.",
+  "sources": [
+    { "title": "Plugged In: Percy Jackson and the Olympians", "url": "https://www.pluggedin.com/tv-reviews/percy-jackson-and-the-olympians/" },
+    { "title": "Common Sense Media: Percy Jackson and the Olympians", "url": "https://www.commonsensemedia.org/tv-reviews/percy-jackson-and-the-olympians" },
+    { "title": "Movieguide: Percy Jackson and the Olympians Episode 2.1", "url": "https://www.movieguide.org/reviews/percy-jackson-and-the-olympians-episode-2-1.html" },
+    { "title": "Movieguide: Percy Jackson and the Olympians Season One", "url": "https://www.movieguide.org/reviews/percy-jackson-and-the-olympians-season-one.html" },
+    { "title": "Wikipedia: Percy Jackson and the Olympians (TV series)", "url": "https://en.wikipedia.org/wiki/Percy_Jackson_and_the_Olympians_(TV_series)" },
+    { "title": "Reformed Perspective: Percy Jackson pushes homosexuality now too", "url": "https://reformedperspective.ca/percy-jackson/" },
+    { "title": "Beebom: Who Is the LGBTQ Character in Percy Jackson TV Show?", "url": "https://beebom.com/who-lgbtq-character-percy-jackson-tv-show/" }
+  ]
+}

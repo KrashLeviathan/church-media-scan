@@ -1,0 +1,63 @@
+{
+  "id": "movie-jesus-revolution",
+  "title": "Jesus Revolution",
+  "creator": "Lionsgate / Kingdom Story Company",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "MPA: PG-13 for strong drug content involving teens and some thematic elements",
+  "summary": "Based on true events in early-1970s Southern California, aimless teen Greg Laurie drifts through the hippie drug scene until a long-haired street preacher, Lonnie Frisbee, and a traditional pastor, Chuck Smith, open Calvary Chapel to the hippies and spark a revival. The film follows Greg's conversion, his romance with Cathe, and the strains that success puts on the movement's leaders.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in the film. The real Lonnie Frisbee's later struggles with homosexuality and his death from AIDS are not depicted or mentioned." },
+    "nudity": { "answer": "no", "note": "No nudity; shirtless men at the Pirate's Cove ocean baptisms and women in bikinis at the beach (Movieguide counts this as 'brief upper male nudity')." },
+    "selfHarm": { "answer": "yes", "note": "Brief: Lonnie Frisbee comforts a distressed young woman with a drug history who admits she had planned to kill herself before coming to church, and leads her away from it (BBFC lists 'suicide references'). A young woman also overdoses and nearly dies." },
+    "mocksFaith": { "answer": "no", "note": "The film is a sincere celebration of faith. Judgmental, cliquish church members who resist the hippies and Lonnie's later pride are criticized, but Christianity itself is honoured." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A drunk woman's car is T-boned and she is hospitalised with a facial scar; a high van driver nearly crashes with Greg aboard; brief TV footage of police dragging protesters; a young woman overdoses and froths at the mouth." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Greg and Cathe's teen romance with kissing and cuddling; Greg's mother has a string of boyfriends and tries to pick up a man in a bar; references to hippie 'free love'." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity reported by Movieguide, Dove or Plugged In; an 'idiot' and religious terms like 'Jesus freaks'." },
+    "substances": { "level": "significant", "acceptable": ["significant"], "note": "Frequent teen drug use: Greg and Cathe take LSD at a concert, marijuana, pills and harder drugs, Timothy Leary promoting psychedelics, a near-fatal overdose; Greg's mother is an alcoholic who passes out and drives drunk. Drug use is shown as empty and harmful." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult content; the hippies' drug-fuelled spiritual seeking (Leary's 'turn on, tune in, drop out') is shown as a dead end." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Two car-crash/peril scenes, an overdose, and the emotional upset of a broken family; no gore." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Teen kissing and romance; a mother's promiscuity implied; shirtless men and bikinis at the beach; no sex scenes or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "significant", "acceptable": ["significant"], "note": "Drug content is the reason for the PG-13: LSD trips, marijuana, pills, an overdose, a drunk mother, bar scenes and smoking." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult. Strongly Christian: conversions, mass ocean baptisms, prayer, worship and preaching; Lonnie prays for healing in a charismatic style; psychedelic spirituality is contrasted with Christ." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Teen rebellion and drug use early on, and prideful, judgmental church members, all shown negatively and answered by repentance, grace and forgiveness." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 12, "min": 11, "max": 14, "note": "Dove approves it for 12+, Movieguide says teens and up and Common Sense says 14+; the frequent drug scenes, an overdose and a brief suicide reference are the main cautions, with no sex or profanity." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "A sincere, gospel-centred account of the Jesus Movement showing repentance, conversion, baptism and grace to outsiders; it simplifies history, leans charismatic, and presents Lonnie Frisbee uncritically apart from his pride." },
+  "keyFacts": [
+    "Drug use is frequent and central: teens take LSD and other drugs, and one young woman nearly dies of an overdose.",
+    "Greg's mother is an alcoholic with multiple boyfriends who drives drunk and is badly injured.",
+    "Lonnie Frisbee talks a distressed young woman out of suicide after she admits she planned to kill herself.",
+    "There is no profanity, no sex scene and no nudity beyond shirtless men and bikinis at beach baptisms.",
+    "It is an openly Christian film about real revival at Calvary Chapel, with conversions, baptisms and preaching.",
+    "Lonnie Frisbee's real-life homosexual struggles and death from AIDS are not part of the film."
+  ],
+  "worldviewPositives": [
+    "Shows the emptiness of drugs and the hippie search for meaning, and the gospel as the answer.",
+    "Pastor Chuck Smith models humility, repentance and welcoming outsiders.",
+    "Forgiveness and reconciliation in broken families.",
+    "Warns against pride and celebrity in ministry."
+  ],
+  "worldviewConcerns": [
+    "Realistic depictions of teen drug use may be too intense for younger children.",
+    "Charismatic practices and Lonnie Frisbee are presented largely uncritically; history is simplified."
+  ],
+  "certainty": "high",
+  "uncertainties": "Kids-in-Mind rates language 2 of 10, so a mild word or two may exist that other reviewers did not list. The suicide scene is confirmed by the BBFC and Does the Dog Die but not mentioned by Plugged In or Common Sense.",
+  "sources": [
+    { "title": "Plugged In: Jesus Revolution", "url": "https://www.pluggedin.com/movie-reviews/jesus-revolution-2023/" },
+    { "title": "Common Sense Media: Jesus Revolution", "url": "https://www.commonsensemedia.org/movie-reviews/jesus-revolution" },
+    { "title": "Movieguide: Jesus Revolution", "url": "https://www.movieguide.org/?p=570169" },
+    { "title": "BBFC: Jesus Revolution", "url": "https://www.bbfc.co.uk/release/jesus-revolution-q29sbgvjdglvbjpwwc0xmdeyotkz" },
+    { "title": "Dove: Jesus Revolution", "url": "https://dove.org/?p=32637" },
+    { "title": "Kids-in-Mind: Jesus Revolution", "url": "https://kids-in-mind.com/?p=291757" },
+    { "title": "Does the Dog Die: Jesus Revolution", "url": "https://www.doesthedogdie.com/media/984820" }
+  ]
+}

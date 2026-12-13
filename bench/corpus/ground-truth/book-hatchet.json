@@ -1,0 +1,61 @@
+{
+  "id": "book-hatchet",
+  "title": "Hatchet",
+  "creator": "Gary Paulsen",
+  "mediaType": "book",
+  "year": "1987",
+  "officialRating": "Publisher: ages 10 and up (grades 5-9)",
+  "summary": "Thirteen-year-old Brian Robeson is flying in a bush plane to visit his father when the pilot dies of a heart attack and the plane crashes into a lake in the Canadian wilderness. With only the hatchet his mother gave him, Brian learns to survive alone for 54 days while wrestling with the secret behind his parents' divorce.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or themes." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "yes", "note": "After a search plane passes without seeing him, Brian despairs and tries to kill himself by cutting his wrists with the hatchet; he survives, feels ashamed, and resolves never to give up again. Briefly told, not graphic." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith; religion is essentially absent, apart from Brian not knowing any prayer or words to say for the dead pilot and a few exclamations using God's name." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "Pilot's fatal heart attack and the crash, a moose attack and a porcupine's quills injure Brian, a tornado wrecks his camp, he kills birds and fish for food, and he later sees the pilot's decomposed body in the sunken plane." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Brian's 'Secret': he saw his mother kissing another man in a car, the affair that caused the divorce. No sexual content beyond that memory." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Plugged In counts a few misuses of God's name and one 'd--n'; Common Sense lists no language." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or occult; Brian talks of luck and fate turning against him." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Intense peril throughout: a pilot dies beside Brian, a crash landing, wild-animal attacks (moose, porcupine, skunk spray), a tornado, hunger and sickness, and a grim discovery of the pilot's body; descriptions are vivid but not gory." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "A few uses of God's name as an exclamation and one 'd--n'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Recurring memory of his mother kissing another man; adultery and divorce are themes, nothing more explicit." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult; a secular, self-reliant outlook in which Brian depends only on himself, with no prayer even in crisis." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brian is angry and self-pitying at first but grows patient, resourceful and resilient; he keeps his mother's secret and resents her." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None (a fast-food daydream aside)." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "A standard 5th-7th grade read (Common Sense 11+, publisher 10+); the suicide attempt, the pilot's death and the affair memory make many parents prefer 10-11 and a conversation about them." },
+  "faith": { "score": 2, "acceptable": [2], "note": "Neutral: celebrates perseverance, hope and personal growth, but in a purely secular frame of self-reliance and luck with no reference to God's providence." },
+  "keyFacts": [
+    "Brian attempts suicide by cutting his wrists with the hatchet after a search plane misses him; he survives and turns the despair into determination.",
+    "The pilot dies of a heart attack mid-flight beside Brian, and Brian later finds his decomposed body in the sunken plane.",
+    "Brian's 'Secret' is that he saw his mother kissing another man, the affair behind his parents' divorce; it recurs throughout.",
+    "Survival peril is constant: a moose attack, porcupine quills, a tornado, food poisoning and hunting animals to eat.",
+    "Language is very light: a few exclamations of God's name and one 'd--n'.",
+    "Brian survives alone through ingenuity, patience and refusing to give up, which is the book's main message."
+  ],
+  "worldviewPositives": [
+    "Models perseverance, hope and hard work in the face of despair.",
+    "Shows a boy maturing from self-pity to patience, gratitude and responsibility.",
+    "Rejects suicide: Brian later sees his attempt as weakness and chooses to live."
+  ],
+  "worldviewConcerns": [
+    "Self-reliance is the only resource; God, prayer and providence are absent even in a life-or-death crisis.",
+    "Adultery and divorce are presented without moral comment, and Brian carries the secret alone.",
+    "The suicide attempt may be upsetting for sensitive readers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Sources differ on language (Common Sense: none; Plugged In: a few misuses of God's name and one mild swear).",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/hatchet/" },
+    { "title": "Common Sense Media review", "url": "https://www.commonsensemedia.org/book-reviews/hatchet" },
+    { "title": "Bark content review", "url": "https://www.bark.us/content-review/hatchet-review/" },
+    { "title": "Prestwick House: How to Teach Hatchet", "url": "https://www.prestwickhouse.com/blog/post/2016/10/how-to-teach-hatchet" },
+    { "title": "Simon & Schuster book page", "url": "https://www.simonandschuster.com/books/Hatchet/Gary-Paulsen/9780689840920" }
+  ]
+}

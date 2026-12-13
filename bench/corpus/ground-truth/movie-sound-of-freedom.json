@@ -1,0 +1,64 @@
+{
+  "id": "movie-sound-of-freedom",
+  "title": "Sound of Freedom",
+  "creator": "Angel Studios",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "MPA: PG-13 for thematic content involving sex trafficking, violence, language, sexual references, some drug references and smoking throughout",
+  "summary": "Based on the story of former Homeland Security agent Tim Ballard (Jim Caviezel), who quits his job to rescue a Honduran girl from child sex traffickers in Colombia after saving her younger brother. A tense, faith-tinged thriller about child trafficking in which the abuse is implied rather than shown.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; none reported by Plugged In, Movieguide, Common Sense Media or the BBFC." },
+    "nudity": { "answer": "no", "note": "No nudity (Movieguide: none). Children are made up and posed with shirts unbuttoned at a fake photo shoot, a man starts to unbuckle his pants before an implied assault, and adults wear revealing outfits in clubs; Kids-in-Mind notes shirtless men." },
+    "selfHarm": { "answer": "yes", "note": "Vampiro, the ex-cartel accountant who helps Tim, recounts his guilt after realizing a prostitute he hired was a trafficked child and says he considered taking his own life (BBFC content advice; Parent Previews mentions an attempted suicide with a gun). Dialogue only." },
+    "mocksFaith": { "answer": "no", "note": "Faith is portrayed positively: Tim quotes Jesus' warning about harming children and the film repeats 'God's children are not for sale'." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Children abducted (including real surveillance footage), caged in a shipping container, branded and struck; implied child rape; Tim strangles a trafficker to death; gunfire and a chase; a photo of a dead man in a pool of blood." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "No sex shown, but child sexual abuse is the subject and is clearly implied (men entering rooms with children, a doctor confirming a boy was abused); talk of prostitution, sex clubs, sensual club dancing, a 'horny' joke." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A few 's--t', 'a--', 'a--hole', 'balls', 'damn', 'hell'; no f-words." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Frequent drinking and smoking (Vampiro's constant cigars), agents drink while posing as buyers, a rebel camp processing cocaine." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Persistent threat to children, kidnappings, captivity, a killing by strangulation, gunfire; emotionally harrowing even without gore." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A handful of 's--t', 'a--hole' and milder words." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Implied child sexual abuse and frank talk of trafficking and prostitution; sexualized photo shoot of children; no nudity or sex shown; Tim's loving marriage." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Drinking and smoking throughout, cocaine processing at a cartel camp." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult; Christian motivation is present but understated (Scripture quote, 'God's children are not for sale')." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Tim lies, poses as a buyer and defies his superiors to save children, framed as heroic; Vampiro's repentance is a redemption arc; evil is clearly condemned." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "A post-credits appeal from Caviezel asks viewers to buy 'pay it forward' tickets for others." }
+  },
+  "age": { "suggested": 15, "min": 13, "max": 17, "note": "Little explicit content, but the subject is child sex trafficking with implied rape of children, a suicide confession and a killing; PG-13, Common Sense Media 16+, Movieguide older teens. Many evangelical parents would show it to mature mid-teens with discussion." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "Self-sacrificial rescue of the vulnerable, moral clarity about evil and a Christian motivation (Luke 17:2) fit a biblical worldview; faith is understated rather than central, and the film's real-world framing has been disputed." },
+  "keyFacts": [
+    "The whole film is about child sex trafficking; abuse of children is implied rather than shown, but it is unmistakable and emotionally heavy.",
+    "Children are posed provocatively at a fake photo shoot, locked in a shipping container and branded; a trafficker is strangled to death as he prepares to assault a girl.",
+    "Vampiro, a reformed cartel accountant, confesses he considered killing himself after realizing he had paid for sex with a trafficked child.",
+    "Drinking and smoking are constant, and a cartel camp processes cocaine.",
+    "Language is light: a few 's--t' and 'a--hole', no f-words.",
+    "The hero's Christian conviction is quietly present, with Scripture quoted and the line 'God's children are not for sale'.",
+    "The real Tim Ballard and Operation Underground Railroad have been criticized for exaggeration and conspiracy-theory ties, and Ballard later faced sexual-misconduct allegations; the film ends with an appeal to buy tickets for others."
+  ],
+  "worldviewPositives": [
+    "Risking safety and career to rescue the vulnerable, reflecting Christ's care for children.",
+    "Evil is named and opposed without glamorizing it.",
+    "A former sinner (Vampiro) repents and devotes himself to rescuing children."
+  ],
+  "worldviewConcerns": [
+    "Extremely heavy subject matter unsuitable for younger viewers.",
+    "Deception and vigilante killing are shown as justified.",
+    "Disputed accuracy of the 'true story' and the controversy around its real-life subject."
+  ],
+  "certainty": "high",
+  "uncertainties": "The suicide reference is dialogue only and its exact wording (considered vs attempted) differs between the BBFC and Parent Previews summaries.",
+  "sources": [
+    { "title": "Plugged In: Sound of Freedom", "url": "https://www.pluggedin.com/movie-reviews/sound-of-freedom-2023/" },
+    { "title": "Common Sense Media: Sound of Freedom", "url": "https://www.commonsensemedia.org/movie-reviews/sound-of-freedom" },
+    { "title": "Movieguide: Sound of Freedom", "url": "https://www.movieguide.org/?p=572281" },
+    { "title": "BBFC: Sound of Freedom content advice", "url": "https://bbfc.co.uk/release/sound-of-freedom-q29sbgvjdglvbjpwwc0xmde1mdmx" },
+    { "title": "Kids-in-Mind: Sound of Freedom (search snippet)", "url": "https://kids-in-mind.com/s/sound-of-freedom-parents-guide-movie-review-rating.htm" },
+    { "title": "Parent Previews: Sound of Freedom (search snippet)", "url": "https://parentpreviews.com/movie-reviews/sound-of-freedom" },
+    { "title": "Jesus Freak Hideout: Sound of Freedom", "url": "https://jesusfreakhideout.com/movies/SoundofFreedom.asp" }
+  ]
+}

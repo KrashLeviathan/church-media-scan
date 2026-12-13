@@ -1,0 +1,62 @@
+{
+  "id": "movie-turning-red",
+  "title": "Turning Red",
+  "creator": "Pixar",
+  "mediaType": "movie",
+  "year": "2022",
+  "officialRating": "PG for thematic material, suggestive content and language",
+  "summary": "Thirteen-year-old Mei Lee, a dutiful Chinese-Canadian girl in Toronto, discovers that strong emotions turn her into a giant red panda, a family inheritance from an ancestor. As she hides it from her overbearing mother and sneaks around to see her favorite boy band, she must decide whether to have the panda spirit sealed away in a ritual.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "Nothing explicit. At Tyler's party Mei's friend Priya dances with a 'Goth Girl' while the friends cheer; Pixar's cinematographer called it 'a slice of queer representation'. Fans also read Tyler as gay; the director said much of his story was cut. A viewer could easily miss both." },
+    "nudity": { "answer": "no", "note": "No nudity. A shirtless young man appears, a teen boy's vest shows his abdomen, and Mei draws a store clerk shirtless as a merman, but nothing more." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Christianity is not addressed; Mei's friends call the family temple 'creepy' in passing, but the family's ancestral religion is treated respectfully." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Panda Mei damages property and a concert stadium, a dodgeball breaks a window, kicks to the shins, and a giant panda mother causes chaos; no injuries shown." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Boy-band crushes and gushing, Mei's 'sexy' drawings of a teen clerk, twerking/suggestive dancing, a 'perv' remark, and repeated talk of periods, pads and puberty." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "'Crap', 'O-M-G', 'jerkwad', 'butthead', 'dork', 'freak', 'psycho mom'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mom jokes the clerk is what happens when you 'do drugs all day'; otherwise none." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "The plot rests on an ancestral red panda spirit granted by 'the gods', ancestor veneration with incense at a family temple, and a moonlit ritual with a drawn circle, chanting and talismans to seal the spirit." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Cartoon property damage and a kaiju-sized panda finale; a few intense mother-daughter confrontations." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "'Crap' and schoolyard insults." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Puberty and menstruation are central themes; boy-crazy crushes, suggestive drawings and dancing; shirtless males only, no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["none", "mild"], "note": "A fleeting dance between Priya and a goth girl that a crew member called queer representation; no dialogue confirms anything." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "One joking line about drugs." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Ancestor veneration, a family temple (described by reviewers as Buddhist/ancestral), a spirit inherited from a goddess-given blessing, ritual magic, a self-described shaman, and meditation to control the panda." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Mei lies to and defies her parents, sneaks out, exploits her panda for money and ends with 'My panda, my choice'; the overbearing mother is partly vindicated by reconciliation, but defiance is largely celebrated." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Boy-band merchandise mania, a Tamagotchi, and off-screen product tie-ins." }
+  },
+  "age": { "suggested": 11, "min": 10, "max": 13, "note": "Common Sense says 10+; evangelical reviewers flag menstruation talk, suggestive moments, disobedience and ancestor-spirit ritual, so many Christian parents would wait until about 11 or 12 and watch together." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Honors family and friendship, but celebrates self-determination over honoring parents and frames ancestor veneration and spirit rituals positively." },
+  "keyFacts": [
+    "The story is a metaphor for puberty and openly references periods, pads and cramps.",
+    "Mei lies to her parents and sneaks out to a boy-band concert; the film sides largely with her independence ('My panda, my choice').",
+    "The panda is an ancestral spirit; the family runs a temple honoring ancestors and the climax is a moonlit spirit-sealing ritual.",
+    "Suggestive moments include Mei's 'sexy' drawings of a teen clerk and twerking at a party.",
+    "A brief dance between Priya and a goth girl was described by a Pixar cinematographer as queer representation; nothing is stated on screen.",
+    "Language is mild ('crap') and violence is cartoon property damage."
+  ],
+  "worldviewPositives": [
+    "Shows mother and daughter reconciling with honesty and forgiveness across generations.",
+    "Loyal, supportive friendships.",
+    "Mei says being her own person 'doesn't mean doing whatever I want.'"
+  ],
+  "worldviewConcerns": [
+    "Lying to and defying parents is treated as part of growing up.",
+    "Ancestor veneration and spirit rituals presented positively.",
+    "Suggestive humor and boy-obsession aimed at young viewers."
+  ],
+  "certainty": "high",
+  "uncertainties": "The lgbtq flag is a genuine judgment call (crew comment vs. nothing explicit on screen). Sex level depends on how much weight is given to the puberty theme vs. actual sexual content.",
+  "sources": [
+    { "title": "Plugged In: Turning Red", "url": "https://www.pluggedin.com/movie-reviews/turning-red-2022/" },
+    { "title": "Common Sense Media: Turning Red", "url": "https://www.commonsensemedia.org/movie-reviews/turning-red" },
+    { "title": "Crosswalk: 4 things parents should know about Turning Red", "url": "https://www.crosswalk.com/culture/features/4-things-parents-should-know-about-turning-red.html" },
+    { "title": "Screen Rant: Priya queer representation", "url": "https://screenrant.com/turning-red-pixar-movie-priya-queer-lgbtq-character/" },
+    { "title": "PinkNews: Pixar cinematographer on Priya", "url": "https://thepinknews.com/2022/03/21/turning-red-priya-queer-lgbt/" },
+    { "title": "Kids-in-Mind: Turning Red (search summary)", "url": "https://kids-in-mind.com/t/turning-red-parents-guide-movie-review-rating.htm" }
+  ]
+}

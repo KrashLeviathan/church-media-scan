@@ -1,0 +1,58 @@
+{
+  "id": "book-wild-robot",
+  "title": "The Wild Robot",
+  "creator": "Peter Brown",
+  "mediaType": "book",
+  "year": "2016",
+  "officialRating": "Publisher: ages 8-12 (Little, Brown; some listings 9-13)",
+  "summary": "A robot named Roz washes up on a remote island after a shipwreck and must learn to survive by studying the wild animals, eventually adopting an orphaned gosling named Brightbill. As she wins over the island's creatures, the company that built her sends armed robots to bring her back.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi, trans or nonbinary characters and no same-sex romance; the characters are a robot and animals with no romance at all." },
+    "nudity": { "answer": "no", "note": "No nudity of any kind; the illustrations show animals, robots and landscapes." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm. Roz loses limbs in attacks and chooses to leave with her makers to protect her friends, but this is self-sacrifice, not self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No religious content of any kind, so nothing mocking God or faith." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "Roz accidentally crushes a goose family (only one egg survives), a bear attacks her, animals freeze to death in winter, a human shoots the goose leader Longneck at a farm, and armed RECO robots fight the animals in a final battle that destroys the robots and tears off Roz's limbs." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No romance or sexual content." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; animals call Roz a 'monster' and insult her early on." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "No drugs, alcohol or smoking." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic, spirits or religion; the robot's 'awakening' is presented as technology and learning." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Animal deaths (a goose family crushed, winter deaths, Longneck shot by a farmer), a bear attack, a forest fire, and a climactic battle in which robots with rifles are torn apart by animals; some illustrations show this." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; some name-calling ('monster') by animals." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religious or occult content; the story is framed by nature and technology." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Roz uses disguise and pretends emotions to win over animals early on, and Brightbill struggles with being adopted, but kindness, honesty and community are modelled overall." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Nothing in the book itself; it is the first of a series and was adapted into a 2024 DreamWorks film with merchandise." }
+  },
+  "age": { "suggested": 8, "min": 7, "max": 9, "note": "Written for early middle grade with short chapters; the animal deaths, gun violence and robot dismemberment may upset sensitive younger readers, which is why most reviewers land on 8+." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No religious content, but it strongly affirms self-giving love, adoptive motherhood, kindness to enemies and community; the natural world is framed in survival-of-the-fittest terms with no Creator." },
+  "keyFacts": [
+    "Roz accidentally kills a mother goose and her eggs in a fall, then adopts the one surviving gosling, Brightbill; adoption and grief are central themes.",
+    "The climax is a battle in which three armed RECO robots with rifles hunt Roz and the animals destroy them; Roz loses her limbs and some illustrations show the violence.",
+    "A human at a farm shoots and kills the goose flock leader, Longneck, during migration.",
+    "Many animals die in a harsh winter, and a bear attacks Roz.",
+    "There is no profanity, romance, LGBTQ content, nudity or religious content.",
+    "It is the first book of a trilogy and the basis of the 2024 DreamWorks film, which changes some details."
+  ],
+  "worldviewPositives": [
+    "Sacrificial, adoptive parental love is shown as noble and costly.",
+    "Kindness and generosity win over those who first feared or hated Roz.",
+    "Cooperation and caring for neighbours in hardship (the winter lodge) are celebrated."
+  ],
+  "worldviewConcerns": [
+    "Nature is described as survival of the fittest with no reference to a Creator.",
+    "A robot developing feelings and something like a self raises questions about personhood that parents may want to discuss."
+  ],
+  "certainty": "high",
+  "uncertainties": "Exact publisher age band varies by listing (8-12 vs 9-13).",
+  "sources": [
+    { "title": "Common Sense Media book review: The Wild Robot", "url": "https://www.commonsensemedia.org/book-reviews/the-wild-robot" },
+    { "title": "Plugged In book review: The Wild Robot", "url": "https://www.pluggedin.com/book-reviews/wild-robot/" },
+    { "title": "SuperSummary: The Wild Robot chapters 61-67", "url": "https://www.supersummary.com/the-wild-robot/chapters-61-67-summary" }
+  ]
+}

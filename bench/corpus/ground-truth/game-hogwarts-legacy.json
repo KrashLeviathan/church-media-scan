@@ -1,0 +1,64 @@
+{
+  "id": "game-hogwarts-legacy",
+  "title": "Hogwarts Legacy",
+  "creator": "Avalanche Software / Warner Bros. Games",
+  "mediaType": "game",
+  "year": "2023",
+  "officialRating": "ESRB T (Teen): Blood, Fantasy Violence, Mild Language, Use of Alcohol; In-Game Purchases",
+  "summary": "In an open-world 1890s Hogwarts, the player creates a fifth-year student who arrives late with a rare ability to see and wield 'ancient magic.' Between classes and side quests across the castle and Highlands, the student battles the goblin rebel Ranrok and dark wizards who want that ancient power.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Sirona Ryan, owner of the Three Broomsticks pub and a side-quest giver, says her classmates took a moment to realize she was a witch, not a wizard; she is widely reported (and Common Sense Media states) as the franchise's first transgender character. It is a single line about a minor character; the character creator also lets any voice, body and style be combined." },
+    "nudity": { "answer": "no", "note": "No nudity; characters are fully clothed robes-and-uniform students and adults." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm found in the main story or reviews; deaths are by curses and combat." },
+    "mocksFaith": { "answer": "no", "note": "Christianity and real religion do not appear, so nothing mocks faith; the world simply replaces God with magic." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant spell combat against goblins, dark wizards, poachers, giant spiders, trolls and Inferi, with explosions and cries of pain; story characters are slain by the Killing Curse; blood near corpses and bones; the player can optionally learn and use Crucio (torture), Imperio and Avada Kedavra on enemies." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No romance options or sexual content." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'bastard', 'damn', 'hell'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Students drink butterbeer (described as slightly alcoholic) and visit the Three Broomsticks pub; a scene of someone inhaling extracted pain 'as if snorting a drug'." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "The player is a witch or wizard who learns spells, potions, Divination and Dark Arts; optional Unforgivable Curses; ghosts, Inferi (reanimated corpses), ancient magic drawn from the pain of others, and a Dark Arts battle arena." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent fantasy combat with killing, some blood, upsetting deaths of allies, giant spiders and undead; optional torture and killing curses." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Rare 'bastard', 'damn', 'hell'." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "One minor character, Sirona Ryan, is implied to be transgender in a single line; gender-free character creation." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Butterbeer and a pub setting; no drugs." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft is the core gameplay: spellcasting, potions, Divination, Dark Arts and the Unforgivable Curses, ghosts and Inferi; no God or real religion." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Players may freely use torture and killing curses with no real consequence; companion Sebastian's slide into dark magic and murder; rule-breaking; critics flag the goblin portrayal as built on ugly stereotypes. Friendship, protecting creatures and helping others are counterweights." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Part of the Harry Potter franchise; Deluxe and Collector's Editions and a paid Dark Arts Pack add cosmetic gear and an arena; no loot boxes." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 16, "note": "ESRB T and Common Sense 13+. Violence and language are moderate, but the player personally practises witchcraft and can learn torture and killing curses, so many evangelical parents would wait until early-to-mid teens or skip it." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Friendship and protecting the weak are positives, but the player actively practises witchcraft and divination and may use the Unforgivable Curses without consequence; there is no reference to God and dark power is presented as a tempting tool." },
+  "keyFacts": [
+    "The player is a Hogwarts witch or wizard; spellcasting, potions, Divination and the Dark Arts are the core of the game.",
+    "The player can optionally learn the Unforgivable Curses (Crucio torture, Imperio control and the Avada Kedavra killing curse) and use them on enemies with no in-game consequences.",
+    "Combat is frequent and lethal against goblins, dark wizards, poachers, spiders and undead Inferi; several story characters are killed by the Killing Curse.",
+    "Sirona Ryan, the Three Broomsticks innkeeper, is implied to be transgender in one line of dialogue.",
+    "Butterbeer (lightly alcoholic) is drunk by students, and mild language includes 'bastard', 'damn' and 'hell'.",
+    "The goblin villains have been criticized as resting on antisemitic stereotypes.",
+    "Paid Deluxe/Collector's Editions and a Dark Arts Pack are sold; no loot boxes."
+  ],
+  "worldviewPositives": [
+    "Friendship, loyalty and helping others through many side quests.",
+    "Protecting and caring for magical creatures from poachers.",
+    "The danger of craving dark power is shown in Sebastian's story."
+  ],
+  "worldviewConcerns": [
+    "Witchcraft and sorcery are practised by the player as heroic and fun.",
+    "Torture and killing curses can be used freely without moral consequence.",
+    "A transgender-implied character; no reference to God."
+  ],
+  "certainty": "high",
+  "uncertainties": "Sirona Ryan's identity is implied rather than stated outright, and one outlet argues she is not canonically trans. No source confirmed or ruled out any suicide reference in the many side quests, though none of the reviews mention one.",
+  "sources": [
+    { "title": "ESRB: Hogwarts Legacy", "url": "https://www.esrb.org/ratings/38951/hogwarts-legacy/" },
+    { "title": "ESRB: What parents need to know about Hogwarts Legacy", "url": "https://www.esrb.org/blog/what-parents-need-to-know-about-hogwarts-legacy/" },
+    { "title": "Common Sense Media: Hogwarts Legacy", "url": "https://www.commonsensemedia.org/game-reviews/hogwarts-legacy" },
+    { "title": "Plugged In: Hogwarts Legacy", "url": "https://www.pluggedin.com/game-reviews/hogwarts-legacy/" },
+    { "title": "Rolling Stone: Hogwarts Legacy introduces wizarding world's first trans character", "url": "https://www.rollingstone.com/culture/culture-news/harry-potter-video-game-hogwarts-legacy-trans-character-1234674863/" },
+    { "title": "Assigned Media: Sirona Ryan is not canonically transgender", "url": "https://assignedmedia.org/breaking-news/sirona-ryan-is-not-trans" },
+    { "title": "GameSpot: How to use Unforgivable Curses and their consequences", "url": "https://www.gamespot.com/articles/hogwarts-legacy-how-to-use-unforgivable-curses-and-the-consequences-of-using-them/1100-6511476/" }
+  ]
+}

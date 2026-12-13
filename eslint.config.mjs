@@ -64,6 +64,12 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // The model benchmark: Node scripts that read raw provider responses.
+    files: ["bench/**/*.ts"],
+    languageOptions: { globals: globals.node },
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
+  {
     // Tests poke at loosely typed responses.
     files: ["e2e/**/*.ts", "**/*.test.{ts,tsx}", "functions/test/**/*.ts"],
     rules: { "@typescript-eslint/no-explicit-any": "off", "@typescript-eslint/no-non-null-assertion": "off" },

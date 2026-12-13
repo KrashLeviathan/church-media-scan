@@ -1,0 +1,61 @@
+{
+  "id": "book-nimona",
+  "title": "Nimona",
+  "creator": "ND Stevenson",
+  "mediaType": "book",
+  "year": "2015",
+  "officialRating": "Publisher (HarperTeen): ages 13+",
+  "summary": "In a medieval-meets-sci-fi kingdom, a teenage shapeshifter named Nimona talks her way into being the sidekick of the disgraced knight-turned-villain Ballister Blackheart. Their schemes against the Institution of Law Enforcement and Heroics expose its corruption, while Nimona's mysterious, dangerous nature threatens everyone.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Ballister Blackheart and the hero Sir Ambrosius Goldenloin are implied former lovers whose bond is rekindled by the epilogue (no kiss or explicit label in the book). The author describes the shapeshifting Nimona as a trans/gender-fluid allegory; a supporting-to-central thread rather than explicit." },
+    "nudity": { "answer": "no", "note": "No nudity in the graphic novel." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm is depicted in the graphic novel; Nimona is gravely wounded and the ending is sad. (The 2023 Netflix film adds a scene widely read as a suicide attempt; that is not this book.)" },
+    "mocksFaith": { "answer": "no", "note": "No religion appears; the satire targets a secular ruling Institution, not faith." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent cartoon-style action: sword fights, ray guns, a tavern brawl, dragon attacks; Nimona kills guards and, as a giant monster, the Director; Ballister's arm was blown off in a rigged joust. Some blood, not gory." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "No sexual content; only the implied past and renewed romance between Ballister and Ambrosius." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "\"Dammit,\" \"damn,\" \"hell,\" \"crap\" and \"pissed,\" each a handful of times." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Adults drink in a tavern." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Nimona's shapeshifting is supernatural; her backstory involves a witch's curse (which she admits she invented) and villagers believing she is a changeling; the Institution experiments with jaderoot, a poisonous plant used for dark magic." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Many fights and some deaths, including civilians poisoned by a scheme; a dark climax where Nimona becomes a rampaging monster; past child abuse (villagers trapping her, lab experiments) is shown or mentioned." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Occasional \"damn,\" \"hell,\" \"crap,\" \"pissed.\"" },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "No sex or nudity; the only romance is the implied bond between Ballister and Ambrosius." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Ballister and Ambrosius are hinted to be ex-lovers who grow close again; Nimona's fluid identity is intended as queer/trans allegory, which the author has discussed. The book never labels either." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Tavern drinking only." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Magic and science mix; supernatural shapeshifting, a supposed witch's curse, changeling folklore and dark-magic research. No religion or God." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate"], "note": "The 'villain' is the hero and the official institution is corrupt; Nimona revels in killing and lying, though Ballister's moral code pushes back; themes of apology, loyalty and acceptance." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No brands; a 2023 Netflix film adaptation exists." }
+  },
+  "age": { "suggested": 14, "min": 12, "max": 16, "note": "Publisher and Common Sense say 13+; violence, mild swearing and the same-sex romance subtext lead most evangelical parents to wait until the early-to-mid teens and to discuss it." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Values loyalty, mercy and admitting wrongs, and exposes abuse of power, but its core message celebrates self-defined, fluid identity and an implied same-sex romance, and it treats institutions as inherently oppressive." },
+  "keyFacts": [
+    "The knights Ballister Blackheart and Ambrosius Goldenloin are hinted to be former lovers who reconcile by the end; nothing explicit is shown.",
+    "The author has said Nimona's shapeshifting is about trans identity and gender fluidity; the book itself never labels it.",
+    "Nimona gleefully kills guards and, in the climax as a giant monster, kills the Institution's Director and attacks the city.",
+    "Nimona's past includes being trapped by villagers and experimented on by the Institution (child abuse themes).",
+    "Mild swearing: \"damn,\" \"hell,\" \"crap,\" \"pissed.\"",
+    "The ending is bittersweet; the 2023 Netflix film adds an overt same-sex kiss and a suicide-attempt scene not in the book."
+  ],
+  "worldviewPositives": [
+    "Ballister refuses to kill innocents and keeps a moral code, showing restraint and mercy.",
+    "It shows the value of apologising and forgiving (Ambrosius admits his betrayal).",
+    "Exposes how leaders can abuse power and fear."
+  ],
+  "worldviewConcerns": [
+    "An implied same-sex romance is presented positively as the emotional resolution.",
+    "Identity is presented as wholly self-defined and fluid, which the author intends as a trans allegory.",
+    "The protagonists are self-styled villains whose lawbreaking and killing are often played for fun."
+  ],
+  "certainty": "medium",
+  "uncertainties": "I could not read the book's climax directly; one AI-written guide claims Nimona feels the world would be better without her, but no reliable review of the book (Common Sense, Book Trigger Warnings) lists suicide, so selfHarm is 'no' with some doubt. Exactly how explicit the Ballister/Ambrosius romance is in the book versus the film is also judged from secondary sources.",
+  "sources": [
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/nimona" },
+    { "title": "Wikipedia: Nimona", "url": "https://en.wikipedia.org/wiki/Nimona" },
+    { "title": "Looper: Is Netflix's Nimona appropriate for children? (graphic novel content)", "url": "https://www.looper.com/1315320/netflix-nimona-appropriate-children-graphic-novel" },
+    { "title": "Plugged In: Nimona (2023 film) review", "url": "https://www.pluggedin.com/movie-reviews/nimona-2023/" },
+    { "title": "Screenwise: Nimona book guide", "url": "https://screenwiseapp.com/guides/nimona-book" }
+  ]
+}

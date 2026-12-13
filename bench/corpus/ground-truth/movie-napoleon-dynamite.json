@@ -1,0 +1,58 @@
+{
+  "id": "movie-napoleon-dynamite",
+  "title": "Napoleon Dynamite",
+  "creator": "Jared Hess / Fox Searchlight",
+  "mediaType": "movie",
+  "year": "2004",
+  "officialRating": "MPA: PG for thematic elements and language",
+  "summary": "Awkward Idaho teenager Napoleon Dynamite copes with bullies, his washed-up Uncle Rico and his online-chatting brother Kip. He befriends new student Pedro and helps him run for class president, ending with an unforgettable dance.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance." },
+    "nudity": { "answer": "no", "note": "No nudity; the closest is Uncle Rico's breast-enhancement ('Bust Must') sales pitch with a flyer of a woman in a short skirt." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Faith is not mocked; Pedro's Catholic family home shows pictures of Jesus and Mary without comment. The film was made by Latter-day Saint filmmakers and is notably clean." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Slapstick bike crashes and a groin injury, Napoleon shoved into lockers and put in headlocks, clumsy fights, a time-machine electric zap, an off-screen beating of Uncle Rico, and a farmer shooting a cow (off-screen) as schoolchildren watch." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Uncle Rico's creepy breast-enhancement pitch to teen girls and a woman; awkward dates, flirting, a kiss, and Kip's internet romance with LaFawnduh, whom he marries." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "'Frickin'', 'freakin'', 'crap', 'heck', 'gosh', 'dang', 'butt-load', 'idiots', 'p--sed off', 'God' as an exclamation; the original release has one 'retarded'." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "No drinking, drugs or smoking." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Only jokes: the liger is 'bred for its skills in magic', and Napoleon says a wizard's spell protects the Loch Ness Monster." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bullying and slapstick injuries; an off-screen cow shooting may upset young children." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Mild substitutes like 'frickin'' and 'crap'; one 'retarded' in some versions; insults like 'idiot'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Breast-enhancement product jokes, innocent dating and a kiss; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "Passing jokes about magic; Catholic religious pictures in Pedro's home shown respectfully." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Napoleon is rude to his family and tells tall tales; Uncle Rico is a sleazy salesman; racist remarks toward Pedro and bullying, but the misfits' kindness and loyalty win out." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Uncle Rico's door-to-door Tupperware and herbal product sales; Tater Tots, a Dodge van and Gossner milk appear." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "PG with mild language and slapstick; Common Sense Media says 10+. The deadpan humor and the Bust Must jokes suit tweens more than young children." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No explicit faith message, but it is clean and celebrates loyalty, kindness to outsiders and perseverance; adults are foolish and some behavior is rude." },
+  "keyFacts": [
+    "It is a clean PG comedy with no drinking, drugs, sex or nudity and only mild language like 'frickin'' and 'crap'.",
+    "Uncle Rico tries to sell a breast-enhancement product, including to high-school girls, which is played as creepy humor.",
+    "Napoleon is bullied and there is slapstick violence; a farmer shoots a cow off-screen in front of a busload of children.",
+    "Pedro, a Mexican student, faces some racist comments, and some versions include the word 'retarded'.",
+    "Napoleon lies about his exploits and is rude to his family, though friendship and loyalty are the heart of the story."
+  ],
+  "worldviewPositives": [
+    "Friendship, loyalty and kindness toward outsiders are celebrated.",
+    "Perseverance despite ridicule: Napoleon's dance helps his friend win.",
+    "Free of the sex, profanity and partying typical of teen comedies."
+  ],
+  "worldviewConcerns": [
+    "Napoleon's rudeness and lying go largely unchallenged; adults are foolish or self-serving.",
+    "Mild crude jokes and some racist remarks played for laughs."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Plugged In: Napoleon Dynamite", "url": "https://www.pluggedin.com/movie-reviews/napoleondynamite/" },
+    { "title": "Common Sense Media: Napoleon Dynamite", "url": "https://www.commonsensemedia.org/movie-reviews/napoleon-dynamite" },
+    { "title": "Kids-in-Mind: Napoleon Dynamite (search snippet)", "url": "https://kids-in-mind.com/n/napoleondynamite.htm" },
+    { "title": "Children and Media Australia: Napoleon Dynamite", "url": "https://childrenandmedia.org.au/movie-reviews/movies/napoleon-dynamite" }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "movie-superman-2025",
+  "title": "Superman",
+  "creator": "DC Studios / James Gunn",
+  "mediaType": "movie",
+  "year": "2025",
+  "officialRating": "PG-13 for violence, action and language",
+  "summary": "Three years into his career as Superman, Clark Kent (David Corenswet) stops a foreign invasion and is then smeared by billionaire Lex Luthor, who uses a leaked Kryptonian message to turn the public and government against him. With Lois Lane, his dog Krypto and the 'Justice Gang', Superman fights to prove that what makes him human is his choice to be good.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; Plugged In, Common Sense Media and Movieguide mention none." },
+    "nudity": { "answer": "no", "note": "No human nudity (Movieguide: 'None'). Kids-in-Mind notes the transformed Metamorpho, a flesh-toned, featureless humanoid with no genitals, and some cleavage, tight outfits and a cropped top." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm is depicted or discussed; none of the major guides mention any." },
+    "mocksFaith": { "answer": "no", "note": "Faith is not mocked; God's and Jesus' names are used as exclamations/profanity several times, and phrases like 'choir boy' and 'ye of little faith' are used casually." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Large-scale superhero battles and city destruction, a kaiju, a war invasion, a civilian shot in the head at close range (seen at a distance) to pressure Superman, torture in a 'pocket universe' prison, a kidnapped baby in danger, Superman bloodied and vomiting nanites." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Clark and Lois share several passionate kisses and talk of 'hooking up'; jokes about a Superman 'harem'; Jimmy Olsen is pursued by women; Lex's girlfriend Eve is clingy; brief implied sex workers approach a character." },
+    "language": { "level": "moderate", "acceptable": ["moderate"], "note": "About 30 profanities (Movieguide): 9-10+ 's--t', 'b---h', 'a--hole', one 'goddamn', 'Jesus Christ' once, several 'oh my God', 'damn', 'hell'; a hand-made rude gesture; no f-word." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Perry White always has an unlit cigar; a character is said to like getting drunk on other planets and one staggers in apparently drunk." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "No magic or occult; sci-fi aliens, metahumans and a clone. Opening text refers to an age of 'gods and monsters'." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Frequent, sometimes intense comic-book violence and peril, an execution-style shooting, torture of prisoners, a baby in danger, and a rift threatening Metropolis; Superman is beaten bloody." },
+    "Language": { "level": "moderate", "acceptable": ["moderate"], "note": "Roughly 30 profanities including repeated s-words, one 'goddamn' and one 'Jesus Christ'; no f-word." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Passionate kissing between Clark and Lois, 'harem' and 'hooking up' talk, flirtation; no sex scenes or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Unlit cigar, a reference to getting drunk, one apparently drunk character." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "No occult. Superman's story has Moses/Christ-like echoes (sent from the heavens, adopted), which Movieguide feels are weakened; casual uses of God's name." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Superman models humility, compassion and protecting every life; his adoptive parents are loving. Lex is a murderous villain clearly condemned; some allied heroes are brash and violent; Superman briefly loses his temper." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "A visible Toyota logo; extensive merchandise tie-ins for the DC franchise launch." }
+  },
+  "age": { "suggested": 12, "min": 10, "max": 13, "note": "PG-13 language (s-words, one 'goddamn' and 'Jesus Christ') and intense violence including an execution-style killing; Common Sense Media 12+, Movieguide teens and up, Australia's ACCM not under 13. Many Christian families would allow preteens with discussion." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "A strongly moral hero who values every life, chooses goodness over power and honors his adoptive parents; Movieguide calls it pro-life and moral. Profanity using God's and Jesus' names and a humanistic 'our choices make us who we are' message keep it from strongly in line." },
+  "keyFacts": [
+    "Language includes repeated s-words, one 'goddamn' and one 'Jesus Christ' used as a curse, which surprises families expecting a kid-friendly Superman.",
+    "Lex Luthor shoots an innocent civilian in the head (from a distance) to pressure Superman, and holds prisoners and a baby in a 'pocket universe' prison.",
+    "Large-scale action destroys buildings, includes an invasion war and a dimensional rift; Superman is beaten bloody and nearly dies.",
+    "A twist reveals Superman's Kryptonian parents wanted him to rule Earth and take many wives; Clark rejects this and chooses the values of his adoptive Kansas parents.",
+    "Romance is limited to Clark and Lois kissing passionately plus innuendo about 'hooking up' and a 'harem'; there is no sex or nudity.",
+    "There are no LGBTQ characters and no suicide or self-harm content."
+  ],
+  "worldviewPositives": [
+    "Superman protects every life, even a squirrel, and puts himself at risk for others.",
+    "His adoptive parents' love and moral teaching shape who he is; adoption is celebrated.",
+    "Humility, truth and kindness are shown as real strength; envy and pride (Lex) are exposed as evil."
+  ],
+  "worldviewConcerns": [
+    "Frequent profanity including God's and Jesus' names taken in vain.",
+    "Intense violence including an on-screen killing of an innocent and torture.",
+    "Identity is framed humanistically ('our choices make us who we are') rather than in God."
+  ],
+  "certainty": "high",
+  "uncertainties": "Exact profanity counts vary by source (Plugged In: 10+ s-words and God's name 9 times; Movieguide: about 30 total). Some guides (Raising Children) loosely mention 'nudity'; the only candidate found is the non-human Metamorpho form.",
+  "sources": [
+    { "title": "Plugged In: Superman (2025)", "url": "https://www.pluggedin.com/movie-reviews/superman-2025/" },
+    { "title": "Common Sense Media: Superman", "url": "https://www.commonsensemedia.org/movie-reviews/superman" },
+    { "title": "Movieguide: Superman (2025)", "url": "https://www.movieguide.org/?p=598968" },
+    { "title": "Kids-in-Mind: Superman (2025)", "url": "https://kids-in-mind.com/?p=298491" },
+    { "title": "ParentPreviews: Superman", "url": "https://parentpreviews.com/movie-reviews/superman" },
+    { "title": "Australian Council on Children and the Media: Superman (2025)", "url": "https://childrenandmedia.org.au/movie-reviews/movies/superman-2025" }
+  ]
+}

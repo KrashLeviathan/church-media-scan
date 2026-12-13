@@ -1,0 +1,64 @@
+{
+  "id": "game-animal-crossing-nh",
+  "title": "Animal Crossing: New Horizons",
+  "creator": "Nintendo",
+  "mediaType": "game",
+  "year": "2020",
+  "officialRating": "ESRB E (Everyone): Comic Mischief (current listing also Mild Fantasy Violence; Users Interact, In-Game Purchases for online/DLC)",
+  "summary": "The player moves to a deserted island through Tom Nook's getaway package and gradually builds it into a village by fishing, catching bugs, gathering, crafting, decorating and befriending animal neighbours. The game runs on the real-world clock and calendar, with seasonal events and visiting characters.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or romance of any kind. Character creation picks a 'style' rather than a gender and lets any hairstyle or clothing be worn by any character, which LGBTQ outlets praised as gender-inclusive, but no character is presented as LGBTQ. Player-made designs shared online can include pride flags." },
+    "nudity": { "answer": "borderline", "note": "No characters are nude. The museum art collection (bought from Redd) includes small reproductions of classical works that show nudity: Michelangelo's David (Gallant statue), The Thinker, Discobolus, Venus de Milo, The Birth of Venus and the Vitruvian Man. Parent reviewers also mention nude custom artwork from other players online." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm (the Ophelia painting is a museum art item with no story context)." },
+    "mocksFaith": { "answer": "no", "note": "No content mocking God or faith. A Christian review (Family Friendly Gaming) complains that Halloween gets more content than Christmas and that Christmas ('Toy Day') ignores Christ, but that is omission, not mockery." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none", "mild"], "note": "Only being stung by wasps (and briefly fainting) or bitten by tarantulas and scorpions at night; players can bop each other with a net or toy hammer. Fishing and bug catching for the museum or sale." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; a little toilet humour (passing gas). Online text chat with other players is possible." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None; Brewster's café serves coffee." },
+    "occult": { "level": "mild", "acceptable": ["mild"], "note": "Wisp, a friendly ghost, appears at night and grants a reward; players wish on shooting stars for Celeste's star fragments; zodiac-sign furniture; Jack, the 'Czar of Halloween', and a Halloween event; gyroids (dancing clay figures) added in the 2.0 update." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none", "mild"], "note": "Wasp and tarantula stings that make the player faint; nothing graphic." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "Clean; mild potty humour; unmoderated risk only from online players." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "No romance; classical nude art reproductions (David, Venus de Milo, The Birth of Venus) can be collected for the museum." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ characters; character customization is not gender-locked." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild"], "note": "Friendly ghost, wishing on stars, zodiac items, Halloween with Jack, Japanese wind and thunder gods painting, gyroids; holidays are secular (Toy Day instead of Christmas); the museum presents fossils in an evolutionary frame." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Overwhelmingly kind and cooperative; mild concerns are the endless debt-and-upgrade loop, Redd selling forged art, and the speculative 'stalk market' for turnips." },
+    "Consumerism": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The core loop is acquiring things and paying off Tom Nook's home loans; amiibo cards and figures unlock villagers and items; paid DLC (Happy Home Paradise) and a Nintendo Switch Online subscription for online play; no microtransactions or loot boxes." }
+  },
+  "age": { "suggested": 5, "min": 4, "max": 7, "note": "ESRB E with nothing objectionable; Common Sense Media says 7+ mainly for reading, and early readers may need help. Supervise online play with strangers." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Gentle, kind and community-focused, rewarding helpfulness, creativity and stewardship of a small world; drawbacks are its materialism, light occult and superstitious elements and a purely secular calendar." },
+  "keyFacts": [
+    "Content is very clean: no violence beyond wasp stings, no language, no romance and no substances.",
+    "The game loop revolves around earning money and paying off ever-larger home loans to Tom Nook, encouraging constant acquisition.",
+    "Online play (Nintendo Switch Online) lets kids visit strangers' islands, chat and see player-made designs, which may include inappropriate custom art.",
+    "Light supernatural elements: Wisp the ghost, wishing on shooting stars, zodiac furniture and a Halloween event with Jack.",
+    "The museum's art collection includes classical nude statues and paintings such as Michelangelo's David and The Birth of Venus.",
+    "Amiibo cards and paid DLC (Happy Home Paradise) add content for extra money; there are no loot boxes.",
+    "Character creation is not gender-locked, but there are no LGBTQ characters."
+  ],
+  "worldviewPositives": [
+    "Kindness, friendship and helping neighbours are rewarded.",
+    "Caring for and beautifying creation; learning about real fish, bugs, fossils and art.",
+    "Patience and budgeting through a real-time economy."
+  ],
+  "worldviewConcerns": [
+    "Materialism: the main goal is accumulating stuff and bigger houses.",
+    "Mild superstition and ghost content; secular holidays with Halloween emphasized.",
+    "Open online interaction with strangers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether classical nude artwork in the museum counts as nudity is a judgement call (marked borderline). Free updates after launch (2.0) added gyroids and more content; the ESRB descriptors differ slightly between the original and current listings.",
+  "sources": [
+    { "title": "ESRB: Animal Crossing: New Horizons", "url": "https://www.esrb.org/ratings/36764" },
+    { "title": "Common Sense Media: Animal Crossing: New Horizons", "url": "https://www.commonsensemedia.org/game-reviews/animal-crossing-new-horizons" },
+    { "title": "Plugged In: Animal Crossing: New Horizons", "url": "https://www.pluggedin.com/game-reviews/animal-crossing-new-horizons/" },
+    { "title": "Family Friendly Gaming: Animal Crossing New Horizons review", "url": "https://www.familyfriendlygaming.com/Reviews/2020/Animal%20Crossing%20New%20Horizons.html" },
+    { "title": "Nookipedia: Art in New Horizons", "url": "https://nookipedia.com/wiki/Art/New_Horizons" },
+    { "title": "GameSpot: Producer explains why the game doesn't have gender restrictions", "url": "https://www.gamespot.com/articles/animal-crossing-new-horizons-producer-explains-why/1100-6475185/" },
+    { "title": "Screen Rant: Is Animal Crossing: New Horizons safe for young kids", "url": "https://screenrant.com/animal-crossing-new-horizons-safe-young-kids-play-children/" }
+  ]
+}

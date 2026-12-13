@@ -1,0 +1,61 @@
+{
+  "id": "movie-lion-king-1994",
+  "title": "The Lion King",
+  "creator": "Walt Disney Pictures",
+  "mediaType": "movie",
+  "year": "1994",
+  "officialRating": "MPA: G",
+  "summary": "Lion cub Simba, heir to the Pride Lands, flees into exile after his uncle Scar murders his father Mufasa and convinces Simba it was his fault. Raised by the carefree Timon and Pumbaa, the grown Simba must face his past and return to claim his place as king.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as gay or trans. Critics note Scar's effete mannerisms and some read Timon and Pumbaa as a couple, but the film never presents either that way." },
+    "nudity": { "answer": "no", "note": "No nudity (animal characters; Timon's brief leaf-skirt hula is a comic disguise)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Simba carries false guilt and runs away, but never contemplates harming himself." },
+    "mocksFaith": { "answer": "no", "note": "Nothing mocks God or faith." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Scar throws Mufasa into a wildebeest stampede and Simba finds his father's body; hyenas chase and threaten to eat the cubs; a fiery final lion fight; Scar is attacked by hyenas (in silhouette). No blood beyond claw marks." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Simba and Nala's romance ('Can You Feel the Love Tonight'): nuzzling and a lick-kiss; talk of being betrothed." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Name-calling ('stupid', 'idiot'), 'geez', 'cactus butt'; flatulence jokes." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Rafiki is a shaman-like mystic who performs anointing rituals and senses Simba is alive from the wind; Mufasa's ghost speaks to Simba from the clouds; 'the great kings of the past' watch from the stars; 'circle of life' nature philosophy." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Mufasa's murder and Simba nudging his lifeless body are upsetting; the elephant graveyard, menacing hyena army and the burning Pride Rock finale can frighten preschoolers." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Mild insults and 'geez'; a scream masks an implied curse; potty humour." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Innocent romance between Simba and Nala; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None presented in the film." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Tribal-style spirituality via Rafiki, Mufasa's spirit appearing in the sky ('remember who you are'), ancestor kings in the stars, and a pantheistic 'circle of life'. Also echoes of redemption, a rightful king's return and Hamlet." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Young Simba disobeys his father; 'Hakuna Matata' promotes dodging responsibility, but the film rejects it when Simba returns to face his past." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No in-film advertising, but it is a massive Disney franchise with toys, sequels, a remake and a Broadway show." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 8, "note": "Rated G and widely seen by young children, but Mufasa's on-screen death and the hyenas can be too intense for preschoolers; most families are comfortable from about 5-6." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong messages of fatherly love, responsibility, repentance and restoration of a rightful king, with redemptive echoes; tempered by ancestor-spirit and 'circle of life' pantheistic spirituality." },
+  "keyFacts": [
+    "Scar murders his brother Mufasa in a wildebeest stampede and young Simba finds his father's body, then blames himself.",
+    "Hyenas threaten to eat the cubs, and the climactic fight ends with Scar betrayed and attacked by hyenas amid flames.",
+    "Mufasa's spirit speaks to Simba from the clouds, and Simba is told dead kings watch from the stars.",
+    "Rafiki is a mystic baboon who performs ritual anointings and divines Simba is alive.",
+    "'Hakuna Matata' urges living with 'no worries', a philosophy Simba eventually leaves to take responsibility.",
+    "No sex, nudity, substances or strong language; mild name-calling and flatulence humour."
+  ],
+  "worldviewPositives": [
+    "A loving father teaches respect, duty and care for those under authority.",
+    "Simba repents of running away, confronts guilt and lies, and restores justice.",
+    "Evil (Scar's envy and deceit) is exposed and defeated; redemption echoes the return of a rightful king."
+  ],
+  "worldviewConcerns": [
+    "Ancestor spirits and a pantheistic 'circle of life' frame its spirituality.",
+    "Rafiki's shamanic rituals are presented positively.",
+    "'Hakuna Matata' carefree philosophy may need discussion."
+  ],
+  "certainty": "high",
+  "uncertainties": "Occult level is a judgment call between mild and moderate; violence intensity for preschoolers is debated.",
+  "sources": [
+    { "title": "Plugged In: The Lion King (1994)", "url": "https://www.pluggedin.com/movie-reviews/lionking/" },
+    { "title": "Common Sense Media: The Lion King (1994)", "url": "https://www.commonsensemedia.org/movie-reviews/the-lion-king-1994" },
+    { "title": "Decent Films: The Lion King", "url": "https://decentfilms.com/reviews/lionking" },
+    { "title": "Wikipedia: The Lion King", "url": "https://en.wikipedia.org/wiki/The_Lion_King" },
+    { "title": "NZ Classification Office: The Lion King", "url": "https://classificationoffice.govt.nz/find-a-rating/quick-takes/the-lion-king" }
+  ]
+}

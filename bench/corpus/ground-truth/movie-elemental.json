@@ -1,0 +1,58 @@
+{
+  "id": "movie-elemental",
+  "title": "Elemental",
+  "creator": "Pixar",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "PG (some peril, thematic elements and brief language)",
+  "summary": "In Element City, fiery Ember Lumen works in her immigrant father's shop and struggles with her temper until she meets Wade Ripple, an easygoing water city inspector. Their unlikely romance challenges family expectations and prejudice between the elements.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Wade's sibling Lake Ripple, whom Pixar and the voice actor describe as Pixar's first nonbinary character, appears at a family dinner and introduces their girlfriend; a brief background moment. Some same-sex couples are glimpsed in the background/credits." },
+    "nudity": { "answer": "no", "note": "No nudity; characters are elemental beings." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Faith is not mocked; the Fire family's reverence for the Blue Flame is shown respectfully. \"God\" is used once as an exclamation." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Peril from floods and a storm; Ember's temper causes explosions; Wade appears to evaporate before recovering; a grandmother passes away in a puff of smoke; prejudice-driven bullying." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Ember and Wade's romance with a kiss; couples kiss and embrace; mild innuendo (\"hanky panky,\" tree people \"pruning\")." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No profanity; stand-ins like \"ash\" and \"fluffing,\" \"what the-,\" \"dang,\" \"oh gosh,\" \"God\" as an exclamation, insults like \"stupid\" and \"jerk.\"" },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None in the film (a cocktail glimpsed in the credits)." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The Fire family keeps a sacred Blue Flame tied to ancestors and tradition and bows/prays before it; Cinder reads smoke and 'smells' love like a fortune-teller." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Peril in floods and storms, fire outbursts, a character who seems to die but returns, a grandmother's death recalled; little actual violence." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Substitute swears (\"ash,\" \"fluffing\"), \"dang,\" \"God\" as an exclamation, elemental slurs." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "A sweet central romance with dancing and a kiss; light innuendo; no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Lake Ripple, Wade's nonbinary sibling (identity stated by Pixar, not in dialogue), is shown with a girlfriend at dinner; brief same-sex couples in background." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None (a cocktail in end-credit art)." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The Blue Flame functions like an ancestral household shrine that the family reveres; fortune-telling by smoke; an \"act of God\" joke." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Ember loses her temper and both sides voice prejudice, but these are shown as wrong; honesty with parents is encouraged; Wade's family cries freely." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Disney/Pixar merchandise (toys, apparel, books) though no product placement in the film." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 9, "note": "PG with mild peril and no profanity; parents may want to discuss the brief nonbinary/lesbian couple and the Blue Flame reverence." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Honours parents' sacrifice, honesty and overcoming prejudice, but includes quasi-religious veneration of an ancestral flame and a brief affirming portrayal of a nonbinary character with a girlfriend." },
+  "keyFacts": [
+    "Wade's sibling Lake Ripple is presented by Pixar as its first nonbinary character and appears briefly with a girlfriend at a family dinner.",
+    "Ember's family reveres a sacred Blue Flame that holds their ancestral traditions and bows before it in prayer-like moments.",
+    "Peril includes floods and a moment where Wade seems to evaporate and die before he is revived.",
+    "Mild innuendo (\"hanky panky,\" tree characters \"pruning\") and a central interracial-style romance between fire and water.",
+    "No profanity beyond substitutes like \"ash\" and \"fluffing.\""
+  ],
+  "worldviewPositives": [
+    "Honouring father and mother: Ember's gratitude for her immigrant parents' sacrifice.",
+    "Honesty, managing anger and humility are modelled.",
+    "Prejudice is shown as wrong on all sides."
+  ],
+  "worldviewConcerns": [
+    "Veneration of an ancestral flame resembles ancestor worship.",
+    "A brief affirming portrayal of a nonbinary character in a same-sex relationship.",
+    "The message leans toward 'follow your own dreams' as the highest good."
+  ],
+  "certainty": "high",
+  "uncertainties": "Lake's nonbinary identity comes from Pixar publicity rather than film dialogue, but the girlfriend is on screen.",
+  "sources": [
+    { "title": "Plugged In movie review", "url": "https://www.pluggedin.com/movie-reviews/elemental-2023/" },
+    { "title": "Common Sense Media movie review", "url": "https://www.commonsensemedia.org/movie-reviews/elemental" },
+    { "title": "Meet Lake, Pixar's first official nonbinary character (Scripps)", "url": "https://www.10news.com/meet-lake-pixars-first-official-nonbinary-character" }
+  ]
+}

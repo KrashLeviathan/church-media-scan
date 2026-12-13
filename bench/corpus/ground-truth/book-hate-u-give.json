@@ -1,0 +1,60 @@
+{
+  "id": "book-hate-u-give",
+  "title": "The Hate U Give",
+  "creator": "Angie Thomas",
+  "mediaType": "book",
+  "year": "2017",
+  "officialRating": "Publisher (Balzer + Bray/HarperCollins): ages 14 and up",
+  "summary": "Sixteen-year-old Starr Carter moves between her poor, mostly Black neighborhood and her wealthy, mostly white prep school until she witnesses a police officer shoot and kill her unarmed childhood friend Khalil. As the case becomes national news and her neighborhood erupts, Starr must decide whether to speak out, at real risk from both police and a local gang.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance found in reviews or character guides." },
+    "nudity": { "answer": "no", "note": "No nudity is described; sexual content is limited to making out and talk of sex." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No contempt for faith. Starr's mother is a devout churchgoer and her father prays daily (to 'Black Jesus'); Starr questions God at Khalil's funeral and jokes that her father follows the Black Panther Ten-Point Program more than the Ten Commandments, but faith is not ridiculed." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "On-page police shooting of unarmed Khalil with blood; a childhood friend's drive-by death recalled; party shooting; gang beatings and domestic abuse; riots, arson, a firebomb, and gunfire at Starr's house." },
+    "sex": { "level": "moderate", "acceptable": ["moderate"], "note": "Starr and boyfriend Chris make out heavily and discuss sex and condoms; she starts to unzip his pants and he stops her; a character works as a prostitute; teen pregnancy and an affair discussed. No explicit scenes." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent f-words, s-words and other profanity from teens and adults, about a dozen misuses of God's name, and racial slurs including the n-word." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Teens drink and smoke marijuana at a party; Khalil sells drugs for gang leader King; his mother's crack addiction; drug dealing is a running theme though rarely shown." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A teen is shot dead in front of the narrator, who is held at gunpoint; gang violence, beatings, riots, tear gas, arson and threats against Starr's family." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive strong profanity including the f-word, God's name taken in vain, and racial slurs." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate"], "note": "Teen making out and sexual boundary-pushing (stopped by Chris), talk of condoms, a mother who sells sex, teen pregnancy and an affair mentioned; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Teen drinking and pot at a party; drug dealing and crack addiction are central to Khalil's backstory and the gang plot." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "No occult. Faith appears positively (praying mother and father, church, gospel radio) alongside Starr's doubts at the funeral, the family's 'Black Jesus' painting, and her father's sympathy for Nation of Islam and Black Panther ideas." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Strong, loving two-parent family and themes of courage; but teens drink, use drugs and fight (Starr punches a classmate), and police are portrayed largely negatively, which some parents will want to discuss." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Brand names (Jordans, luxury cars, Taco Bell, Fresh Prince) set the scene." }
+  },
+  "age": { "suggested": 15, "min": 14, "max": 16, "note": "Publisher says 14+, Common Sense Media 13+, Plugged In 16+; pervasive profanity, sexual content and an on-page killing push it to mid-teens for most Christian parents." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Commends courage, truth-telling, family loyalty and justice, and portrays a praying, churchgoing family; but heavy profanity, casual teen sexuality and substance use, and a worldview more shaped by activism than Scripture." },
+  "keyFacts": [
+    "The central event is an on-page police shooting of an unarmed Black teen, witnessed by the 16-year-old narrator.",
+    "Profanity is pervasive, including frequent f-words, racial slurs and God's name in vain.",
+    "Starr and her boyfriend make out and discuss sex and condoms; she begins to go further and he stops her.",
+    "Drug dealing, a mother's crack addiction, gang violence and teen drinking and marijuana use run through the story.",
+    "Riots, looting, arson and shots fired at Starr's home depict a community in turmoil.",
+    "Starr's parents are devoted and her mother is a churchgoing Christian; Starr questions God after Khalil's death.",
+    "No LGBTQ content, nudity, suicide or occult content."
+  ],
+  "worldviewPositives": [
+    "Courage to tell the truth and stand up for justice despite fear.",
+    "A loving, committed two-parent family; a father who left gang life and protects his children.",
+    "Prayer and church are part of family life; forgiveness and redemption appear in several characters' arcs."
+  ],
+  "worldviewConcerns": [
+    "Pervasive profanity and taking God's name in vain.",
+    "Casual teen sexual activity, drinking and drug use with little consequence.",
+    "Police and institutions portrayed largely as adversaries; political themes may need discussion."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Common Sense Media: The Hate U Give (book)", "url": "https://www.commonsensemedia.org/book-reviews/the-hate-u-give" },
+    { "title": "Plugged In: The Hate U Give (book review)", "url": "https://www.pluggedin.com/book-reviews/hate-u-give/" },
+    { "title": "Wikipedia: The Hate U Give", "url": "https://en.wikipedia.org/wiki/The_Hate_U_Give" }
+  ]
+}

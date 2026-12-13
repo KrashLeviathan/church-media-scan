@@ -1,0 +1,60 @@
+{
+  "id": "movie-shawshank",
+  "title": "The Shawshank Redemption",
+  "creator": "Castle Rock Entertainment / Frank Darabont",
+  "mediaType": "movie",
+  "year": "1994",
+  "officialRating": "R (language and prison violence)",
+  "summary": "Banker Andy Dufresne is sentenced to life in Shawshank State Prison for murders he says he did not commit, and over two decades forms a deep friendship with fellow lifer Red. Through brutality and a corrupt warden's schemes, Andy holds on to hope.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No gay character or same-sex romance. 'The Sisters', a gang led by Bogs, repeatedly sexually assault Andy, and Red calls them 'bull queers', but the film says they are not homosexual; this is prison rape, not sexuality, though some reviewers list it as homosexual content." },
+    "nudity": { "answer": "yes", "note": "Rear male nudity as new inmates are stripped and hosed/showered; a man and woman undress each other while kissing in the opening flashback; pin-up posters (Rita Hayworth, Raquel Welch) on Andy's cell wall." },
+    "selfHarm": { "answer": "yes", "note": "Elderly paroled inmate Brooks hangs himself after failing to adjust to life outside; Warden Norton shoots himself to avoid arrest; Red fears Andy will kill himself and later echoes Brooks's despair." },
+    "mocksFaith": { "answer": "no", "note": "Faith is not ridiculed, but the only overtly religious character, Warden Norton, is a Bible-quoting hypocrite, and Andy hides his rock hammer in a hollowed-out Bible ('salvation lies within'). The film condemns hypocrisy rather than God." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Guards beat an inmate to death; repeated off-screen prison rapes and beatings of Andy; Bogs beaten into paralysis; Tommy shot dead; a hanging suicide and a gunshot suicide with blood." },
+    "sex": { "level": "moderate", "acceptable": ["moderate"], "note": "Implied adultery and a couple undressing in the opening; repeated implied sexual assaults of Andy; crude sexual talk and references; pin-up posters." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Movieguide counts about 126 obscenities and 19 profanities, including many f-words, 'motherf---er', misuse of God's and Jesus' names, and slurs." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Andy drinks heavily from a bottle in the opening; inmates drink beer on the roof; widespread cigarette smoking (cigarettes are prison currency)." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Brutal prison beatings, a fatal beating by a guard, implied rapes, a murder by shooting, two suicides, solitary confinement." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent f-words and other profanity, blasphemy and slurs." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate"], "note": "Opening scene of a wife with her lover, implied sexual assaults, crude references, rear male nudity, pin-ups." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Predatory inmates sexually assault men, which the film frames as violence rather than orientation; homophobic slurs." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drunkenness in the opening, beer on the roof, constant smoking." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A hypocritical Bible-quoting warden, Scripture quotes, a hollowed-out Bible, and the theme that hope and 'salvation lie within' rather than in God." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate"], "note": "Corruption, money laundering and brutality by authorities; Andy's escape and theft of the warden's money are celebrated as justice; strong themes of hope, friendship and perseverance." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 16, "min": 15, "max": 18, "note": "R-rated for heavy language and violence, with implied prison rape and two suicides; Common Sense says 15+ and Movieguide advises skipping it entirely." },
+  "faith": { "score": 2, "acceptable": [1, 2, 3], "note": "Powerful themes of hope, friendship, perseverance and a kind of redemption, but redemption is humanistic ('salvation lies within'), the only Christian is a hypocrite, and the language and violence are heavy." },
+  "keyFacts": [
+    "Andy is repeatedly sexually assaulted by a gang of inmates; this is implied off-screen but clear.",
+    "Brooks, an elderly paroled inmate, hangs himself on screen, and the warden later shoots himself.",
+    "Language is heavy: well over 100 obscenities including many f-words, plus misuse of God's name.",
+    "Warden Norton quotes the Bible while running a corrupt, murderous scheme; Andy hides his escape tool in a hollowed-out Bible.",
+    "There is rear male nudity in prison scenes and an opening scene of a couple undressing.",
+    "Guards beat inmates savagely, and a young inmate is murdered to keep Andy's innocence hidden.",
+    "The film's lasting themes are hope, perseverance and friendship."
+  ],
+  "worldviewPositives": [
+    "Hope and perseverance in suffering; refusing to let despair win.",
+    "Loyal, sacrificial friendship between Andy and Red.",
+    "Corruption and hypocrisy are exposed and judged."
+  ],
+  "worldviewConcerns": [
+    "Redemption and salvation are located in the self, not God.",
+    "The only professing Christian is a hypocritical villain.",
+    "Heavy profanity, implied rape and depicted suicide."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The lgbtq flag is borderline (prison rape by men, not a gay character). mocksFaith judged 'no' because the target is the warden's hypocrisy, though the hollowed-out Bible joke could be read as irreverent. IMDb, Kids-in-Mind and Plugged In pages could not be fetched; the web search quota ran out mid-research.",
+  "sources": [
+    { "title": "Common Sense Media movie review", "url": "https://www.commonsensemedia.org/movie-reviews/the-shawshank-redemption" },
+    { "title": "Movieguide review", "url": "https://www.movieguide.org/reviews/movies/the-shawshank-redemption.html" },
+    { "title": "BBFC content advice", "url": "https://www.bbfc.co.uk/release/the-shawshank-redemption-q29sbgvjdglvbjpwwc00otg0mdk" }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "tv-mandalorian",
+  "title": "The Mandalorian",
+  "creator": "Jon Favreau",
+  "mediaType": "tv",
+  "year": "2019",
+  "officialRating": "TV-14 (episodes rated TV-PG to TV-14 on Disney+) for violence",
+  "summary": "Five years after Return of the Jedi, a lone Mandalorian bounty hunter, Din Djarin, takes on the job of protecting a Force-sensitive foundling, Grogu, from the remnants of the Empire. Across three seasons he becomes the child's adoptive father and helps his scattered people reclaim their homeworld of Mandalore.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as gay, lesbian, bisexual or trans in any of the three seasons. The romances shown (the Quarren captain and the Mon Calamari prince, the Duchess and Captain Bombardier in season 3's 'Guns for Hire') are male-female, and Common Sense Media and Plugged In flag no LGBTQ content." },
+    "nudity": { "answer": "no", "note": "No nudity; the hero almost never even removes his helmet." },
+    "selfHarm": { "answer": "yes", "note": "Brief: in the season 2 finale ('Chapter 16: The Rescue'), the captured villain Moff Gideon, refusing to surrender, tries to shoot himself and is disarmed by Cara Dune. No other suicide or self-harm content." },
+    "mocksFaith": { "answer": "no", "note": "No real-world faith appears. The Mandalorian creed ('This is the Way') is treated with respect; Bo-Katan dismisses Din's sect as religious zealots and another Mandalorian calls it a 'cult', but the story ends up honouring the creed and its ritual of redemption in sacred waters." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent blaster fights with a high body count, mostly bloodless; knives, flamethrowers, a man cut in two by a door, a severed hand, monsters that devour people, one gory sea-monster kill." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very occasional innuendo, an 'almost-romance' with a widow in season 1, and a tender moment between two alien lovers in season 3." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Rare 'hell', 'damn', 'bastard', 'wiseass', plus the invented expletive 'dank farrik'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Cantina drinking of alien liquors such as spotchka, pirates drinking an intoxicating green liquid, and a suggestion to buy 'spice' (a drug) to forget troubles." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Grogu's Force powers, Jedi (Ahsoka, Luke Skywalker), and the Mandalorians' quasi-religious creed with oaths, an 'apostate' and ritual immersion in the Living Waters." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant gunfights and killing, mostly bloodless; monsters (krayt dragon, giant sea creature), stabbings, a man cut in half; children in peril and a flashback to the Jedi temple massacre." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'hell', 'damn', 'bastard', 'wiseass' and alien curses." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "No sex or nudity; a few flirtations and an alien couple's affectionate moment." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Bar drinking of alien liquors, a mention of spice; no one is shown drunk." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The Force as an Eastern-style mystical energy; Jedi training for Grogu; the Mandalorian creed functions as a religion with an oath, apostasy and a baptism-like cleansing ritual." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The hero is a bounty hunter who kills and intimidates, but he is loyal, honourable and self-sacrificing for his adopted son; adoption and keeping one's word are praised." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A huge Star Wars toy and merchandise franchise, especially 'Baby Yoda' (Grogu) products." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Common Sense Media says 10+; the official TV-14 rating reflects the volume of killing, but there is little gore, almost no language and no sexual content. The Force and a villain's brief suicide attempt are the main discussion points." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong themes of a father's sacrificial love, adoption, loyalty, keeping vows and redemption; the spiritual framework is the Force and an invented Mandalorian religion rather than anything Christian, so some parents will see it as mixed." },
+  "keyFacts": [
+    "Violence is constant (blasters, knives, monsters) with a high body count, though it is mostly bloodless.",
+    "The Force and Grogu's mystical powers are central, and the Mandalorians' creed is portrayed as a religion with oaths, apostasy and a baptism-like ritual.",
+    "In the season 2 finale the captured villain Moff Gideon tries to shoot himself rather than surrender and is stopped.",
+    "There is no nudity, no sexual content and no LGBTQ content across the three seasons.",
+    "Language is minimal: occasional 'hell', 'damn' and 'bastard'.",
+    "Cantina drinking and a passing mention of buying the drug 'spice'."
+  ],
+  "worldviewPositives": [
+    "Din Djarin's fatherly, sacrificial care for an orphan; adoption is honoured.",
+    "Keeping one's word, loyalty and redemption (Din's restoration after breaking his creed).",
+    "Good and evil are clearly drawn; tyranny is opposed."
+  ],
+  "worldviewConcerns": [
+    "The Force presents an impersonal, Eastern-style spirituality.",
+    "Violence is the hero's main way of solving problems, and he is a bounty hunter by trade.",
+    "An invented religion with rites that echo baptism may prompt questions for younger viewers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Episode ratings vary between TV-PG and TV-14 depending on the listing.",
+  "sources": [
+    { "title": "Common Sense Media: The Mandalorian", "url": "https://www.commonsensemedia.org/tv-reviews/the-mandalorian" },
+    { "title": "Plugged In: The Mandalorian", "url": "https://www.pluggedin.com/tv-reviews/the-mandalorian/" },
+    { "title": "Wikipedia: Chapter 16: The Rescue", "url": "https://en.wikipedia.org/wiki/Chapter_16:_The_Rescue" },
+    { "title": "/Film: How The Mandalorian's Romeo and Juliet romance connects to The Clone Wars", "url": "https://www.slashfilm.com/1249150/mandalorian-romeo-juliet-romance-connects-clone-wars" },
+    { "title": "The Ringer: Mandalorian season 3 episode 6 recap", "url": "https://www.theringer.com/mandalorian/2023/4/5/23671827/the-mandalorian-season-3-episode-6-recap-chapter-22-guns-for-hire" }
+  ]
+}

@@ -29,3 +29,6 @@ functions/.env.*
 crash.log
 infra/terraform/terraform.tfvars
 infra/terraform/backend.hcl
+
+# Benchmark results (raw model output and reports; regenerate with npm run bench)
+bench/results/

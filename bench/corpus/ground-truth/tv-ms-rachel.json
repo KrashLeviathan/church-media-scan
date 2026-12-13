@@ -1,0 +1,61 @@
+{
+  "id": "tv-ms-rachel",
+  "title": "Ms. Rachel (Songs for Littles)",
+  "creator": "Rachel Griffin Accurso",
+  "mediaType": "tv",
+  "year": "2019",
+  "officialRating": "TV-Y (Netflix); YouTube Made for Kids",
+  "summary": "Former preschool teacher Rachel Accurso sings nursery rhymes and original songs with toddlers and babies, modelling speech, sign language, counting, colours and everyday routines in slow, repetitive, direct-to-camera lessons. Her husband Aron writes the music and voices the puppet Herbie, and a small rotating cast of teachers joins her; episodes stream on YouTube and, since 2025, Netflix.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "The videos contain no same-sex couples, romance or talk of gender identity. Recurring co-host Jules Hoffman is nonbinary and trans (they/them) off-screen, which drew a 2023 TikTok backlash, but news coverage found no mention of pronouns or identity in the show itself. Rachel posted a 'Happy Pride' video on her social media (not the show) in June 2024." },
+    "nudity": { "answer": "no", "note": "None; Common Sense Media lists sex, romance and nudity as not present." },
+    "selfHarm": { "answer": "no", "note": "None." },
+    "mocksFaith": { "answer": "no", "note": "No religious content of any kind; nothing disrespects faith." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none"], "note": "No violence or scary content." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None; Common Sense Media notes only the word 'silly'." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none"], "note": "None; gentle songs and safety reminders." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Nothing in the episodes themselves; a recurring co-host, Jules, is nonbinary off-screen, and the host publicly supports Pride on social media." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religious or occult content." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none"], "note": "Cheerful, patient, encouraging role models; teaches kindness, sharing, safety and celebrating different abilities and families." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No ads inside the lessons, but the brand has a toy line and doll (from 2024), and one episode features merchandise-heavy Blippi; very long YouTube videos encourage extended screen time for babies." }
+  },
+  "age": { "suggested": 2, "min": 1, "max": 3, "note": "Made for babies and toddlers and rated 2+ by Common Sense Media and TV-Y; content is entirely wholesome. Some evangelical parents avoid it because of the host's public Pride and political advocacy, which is a values question rather than an age one." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Warm, kind and family-affirming with no faith content either way; the host is a Unitarian Universalist who publicly supports LGBTQ Pride outside the show." },
+  "keyFacts": [
+    "A gentle, educational toddler show focused on speech, sign language, songs and early learning, with no violence, language or romance.",
+    "Recurring co-host Jules Hoffman is nonbinary and trans off-screen; the show does not discuss gender identity, but this drew a 2023 parent backlash.",
+    "Rachel Accurso posted a 'Happy Pride' message on social media in June 2024, prompting a conservative boycott; this is outside the show itself.",
+    "There is no religious content in the show; the host and her husband met at a Unitarian Universalist church.",
+    "Episodes on YouTube run an hour or more, so screen-time limits for under-2s are the main practical concern.",
+    "A Ms. Rachel toy line and doll launched in 2024, and one episode features Blippi."
+  ],
+  "worldviewPositives": [
+    "Patient, kind adults who model encouragement, sharing and good manners.",
+    "Strong support for language development, including sign language and children with delays or disabilities.",
+    "Celebrates families, parents and play in a wholesome, non-commercial way."
+  ],
+  "worldviewConcerns": [
+    "The host's public LGBTQ advocacy and a nonbinary co-host may concern some parents even though the episodes don't address it.",
+    "No faith content; long videos can encourage excessive screen time for babies."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The YouTube channel has hundreds of long videos; no source reports LGBTQ or religious content in an episode, but not every video could be checked. Whether a nonbinary co-host who never discusses identity on screen counts for the LGBTQ flag is a judgement call (borderline).",
+  "sources": [
+    { "title": "Common Sense Media: Ms. Rachel", "url": "https://www.commonsensemedia.org/tv-reviews/ms-rachel" },
+    { "title": "Wikipedia: Ms. Rachel", "url": "https://en.wikipedia.org/wiki/Ms._Rachel" },
+    { "title": "Yahoo/AOL: Jules Hoffman, nonbinary co-star, responds to backlash", "url": "https://www.aol.com/lifestyle/jules-hoffman-nonbinary-co-star-220918207.html" },
+    { "title": "NBC News: Ms. Rachel takes social media break after backlash over co-star", "url": "https://www.nbcnews.com/news/amp/rcna73005" },
+    { "title": "Religion News Service: Conservative backlash over Ms. Rachel's Pride Month video", "url": "https://religionnews.com/2024/06/05/conservative-backlash-over-child-education-star-ms-rachels-pride-month-video/" },
+    { "title": "NBC News: Ms. Rachel responds to Pride Month backlash", "url": "https://www.nbcnews.com/nbc-out/out-news/ms-rachel-pride-month-video-conservative-backlash-response-rcna155202" }
+  ]
+}

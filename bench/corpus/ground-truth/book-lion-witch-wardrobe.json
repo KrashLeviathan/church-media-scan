@@ -1,0 +1,58 @@
+{
+  "id": "book-lion-witch-wardrobe",
+  "title": "The Lion, the Witch and the Wardrobe",
+  "creator": "C. S. Lewis",
+  "mediaType": "book",
+  "year": "1950",
+  "officialRating": "Publisher: ages 8-12",
+  "summary": "Four English siblings evacuated during the war step through a wardrobe into Narnia, a land held in endless winter by the White Witch. When Edmund betrays his siblings, the great lion Aslan gives his own life in Edmund's place, rises again and leads the children against the Witch.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters and no same-sex romance; no romance of any kind." },
+    "nudity": { "answer": "no", "note": "No nudity. Aslan is shorn of his mane before his death, which is humiliating but not nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Aslan's death is a willing substitutionary sacrifice, not suicide." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or faith; the book is a reverent Christian allegory (Aslan as a Christ figure, 'Sons of Adam and Daughters of Eve')." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Peter kills a wolf with his sword; Aslan is bound, mocked and killed on the Stone Table; a battle with swords, axes and clubs in which creatures are killed and Edmund badly wounded; the Witch turns creatures to stone. Described briefly, not graphically." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No sexual content, innuendo or romance." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "Only period British slang and name-calling such as 'beast', 'brat', 'prigs', 'By Jove'; 'queer' used to mean odd." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Mr. Beaver drinks beer with dinner and smokes a pipe; Mr. Tumnus recalls Bacchus and wine streams; a cordial heals the wounded; the Witch's enchanted Turkish Delight works like an addiction on Edmund." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The White Witch's sorcery (wand, turning creatures to stone, endless winter), 'Deep Magic', and mythological beings (fauns, dryads, hags, ghouls, werewolves, Bacchus and Silenus); all framed within a Christian allegory where the Witch is evil." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Wolf attack, the sad and frightening slaying of Aslan by the Witch's horde, a pitched battle with deaths and injuries, threats of torture to Mr. Tumnus, statues of stone victims. Brief and non-graphic." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; mild period insults and slang only." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Beer and a pipe at the Beavers' dinner, a mention of Bacchus and wine, a healing cordial; enchanted candy as a picture of temptation." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Strong Christian allegory (Aslan's substitutionary death and resurrection, the Emperor-beyond-the-Sea), alongside a witch who uses sorcery, Deep Magic, and pagan mythological creatures; Father Christmas appears." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Edmund lies, sulks and betrays his siblings, but he is shown to be wrong, repents and is forgiven; traditional gender roles (Father Christmas tells the girls not to fight in battle)." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "No product content in the book itself." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 9, "note": "Commonly read aloud to young children and rated 8+ by Common Sense and Plugged In; Aslan's death and the battle may upset sensitive young readers. Christian parents widely embrace it for its gospel allegory." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "Written by a Christian apologist as an allegory of Christ's substitutionary atonement and resurrection, forgiveness of a traitor, and redemption; the pagan mythological creatures and 'good magic' trouble a few conservative readers." },
+  "keyFacts": [
+    "Aslan is a Christ figure who willingly dies in the traitor Edmund's place on the Stone Table and rises again the next morning.",
+    "The White Witch is an evil sorceress who keeps Narnia in winter and turns her enemies into stone statues.",
+    "Aslan's killing by the Witch's mob of hags, ogres and other monsters is sad and may frighten young readers.",
+    "A climactic battle with swords and axes kills and wounds creatures, and Peter kills a wolf to save Susan.",
+    "Edmund lies and betrays his siblings for enchanted Turkish Delight, then repents and is fully forgiven.",
+    "Narnia includes pagan mythological creatures (fauns, dryads, centaurs, Bacchus is mentioned), plus Father Christmas giving gifts.",
+    "Mild period content only: Mr. Beaver drinks beer and smokes a pipe; no profanity, romance or nudity."
+  ],
+  "worldviewPositives": [
+    "A clear picture of substitutionary atonement, resurrection and grace toward a sinner.",
+    "Forgiveness, repentance and restoration modeled through Edmund.",
+    "Courage, loyalty and sibling love; good and evil are clearly distinguished."
+  ],
+  "worldviewConcerns": [
+    "Pagan mythological creatures and magic sit alongside the Christian allegory, which some conservative families dislike.",
+    "The Witch's sorcery and the frightening sacrifice scene may need discussion with young children."
+  ],
+  "certainty": "high",
+  "uncertainties": "Age is a judgment call: many Christian families read it aloud to children as young as 5-6, while reviewers rate it 8+.",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/lion-the-witch-and-the-wardrobe/" },
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/the-lion-the-witch-and-the-wardrobe-the-chronicles-of-narnia-book-1" }
+  ]
+}

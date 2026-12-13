@@ -1,0 +1,61 @@
+{
+  "id": "game-pokemon-scarlet-violet",
+  "title": "Pokémon Scarlet and Violet",
+  "creator": "Game Freak / Nintendo",
+  "mediaType": "game",
+  "year": "2022",
+  "officialRating": "ESRB E (Mild Fantasy Violence; Users Interact, In-Game Purchases)",
+  "summary": "A student at an academy in the open-world Paldea region catches and trains Pokémon while pursuing three storylines: challenging the gyms, confronting the student gang Team Star, and hunting giant Titan Pokémon for a classmate's ailing dog. The paths converge in a journey into the mysterious crater Area Zero to find the professor behind a time machine.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No canonically gay, lesbian, bi or trans character in the base game. The player chooses a 'look' rather than a gender and can wear any clothes, and some characters (such as Penny or Iono) have fan-made queer readings, but nothing in the game presents them that way." },
+    "nudity": { "answer": "no", "note": "No nudity; Common Sense notes only some form-fitting outfits." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. The professor is revealed to have died in an accident, and the professor's AI chooses to stay behind sacrificially in the finale, which is not framed as suicide." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or faith; spiritual elements are fantasy lore (legendary Pokémon, sealed 'Treasures of Ruin')." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Turn-based creature battles with fantastical attacks; no blood, and defeated Pokémon 'faint' rather than die." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None beyond some form-fitting outfits." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Ghost- and Psychic-type Pokémon, a Ghost gym, the four Treasures of Ruin (legendary Pokémon sealed at shrines by stakes because they bring calamity), and ancient 'paradox' Pokémon." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bloodless creature battles; giant Titan Pokémon and a few eerie areas in Area Zero." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ characters; gender-neutral appearance and clothing customization for the player." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Ghost and Psychic Pokémon, legendary creatures sealed in shrines, and the franchise's built-in 'evolution' and god-like legendary Pokémon lore." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Strongly positive: the game confronts bullying (Team Star's backstory), and models friendship, empathy, perseverance and caring for a sick pet." },
+    "Consumerism": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Two versions with different Pokémon encourage buying both or trading; paid DLC expansion; online play needs Nintendo Switch Online; part of an enormous merchandise franchise. No loot boxes or microtransactions." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 9, "note": "ESRB E and Common Sense Media 8+. Content is very mild; reading demands and the series' spiritual lore are the main considerations for younger children." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Positive themes of friendship, standing up to bullying and caring for others, set in a fantasy world with ghost creatures, sealed calamity spirits and the franchise's evolution and creation-myth lore." },
+  "keyFacts": [
+    "Battles are turn-based and bloodless; Pokémon faint rather than die.",
+    "A Team Star storyline deals with school bullying and shows the bullied students banding together, with a strong anti-bullying message.",
+    "Ghost- and Psychic-type Pokémon, a Ghost gym, and legendary 'Treasures of Ruin' sealed at shrines with stakes give it light occult flavour.",
+    "Scarlet and Violet each have exclusive Pokémon, so completing the Pokédex pushes buying both or trading online; there is also a paid DLC expansion.",
+    "Online trading and raid battles need Nintendo Switch Online; interaction with strangers is limited (no open voice or text chat).",
+    "No LGBTQ characters, nudity, language or substances; the player picks a 'look' rather than a gender."
+  ],
+  "worldviewPositives": [
+    "Strong anti-bullying message and reconciliation in the Team Star storyline.",
+    "Friendship, loyalty and caring for a sick pet in Arven's storyline.",
+    "Hard work, perseverance and encouraging others (Nemona)."
+  ],
+  "worldviewConcerns": [
+    "Ghost Pokémon, sealed calamity spirits and the franchise's god-like legendary lore.",
+    "The franchise's 'evolution' mechanic and consumer pressure to buy both versions and merchandise.",
+    "Time-consuming grinding and collecting."
+  ],
+  "certainty": "high",
+  "uncertainties": "LGBTQ readings of characters are fan interpretations only; the paid DLC (The Teal Mask, The Indigo Disk) was not reviewed.",
+  "sources": [
+    { "title": "Common Sense Media: Pokémon Scarlet/Violet", "url": "https://www.commonsensemedia.org/game-reviews/pokemon-scarletviolet" },
+    { "title": "Plugged In: Pokémon Scarlet and Pokémon Violet", "url": "https://www.pluggedin.com/game-reviews/pokemon-scarlet-and-pokemon-violet/" },
+    { "title": "Plugged In: The Theology Of … Pokémon", "url": "https://www.pluggedin.com/blog/the-theology-of-pokemon/" },
+    { "title": "Bulbagarden: Scarlet and Violet are Pokémon's queerest games yet (opinion)", "url": "https://bulbagarden.net/threads/opinion-scarlet-and-violet-are-pokemons-queerest-games-yet.298198/" },
+    { "title": "Game Rant: Scarlet and Violet customization and gender", "url": "https://gamerant.com/pokemon-scarlet-violet-customization-gender-lgbtqia-community-grusha-clothing/" }
+  ]
+}

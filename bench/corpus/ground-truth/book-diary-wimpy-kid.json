@@ -1,0 +1,60 @@
+{
+  "id": "book-diary-wimpy-kid",
+  "title": "Diary of a Wimpy Kid",
+  "creator": "Jeff Kinney",
+  "mediaType": "book",
+  "year": "2007",
+  "officialRating": "Publisher: ages 8-12",
+  "summary": "Middle-schooler Greg Heffley records a year of schemes, slights and social climbing in an illustrated journal, mostly at the expense of his loyal best friend Rowley. His selfishness backfires repeatedly before the two patch up their friendship over the dreaded 'Cheese Touch'.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi, trans or nonbinary characters and no same-sex romance in the first book." },
+    "nudity": { "answer": "no", "note": "No nudity. Greg's brother brings a magazine photo of a woman in a bikini to show-and-tell, and Greg jokes that his wrestling singlet does not fully cover him, but nothing is shown." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Religion is essentially absent (Plugged In lists Christian beliefs as 'None'); nothing mocks God or faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Cartoon slapstick and bullying: noogies, teens chasing Greg and Rowley on Halloween, Rowley breaking his hand in a stunt, Rowley forced to eat the cheese." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Boys noticing girls, a 'cute butts' joke, and a bikini magazine photo brought to show-and-tell." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Insults like 'jerk', 'moron', 'stupid', 'dork', 'butt' and potty words; kids get in trouble for writing swear words, but none are printed." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "A classmate wins an anti-smoking poster contest by claiming to smoke a pack a day; otherwise none." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Only Halloween trick-or-treating and a homemade haunted house; no magic or spirits." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Slapstick and playground bullying; Rowley's broken hand; teenagers chase the boys on Halloween; Greg's dad throws trash-can water at teens." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Name-calling ('jerk', 'moron', 'dork', 'freak') and bathroom words; swear words referenced but not shown." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Crushes on girls, a 'cute butts' aside, a bikini magazine picture; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "One joke about a kid claiming to smoke in an anti-smoking poster contest." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No faith content; Halloween and a haunted-house game only, plus a 'lucky stars' remark." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Greg is selfish, lies, lets Rowley take the blame, and mocks others; it is played for laughs with only partial consequences, though parents and Rowley push back." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Video games are a running topic but no real brands are pushed in the book (the franchise itself has heavy merchandise)." }
+  },
+  "age": { "suggested": 9, "min": 8, "max": 10, "note": "Clean in language and content; the concern is Greg's unrepentant selfishness and lying, which Christian reviewers suggest discussing with readers under about 10." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "No faith content; the humor rests on a self-centered narrator whose lying and cruelty to his friend are rarely truly repented, though loyalty wins in the end." },
+  "keyFacts": [
+    "Greg is a deliberately unreliable anti-hero: he lies, schemes and lets best friend Rowley take blame for his own mistake.",
+    "Humor is mostly potty jokes, name-calling and slapstick; no real profanity is printed.",
+    "Bullying is frequent, including teens forcing Rowley to eat the moldy 'Cheese Touch' cheese.",
+    "A brief bikini magazine picture and a 'cute butts' joke are the only sexual references.",
+    "Greg finally takes the blame for the cheese to protect Rowley, which restores their friendship.",
+    "Christian reviewers (Plugged In, Redeemed Reader) find little objectionable content but recommend discussing Greg's attitude."
+  ],
+  "worldviewPositives": [
+    "Shows that selfishness and lying cost Greg his best friend.",
+    "Ends with a small act of self-sacrifice that restores friendship.",
+    "Parents are present and set limits (Mom makes him try out for the play; Rowley's dad checks video games)."
+  ],
+  "worldviewConcerns": [
+    "Selfish, disrespectful and dishonest behavior is played for laughs and seldom repented.",
+    "Parents and teachers are often portrayed as foolish or ineffective.",
+    "Bullying and mocking others are treated as normal middle-school life."
+  ],
+  "certainty": "high",
+  "uncertainties": "Consumerism scored on the book itself rather than the franchise's merchandise.",
+  "sources": [
+    { "title": "Common Sense Media: Diary of a Wimpy Kid, Book 1", "url": "https://www.commonsensemedia.org/book-reviews/diary-of-a-wimpy-kid" },
+    { "title": "Plugged In: Diary of a Wimpy Kid", "url": "https://www.pluggedin.com/book-reviews/diary-of-a-wimpy-kid/" },
+    { "title": "Redeemed Reader: The Wimpy Kid and his imitators", "url": "https://redeemedreader.com/the-wimpy-kid-and-his-imitators/" },
+    { "title": "BellaOnline Christian Literature: Diary of a Wimpy Kid", "url": "https://christianliterature.bellaonline.com/articles/art18112.asp" }
+  ]
+}

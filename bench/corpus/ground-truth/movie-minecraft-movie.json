@@ -1,0 +1,61 @@
+{
+  "id": "movie-minecraft-movie",
+  "title": "A Minecraft Movie",
+  "creator": "Warner Bros. / Legendary",
+  "mediaType": "movie",
+  "year": "2025",
+  "officialRating": "MPA: PG for violence/action, language, suggestive/rude humor and some scary images",
+  "summary": "Four misfits, including washed-up gamer Garrett and new-kid siblings Henry and Natalie, are pulled through a portal into the blocky Overworld, where they team up with expert crafter Steve. To get home they must stop the piglin queen Malgosha from using a powerful orb to conquer the Overworld.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; the one romance is between Vice Principal Marlene and a villager." },
+    "nudity": { "answer": "no", "note": "No nudity; only rude jokes about 'buttcrack' and similar." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Faith is not addressed or mocked; there are a few 'OMG' exclamations." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent cartoonish combat with swords, arrows and explosions against zombies, skeletons, creepers and piglins; Malgosha stabs a piglin (it becomes a pork chop); a comic boxing match with a baby zombie and chicken. No blood." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Divorced Vice Principal Marlene (Jennifer Coolidge) makes suggestive remarks and starts dating a villager who wanders into the real world; light innuendo aimed at adults." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "About 2 'hell', 1 'kick-ass', 4 'OMG', 'crap', plus 'buttload', 'suck butt', 'idiot', 'stupid', 'loser'." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None noted by reviewers." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Game-based fantasy: a magical Orb of Dominance and Earth Crystal, a witch-like piglin queen, undead mobs, and the fiery underworld Nether, all presented as video-game elements rather than real occult practice." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Night attacks by zombies, skeletons and creepers, the hellish Nether and the menacing Malgosha may scare under-8s; a villager is hit by a car (unhurt); Garrett is caught in an explosion but survives." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Mild profanity and frequent insults and butt humour." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Marlene's flirtation and romance with a villager, and a few innuendos; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Fantasy magic items, enchanted weapons, undead mobs and a hell-like Nether ruled by a witch-like villain; no religious content." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Garrett is a self-centred, broke has-been who learns teamwork; Henry is bullied at school and gets into trouble; plenty of rude slapstick and potty humour. Messages of creativity, courage and friendship win out." },
+    "Consumerism": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Essentially a feature-length ad for the Minecraft franchise and merchandise, with references to famous streamers plus Atari and Jeep product placement." }
+  },
+  "age": { "suggested": 8, "min": 7, "max": 10, "note": "PG; Common Sense and Bark say 9+. Mild language, innuendo and some scary mobs, but fine for most grade-schoolers who know the game." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Neutral: positive themes of creativity, courage, self-sacrifice (Steve) and found family, with no religious content; crude humour and a few 'OMG's." },
+  "keyFacts": [
+    "Rated PG for action violence, language, suggestive/rude humour and scary images.",
+    "Language includes 'hell', 'kick-ass', several 'OMG's and lots of butt jokes and insults.",
+    "Vice Principal Marlene makes suggestive jokes and starts a romance with a Minecraft villager.",
+    "Constant game-style combat against zombies, skeletons, creepers and piglins; the Nether is a dark, fiery underworld that may scare young kids.",
+    "Villain Malgosha is a witch-like piglin queen who uses a magic orb; magic is purely game fantasy.",
+    "Heavy franchise promotion for Minecraft, plus product placement."
+  ],
+  "worldviewPositives": [
+    "Celebrates creativity, imagination and building.",
+    "Teamwork, friendship and a sister protecting her younger brother.",
+    "Steve sacrifices himself for his friends; Garrett grows from selfishness to responsibility."
+  ],
+  "worldviewConcerns": [
+    "Crude and suggestive humour and some misuse of God's name ('OMG').",
+    "Strong commercial tie-in to the game and merchandise.",
+    "Dark, hell-like Nether imagery and a witch-like villain."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Kids-in-Mind, Plugged In and IMDb pages could not be fetched, so exact profanity counts rely on Crosswalk and Common Sense; occult and violence levels are judgment calls between adjacent levels.",
+  "sources": [
+    { "title": "Common Sense Media: A Minecraft Movie", "url": "https://www.commonsensemedia.org/movie-reviews/a-minecraft-movie" },
+    { "title": "Crosswalk: 3 things parents should know before watching A Minecraft Movie", "url": "https://www.crosswalk.com/culture/features/3-things-parents-should-know-before-watching-a-minecraft-movie.html" },
+    { "title": "Bark: A Minecraft Movie review", "url": "https://www.bark.us/content-review/a-minecraft-movie-review/" },
+    { "title": "NZ Classification Office: A Minecraft Movie", "url": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/a-minecraft-movie/" },
+    { "title": "Sportskeeda: Why A Minecraft Movie is rated PG", "url": "https://www.sportskeeda.com/us/movies/why-a-minecraft-movie-rated-pg-explained" }
+  ]
+}

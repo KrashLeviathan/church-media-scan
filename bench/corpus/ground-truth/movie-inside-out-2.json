@@ -1,0 +1,61 @@
+{
+  "id": "movie-inside-out-2",
+  "title": "Inside Out 2",
+  "creator": "Pixar",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "PG (thematic elements)",
+  "summary": "As 13-year-old Riley hits puberty and heads to a three-day hockey camp, new emotions led by Anxiety arrive in Headquarters and push Joy and the original emotions out. Joy's team must journey back through Riley's mind to restore her sense of self before Anxiety's plans overwhelm her.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as LGBTQ and there is no same-sex romance; Riley's crushes are on boys (including video-game hero Lance Slashblade). Fans speculated about Riley's admiration for older player Valentina, and anonymous ex-Pixar staff said execs asked to make Riley 'less gay', but the film shows only friendship and admiration." },
+    "nudity": { "answer": "borderline", "note": "No real nudity; the emotion Embarrassment, a big character in a hoodie, briefly shows the top of his bottom crack a couple of times when he crouches, played for a joke. Teens are seen in sports bras in a locker room." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; Riley has an on-screen anxiety/panic attack, treated sensitively." },
+    "mocksFaith": { "answer": "no", "note": "No religious content beyond a teammate who wears a hijab; nothing mocks faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Cartoon peril in Riley's mind (falls, a storm, explosions, a chase), hard hockey checks, and an intense panic-attack sequence; no one is seriously hurt." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Innocent crushes (a 'Mount Crushmore' of boys, Disgust swooning over a video-game hero), a flashing 'Puberty' alarm, and a dad's joke about a weekend alone with his wife." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No profanity; 'jerk', 'moron', 'heck', 'gosh' and Joy's 'Jiminy mother-loving toaster strudel'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No alcohol, drugs or smoking; Anxiety guzzles energy drinks in a way that mimics drinking." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or spirits; emotions are personified characters inside Riley's mind." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Cartoon peril, a storm of anxious thoughts, a brief skeleton image, and Riley's panic attack, which can be emotionally intense for anxious kids." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and substitutes only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Puberty references, innocent crushes on boys, a mild parental innuendo, and Embarrassment's brief comic bottom crack." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing on screen; queer readings of Riley and Valentina are fan speculation." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None; Anxiety's energy-drink binge is the closest thing." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual content; a Muslim teammate in a hijab is shown in passing." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Under Anxiety's influence Riley ditches her old friends, lies, snaps at her mom and sneaks into the coach's office to read private notes; she repents and is forgiven." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No real brands in the film, but heavy merchandise and licensing tie-ins." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 8, "note": "Common Sense 6+, parents 7+; nothing objectionable, but the themes (anxiety, puberty, identity) land best with older kids and the panic attack can unsettle sensitive young viewers." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No God in view, but strong messages of self-control, honesty, repentance, forgiveness and accepting a whole, imperfect self; the self-defined 'sense of self' is the main worldview point to discuss." },
+  "keyFacts": [
+    "Riley has a realistic anxiety/panic attack near the climax, handled gently but intense for sensitive kids.",
+    "There is no LGBTQ character; Riley's crushes are on boys, though fans speculated about her admiration for Valentina.",
+    "Under pressure to fit in, Riley lies, ditches her friends and snoops in her coach's office, then makes things right.",
+    "Language is limited to 'jerk', 'moron' and silly substitutes; no alcohol or drugs.",
+    "A brief comic bottom crack on the emotion Embarrassment is the only 'nudity'.",
+    "Puberty is referenced openly (a 'Puberty' alarm, crushes) but nothing sexual."
+  ],
+  "worldviewPositives": [
+    "Honesty, repentance and friendship are restored after Riley's mistakes.",
+    "Emotions are good gifts that need self-control, not to be denied.",
+    "Loving parents and friends who forgive."
+  ],
+  "worldviewConcerns": [
+    "Identity is formed from within ('I am...' beliefs) with no reference to God.",
+    "Peer pressure briefly rewards Riley's unkind choices."
+  ],
+  "certainty": "high",
+  "uncertainties": "Nudity is genuinely borderline: IMDb and Kids-in-Mind note Embarrassment's brief butt crack while Movieguide and Common Sense list no nudity.",
+  "sources": [
+    { "title": "Plugged In: Inside Out 2", "url": "https://www.pluggedin.com/movie-reviews/inside-out-2-2024/" },
+    { "title": "Common Sense Media: Inside Out 2", "url": "https://www.commonsensemedia.org/movie-reviews/inside-out-2" },
+    { "title": "Movieguide: Inside Out 2", "url": "https://www.movieguide.org/reviews/movies/in-theaters/inside-out-2.html" },
+    { "title": "IMDb Parents Guide: Inside Out 2", "url": "https://m.imdb.com/title/tt22022452/parentalguide" },
+    { "title": "Kids-in-Mind: Inside Out 2", "url": "https://kids-in-mind.com/i/inside-out-2-parents-guide-movie-review-rating.htm" },
+    { "title": "PinkNews: Inside Out 2 team told to make Riley less gay", "url": "https://thepinknews.com/2024/09/17/inside-out-2-riley-less-gay-val-pixar" }
+  ]
+}

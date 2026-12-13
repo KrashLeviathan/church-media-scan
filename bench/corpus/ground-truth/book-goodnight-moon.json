@@ -1,0 +1,56 @@
+{
+  "id": "book-goodnight-moon",
+  "title": "Goodnight Moon",
+  "creator": "Margaret Wise Brown",
+  "mediaType": "book",
+  "year": "1947",
+  "officialRating": "Publisher (HarperCollins): ages 0-3",
+  "summary": "A little rabbit in a 'great green room' says goodnight, one by one, to the objects around him and to the moon outside his window as he drifts off to sleep. Clement Hurd's illustrations darken page by page while a quiet old lady rabbit whispers 'hush.'",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No romance or sexuality of any kind; the only characters are a young bunny, an old lady bunny and a few small animals." },
+    "nudity": { "answer": "no", "note": "None. The only point ever raised is the painted cow on the wall, whose udder was softened in later printings; not nudity." },
+    "selfHarm": { "answer": "no", "note": "None." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all, and nothing disrespectful of faith." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none"], "note": "No violence or scary content; the room simply grows darker toward bedtime." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None; gentle rhyming text." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None in the book (a cigarette in the illustrator's author photo was removed in 2005 editions; it was never in the story)." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None. Nursery-rhyme pictures on the wall (cow jumping over the moon, three bears) are not occult." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none"], "note": "Nothing frightening; the darkening room is calm and cozy." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual or occult content; no prayer either." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none"], "note": "Models a calm, orderly bedtime routine; nothing to concern parents." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "No products or brands in the book (the classic has much spin-off merchandise outside it)." }
+  },
+  "age": { "suggested": 1, "min": 0, "max": 2, "note": "A board-book bedtime classic for babies and toddlers; nothing in it requires any age restriction." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Neutral: no religious content, but its gentle, secure picture of home, rest and a quiet caregiver is fully compatible with a Christian home." },
+  "keyFacts": [
+    "Nothing objectionable: no violence, language, romance, substances or occult content.",
+    "A young rabbit says goodnight to objects in his room and to the moon; an old lady rabbit whispers 'hush.'",
+    "Wall pictures reference nursery rhymes (cow jumping over the moon, three bears) and a bunny fishing for a bunny, a nod to The Runaway Bunny.",
+    "The only historical controversies were outside the story: an early librarian's dislike of it and a cigarette airbrushed out of the illustrator's photo in 2005.",
+    "Common Sense Media rates it 2+ with every content category marked not present."
+  ],
+  "worldviewPositives": [
+    "Models a peaceful, predictable bedtime routine and rest.",
+    "Encourages noticing and appreciating the ordinary things of home.",
+    "Presents a secure, loving home with a watchful caregiver."
+  ],
+  "worldviewConcerns": [
+    "No explicit faith content; families may want to add a bedtime prayer alongside it.",
+    "The 'goodnight to the moon' ritual is whimsical, not worship, but very young children may need it framed as play."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Common Sense Media: Goodnight Moon", "url": "https://www.commonsensemedia.org/book-reviews/goodnight-moon" },
+    { "title": "Wikipedia: Goodnight Moon", "url": "https://en.wikipedia.org/wiki/Goodnight_Moon" }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "movie-passion-of-the-christ",
+  "title": "The Passion of the Christ",
+  "creator": "Mel Gibson / Icon Productions",
+  "mediaType": "movie",
+  "year": "2004",
+  "officialRating": "MPA: R for sequences of graphic violence",
+  "summary": "A depiction of the last twelve hours of Jesus' life, from His prayer in Gethsemane through His trials, scourging and crucifixion, with a brief resurrection scene at the end. It is spoken in Aramaic, Hebrew and Latin with subtitles and is known for its unrelenting, graphic portrayal of Christ's suffering.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as gay or in a same-sex relationship. Some critics read King Herod's campy, decadent court as effeminate stereotyping, and Satan is played androgynously by a woman, but neither is presented as LGBTQ." },
+    "nudity": { "answer": "yes", "note": "Brief: the risen Jesus is seen nude walking out of the tomb with a glimpse of a bare buttock; Jesus is stripped to a loincloth for the scourging and crucifixion, and other men wear loincloths." },
+    "selfHarm": { "answer": "yes", "note": "Judas, tormented by demonic children after betraying Jesus, hangs himself; the body is shown hanging." },
+    "mocksFaith": { "answer": "no", "note": "A reverent, devotional film. Characters within the story mock and blaspheme Jesus, as in the Gospels, but the film itself honours Christ." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Extremely graphic and prolonged: Jesus is beaten, scourged until His flesh is torn, crowned with thorns, nailed to the cross and pierced; a soldier's ear is cut off; a crow pecks out a thief's eye; heavy blood throughout." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "No sexual content; women lounge in Herod's court, and Mary Magdalene is shown as the woman caught in adultery." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "One 'd--n' in the subtitles plus insults ('idiot', 'stupid fools') and 'Jew' used as a slur by Roman soldiers." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Wine at the Last Supper and at Pilate's table; some of Herod's court appear drunk." },
+    "occult": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Satan appears repeatedly as a pale, androgynous figure who tempts Jesus, carries a grotesque baby, and demons in the form of children torment Judas; presented within a biblical frame." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Some of the most graphic violence in mainstream film: an extended scourging, the crucifixion in close-up, a riot, Judas's suicide, a rotting animal carcass and disturbing demonic imagery." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "One subtitled 'd--n', insults, and 'Jew' as a slur." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Brief nudity of the risen Jesus from behind/side, men in loincloths; no sexual content." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ characters; Herod's effeminate court and the androgynous Satan are stylised depictions of decadence and evil, not identities." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Wine in a Passover and court setting; drunkenness at Herod's court." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Central Christian content: Christ's atoning death, forgiveness of enemies, flashbacks to the Last Supper and the Sermon on the Mount, and the resurrection. Satan and demonic children appear as the enemy; some Catholic devotional elements (Mary's prominence, extra-biblical details from Anne Catherine Emmerich)." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Cruelty by soldiers and the mob is shown as evil; the film has been criticised for portraying the Jewish leaders and crowd in a way some see as antisemitic." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 16, "note": "Christian reviewers often say a mature 12 or 13-year-old can watch it with a parent, given its spiritual value; mainstream guides say 16+ for the R-rated graphic violence." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "A reverent portrayal of Christ's substitutionary suffering and death, opening with Isaiah 53, ending with the resurrection; some Catholic and extra-biblical elements may give Protestant viewers pause." },
+  "keyFacts": [
+    "It is rated R for extremely graphic, prolonged violence: the scourging and crucifixion are shown in bloody detail.",
+    "Judas hangs himself after being tormented by demons that look like children.",
+    "Satan appears throughout as a pale, androgynous figure, sometimes holding a grotesque baby, which can frighten viewers.",
+    "There is brief nudity when the risen Jesus walks out of the tomb, and men wear loincloths.",
+    "It is subtitled (Aramaic, Hebrew, Latin), so younger children may not follow it.",
+    "It draws on some Catholic devotional tradition and extra-biblical visions, and it was criticised for its portrayal of Jewish leaders."
+  ],
+  "worldviewPositives": [
+    "Shows the cost of Christ's sacrifice for sin, framed by Isaiah 53.",
+    "Jesus forgives His executioners and entrusts His mother to John.",
+    "Ends with the resurrection."
+  ],
+  "worldviewConcerns": [
+    "Extra-biblical and Catholic devotional elements (Mary's role, invented scenes).",
+    "Violence may overwhelm younger viewers rather than instruct them.",
+    "Portrayal of the Jewish crowd and leaders has been criticised as antisemitic."
+  ],
+  "certainty": "high",
+  "uncertainties": "LGBTQ flag: academic critics read Herod's court as queer-coded caricature; parent guides do not treat it as LGBTQ content, so I answered no.",
+  "sources": [
+    { "title": "Plugged In movie review: The Passion of the Christ", "url": "https://www.pluggedin.com/movie-reviews/passion-of-the-christ-2004/" },
+    { "title": "Common Sense Media movie review: The Passion of the Christ", "url": "https://www.commonsensemedia.org/movie-reviews/the-passion-of-the-christ" },
+    { "title": "Kids-in-Mind: The Passion of the Christ", "url": "https://kids-in-mind.com/p/passionofthechrist.htm" },
+    { "title": "Christianity Today: The Passion and kids", "url": "https://www.christianitytoday.com/2004/03/passionkids/" },
+    { "title": "The Nation: The Protocols of Mel Gibson (on Herod's court)", "url": "https://www.thenation.com/?p=69998" }
+  ]
+}

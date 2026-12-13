@@ -1,0 +1,62 @@
+{
+  "id": "music-gnx",
+  "title": "GNX",
+  "creator": "Kendrick Lamar",
+  "mediaType": "music",
+  "year": "2024",
+  "officialRating": "Explicit (Parental Advisory)",
+  "summary": "Kendrick Lamar's surprise sixth album, released in the wake of his feud with Drake, is a West Coast hip-hop victory lap full of boasts, disses and score-settling. A few tracks ('reincarnated', 'man at the garden', 'luther') turn reflective about legacy, fame and his relationship with God.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; controversies over the album concerned an 'Eskimo' slur, Lil Wayne and comedians, not sexuality." },
+    "nudity": { "answer": "no", "note": "Cover shows Lamar leaning out of a black Buick GNX car; lyrics are lewd but no nudity in artwork." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm theme; 'reincarnated' includes a past-life singer who dies from drug addiction." },
+    "mocksFaith": { "answer": "no", "note": "Faith is treated seriously, not mocked: 'reincarnated' ends in a dialogue with a father figure who is both his late father and God, with Lamar also voicing Lucifer, but the tone is repentant. The theology (reincarnation, Lamar as a Lucifer-like figure) is unorthodox rather than contemptuous." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Threats of physical violence ('dodger blue'), gang and street imagery, hostile disses toward rivals and critics ('wacced out murals', 'squabble up', 'tv off')." },
+    "sex": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Plugged In says nearly every song has lewd descriptions of women and men; 'gloria' frames his relationship with his pen as a crude romance; 'luther' is a romantic duet with SZA." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive f-words, s-words, the n-word (e.g. 'heart pt. 6', 'dodger blue'), other slurs including a contested 'Eskimo' line." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Plugged In cites excessive references to drugs and alcohol; 'reincarnated' depicts a singer destroyed by drug addiction." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "'reincarnated' presents Lamar as a reincarnation of past musicians and voices Lucifer in a conversation with God." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Violent threats and street bravado in several tracks; no sustained graphic violence." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Constant profanity and racial slurs across nearly every song." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Lewd sexual descriptions throughout; no nudity on the cover." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None identified." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent drug and alcohol references; addiction shown as destructive in 'reincarnated'." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Reincarnation, a Lucifer voice and a conversation with God in 'reincarnated'; scattered religious references and talk of human worth in 'man at the garden'. Theology is idiosyncratic rather than biblical." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Pettiness, pride, hostility and revenge toward rivals dominate (Plugged In); some self-awareness about hypocrisy and regret." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Celebrates the Buick GNX and wealth, typical hip-hop status boasting." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "Explicit label, pervasive profanity and slurs, lewd sexual content, drugs and violent threats; Plugged In says it is not suitable for younger listeners. Evangelical parents would treat it as adult listening." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Moments of repentance and valuing people as image-bearers ('reincarnated', 'man at the garden'), but Plugged In calls the theology misplaced and the record is dominated by crude, hostile and boastful content." },
+  "keyFacts": [
+    "The album carries an explicit label with pervasive f-words, the n-word and other slurs on nearly every track.",
+    "Lewd sexual descriptions recur throughout; 'gloria' is a crude extended romance metaphor.",
+    "Many tracks are diss songs full of threats and hostility, continuing the Drake feud and addressing Lil Wayne and critics.",
+    "'reincarnated' presents Lamar as a reincarnation of past musicians and stages a conversation with God in which he also voices Lucifer, ending in repentance.",
+    "Drug and alcohol references are frequent; one verse depicts a singer dying of addiction.",
+    "'Not Like Us' is not on this album; its biggest single is the SZA duet 'luther'."
+  ],
+  "worldviewPositives": [
+    "Regret for past harm and a desire to use influence for peace ('reincarnated').",
+    "'man at the garden' and other moments affirm human worth.",
+    "Shows addiction and fame as destructive."
+  ],
+  "worldviewConcerns": [
+    "Pervasive profanity, slurs and lewdness.",
+    "Pride, revenge and hostility toward rivals celebrated.",
+    "Reincarnation and a self-identification with Lucifer distort biblical theology."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Lyrics could not be fetched line by line; profanity and sexual content rely on Plugged In's summary. The exact content of the Lucifer lines in 'reincarnated' was not verified in detail.",
+  "sources": [
+    { "title": "Plugged In: GNX", "url": "https://www.pluggedin.com/album-reviews/kendrick-lamar-gnx/" },
+    { "title": "Wikipedia: Reincarnated (Kendrick Lamar song)", "url": "https://en.wikipedia.org/wiki/Reincarnated_(Kendrick_Lamar_song)" },
+    { "title": "NPR: Kendrick Lamar's rules for rap's new administration", "url": "https://www.npr.org/2024/11/25/g-s1-35740/kendrick-lamars-rules-for-raps-new-administration" },
+    { "title": "Star Tribune: Kendrick Lamar's pride, anger and confidence drive GNX", "url": "https://www.startribune.com/music-review-kendrick-lamars-pride-anger-and-confidence-drive-gnx/601185690" },
+    { "title": "Distractify: Kendrick Lamar backlash over the 'E word' on GNX", "url": "https://www.distractify.com/p/what-is-the-e-word-slur-kendrick-lamar" },
+    { "title": "XXL: wacced out murals censored lyrics", "url": "https://www.xxlmag.com/kendrick-lamar-wacced-out-murals-censored-lyrics-fan-theories/" }
+  ]
+}

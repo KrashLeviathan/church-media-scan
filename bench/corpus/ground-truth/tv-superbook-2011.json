@@ -1,0 +1,61 @@
+{
+  "id": "tv-superbook-2011",
+  "title": "Superbook",
+  "creator": "Christian Broadcasting Network",
+  "mediaType": "tv",
+  "year": "2011",
+  "officialRating": "TV-Y (streaming listings); no other official rating",
+  "summary": "In CBN's CGI-animated reboot of the 1980s series, a magical book called Superbook sends Chris, his friend Joy and their robot Gizmo back into Bible stories from Creation to Revelation, where each adventure helps Chris with a problem in his own life. Five seasons and 68 episodes (2011-2021), made explicitly for evangelism and discipleship.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or themes in any season." },
+    "nudity": { "answer": "no", "note": "Adam and Eve are said to be naked in Eden before the Fall and Chris and Joy react awkwardly, but nothing is shown (Plugged In)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm reported in reviews or episode guides; the Last Supper/He Is Risen! episodes cover Judas's betrayal, with no source showing his suicide being depicted." },
+    "mocksFaith": { "answer": "no", "note": "The series is evangelistic Christian programming that presents the Bible as true; false gods such as Baal are shown to be powerless." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Bible-story peril in kid-friendly CGI: Lucifer's war in heaven with flaming swords, the plagues of Egypt, David and Goliath, the fiery furnace, Daniel's lions, the crucifixion, Revelation's final battle; no gore." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "Only the reference to Adam and Eve's nakedness and chaste biblical marriages (Isaac and Rebekah, Ruth)." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None beyond biblical meals." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Satan appears in many episodes as a dark tempter, plus false gods and the prophets of Baal; all presented from a biblical perspective as evil and defeated." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Satan's menacing appearances, Lucifer's fall, plagues, battles and the crucifixion can frighten preschoolers (Plugged In's main caution)." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "Clean." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none", "mild"], "note": "Adam and Eve's nakedness mentioned, not shown; chaste biblical couples." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Overtly Christian: Bible stories, prayer, Jesus' death and resurrection, salvation; Satan, demons and false gods appear as villains. A few dramatized non-scriptural details (e.g. Satan taunting Jesus on the cross)." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Chris's lies, jealousy or wish for revenge set up each episode and are corrected by the Bible story." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Tied to CBN's Superbook app, website, DVDs and donor appeals." }
+  },
+  "age": { "suggested": 5, "min": 4, "max": 7, "note": "Made for roughly 5-12; Satan's appearances, the crucifixion and Revelation's battle may be intense for preschoolers, otherwise very gentle." },
+  "faith": { "score": 4, "acceptable": [4], "note": "Explicitly evangelical Bible teaching: obedience to God and parents, repentance, forgiveness and the gospel of Jesus' death and resurrection." },
+  "keyFacts": [
+    "Each episode retells a Bible story, from Creation to Revelation, applied to a modern problem in Chris's life.",
+    "Satan appears regularly as a dark, menacing villain, and Lucifer's fall from heaven with fiery swords may scare young children.",
+    "The crucifixion, plagues of Egypt and Revelation's final battle are shown in kid-friendly but serious form.",
+    "Adam and Eve's nakedness is referenced but not shown.",
+    "No profanity, sexual content, substances or LGBTQ content.",
+    "A few scenes add non-scriptural dramatization (e.g. Satan taunting Jesus at the cross), worth discussing with kids."
+  ],
+  "worldviewPositives": [
+    "Presents Scripture as true and the gospel clearly.",
+    "Teaches obedience, honesty, forgiveness, mercy and trusting God over fear.",
+    "Sin has consequences and is met with repentance and grace."
+  ],
+  "worldviewConcerns": [
+    "Occasional creative liberties beyond the biblical text.",
+    "Scary depictions of Satan for very young viewers."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Few independent scene-level reviews exist for a niche 68-episode series; it is not certain how every episode handles darker passages (Judas's death, the prophets of Baal cutting themselves, Saul's end), though none is reported as shown.",
+  "sources": [
+    { "title": "Plugged In: Superbook", "url": "https://www.pluggedin.com/youtube-reviews/superbook/" },
+    { "title": "Wikipedia: Superbook (2011 TV series)", "url": "https://en.wikipedia.org/wiki/Superbook_(2011_TV_series)" },
+    { "title": "CBN: Superbook series", "url": "https://cbn.com/superbook/series.aspx" },
+    { "title": "TheTVDB: Superbook (2011) episodes", "url": "https://www.thetvdb.com/series/superbook-2011/allseasons/official" },
+    { "title": "Prime Video: Superbook listing", "url": "https://www.primevideo.com/detail/0OESEIVOMASD74GCTC32I441G6" },
+    { "title": "TV Tropes: Superbook (search snippet)", "url": "https://www.tvtropes.org/pmwiki/pmwiki.php/WesternAnimation/Superbook" }
+  ]
+}

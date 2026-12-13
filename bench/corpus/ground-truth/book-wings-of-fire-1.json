@@ -1,0 +1,60 @@
+{
+  "id": "book-wings-of-fire-1",
+  "title": "The Dragonet Prophecy (Wings of Fire #1)",
+  "creator": "Tui T. Sutherland",
+  "mediaType": "book",
+  "year": "2012",
+  "officialRating": "Publisher (Scholastic): ages 8-12",
+  "summary": "Five young dragons raised in a hidden cave by a secret society are told a prophecy says they will end a long war between the dragon tribes. Narrated mainly by the MudWing Clay, they escape their harsh guardians, are captured by the SkyWing Queen Scarlet and forced to fight in her arena before breaking free.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in this volume; LGBTQ characters appear only in much later books of the series (e.g. Sundew in book 13)." },
+    "nudity": { "answer": "no", "note": "No nudity; all main characters are dragons." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm depicted or discussed." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or real-world faith; the world has no real religion, only a fictional prophecy." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Gladiator-style arena fights to the death, necks and wings torn, a dragon thrown into lava, burns from Peril's fire-scales, venom that melts flesh, a human killed by a dragon; the series' goriest book." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Clay's birth mother mentions a monthly MudWing 'breeding night' and doesn't know who his father is; hints of crushes. Nothing explicit." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Heck' once plus frequent insults such as 'idiot'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No drug use; at most passing party references." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A prophecy drives the plot; NightWings are said to read minds and foresee the future; animus (object-enchanting) dragons and omens are mentioned." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Arena deaths, gore, decapitated prey, the guardian Kestrel killed, a mother ordered to kill one of her twin hatchlings, a prisoner tormented by thirst; harsh, abusive guardians." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Heck' once; put-downs and insults." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brief 'breeding night' mention and light crush hints; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Absent in this volume." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None of note." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Fictional prophecy, NightWing mind-reading and foresight, animus magic mentioned, omens; Clay 'prays' only in the sense of trying to reach other dragons telepathically. No real-world religion." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Adults are cruel or neglectful (guardians verbally abuse the dragonets, Clay's mother sold his egg, Queen Scarlet enjoys bloodsport); the dragonets disobey and deceive these authorities, though the story frames this as justified." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the book (the series is heavily merchandised, but this volume promotes nothing)." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Written for middle grade but the violence is frequent and sometimes gory, especially the arena chapters. Common Sense Media says 10+, Plugged In 9+." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Values loyalty, friendship, mercy and courage, and questions using violence for power, but there is no God, the moral frame is self-determination ('choose your own destiny'), and spiritual elements are a fictional prophecy and dragon powers." },
+  "keyFacts": [
+    "This is the most violent book in the series: Queen Scarlet forces prisoners, including the dragonets, to fight to the death in an arena for entertainment.",
+    "Gore is described: torn necks and wings, flesh dissolved by venom, burns from Peril's fiery scales, and headless prey.",
+    "The guardians who raise the dragonets are harsh and abusive, and the guardian Kestrel is killed; Kestrel was once ordered to kill one of her twin hatchlings.",
+    "Clay's birth mother says she sold his egg and doesn't know who his father is, mentioning a MudWing 'breeding night'.",
+    "A prophecy and NightWings' claimed mind-reading and foresight drive the plot (later books reveal the prophecy was invented).",
+    "There are no LGBTQ characters, profanity beyond 'heck', or substance use in this volume."
+  ],
+  "worldviewPositives": [
+    "Loyal friendship and protecting each other are central virtues.",
+    "Clay chooses mercy and refuses to kill when forced to fight.",
+    "Cruelty and using others for entertainment or power are shown as evil."
+  ],
+  "worldviewConcerns": [
+    "Violence is frequent and sometimes graphic for the target age.",
+    "Adult authority is almost uniformly untrustworthy, encouraging distrust of caretakers.",
+    "Destiny, prophecy and foresight are fictional spiritual ideas with no reference to God."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Some plot details (exactly who dies and how) come from summaries rather than the text; the drinks/party reference in Common Sense Media's guide may refer to later books.",
+  "sources": [
+    { "title": "Common Sense Media: The Dragonet Prophecy", "url": "https://www.commonsensemedia.org/book-reviews/the-dragonet-prophecy-wings-of-fire-book-1" },
+    { "title": "Plugged In: The Dragonet Prophecy", "url": "https://www.pluggedin.com/book-reviews/dragonet-prophecy/" },
+    { "title": "TV Tropes: Wings of Fire main antagonists", "url": "https://tvtropes.org/pmwiki/pmwiki.php/Characters/WingsOfFireMainAntagonists" },
+    { "title": "Goodreads Q&A: Is Sundew gay? (The Poison Jungle)", "url": "https://www.goodreads.com/questions/1573838-is-sundew-gay-i-read-a-review-on-amazon/answers/1085062-yup-and-i-m-glad-tui" }
+  ]
+}

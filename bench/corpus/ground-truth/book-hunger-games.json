@@ -1,0 +1,59 @@
+{
+  "id": "book-hunger-games",
+  "title": "The Hunger Games",
+  "creator": "Suzanne Collins",
+  "mediaType": "book",
+  "year": "2008",
+  "officialRating": "Publisher: ages 12+",
+  "summary": "In the dystopian nation of Panem, sixteen-year-old Katniss Everdeen volunteers to take her little sister's place in the Hunger Games, a televised fight to the death among 24 teenagers. With fellow District 12 tribute Peeta Mellark, she must survive the arena while playing to the cameras and the Capitol.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; the central romance is Katniss and Peeta, with Gale as a rival interest." },
+    "nudity": { "answer": "yes", "note": "Non-sexual: Katniss is stripped and examined naked by her prep team before the opening ceremony, and she later cleans Peeta's wounds while he is mostly undressed in the cave. Described briefly, not graphically." },
+    "selfHarm": { "answer": "yes", "note": "At the climax Katniss and Peeta prepare to eat poisonous nightlock berries together (a double-suicide threat) rather than let one kill the other; the Gamemakers relent. Katniss's mother also sank into a deep, near-catatonic depression after her husband's death." },
+    "mocksFaith": { "answer": "no", "note": "Religion is simply absent from Panem; nothing ridicules God or faith." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Children kill children: spears, arrows, a snapped neck, tracker-jacker stings, Cato mauled by mutts for hours; wounds, starvation and a whipping. Not gory, but frequent and disturbing." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Central romance with several kisses and Katniss and Peeta sleeping close for warmth in the cave; no sex. Brief non-sexual nudity at the prep team and while tending Peeta's wounds." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Hell' once or twice; cursing is described rather than quoted." },
+    "substances": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mentor Haymitch is drunk much of the time (vomits, falls); Katniss tries wine once and stops; Gamemakers drink; Katniss gives Peeta a sleep syrup to drug him." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or religion; 'magic' only means herbal medicine, plus good-luck tokens like the mockingjay pin." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "The premise is a teen death match; many named tributes die (Rue speared, Cato mauled by mutts), festering wounds, a public whipping, a miner father killed in an explosion, tongues cut from Avoxes." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Hell' and described cursing only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Kissing and a staged-then-real romance for the cameras; Katniss is naked before her prep team and stylist; Peeta undressed while she treats his leg. Nothing sexual." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Haymitch's alcoholism is a recurring element; drunk Gamemakers; Katniss tries wine; she drugs Peeta with sleep syrup to keep him safe." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religion, prayer or God in Panem; no magic. Reviewers note parallels to Christians dying in Roman arenas." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Katniss hunts illegally and trades on the black market, deceives viewers with a staged romance, and must kill to survive; the Capitol's cruelty and voyeurism are clearly condemned." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No product placement in the book; launched a large franchise of films and merchandise. The book itself critiques consumer spectacle." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 14, "note": "Publisher 12+, Plugged In and Common Sense 13+. Little profanity or sex, but children killing children and the berry suicide pact call for a reader mature enough to discuss them." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Godless world but strong moral themes: sacrificial love (Katniss for Prim), compassion (Rue, Peeta), refusing to become a monster, and a critique of entertainment built on others' suffering." },
+  "keyFacts": [
+    "Teenagers are forced to kill each other on TV; deaths are frequent and some (Rue, Cato's mauling) are emotionally intense, though not gory.",
+    "The climax is a double-suicide threat: Katniss and Peeta prepare to eat poisonous berries together rather than kill one another.",
+    "Katniss is stripped and examined naked by her prep team, described matter-of-factly and non-sexually.",
+    "The romance with Peeta is partly staged for sponsors, with several kisses and sleeping together in a cave for warmth; no sex.",
+    "Mentor Haymitch is a habitual drunk, played partly for comedy and partly as a sign of trauma.",
+    "There is no religion or God in Panem; profanity is limited to an occasional 'hell'.",
+    "Katniss's mother withdrew into severe depression after her father's death, leaving Katniss to provide for the family."
+  ],
+  "worldviewPositives": [
+    "Katniss's sacrificial love in volunteering for her sister.",
+    "Compassion and dignity in a brutal world: Katniss honors Rue, Peeta refuses to let the Games change who he is.",
+    "A sharp critique of a society entertained by violence and indifferent to the poor."
+  ],
+  "worldviewConcerns": [
+    "Killing is framed as survival, which raises hard moral questions for young readers.",
+    "The suicide-pact ending is presented as heroic defiance.",
+    "Deception and manipulation (the staged romance) are rewarded."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the berry scene counts as suicide content is clear to most reviewers (it is an intended double suicide as a bluff). Substances could be rated mild or moderate.",
+  "sources": [
+    { "title": "Plugged In book review: The Hunger Games", "url": "https://www.pluggedin.com/book-reviews/hunger-games/" },
+    { "title": "Common Sense Media: The Hunger Games", "url": "https://www.commonsensemedia.org/book-reviews/the-hunger-games" }
+  ]
+}

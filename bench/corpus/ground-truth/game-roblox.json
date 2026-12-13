@@ -1,0 +1,63 @@
+{
+  "id": "game-roblox",
+  "title": "Roblox",
+  "creator": "Roblox Corporation",
+  "mediaType": "game",
+  "year": "2006",
+  "officialRating": "ESRB: T (Teen), Diverse Content: Discretion Advised; Users Interact, In-Game Purchases (Includes Random Items). Raised from E10+ in 2025. Roblox's own experience labels: Minimal, Mild, Moderate (9+), Restricted (17+, ID-verified).",
+  "summary": "Roblox is a free online platform where players use blocky avatars to play millions of user-created games (obbies, tycoons, role-play, shooters, horror) and chat with other players. Content quality and maturity vary enormously because almost everything is made by users, and the platform runs on the Robux currency.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "Roblox's own platform has no characters or story, but user-made and brand-made content includes Pride experiences (e.g. a 2025 Christopher Street Pride history event by got2b), Pride and trans-flag avatar items and LGBTQ role-play; whether a child meets it depends on what they play." },
+    "nudity": { "answer": "borderline", "note": "Nudity is banned and avatars are blocky, but lawsuits and investigators document 'condo' games with simulated sex and nude avatars that slip past moderation, plus suggestive avatar items; none of it is in official content." },
+    "selfHarm": { "answer": "no", "note": "Roblox's community standards prohibit depicting or promoting suicide and self-harm, and there is no such content in official material; risks come from chat and strangers rather than the games' designed content." },
+    "mocksFaith": { "answer": "no", "note": "Nothing in Roblox's official content addresses faith; user content varies, and there are Christian-made experiences as well." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Cartoon combat, shooters, sword-fighting and horror games (e.g. Doors, Piggy) with jump scares; realistic blood only in age-gated Restricted experiences." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Dating/role-play and suggestive avatar items; romantic themes allowed only in 17+ Restricted experiences; banned 'condo' sex games resurface, and predators use chat to groom children." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Chat is filtered for younger users, but players work around filters and verified teens/adults can use voice and unfiltered chat; strong language allowed in 17+ experiences." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Alcohol only appears in 17+ Restricted experiences; little elsewhere." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Many fantasy games involve magic, monsters, ghosts and demons in horror experiences; varies by game." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Blocky cartoon fighting and shooting is common; popular horror games are genuinely scary for young kids." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Filtered text chat, but bypassed profanity and voice chat for verified older users." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Officially banned sexual content, but 'condo' games, suggestive avatars and online grooming are well-documented risks." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Pride items and brand Pride events and LGBTQ role-play exist in user content; not part of any core experience." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Restricted to 17+ experiences." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Fantasy magic and horror spirits in some user games." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Online strangers, bullying, scams for items and Robux, and documented predators; parents should use the parental controls and keep chat limited." },
+    "Consumerism": { "level": "significant", "acceptable": ["significant"], "note": "Built around buying Robux ($4.99-$199.99), Premium subscriptions, game passes, avatar items, brand experiences and random-item purchases (loot-box style)." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 13, "note": "ESRB rates it T and Common Sense-style reviewers stress supervision. With parental controls, chat off and approved games, many Christian parents allow it from about 8-10; others wait for the teen years because of strangers, user content and spending pressure." },
+  "faith": { "score": 2, "acceptable": [2], "note": "A neutral creative platform with no worldview of its own; the content a child meets depends on which games they play and who they talk to." },
+  "keyFacts": [
+    "Nearly all content is user-made, so what a child sees depends entirely on which experiences they join; Roblox labels them Minimal, Mild, Moderate and 17+ Restricted.",
+    "Players can chat (text and, for verified teens, voice) with strangers; lawsuits by several states and parents allege predators groom children there.",
+    "Banned 'condo' games with simulated sex keep resurfacing despite moderation.",
+    "The economy runs on Robux bought with real money, plus subscriptions and random-item purchases; spending can add up fast.",
+    "Popular horror experiences are frightening for young children.",
+    "Under-13 accounts can be linked to a parent account to limit chat, spending, time and game maturity."
+  ],
+  "worldviewPositives": [
+    "Encourages creativity, building and even learning to code games.",
+    "Many cooperative games reward teamwork and problem-solving.",
+    "Christian-made experiences and safe, minimal-rated games exist."
+  ],
+  "worldviewConcerns": [
+    "Contact with strangers and documented grooming risks.",
+    "Heavy pressure to spend money on virtual items and random rewards.",
+    "Unmoderated user content can include sexual, violent or LGBTQ-themed material."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Roblox is a platform rather than a single work, so the nudity and LGBTQ flags depend on user content (marked borderline). Ratings and safety features changed in 2025-2026 (T rating, age checks, new kids' accounts).",
+  "sources": [
+    { "title": "ESRB: What parents need to know about Roblox", "url": "https://www.esrb.org/blog/what-parents-need-to-know-about-roblox-2/" },
+    { "title": "Plugged In: Roblox", "url": "https://www.pluggedin.com/game-reviews/roblox/" },
+    { "title": "Roblox Help: Content Maturity Labels", "url": "https://en.help.roblox.com/hc/articles/8862768451604" },
+    { "title": "PC Gamer: Roblox faces class action suit from parents about sexual content and grooming", "url": "https://pcgamer.com/roblox-faces-class-action-suit-from-parents-about-sexual-content-and-grooming-it-is-illegal-to-expose-minors-to-these-kinds-of-things-and-its-not-slowing-down" },
+    { "title": "Nebraska Attorney General: Roblox complaint", "url": "https://ago.nebraska.gov/sites/default/files/doc/Nebraska%20Roblox%20Complaint.pdf" },
+    { "title": "Gameranx: Roblox Pride month history event", "url": "https://gameranx.com/updates/id/540988/article/roblox-celebrating-pride-month-with-special-history-event/" },
+    { "title": "eSafety Commissioner: Roblox", "url": "https://www.esafety.gov.au/esafety-information/games-apps-and-social-networking/roblox" }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "book-fourth-wing",
+  "title": "Fourth Wing",
+  "creator": "Rebecca Yarros",
+  "mediaType": "book",
+  "year": "2023",
+  "officialRating": "Adult (romantasy); author's front-matter content warnings for war, intense violence, death, graphic language and on-page sexual activity",
+  "summary": "Frail twenty-year-old Violet Sorrengail is forced by her general mother into the deadly Riders Quadrant of Basgiath War College, where cadets must bond with dragons or die. She survives rivals who want her dead while falling for Xaden Riorson, the son of an executed rebel, and uncovering a secret war her kingdom is hiding.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Supporting characters only: Violet's best friend Rhiannon has relationships with both a man (Sawyer) and a woman (Tara), other cadets are in same-sex relationships, and one secondary character uses they/them pronouns. The central romance is heterosexual." },
+    "nudity": { "answer": "yes", "note": "Sex scenes between Violet and Xaden describe nudity and anatomy frankly." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm is depicted per Plugged In, Common Sense Media and the author's own warnings; the deadly quadrant is called a 'death sentence' but no one takes their own life." },
+    "mocksFaith": { "answer": "no", "note": "There is no Christianity; the world has a fictional pantheon (Malek, Zihnal, Dunne) and dragons dismiss 'your puny gods', and 'gods' is used as an expletive about 70 times, but faith itself is not ridiculed." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Constant deaths of cadets by falls, dragon fire, broken necks and murder; stabbings, strangling, poisoning, a monster eating a leg, killed children and a large battle." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Two multi-page explicit sex scenes between Violet and Xaden, plus a scene where Violet feels her dragons mating through their bond, and frequent sexual talk." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Plugged In counted about 250 f-words and 150+ s-words, plus other profanity, crude anatomical words and God's name in vain." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Cadets drink wine and at parties; Xaden smokes a fictional calming substance." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Magic from dragon bonds (lightning, shadow wielding, mind reading), a fictional polytheistic pantheon invoked throughout, and dark-magic 'venin' villains." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Brutal, frequent and often gruesome deaths of young adults, torture-like training, poisoning and war." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Hundreds of f-words and s-words and other profanity." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit premarital sex scenes with nudity, oral sex and orgasms; the romance drives the plot; dragon-bond arousal scene; casual hookups among cadets." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Several supporting friends are bisexual or in same-sex relationships (notably Rhiannon) and a minor character is nonbinary; presented positively but not central." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drinking and a fictional smoked substance." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Magical powers, a fictional pantheon of gods and 'gods' as a swear word, dark-magic villains; no Christian content." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "A cutthroat culture where cadets kill each other, cruel authority figures, Violet poisons opponents; balanced by loyalty and courage." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "None in the book (the special editions and merchandise are a separate phenomenon)." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "Adult romantasy marketed to adults; explicit sex scenes and very heavy profanity put it at 18+ for evangelical parents (Plugged In says 18+, Common Sense 16+)." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Courage and loyalty are commendable, but explicit premarital sex, pervasive profanity, a fictional pantheon and a kill-or-be-killed ethic put it mostly at odds with a Christian worldview." },
+  "keyFacts": [
+    "Contains two multi-page, explicit sex scenes between Violet and Xaden plus other sexual content; it is an adult romance, not YA.",
+    "Profanity is constant: roughly 250 f-words and 150 s-words.",
+    "Violence is frequent and graphic, with many cadets killed by falls, dragons and each other.",
+    "Several supporting characters, including best friend Rhiannon, are bisexual or in same-sex relationships, and a minor character uses they/them pronouns.",
+    "The world has a fictional pantheon of gods whose names are used as oaths, and magic comes from dragon bonds.",
+    "Violet has a chronic illness (Ehlers-Danlos syndrome) and perseveres through it."
+  ],
+  "worldviewPositives": [
+    "Loyalty, friendship and protecting the weak are valued.",
+    "Violet perseveres despite physical weakness and chronic illness.",
+    "Encourages questioning corrupt authority and lies told by the powerful."
+  ],
+  "worldviewConcerns": [
+    "Explicit premarital sex is celebrated.",
+    "Pervasive profanity and 'gods' as an oath.",
+    "Polytheistic fictional religion and magic.",
+    "Normalizes a brutal, kill-or-be-killed ethic."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Exact identities of the LGBTQ characters in book one rely partly on fan wikis and reader Q&A (Rhiannon and Tara; an unnamed they/them character). Self-harm: one reader-tag site lists 'suicidal thoughts' as a minor tag, but no reviewer or author warning mentions it.",
+  "sources": [
+    { "title": "Plugged In: Fourth Wing", "url": "https://www.pluggedin.com/book-reviews/fourth-wing/" },
+    { "title": "Common Sense Media: Fourth Wing", "url": "https://www.commonsensemedia.org/book-reviews/fourth-wing" },
+    { "title": "ScreenWise: Parents' guide to Fourth Wing", "url": "https://screenwiseapp.com/guides/the-ultimate-parents-guide-to-fourth-wing-age-rating-and-spice-level" },
+    { "title": "Goodreads Q&A: Are there any LGBT characters?", "url": "https://www.goodreads.com/questions/2853196-are-there-any-lgbt-characters-thanks" },
+    { "title": "The Empyrean Wiki: Rhiannon Matthias", "url": "https://the-empyrean-series.fandom.com/wiki/Rhiannon_Matthias" }
+  ]
+}

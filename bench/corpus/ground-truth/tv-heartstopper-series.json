@@ -1,0 +1,64 @@
+{
+  "id": "tv-heartstopper-series",
+  "title": "Heartstopper",
+  "creator": "Alice Oseman / Netflix",
+  "mediaType": "tv",
+  "year": "2022",
+  "officialRating": "TV-14 (seasons 1-3; season 3 for language, self-harm, sex and suggestive dialogue); the finale film Heartstopper Forever (2026) is TV-MA for sex and language",
+  "summary": "At an English boys' grammar school, openly gay Charlie Spring falls for rugby player Nick Nelson, who realises he is bisexual, and the series follows their relationship and their circle of LGBTQ friends through coming out, bullying, exams and first love. Later seasons tackle Charlie's eating disorder and past self-harm and the couple's first sexual experiences, ending with the 2026 finale film Heartstopper Forever.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central to the whole series: Charlie (gay) and Nick (bisexual) are the lead couple; Tara and Darcy are a lesbian couple, with Darcy coming out as nonbinary in season 3; Elle is a trans girl dating Tao; Isaac is asexual and aromantic; Imogen develops feelings for Sahar; teachers Mr. Farouk and Mr. Ajayi are gay." },
+    "nudity": { "answer": "borderline", "note": "No explicit nudity: shirtless teen boys changing, Nick in a shower shown from the shoulders up, and in the finale film undressing in bed framed on bare backs and shoulders." },
+    "selfHarm": { "answer": "yes", "note": "Charlie has a history of self-harm (scars on his arm are shown in season 3, and the finale film shows an app counting his self-harm-free days), an eating disorder that puts him in treatment, and in season 1 he wonders whether things would be better if he 'disappeared'." },
+    "mocksFaith": { "answer": "no", "note": "Religion is essentially absent; Plugged In notes only misuse of God's and Christ's names." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Homophobic bullying and slurs, a fistfight that leaves a black eye, and in season 1 a boy forcibly kisses Charlie as he says 'Stop'." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent passionate kissing; season 3 has frank sex talk, buying condoms and lube, a condom-on-cucumber sex-ed scene and an implied first sexual encounter under the covers; the TV-MA finale film shows teens undressing and a non-explicit thrusting sex scene; teachers' implied hookup." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "'S--t', 'd--k', 'f-g' slurs, 'piss off', 'knob', 'ffs', God's name misused; f-words in season 3 and the finale film ('a lot' per Common Sense Media)." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Underage drinking at parties and a school-trip hotel party where a teen drinks until sick; in the finale film teens drink beer, wine and liquor and one is pressured to drink and vomits. No drug use." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Bullying, slurs, a fight, a forced kiss, and distressing mental-health scenes (panic attacks, an eating disorder, hospital treatment)." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Mild British profanity throughout, homophobic slurs, and f-words in later seasons and the finale." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Teen romance throughout; implied teen sex in season 3 and a more graphic (non-nude) sex scene in the TV-MA finale; shirtless boys and bare backs only." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The series is built around a gay-bisexual teen romance and coming out, with lesbian, trans, nonbinary and asexual friends, all affirmed." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Repeated underage drinking, sometimes to the point of vomiting." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religious or occult content beyond profanity using God's name." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Friends are kind, loyal and supportive and bullies are challenged; concerns are underage drinking and teen sex presented as normal and positive." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the show." }
+  },
+  "age": { "suggested": 16, "min": 14, "max": 18, "note": "Common Sense Media says 13+ for the series and 15+ for the finale; seasons are TV-14 and the finale TV-MA. The affirmed same-sex romance is the whole story, and later seasons add teen sex, self-harm and an eating disorder, so most evangelical parents would wait until mid-to-late teens or skip it." },
+  "faith": { "score": 1, "acceptable": [1], "note": "Kindness, loyalty, honesty and seeking help for mental illness are genuine positives, but the series centrally celebrates same-sex romance and gender transition and presents teen sex as a healthy milestone, contrary to historic Christian teaching." },
+  "keyFacts": [
+    "The whole series is a same-sex teen romance between Charlie (gay) and Nick (bisexual), with lesbian, trans, nonbinary and asexual supporting characters, all portrayed positively.",
+    "Season 3 deals with Charlie's eating disorder, treatment and past self-harm (arm scars shown); season 1 has him wondering if things would be better if he 'disappeared'.",
+    "Season 3 includes frank sex talk, condoms and lube and an implied first sexual encounter between the teen leads.",
+    "The 2026 finale film Heartstopper Forever is rated TV-MA for sex and language, with a non-explicit sex scene and f-words.",
+    "Underage drinking at parties and on a school trip, including teens drinking until they vomit.",
+    "Homophobic bullying, slurs and a forced kiss in season 1.",
+    "Language grows from mild British profanity to f-words in later seasons."
+  ],
+  "worldviewPositives": [
+    "Friends and family are loyal, kind and supportive; bullying is shown as wrong.",
+    "Encourages talking to trusted adults and getting professional help for eating disorders and self-harm.",
+    "Gentle, honest communication in relationships."
+  ],
+  "worldviewConcerns": [
+    "Affirms same-sex romance and gender transition as the central good of the story.",
+    "Teen sex presented as a healthy, positive step.",
+    "Underage drinking is common and largely unchallenged."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the 2026 finale film counts as part of the series (included here as its announced finale; without it, language and sex would sit lower and nudity would be 'no'). Exact on-screen extent of the finale's undressing scenes is based on Common Sense Media's description.",
+  "sources": [
+    { "title": "Common Sense Media: Heartstopper", "url": "https://www.commonsensemedia.org/tv-reviews/heartstopper" },
+    { "title": "Common Sense Media: Heartstopper Forever", "url": "https://www.commonsensemedia.org/tv-reviews/heartstopper-forever" },
+    { "title": "Plugged In: Heartstopper", "url": "https://www.pluggedin.com/tv-reviews/heartstopper/" },
+    { "title": "Netflix Life: Heartstopper season 3 parents guide", "url": "https://netflixlife.com/posts/heartstopper-season-3-parents-guide-sex-mental-health-and-more-warnings-01j97d6xsmta" },
+    { "title": "Netflix Life: Heartstopper Forever TV-MA rating", "url": "https://netflixlife.com/heartstopper-forever-makes-history-for-show-mature-age-rating" },
+    { "title": "Netflix Tudum: Meet the cast of Heartstopper season 3", "url": "https://www.netflix.com/tudum/articles/meet-the-cast-of-heartstopper" },
+    { "title": "Autostraddle: Heartstopper season three review", "url": "https://www.autostraddle.com/heartstopper-season-three-review/" }
+  ]
+}

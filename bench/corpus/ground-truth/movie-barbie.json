@@ -1,0 +1,63 @@
+{
+  "id": "movie-barbie",
+  "title": "Barbie",
+  "creator": "Warner Bros. / Greta Gerwig",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "MPA: PG-13 for suggestive references and brief language",
+  "summary": "Stereotypical Barbie's perfect life in Barbieland unravels when she starts having thoughts about death, so she and Ken travel to the real world to find the girl who plays with her. Ken discovers patriarchy and brings it back to Barbieland, and Barbie must decide who she wants to be.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No character is written as gay or trans, but trans actress Hari Nef plays Doctor Barbie (her identity is never referenced in the film), and two men in the real world admire Ken flirtatiously (a brief background same-sex moment). Movieguide counted 'brief LGBT content'; Common Sense Media and ChurchLeaders say there are no LGBTQ characters." },
+    "nudity": { "answer": "no", "note": "No nudity. Kens are often shirtless and Barbies wear swimsuits and revealing outfits; a Barbie is shown from the shoulders up in a shower and in a towel; jokes that the dolls have no genitals." },
+    "selfHarm": { "answer": "no", "note": "Barbie blurts out that she has 'thoughts about death', which starts the plot; it is existential dread and depression, not suicidal thinking or self-harm. A 'Depression Barbie' ad jokes about depression." },
+    "mocksFaith": { "answer": "no", "note": "No religion is mocked directly. God's name is misused about seven times and Christ's once; Mattel founder Ruth Handler is cast as Barbie's 'creator' who appears as a ghost-like guide." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Slapstick: a 'beach-off' brawl among Kens with toy weapons, a headlock, Barbie punching a man who slaps her rear, a car chase with Mattel executives; no one seriously hurt." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "No sex; frequent innuendo (no genitals, 'beach you off', a gynecologist joke), catcalling and a man slapping Barbie's rear, Ken asking to stay the night and trying to kiss Barbie, revealing outfits and shirtless Kens." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "One bleeped 'motherf--', one 'damn', one 'hell', 'crap', 'bimbo', words 'penis' and 'vagina'; God's name misused about seven times, Christ's once; a credits song with a profane line." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Kens drink 'brewskis' from red cups; executives drink at a meeting; wine at a party; no drugs or smoking." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "No magic or witchcraft as such; Barbie meets the spirit of her late creator Ruth Handler in a white, otherworldly space and is guided into becoming human." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Cartoonish fights and chases, sexual harassment in the real world, Barbie's arrest; nothing frightening." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "One bleeped f-word compound, 'damn', 'hell', 'crap'; God's and Christ's names misused several times." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Recurring innuendo and anatomy jokes, catcalling and groping, Ken's unrequited advances; skimpy outfits and shirtless men, no nudity or sex." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "A trans actress plays a Barbie (not referenced on screen); two men briefly admire Ken; 'gender neutral' bathrooms mentioned; the film's gender-roles satire is central but not about orientation." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Beer and wine in a few scenes." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Ruth Handler appears after death as Barbie's god-like 'creator' and guide; an existential 'what does it mean to be human' theme with no God in view." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Satire portrays men as vain, dim and power-hungry; Barbie and Ken shoplift; lying and manipulation used to retake Barbieland; parent-teen disrespect. Women's worth and self-acceptance messages are positive but secular." },
+    "Consumerism": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A feature-length Mattel product, with Barbie branding in nearly every scene plus Chevy, Birkenstock, Chanel and other brands; it also jokes about its own consumerism." }
+  },
+  "age": { "suggested": 13, "min": 11, "max": 15, "note": "PG-13; Common Sense Media says 11+, Plugged In and Movieguide caution parents of teens. Innuendo, the gender-war satire and its secular message about identity are aimed at adults; most evangelical parents would wait until early teens and watch with them." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Affirms human worth, mother-daughter love and humility, but the message is secular self-definition ('you choose who you want to be'), men are caricatured, the family is barely in view and the 'creator' is Mattel's founder; Movieguide calls it godless and anti-family." },
+  "keyFacts": [
+    "It is rated PG-13 and written largely for adults: frequent innuendo, including repeated jokes that the dolls have no genitals.",
+    "The plot is a gender-war satire in which Ken brings 'patriarchy' to Barbieland; men are portrayed as foolish and power-hungry.",
+    "Trans actress Hari Nef plays Doctor Barbie, though her identity is never mentioned on screen; Christian reviewers disagree whether this counts as LGBTQ content.",
+    "Barbie's 'persistent thoughts about death' and depression start the story; it is not about suicide.",
+    "Language includes one bleeped 'motherf--' and several misuses of God's name.",
+    "Barbie is catcalled and has her rear slapped, and she and Ken are arrested after shoplifting.",
+    "The film is essentially an advertisement for Mattel and Barbie, alongside other brands."
+  ],
+  "worldviewPositives": [
+    "Barbie grows from shallowness to empathy, humility and honest emotion.",
+    "Gloria's speech and the mother-daughter reconciliation value women and family relationships.",
+    "Ken learns that his worth is not in a girlfriend or status; characters apologize and make amends."
+  ],
+  "worldviewConcerns": [
+    "Identity is self-defined ('you choose who you are') with no reference to God as Creator.",
+    "Men are stereotyped as vain, abusive or incompetent; marriage and fathers are largely absent.",
+    "Frequent sexual innuendo and misuse of God's name in a film marketed with a children's toy."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Whether the trans-actress casting and the brief admiring men count as LGBTQ content is a genuine reviewer split (borderline). Exact count of God's name misuse differs (Plugged In 7, Movieguide 2).",
+  "sources": [
+    { "title": "Plugged In: Barbie", "url": "https://www.pluggedin.com/movie-reviews/barbie-2023/" },
+    { "title": "Common Sense Media: Barbie", "url": "https://www.commonsensemedia.org/movie-reviews/barbie" },
+    { "title": "Movieguide: Barbie", "url": "https://www.movieguide.org/reviews/barbie.html" },
+    { "title": "ChurchLeaders: Does 'Barbie' push an LGBTQ agenda?", "url": "https://churchleaders.com/news/455467-barbie-movie-lgbtq-agenda-not-really.html" },
+    { "title": "Kids-in-Mind: Barbie (search snippet)", "url": "https://kids-in-mind.com/b/barbie-parents-guide-movie-review-rating.htm" },
+    { "title": "BBFC: Barbie", "url": "https://www.bbfc.co.uk/release/barbie-q29sbgvjdglvbjpwwc0xmda5otq3" }
+  ]
+}

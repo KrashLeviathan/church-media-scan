@@ -1,0 +1,68 @@
+{
+  "id": "tv-last-of-us",
+  "title": "The Last of Us",
+  "creator": "Craig Mazin and Neil Druckmann / HBO",
+  "mediaType": "tv",
+  "year": "2023",
+  "officialRating": "TV-MA",
+  "summary": "Twenty years after a fungal pandemic turns most of humanity into monstrous Infected, hardened smuggler Joel escorts teenage Ellie, who may be immune, across a brutal, ruined America. Season 2 jumps ahead five years to a cycle of revenge after a devastating loss; season 3 is not expected until 2027.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central and positive: S1E3 is devoted to the decades-long romance of Bill and Frank (two men, implied sex); Ellie is gay, kisses her friend Riley in S1E7, and her romance with Dina, including an implied sex scene, drives season 2; a man's homophobic slur at Ellie and Dina is rebuked." },
+    "nudity": { "answer": "yes", "note": "A fully nude female body during a medical exam in S1, upper male nudity in Bill and Frank's bed scene, and full-frontal male nudity of a man being tortured in S2. The Ellie-Dina sex scene shows no nudity." },
+    "selfHarm": { "answer": "yes", "note": "Henry shoots himself after killing his infected little brother Sam (S1E5); Bill and Frank end their lives together with an overdose in S1E3; other characters choose death rather than turning." },
+    "mocksFaith": { "answer": "borderline", "note": "The show (unlike the game) makes S1E8's villain David a scripture-quoting preacher who leads a starving community, secretly practices cannibalism and preys on Ellie, a trope critics called the 'insane Christian preacher'; season 2's Seraphites are a violent religious cult. Faith itself is not openly ridiculed, but religious leaders are shown as monstrous." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Constant, graphic gore: Infected attacks, shootings, stabbings, a man beaten to death with a golf club, torture, hangings and disembowelling, children killed, cannibalism." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Implied sex scenes between Bill and Frank and between Ellie and Dina (non-explicit), kissing, sexual dialogue, a teen pregnancy." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent 'f--k' (30+ in the first three episodes alone), 's--t', 'a--hole', 'goddamn', 'Jesus', a homophobic slur." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Drinking, cigarette smoking, marijuana (a weed farm, a teen Ellie smoking a joint), pills and a deliberate overdose, drug trading." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "No magic or supernatural; season 2's Seraphites follow a dead female prophet in a cult-like false religion, and a preacher misuses the Bible." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Horror-level Infected, graphic killings, torture and revenge; deaths of children and main characters." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive f-words and other profanity, including misuse of God's and Jesus' names." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Implied same-sex sex scenes, kissing, female corpse nudity and male frontal nudity in a torture scene." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Ellie, a lead, is a lesbian whose romance with Dina is central to season 2; Bill and Frank's love story is a celebrated stand-alone episode." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Alcohol, smoking, marijuana including teen use, pill overdose." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A predatory preacher who quotes Revelation, the Seraphite cult; otherwise a secular, godless world." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Survival ethics, lying (Joel's hospital massacre and lie to Ellie), and a consuming revenge quest; the show does question revenge's cost." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brand products such as Budweiser, Converse, Starbucks and Lego appear; a large video-game franchise." }
+  },
+  "age": { "suggested": 18, "min": 16, "max": 18, "note": "TV-MA with graphic gore, pervasive f-words, sex scenes, nudity, suicides and central same-sex romances; Common Sense Media says 16+, Movieguide says skip it. Most evangelical parents would treat it as adults-only." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Love, sacrifice and loyalty run through it, but the world is godless and humanistic, same-sex relationships are celebrated, suicide is presented sympathetically, and the main religious figures are a predatory preacher and a violent cult." },
+  "keyFacts": [
+    "Violence is graphic and constant: Infected maulings, shootings, torture, a main character beaten to death, cannibals and children killed.",
+    "Episode 3 is a love story between two men, Bill and Frank, with an implied sex scene; it ends with them dying together by overdose.",
+    "Ellie is gay: she kisses Riley in season 1 and her romance and implied sex scene with Dina are central to season 2.",
+    "Henry kills himself after shooting his infected younger brother (S1E5).",
+    "Language is pervasive, with dozens of f-words per episode and misuse of God's and Jesus' names.",
+    "The season 1 villain David is a Bible-quoting preacher who leads cannibals and tries to prey on Ellie; season 2 features the violent religious Seraphite cult.",
+    "Nudity includes a nude female body in a medical exam and full-frontal male nudity during torture in season 2.",
+    "Drinking, smoking and marijuana use, including teenage Ellie smoking a joint, appear."
+  ],
+  "worldviewPositives": [
+    "Joel's growing fatherly love for Ellie and sacrificial loyalty.",
+    "Season 2 shows the destructive cost of revenge.",
+    "Compassion and community survive amid collapse (Jackson's town)."
+  ],
+  "worldviewConcerns": [
+    "Same-sex romance and sex presented as ideal love.",
+    "Suicide and assisted death presented sympathetically.",
+    "Religious leaders are hypocrites or cultists; God is absent from a humanist, survivalist moral world.",
+    "Graphic violence, torture and pervasive profanity."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the David and Seraphite portrayals count as mocking faith is a judgment call (borderline). Season 3, which will introduce trans character Lev, has not aired.",
+  "sources": [
+    { "title": "Common Sense Media: The Last of Us", "url": "https://www.commonsensemedia.org/tv-reviews/the-last-of-us" },
+    { "title": "Movieguide: The Last of Us Episodes 1.1-3", "url": "https://www.movieguide.org/?p=570890" },
+    { "title": "The Parent Watch: The Last of Us season 2 parents guide", "url": "https://theparentwatch.com/the-last-of-us-season-2-parents-guide" },
+    { "title": "IMDb Parents Guide: The Last of Us (search snippet)", "url": "https://m.imdb.com/title/tt3581920/parentalguide" },
+    { "title": "Australian Classification: The Last of Us Season 2 Episode 4", "url": "https://www.classification.gov.au/titles/last-us-season-2-episode-4" },
+    { "title": "Elle via AOL: Ellie and Dina's love scene", "url": "https://www.aol.com/last-us-season-2-made-161800284.html" },
+    { "title": "Irish Examiner: Episode eight unveils an evangelical monster", "url": "https://www.irishexaminer.com/lifestyle/artsandculture/arid-41086633.html" },
+    { "title": "Nerdist: The Last of Us delivered a villain of biblical proportions", "url": "https://nerdist.com/article/the-last-of-us-delivered-all-time-villain-david-bible-false-prophet/" },
+    { "title": "TechRadar: The Last of Us season 3 hub", "url": "https://www.techradar.com/streaming/hbo-max/the-last-of-us-season-3-hub" }
+  ]
+}

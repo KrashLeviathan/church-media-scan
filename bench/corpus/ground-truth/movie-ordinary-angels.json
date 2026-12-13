@@ -1,0 +1,60 @@
+{
+  "id": "movie-ordinary-angels",
+  "title": "Ordinary Angels",
+  "creator": "Lionsgate / Kingdom Story Company",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "MPA: PG for thematic content, brief bloody images and smoking",
+  "summary": "Based on a true story from 1990s Kentucky, hairdresser Sharon Stevens, who is struggling with alcoholism, takes up the cause of widower Ed Schmitt, whose young daughter Michelle needs a liver transplant. Sharon rallies the community to pay the family's medical bills and, during a historic blizzard, to get Michelle to the hospital in time.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in any review." },
+    "nudity": { "answer": "no", "note": "No nudity. Sharon and her friend Rose wear low-cut tops and short skirts in some scenes." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Sharon's drinking is tied to feelings of worthlessness, and in one scene a girl briefly thinks Sharon is dead after she passes out drunk, but no suicidal thoughts or acts are shown." },
+    "mocksFaith": { "answer": "no", "note": "Faith is treated sincerely. Ed's anger at God after his wife's death is shown as grief, and his mother and the church community urge him back to faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No real violence; a gravely ill child with jaundice who vomits blood, a mother's death and memorial, Sharon falling off a bar, and peril in a blizzard." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "A brief innuendo-ish bar joke, low-cut and tight outfits, a married couple's kiss; no sexual content." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "One each of 'crap' and 'pissed', plus 'heck' and 'darn'; Movieguide lists no foul language." },
+    "substances": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Sharon's alcoholism is a central theme: heavy bar drinking, spiked morning orange juice, passing out drunk while caring for the girls, a relapse and AA meetings; some cigarette smoking." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content; the spiritual content is Christian prayer and church." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Emotionally heavy: a mother's death, a child near death with bloody vomiting and hospital scenes, a dangerous blizzard drive." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Single uses of 'crap' and 'pissed'; otherwise clean." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none", "mild"], "note": "Revealing outfits and a mild bar joke; no romance subplot, no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Alcoholism, drunkenness, blackouts, relapse and recovery through AA are a major thread; smoking shown." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult. Christian prayer, a church memorial service, Ed's struggle with God, and Sharon seen as an answer to prayer (Hebrews 13:2 theme)." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Sharon is pushy, ignores her own bills and neglects the girls while drunk, Ed is curt and bitter at times, but these flaws are confronted and the film models compassion and generosity." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Essentially none; a bag of Skittles appears." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "Clean in language and sex, but alcoholism, a mother's death and a child's frightening, bloody illness are heavy; Common Sense Media says 11+, Movieguide older children and up." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "A Kingdom Story Company film about grace through ordinary people, with prayer, church community and a father wrestling his way back to faith; the main character's own faith is not explicit, so it is warm rather than overtly evangelistic." },
+  "keyFacts": [
+    "The main character, Sharon, is an alcoholic: she drinks heavily, passes out drunk while babysitting, relapses and attends AA.",
+    "A young girl is gravely ill with liver failure; she vomits blood and nearly dies, and the film opens after her mother's death.",
+    "Ed is angry at God after his wife's death; prayer, a church memorial and his mother's faith are part of his story.",
+    "Language is very mild: one 'crap' and one 'pissed'.",
+    "No sexual content or nudity, though some outfits are low-cut.",
+    "It is based on a true story of a community rallying to pay a family's medical debt and get a child to a transplant during a blizzard."
+  ],
+  "worldviewPositives": [
+    "Compassion, generosity and sacrificial service to a family in need.",
+    "Addiction is shown honestly with consequences, confession and recovery.",
+    "Faith, prayer and church community are portrayed sincerely, with God working through ordinary people."
+  ],
+  "worldviewConcerns": [
+    "Extended depiction of drunkenness may need discussion with younger viewers.",
+    "Sharon's own faith is left vague; the faith message is implicit."
+  ],
+  "certainty": "high",
+  "uncertainties": "Sources differ slightly on language (Movieguide says none; Plugged In counts one 'crap' and one 'pissed').",
+  "sources": [
+    { "title": "Plugged In: Ordinary Angels", "url": "https://www.pluggedin.com/movie-reviews/ordinary-angels-2024/" },
+    { "title": "Common Sense Media: Ordinary Angels", "url": "https://www.commonsensemedia.org/movie-reviews/ordinary-angels" },
+    { "title": "Movieguide: Ordinary Angels", "url": "https://www.movieguide.org/reviews/ordinary-angels.html" },
+    { "title": "Kids-in-Mind: Ordinary Angels (search snippet)", "url": "https://kids-in-mind.com/o/ordinary-angels-parents-guide-movie-review-rating.htm" },
+    { "title": "IMDb Parents Guide: Ordinary Angels (search snippet)", "url": "https://imdb.com/title/tt4996328/parentalguide" }
+  ]
+}

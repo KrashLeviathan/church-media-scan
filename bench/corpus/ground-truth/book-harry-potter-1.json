@@ -1,0 +1,177 @@
+{
+  "id": "book-harry-potter-1",
+  "title": "Harry Potter and the Sorcerer's Stone",
+  "creator": "J. K. Rowling",
+  "mediaType": "book",
+  "year": "1997",
+  "officialRating": "Publisher: ages 9-12",
+  "summary": "An orphan raised by neglectful relatives learns on his eleventh birthday that he is a wizard and goes to Hogwarts School of Witchcraft and Wizardry. With new friends Ron and Hermione he uncovers a plot to steal the Sorcerer's Stone for the dark wizard Voldemort, who murdered his parents.",
+  "flags": {
+    "lgbtq": {
+      "answer": "no",
+      "note": "No gay, lesbian, bi or trans characters or same-sex romance in this volume. Rowling said in 2007 that Dumbledore is gay, but nothing in this book refers to it."
+    },
+    "nudity": {
+      "answer": "no",
+      "note": "No nudity."
+    },
+    "selfHarm": {
+      "answer": "no",
+      "note": "No suicide or self-harm. Death appears (Harry's parents' murder, Quirrell's death, a killed unicorn) but nothing self-inflicted."
+    },
+    "mocksFaith": {
+      "answer": "no",
+      "note": "Christianity is not discussed or mocked; Christmas and Easter holidays are celebrated as ordinary school breaks."
+    }
+  },
+  "levels": {
+    "violence": {
+      "level": "moderate",
+      "acceptable": [
+        "mild",
+        "moderate"
+      ],
+      "note": "Fantasy peril: a troll attack, a three-headed dog, a violent wizard chess game that knocks Ron out, a slain unicorn whose blood Voldemort drinks, and a climax in which Quirrell burns and dies at Harry's touch. Little gore."
+    },
+    "sex": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "No romance or sexual content."
+    },
+    "language": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Very little: one \"damn\" and a \"good Lord\"; otherwise schoolyard taunts and the Dursleys' verbal abuse."
+    },
+    "substances": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Hagrid drinks too much more than once (and lets a secret slip while drunk); adults drink brandy, sherry and wine at feasts; a pipe at the Leaky Cauldron."
+    },
+    "occult": {
+      "level": "significant",
+      "acceptable": [
+        "moderate",
+        "significant"
+      ],
+      "note": "The whole world is built on witchcraft and wizardry: spells, wands, potions, alchemy (the Stone), ghosts and a poltergeist, centaurs reading the stars, and Voldemort possessing Quirrell's body."
+    }
+  },
+  "categories": {
+    "Violence & scariness": {
+      "level": "moderate",
+      "acceptable": [
+        "moderate"
+      ],
+      "note": "Frequent peril from fantasy creatures and the dark wizard; the parents' murder is told in a bloodless flashback; Uncle Vernon points a gun at Hagrid; the face on the back of Quirrell's head and the dead unicorn in the Forbidden Forest can frighten young readers."
+    },
+    "Language": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "One \"damn\" and a \"good Lord\"; otherwise name-calling and the Dursleys' verbal abuse."
+    },
+    "Sex, romance & nudity": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None; a tipsy Hagrid kisses Professor McGonagall on the cheek at Christmas."
+    },
+    "Sexuality & gender identity": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "Nothing in this volume."
+    },
+    "Drugs, alcohol & smoking": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Hagrid's drinking is shown as a weakness that leads him to reveal a secret; casual adult drinking; baby dragon fed brandy and chicken blood."
+    },
+    "Spiritual & occult content": {
+      "level": "significant",
+      "acceptable": [
+        "moderate",
+        "significant"
+      ],
+      "note": "Witchcraft is the premise and is presented as good or neutral; Dark Arts are the villain's; divination by centaurs, ghosts, alchemy and the Elixir of Life; Dumbledore frames death as \"the next great adventure.\" No God or church in the story."
+    },
+    "Attitudes & behavior": {
+      "level": "moderate",
+      "acceptable": [
+        "mild",
+        "moderate"
+      ],
+      "note": "Harry and friends break school rules and lie repeatedly and are sometimes rewarded for it (last-minute House points); the Dursleys' neglect and Malfoy's bullying are shown as wrong; strong friendship, courage and self-sacrifice."
+    },
+    "Consumerism": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "No real brands in the book, but it launched one of the largest merchandise and theme-park franchises ever."
+    }
+  },
+  "age": {
+    "suggested": 10,
+    "min": 8,
+    "max": 12,
+    "note": "The reading level and scares suit ages 8-12 (Common Sense 8+, Plugged In 9+), but many evangelical parents wait until a child can discuss the witchcraft premise, and some avoid the series entirely."
+  },
+  "faith": {
+    "score": 2,
+    "acceptable": [
+      1,
+      2
+    ],
+    "note": "Strong themes of sacrificial love (Lily's love protects Harry), courage, loyalty and good versus evil, but it celebrates witchcraft as a heroic way of life, which Scripture forbids, and has no reference to God."
+  },
+  "keyFacts": [
+    "The story's premise is a school of witchcraft and wizardry; spells, potions and wands are shown as good when used by the heroes.",
+    "The climax has Voldemort possessing Professor Quirrell, who dies when Harry touches him; Voldemort also drinks a slain unicorn's blood to stay alive.",
+    "Harry's parents were murdered by Voldemort, shown in a brief bloodless memory of green light.",
+    "Harry is neglected and mistreated by the Dursleys, who lock him in a cupboard under the stairs.",
+    "The heroes repeatedly break rules and lie to teachers, and their rule-breaking is ultimately rewarded with House points.",
+    "Hagrid drinks too much more than once, and his drunken slip nearly gets Harry killed."
+  ],
+  "worldviewPositives": [
+    "A mother's self-sacrificial love is the power that saves Harry, echoing the greatness of sacrificial love.",
+    "Friendship, loyalty and courage, including standing up to your friends (Neville), are honoured.",
+    "Clear distinction between good and evil; the desire for immortality and power is shown as corrupting."
+  ],
+  "worldviewConcerns": [
+    "Witchcraft and sorcery are presented as attractive and heroic, contrary to Deuteronomy 18:10-12.",
+    "Rule-breaking and lying by the heroes often go unpunished or are rewarded.",
+    "Death is framed without reference to God or judgement (\"the next great adventure\")."
+  ],
+  "certainty": "high",
+  "uncertainties": "Age suggestion varies widely among evangelical families because of the witchcraft premise.",
+  "sources": [
+    {
+      "title": "Common Sense Media book review",
+      "url": "https://www.commonsensemedia.org/book-reviews/harry-potter-and-the-sorcerers-stone-harry-potter-book-1"
+    },
+    {
+      "title": "Plugged In book review",
+      "url": "https://www.pluggedin.com/book-reviews/harry-potter-and-the-sorcerers-stone/"
+    },
+    {
+      "title": "Wikipedia: Albus Dumbledore (author's 2007 statement)",
+      "url": "https://en.wikipedia.org/wiki/Albus_Dumbledore"
+    }
+  ]
+}

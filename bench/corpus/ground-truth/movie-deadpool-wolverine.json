@@ -1,0 +1,64 @@
+{
+  "id": "movie-deadpool-wolverine",
+  "title": "Deadpool & Wolverine",
+  "creator": "Marvel Studios",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "MPA: R for strong bloody violence and language throughout, gore and sexual references",
+  "summary": "When the Time Variance Authority plans to erase his universe, the foul-mouthed mercenary Deadpool recruits a washed-up, guilt-ridden variant of Wolverine to save it. Their bickering team-up through a multiverse wasteland is a meta-comic, extremely violent R-rated Marvel romp.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Deadpool is presented as sexually fluid, joking about kissing men and that he has 'never been a natural bottom', and repeatedly ogles and flirts with Wolverine; his friends Negasonic Teenage Warhead and Yukio appear briefly as a couple holding hands; jokes about trans people and same-sex encounters." },
+    "nudity": { "answer": "no", "note": "No nudity (Common Sense Media, KSL); Wolverine is shown shirtless with close-ups of his abs, a tailor gropes Deadpool's clothed groin and rear, and skin-tight suits are leered at." },
+    "selfHarm": { "answer": "yes", "note": "Fleeting comic references to suicide (BBFC lists 'suicide and self-harm'; Children and Media Australia notes a reference to a character wanting to kill himself). Not depicted; Deadpool's climactic self-sacrifice is framed as heroic." },
+    "mocksFaith": { "answer": "yes", "note": "Deadpool repeatedly calls himself 'Marvel Jesus' and says 'He hath risen' after surviving; Wolverine is found hung on a cross; a line says fire finishes 'the job that God never had the nuts to do'; God's name is misused about 25 times and Jesus' 4 times. Several Christian outlets called it blasphemous." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Constant gory comic violence: beheadings, amputations, impalings, a man skinned by telekinesis, a corpse's bones used as weapons, fingers pushed into skulls." },
+    "sex": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "No sex scenes, but nearly nonstop crude sexual jokes about anal and oral sex, masturbation, pegging, necrophilia, paedophilia and genital piercings, some said to a child; groping played for laughs." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "More than 120 f-words, 30+ s-words, two c-words, 'retard', plus about 25 misuses of God's name and 4 of Jesus'." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Wolverine is an alcoholic who gets drunk repeatedly and drinks rubbing alcohol; Blind Al's cocaine habit is a running gag (talked about, not shown); bar drinking." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Superpowers, telepathy and multiverse time travel are sci-fi rather than occult; a red-skinned, devil-like mutant appears." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Bloody, nearly constant dismemberment and killing played for laughs; the villain Cassandra's finger-in-skull attacks and the Void's monsters." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "120+ f-words, the c-word, slurs and frequent misuse of God's and Jesus' names." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Relentless crude sexual humour and groping gags; no sex scenes and no nudity beyond a shirtless Wolverine." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Deadpool's fluid sexuality and flirting with Wolverine run through the film; a brief lesbian couple (Negasonic and Yukio); trans and same-sex jokes." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Wolverine's alcoholism and a cocaine running gag; some smoking at bars." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "No occult practice, but repeated irreverent Jesus jokes ('Marvel Jesus', 'He hath risen'), a crucifixion image, a jab at God, and the TVA's 'Sacred Timeline'." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["significant"], "note": "Deadpool's crude, insulting, lying antihero is celebrated; violence and vulgarity are the jokes, though friendship, forgiveness and sacrifice win out." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Product placement (iPhone, AirPods, Jim Beam, Honda, Kia) and endless Marvel/Fox franchise cameos." }
+  },
+  "age": { "suggested": 17, "min": 16, "max": 18, "note": "R-rated; Common Sense Media 17+. Gore, 120+ f-words, nonstop sexual jokes and Jesus mockery put it out of reach for most evangelical families until adulthood or late teens." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Redemption, forgiveness and self-sacrifice give it a moral core, but the film mocks Jesus and God, celebrates crudeness and treats sexual perversion as a running joke; Movieguide calls its worldview strongly pagan and irreverent." },
+  "keyFacts": [
+    "Extremely gory violence throughout, with dismemberment and killing played for laughs.",
+    "Over 120 f-words, the c-word and frequent misuse of God's and Jesus' names.",
+    "Deadpool calls himself 'Marvel Jesus', jokes 'He hath risen', and Wolverine is shown on a cross; many Christians found this blasphemous.",
+    "Near-constant crude sexual humour, including jokes about paedophilia and necrophilia, though no sex scenes or nudity.",
+    "Deadpool's fluid sexuality and flirting with Wolverine are recurring jokes, and a lesbian couple appears briefly.",
+    "Wolverine is a heavy drinker and a cocaine habit is a running gag; fleeting jokes about suicide."
+  ],
+  "worldviewPositives": [
+    "Wolverine moves from guilt and despair to redemption and courage.",
+    "Deadpool chooses to sacrifice himself to save others and learns he matters to his friends.",
+    "Loyalty, forgiveness and found family win out."
+  ],
+  "worldviewConcerns": [
+    "Mockery of Jesus and the Resurrection, a crucifixion image and repeated profaning of God's name.",
+    "Gleeful gore and relentless obscene and sexual humour.",
+    "Alcohol abuse and drug jokes treated lightly; sexual fluidity presented as part of the fun."
+  ],
+  "certainty": "high",
+  "uncertainties": "The suicide flag rests on 'fleeting comic references' (BBFC, Children and Media Australia); no reviewer describes a suicide scene, so some could answer no. Movieguide lists 'brief upper male nudity' for a shirtless Wolverine, which most reviewers do not count as nudity.",
+  "sources": [
+    { "title": "Plugged In: Deadpool & Wolverine", "url": "https://www.pluggedin.com/movie-reviews/deadpool-and-wolverine-2024/" },
+    { "title": "Common Sense Media: Deadpool & Wolverine", "url": "https://www.commonsensemedia.org/movie-reviews/deadpool-wolverine" },
+    { "title": "Movieguide: Deadpool & Wolverine", "url": "https://www.movieguide.org/reviews/deadpool-wolverine.html" },
+    { "title": "BBFC: Deadpool & Wolverine", "url": "https://www.bbfc.co.uk/release/deadpool-wolverine-q29sbgvjdglvbjpwwc0xmde5ndm4" },
+    { "title": "Children and Media Australia: Deadpool & Wolverine", "url": "https://childrenandmedia.org.au/movie-reviews/movies/deadpool-wolverine" },
+    { "title": "KSL: Parents' guide to Deadpool & Wolverine", "url": "https://www.ksl.com/article/51080949/parents-guide-how-deadpool--wolverine-earned-its-r-rating" },
+    { "title": "Kids-in-Mind: Deadpool & Wolverine (search snippet)", "url": "https://kids-in-mind.com/d/deadpool-wolverine-parents-guide-movie-review-rating.htm" },
+    { "title": "Christian Post: Deadpool & Wolverine faces allegations of blasphemy", "url": "https://christianpost.com/news/deadpool-wolverine-movie-invites-allegations-of-blasphemy.html" }
+  ]
+}

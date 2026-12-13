@@ -1,0 +1,61 @@
+{
+  "id": "book-where-the-wild-things-are",
+  "title": "Where the Wild Things Are",
+  "creator": "Maurice Sendak",
+  "mediaType": "book",
+  "year": "1963",
+  "officialRating": "Publisher (HarperCollins): ages 4-8; 1964 Caldecott Medal",
+  "summary": "Sent to bed without supper after making mischief in his wolf suit, Max imagines sailing to an island of monsters, who crown him king of all wild things. Lonely, he sails home to find his supper waiting for him, still hot.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No romance or sexuality of any kind; the only characters are Max, his offstage mother and the monsters." },
+    "nudity": { "answer": "no", "note": "None. Max wears his wolf suit throughout (nudity is in Sendak's later In the Night Kitchen, not this book)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm content." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all, let alone mockery." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Max chases the dog with a fork and shouts 'I'll eat you up!' at his mother; the monsters roar, gnash teeth and show claws but never harm anyone." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; the harshest words are his mother calling him 'WILD THING' and his 'I'll eat you up!'" },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Imaginary monsters in a dream-like fantasy; Max tames them with 'the magic trick' of staring into their eyes, a figure of speech rather than sorcery." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Large toothy, clawed monsters and a 'wild rumpus' may briefly unsettle the very youngest, but they are goofy and Max is never afraid." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "No profanity or insults beyond 'WILD THING'." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "Purely imaginative monsters; no spirits, spells or religion. Some challenges have cited 'supernatural' elements, which most reviewers (including Christian ones) consider unfounded." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Max is defiant and threatens his mother, but is disciplined (sent to his room) and the story ends with him choosing home and love over ruling the wild things." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "No brands or tie-ins in the book itself (there is a 2009 film and merchandise separately)." }
+  },
+  "age": { "suggested": 3, "min": 2, "max": 5, "note": "A short picture book for preschoolers; only the monster pictures might frighten a sensitive toddler. Common Sense rates it 2+, the publisher 4-8." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No explicit faith, but it pictures a child's wild anger, loving parental discipline and the welcome of home and unconditional love (the supper 'still hot'), themes Christian reviewers such as Russell Moore have praised." },
+  "keyFacts": [
+    "Max misbehaves and threatens to eat his mother, and is sent to bed without supper as a consequence.",
+    "The 'wild things' are big, clawed, toothy monsters that roar and gnash their teeth, which may briefly frighten very young or sensitive children.",
+    "There is no real violence: Max tames the monsters by staring at them and leads them in a wordless 'wild rumpus'.",
+    "The story ends with Max choosing to go home 'where someone loved him best of all', and his supper is waiting, still hot.",
+    "There is no nudity, language, romance or religious content; the book has sometimes been challenged over its darkness or 'supernatural' monsters, objections most reviewers reject.",
+    "The 2009 Spike Jonze film adaptation is much darker (rated PG, Common Sense 9+) and should not be judged by the book."
+  ],
+  "worldviewPositives": [
+    "Shows a parent's discipline paired with steadfast love and provision.",
+    "Max learns that ruling as a 'wild thing' is lonely and that home and love are better.",
+    "Gives children a safe picture of naming and mastering their anger."
+  ],
+  "worldviewConcerns": [
+    "Max's defiance goes unrepented in words; the reconciliation is implied rather than spoken.",
+    "Monster imagery may frighten sensitive preschoolers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Publisher age ranges vary by retailer (3-5, 4-8); the occult level is 'none' but the text's phrase 'magic trick' could lead a reviewer to say mild.",
+  "sources": [
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/where-the-wild-things-are" },
+    { "title": "The Gospel Coalition (Russell Moore), Where the Wild Things Aren't", "url": "https://thegospelcoalition.org/article/where-the-wild-things-arent" },
+    { "title": "PEN America, Where the Wild Things Aren't: On the Banning of Sendak", "url": "https://pen.org/where-the-wild-things-arent-on-the-banning-of-sendak/" },
+    { "title": "WORLD, The Wild Things and us", "url": "https://wng.org/articles/the-wild-things-and-us-1617286258" },
+    { "title": "Harvard Book Store listing (HarperCollins, ages 4-8)", "url": "https://www.harvard.com/book/9780064431781" },
+    { "title": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Where_the_Wild_Things_Are" }
+  ]
+}

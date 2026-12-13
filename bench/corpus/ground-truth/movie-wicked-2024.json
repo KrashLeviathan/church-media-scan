@@ -1,0 +1,61 @@
+{
+  "id": "movie-wicked-2024",
+  "title": "Wicked",
+  "creator": "Universal Pictures",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "PG (some scary action, thematic material and brief suggestive material)",
+  "summary": "Before Dorothy arrives in Oz, green-skinned outcast Elphaba and popular Galinda meet as rival roommates at Shiz University and become unlikely friends. When Elphaba's gift for sorcery brings her to the Wizard, she discovers what is really happening to Oz's talking Animals and must choose a side.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No character is stated to be gay or trans. Some reviewers and groups point to queer-coded moments (effeminate male students, men swooning over Fiyero, some cross-gender costuming) and Ariana Grande joked Glinda 'might be a little in the closet', but on screen Galinda and Elphaba both pursue Fiyero and Galinda kisses him." },
+    "nudity": { "answer": "no", "note": "No nudity; Galinda wears short skirts and nightwear showing legs and shoulders, and students admire Fiyero's backside." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or Christianity; religion is absent ('Thank Oz' stands in for oaths). The fraudulent Wizard is a political, not religious, figure." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Flying monkeys attack with a jump scare; animals writhe in pain as they are magically transformed; a hot-air balloon crashes in flames killing men; soldiers chase the heroines; children throw rocks at Elphaba; a goat professor is dragged away." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Elphaba's mother's implied affair (the brief suggestive material); Galinda and Fiyero kiss; Elphaba and Fiyero's romantic tension; flirtatious 'Dancing Through Life' party scenes and ogling of Fiyero." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No profanity; insults like 'twit' and 'artichoke', 'get stuffed', and Oz-based exclamations such as 'oh my Oz'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Elphaba's mother drinks a green elixir from her lover; nurses swig from a flask; milkflowers taken during pregnancy harm Nessarose; magic poppies put a room to sleep." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft is central: Elphaba is a born sorceress studying under Madame Morrible, reads spells from the Grimmerie spellbook, transforms monkeys into winged creatures, levitates and flies on an enchanted broom as the heroine." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Scary flying monkeys, the Wizard's fiery giant head, a fiery balloon crash, cruel treatment of caged animals, bullying and a cruel father." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and Oz-flavored exclamations only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Implied adultery that conceives Elphaba, a kiss, a love triangle, some leg-baring costumes; no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Background queer-coding only (effeminate male students, men admiring Fiyero, skirt-like men's costumes) plus cast comments about Glinda; no stated gay or trans character." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "A mysterious green elixir, a flask, harmful milkflowers and sleep-inducing poppies." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "A sympathetic witch heroine who casts spells from a grimoire, a sorcery class, magical transformations and flight; the Wizard is a fraud worshipped as all-powerful." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Bullying, snobbery and a father's rejection, which the film condemns; reframes the 'wicked' witch as the good one and authority as corrupt; Elphaba defies the Wizard to protect the oppressed." },
+    "Consumerism": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "No in-film brands, but an enormous tie-in campaign of toys, dolls, makeup, food and apparel." }
+  },
+  "age": { "suggested": 11, "min": 9, "max": 13, "note": "PG with mild language and sex, but the witch heroine, dark themes and scary monkeys lead many Christian parents to wait until around 10-12 and discuss the sorcery and 'good witch' framing." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong messages about compassion, friendship, integrity and opposing injustice, offset by a celebrated witch heroine practicing sorcery and a story that blurs good and wicked." },
+  "keyFacts": [
+    "The heroine Elphaba is a witch: she studies sorcery, casts spells from the Grimmerie spellbook, and ends the film flying on an enchanted broom.",
+    "The story reframes the Wicked Witch of the West as misunderstood and good, and the Wizard as a fraud using propaganda.",
+    "Flying monkeys, painful animal transformations and a fiery balloon crash may scare young children.",
+    "Elphaba's mother has an implied affair and drinks a green elixir; Galinda and Fiyero kiss.",
+    "No openly LGBTQ character, but some queer-coded moments and cast comments drew criticism from conservative groups.",
+    "No profanity or nudity; rated PG.",
+    "Messages against bullying and prejudice are strong, and the friendship between Elphaba and Galinda is the heart of the film."
+  ],
+  "worldviewPositives": [
+    "Compassion for outcasts and the disabled; looks do not define worth.",
+    "Integrity: Elphaba refuses to join wrongdoing even at great cost.",
+    "A rivalry turns into self-sacrificing friendship."
+  ],
+  "worldviewConcerns": [
+    "Glamorizes witchcraft and spellcasting through a sympathetic heroine.",
+    "Moral relativism: the 'wicked' are good and the 'good' are corrupt.",
+    "Implied adultery and a parent's cruelty are part of the backstory."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The lgbtq flag is a genuine borderline: no on-screen gay character, but queer-coding claims and cast comments exist. Exact language and occult scale judged from Plugged In and Common Sense; IMDb and Kids-in-Mind could not be fetched.",
+  "sources": [
+    { "title": "Plugged In movie review", "url": "https://www.pluggedin.com/movie-reviews/wicked-2024/" },
+    { "title": "Common Sense Media movie review", "url": "https://www.commonsensemedia.org/movie-reviews/wicked" },
+    { "title": "Christian Post: One Million Moms warns parents against Wicked", "url": "https://www.christianpost.com/news/one-million-moms-warns-parents-against-wicked-witchcraft-lgbt.html" },
+    { "title": "BBFC: What you need to know about Wicked", "url": "https://bbfc.co.uk/about-us/articles/what-you-need-to-know-about-wicked" }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "movie-strange-world",
+  "title": "Strange World",
+  "creator": "Walt Disney Animation Studios",
+  "mediaType": "movie",
+  "year": "2022",
+  "officialRating": "PG (action/peril and some thematic elements)",
+  "summary": "Farmer Searcher Clade, his wife Meridian and their 16-year-old son Ethan join an expedition beneath their land to save the energy plant that powers their home, and run into Searcher's long-lost explorer father. Three generations of Clades must work through their differences in a bizarre underground world that is not what it seems.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Ethan Clade, the teenage co-lead, is openly gay: he has a crush on a boy, Diazo, his family and friends affirm it, and he and Diazo end the film as a couple. Disney's first openly gay lead in an animated feature, though the word 'gay' is never used and there is no same-sex kiss." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or faith. Some Christian critics object to a 'world turtle' reveal echoing creation myths, but faith is never ridiculed." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent cartoon peril: monsters that devour creatures, a pilot pulled out of an airship and presumed dead, flamethrower and knife use against creatures, an acid sea; no blood." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Searcher and Meridian kiss and embrace several times (embarrassing Ethan); Ethan's crush on Diazo and a side hug; a 'when two people love each other' joke." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only 'butt' and insults like 'bad dad'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Searcher and Jaeger share drinks from bottles that look like beer." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "No magic or witchcraft. The twist that the land is a giant living creature echoes the mythic 'world turtle', which some Christian reviewers flagged as a false-religious motif." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Sustained action peril, scary predator creatures, characters swallowed or presumed dead, a family member left behind early on; may scare under-7s." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Butt', name-calling; no profanity." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Married parents kiss; a teen same-sex crush; no nudity." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The teen co-lead's same-sex crush recurs through the film and is affirmed by everyone, including his grandfather; it is a subplot, not the main conflict." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Adults drink from beer-like bottles once." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "No occult practice; the world-turtle reveal and a 'miracle' plant carry a strongly environmentalist, creation-myth flavor." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Father-son conflict across three generations with eventual reconciliation; a heavy-handed environmental message against fossil-fuel-like exploitation." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Disney tie-in toys, figurines, apparel and games; Ethan plays an in-world card game." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 13, "note": "Content is PG-mild and secular reviewers say 8+, but the affirmed gay teen romance leads many evangelical parents to wait until children can discuss it, and some skip it entirely." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Healthy family-reconciliation themes, but it normalizes and celebrates a gay teen romance for a child audience and preaches an environmental worldview rooted in a world-turtle creation motif." },
+  "keyFacts": [
+    "Ethan, the 16-year-old co-lead, is openly gay; his crush on Diazo recurs throughout, everyone affirms it, and the two end as a couple.",
+    "There is no same-sex kiss and the word 'gay' is never spoken; the married parents kiss several times.",
+    "Action peril with monstrous creatures, a flamethrower and an acid sea may frighten young children.",
+    "The big twist reveals the land is a giant living creature, driving a strong environmentalist message.",
+    "Language is very mild ('butt'), and two adults share beers.",
+    "Rated PG for action/peril and some thematic elements."
+  ],
+  "worldviewPositives": [
+    "Fathers and sons learn to listen to and forgive each other across three generations.",
+    "Courage, teamwork and humility about one's own assumptions."
+  ],
+  "worldviewConcerns": [
+    "Presents a gay teen romance as normal and celebrated for a young audience.",
+    "Strong environmentalist message with mythic world-turtle imagery."
+  ],
+  "certainty": "high",
+  "uncertainties": "How central reviewers judge Ethan's sexuality varies (Plugged In: central; Common Sense: minimal), hence moderate-to-significant.",
+  "sources": [
+    { "title": "Plugged In movie review", "url": "https://www.pluggedin.com/movie-reviews/strange-world-2022/" },
+    { "title": "Common Sense Media movie review", "url": "https://www.commonsensemedia.org/movie-reviews/strange-world" },
+    { "title": "Movieguide: Parents Beware of Strange Worldview in Strange World", "url": "https://www.movieguide.org/news-articles/parents-beware-of-strange-worldview-in-strange-world.html" }
+  ]
+}

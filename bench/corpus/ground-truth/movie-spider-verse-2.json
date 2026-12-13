@@ -1,0 +1,61 @@
+{
+  "id": "movie-spider-verse-2",
+  "title": "Spider-Man: Across the Spider-Verse",
+  "creator": "Sony Pictures Animation",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "PG (sequences of animated action violence, language and thematic elements)",
+  "summary": "Miles Morales reunites with Gwen Stacy and is drawn across the multiverse to the Spider-Society led by Miguel O'Hara, who insists certain tragic 'canon events' must happen. When Miles learns his own father is fated to die, he defies them, setting up a cliffhanger ending.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No character is stated to be LGBTQ and there is no same-sex romance, but Gwen's bedroom has a brief 'Protect Trans Kids' poster and her police-captain father wears a trans-flag patch; some fans and critics read Gwen's arc and pink/blue palette as trans-coded. Easy to miss and never stated." },
+    "nudity": { "answer": "no", "note": "No nudity; the villain The Spot is a featureless white figure covered in black spots (Common Sense calls him 'nearly nude, without genitalia') who jokes about his 'holes'." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith; a family is shown praying before a meal, and the 'canon events' storyline raises fate versus free will." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent, fast, intense superhero fights and city-wide destruction; Miguel violently attacks Miles; a girl's death by disintegration in her father's arms (another universe); Gwen's father holds her at gunpoint; Uncle Ben-style deaths recounted. Bloodless." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Miles and Gwen's romantic tension and hugs; a joke from Miles's mom about where web-shooting comes from; The Spot's crude 'holes' humor." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "'Ass' twice, 'hell' and 'damn' once each, 'crap', 'what the...', a running 'shoot' gag, several 'oh my gosh'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Adults drink wine at a party; a scientist drinks a chemical that turns him into the Lizard; Miguel injects a substance to control his condition." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "No magic or spirits; multiverse science fiction. Miguel has a vampire-like look and fangs." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Overwhelming, frequent action and peril, a menacing villain who can open portals, a captured Miles, and the looming fated death of Miles's father; no blood." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "A handful of mild words (ass, hell, damn, crap) and many 'shoot's." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Teen romantic tension without kissing; mild crude humor; no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Background only: a 'Protect Trans Kids' poster and a trans-flag patch in Gwen's world, which many viewers read as a hint about Gwen; nothing stated." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Social wine drinking; sci-fi serums." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult content; a family says grace; the story wrestles with destiny versus choice." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Miles keeps his identity secret and lies to his parents, misses commitments and defies the Spider-Society; Gwen hides things from her father. Parents are loving and the film values honesty and family." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Visible Sony electronics, Nike sneakers, Marvel comics and a Spider-Man game; heavy franchise merchandising." }
+  },
+  "age": { "suggested": 9, "min": 8, "max": 11, "note": "PG and rated 9+ by Common Sense; frenetic action and a dark cliffhanger, light language, plus the trans-flag imagery some Christian parents want to discuss." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong family, sacrifice and choosing to do right against fate; a family prays at a meal. The background trans-advocacy imagery cuts against a historic Christian view of gender." },
+  "keyFacts": [
+    "Gwen's bedroom has a brief 'Protect Trans Kids' poster and her father wears a trans-flag patch; no character is stated to be trans.",
+    "Intense, nonstop superhero action, including a child disintegrating in her father's arms and Gwen held at gunpoint by her father.",
+    "The plot hinges on 'canon events': Miles learns his father is fated to die and refuses to accept it; the film ends on a cliffhanger.",
+    "Mild language: a couple of 'ass', one 'hell' and 'damn', 'crap', many 'shoot's.",
+    "Miles lies to his parents to protect his secret, but the film strongly honors loving parents.",
+    "Crude 'holes' jokes from the villain The Spot and a mild joke from Miles's mom."
+  ],
+  "worldviewPositives": [
+    "Loving, involved parents and the value of family.",
+    "Choosing self-sacrifice and refusing to accept that others must suffer.",
+    "A family prays before a meal."
+  ],
+  "worldviewConcerns": [
+    "Background trans-advocacy imagery.",
+    "Secrecy and lying to parents, though portrayed as costly.",
+    "Fate versus free will framed without reference to God's providence."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The LGBTQ flag is genuinely borderline: imagery is on screen but no character is presented as trans. Common Sense lists 'queer characters' under representation without naming one; I could not confirm any explicitly queer character. Could not fetch Plugged In's follow-up blog post on the Gwen debate.",
+  "sources": [
+    { "title": "Plugged In: Spider-Man: Across the Spider-Verse", "url": "https://www.pluggedin.com/movie-reviews/spider-man-across-the-spider-verse-2023/" },
+    { "title": "Common Sense Media: Spider-Man: Across the Spider-Verse", "url": "https://www.commonsensemedia.org/movie-reviews/spider-man-across-the-spider-verse" },
+    { "title": "Movieguide: Spider-Man: Across the Spider-Verse", "url": "https://www.movieguide.org/reviews/spider-man-across-the-spider-verse.html" },
+    { "title": "Plugged In blog: Responding to the Spider-Gwen trans conversation", "url": "https://www.pluggedin.com/blog/responding-to-the-spider-gwen-trans-conversation/" },
+    { "title": "WJLA: trailer stirs internet with 'Protect Trans Kids' flag", "url": "https://wjla.com/news/nation-world/new-spider-man-trailer-features-protect-trans-kids-flag-stirs-internet-transgender-spiderman-marvel-into-across-spiderverse-verse-miles-morales-gwen-stacy" }
+  ]
+}

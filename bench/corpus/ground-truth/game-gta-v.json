@@ -1,0 +1,64 @@
+{
+  "id": "game-gta-v",
+  "title": "Grand Theft Auto V",
+  "creator": "Rockstar Games",
+  "mediaType": "game",
+  "year": "2013",
+  "officialRating": "ESRB M (Mature 17+): Blood and Gore, Intense Violence, Mature Humor, Nudity, Strong Language, Strong Sexual Content, Use of Drugs and Alcohol; online: Users Interact, In-Game Purchases",
+  "summary": "Three criminals (a retired bank robber, a young street hustler and a psychopathic drug dealer) pull off heists in Los Santos, a satirical version of Los Angeles, while players freely roam an open world. The shipped game also includes GTA Online, a persistent multiplayer crime world with real-money currency.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Playable protagonist Trevor Philips is depicted as bisexual, with explicit references to sexual encounters with men; transgender sex workers appear, and many crude gay and trans jokes run through ads, TV, radio and random events (e.g., two men having sex in an RV)." },
+    "nudity": { "answer": "yes", "note": "Topless strippers in close-up lap dances, full-frontal male nudity, Trevor's bare buttocks in a sex scene, and a barely covered sex tape the player films." },
+    "selfHarm": { "answer": "yes", "note": "In GTA Online (shipped with the game) players can make their character kill themselves, by gun or pill, as a way to respawn; in one story ending Michael falls to his death in an ambiguous struggle that some read as suicidal. Suicide is not explored as a theme." },
+    "mocksFaith": { "answer": "borderline", "note": "Its satire takes shots at 'twisted religion' (the Epsilon Program cult spoofing Scientology, the Altruist cult, a militant-atheist parody), and characters constantly use God's and Jesus' names as profanity, but Christianity itself is not clearly singled out; Franklin can get a Bible-verse tattoo." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Shootouts, killing police and pedestrians, beatings, crushed skulls; a player-controlled torture mission with tooth-pulling, waterboarding with gasoline, electric shocks and a wrench." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Paid sex with prostitutes (implied by movement and sound), lap dances, a Trevor sex scene and masturbation scene, a filmed celebrity sex tape, sex websites and crude sexual humor." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Constant 'f--k', 'c--t', 's--t', the n-word and misuse of God's name." },
+    "substances": { "level": "significant", "acceptable": ["significant"], "note": "Trevor smokes crack and runs a meth business; Michael uses a bong; cocaine; marijuana and peyote hallucination sequences; heavy drinking and drunk driving." },
+    "occult": { "level": "mild", "acceptable": ["mild"], "note": "Satirical cults (Epsilon, Altruists) and drug-induced hallucinations; minor alien and ghost easter eggs; no magic." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Graphic crime violence and an interactive torture scene." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive strongest profanity and slurs." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Prostitution, strip clubs with topless dancers, sex scenes and male nudity." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "A bisexual playable lead and trans sex workers, mostly played for crude humor and stereotype." },
+    "Drugs, alcohol & smoking": { "level": "significant", "acceptable": ["significant"], "note": "Crack, meth, cocaine, marijuana, peyote, heavy drinking." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Parodies of cults and fringe religion; God's name used as profanity." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["significant"], "note": "Players are rewarded for robbery, murder, carjacking and torture; misogyny and cynicism are pervasive, even as satire." },
+    "Consumerism": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "GTA Online sells 'Shark Card' real-money currency for cars, property and weapons." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "Rated M; graphic violence and torture, prostitution, nudity, drug use and pervasive profanity. Nearly all Christian parent guides consider it adult-only." },
+  "faith": { "score": 0, "acceptable": [0, 1], "note": "A crime-glamorizing sandbox that rewards murder, theft and paying for sex, with nihilistic satire of nearly everything including religion." },
+  "keyFacts": [
+    "Players commit robbery, carjacking and murder, and one story mission makes the player torture a man (pulling teeth, waterboarding, electric shock).",
+    "Players can pay prostitutes for sex and get lap dances from topless strippers; there is full-frontal male nudity.",
+    "Drug use is pervasive: crack, meth, cocaine, marijuana and hallucinogens.",
+    "Constant extreme profanity, including the f-word, c-word and n-word.",
+    "Trevor, a playable lead, is bisexual, and gay and trans jokes are common.",
+    "GTA Online, included with the game, has unmoderated chat with strangers and sells real-money currency (Shark Cards).",
+    "Religion is satirized through cult parodies, and God's name is used as profanity constantly."
+  ],
+  "worldviewPositives": [
+    "Michael's storyline shows the emptiness and family fallout of a life of crime.",
+    "Some satire exposes greed, consumerism and hypocrisy."
+  ],
+  "worldviewConcerns": [
+    "Crime, torture and murder are rewarded gameplay.",
+    "Sexual exploitation of women, prostitution and nudity.",
+    "Glamorized drug use and pervasive profanity.",
+    "Cynical satire of religion and morality."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Whether the religious satire targets Christianity specifically (mocksFaith borderline); the suicide flag rests mostly on GTA Online's suicide action rather than the story.",
+  "sources": [
+    { "title": "ESRB: Grand Theft Auto V", "url": "https://www.esrb.org/ratings/32982/grand-theft-auto-v/" },
+    { "title": "Plugged In: Grand Theft Auto V", "url": "https://www.pluggedin.com/game-reviews/grand-theft-auto-v/" },
+    { "title": "NZ Classification Office: Grand Theft Auto V", "url": "https://www.classificationoffice.govt.nz/news/featured-classification-decisions/grand-theft-auto5" },
+    { "title": "LGBTQ Game Archive: LGBTQ references in GTA V", "url": "https://lgbtqgamearchive.com/2015/09/14/lgbtq-references-in-grand-theft-auto-v" },
+    { "title": "LGBTQ Game Archive: Trevor Philips", "url": "https://lgbtqgamearchive.com/2015/09/18/trevor-philips-in-grand-theft-auto-v" },
+    { "title": "GTA Wiki: Religion", "url": "https://gta.wiki/w/Religion" },
+    { "title": "TV Tropes: GTA V (YMMV)", "url": "https://www.tvtropes.org/pmwiki/pmwiki.php/YMMV/GrandTheftAutoV" }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "id": "tv-veggietales",
+  "title": "VeggieTales",
+  "creator": "Phil Vischer and Mike Nawrocki / Big Idea",
+  "mediaType": "tv",
+  "year": "1993",
+  "officialRating": "TV-Y (broadcast version on NBC/Qubo)",
+  "summary": "Bob the Tomato, Larry the Cucumber and other talking vegetables act out Bible stories and silly parodies of classic tales, each ending with a simple lesson and a Bible verse about God's love. The original video series ran from 1993 to 2015 and is known for its 'Silly Songs with Larry'.",
+  "flags": {
+    "lgbtq": {
+      "answer": "no",
+      "note": "No LGBTQ characters or same-sex romance in the original series."
+    },
+    "nudity": {
+      "answer": "no",
+      "note": "None; the characters are cartoon vegetables."
+    },
+    "selfHarm": {
+      "answer": "no",
+      "note": "No suicide or self-harm is depicted or discussed."
+    },
+    "mocksFaith": {
+      "answer": "no",
+      "note": "An openly Christian series that teaches trust in God and quotes Scripture; its gentle parodies poke fun at pop culture, not at faith."
+    }
+  },
+  "levels": {
+    "violence": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Slapstick and cartoon peril: Goliath, Jericho's walls falling, the fiery furnace, Daniel in the lions' den, Egypt's plagues, Noah's flood, an avalanche; no one is hurt graphically."
+    },
+    "sex": {
+      "level": "none",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "At most innocent fairy-tale romance (Esther becomes queen, 'Beauty and the Beet')."
+    },
+    "language": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "No profanity; mild name-calling at most."
+    },
+    "substances": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    },
+    "occult": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Light fairy-tale magic in a few parodies: a blue fairy brings Pistachio to life, a magic mirror in 'Sweetpea Beauty', a magic bean and the wizard Randalf in 'Lord of the Beans', a fake wizard in 'The Wonderful Wizard of Ha's'."
+    }
+  },
+  "categories": {
+    "Violence & scariness": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Cartoon peril and Bible-story danger; the first episode, 'Where's God When I'm S-Scared?', deals with a child frightened by a monster movie (Frankencelery) and may unsettle the very youngest."
+    },
+    "Language": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    },
+    "Sex, romance & nudity": {
+      "level": "none",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "No sexual content or nudity; occasional innocent storybook romance."
+    },
+    "Sexuality & gender identity": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    },
+    "Drugs, alcohol & smoking": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    },
+    "Spiritual & occult content": {
+      "level": "mild",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Overtly Christian: Bible stories, prayer and the closing 'God made you special and he loves you very much'. A few fairy-tale parodies include magic (a blue fairy, magic mirror, magic bean, wizards). Rack, Shack & Benny shows idolatry (a giant bunny statue) as wrong."
+    },
+    "Attitudes & behavior": {
+      "level": "none",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "Characters are selfish, fibbing or greedy only to learn better; every story ends with a clear moral."
+    },
+    "Consumerism": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "A large franchise of DVDs, toys, books and music; 'Madame Blueberry' itself warns against materialism."
+    }
+  },
+  "age": {
+    "suggested": 3,
+    "min": 2,
+    "max": 5,
+    "note": "Aimed at preschoolers and early elementary kids; Common Sense says 4+, and Christian families routinely show it to toddlers. Only the fear-themed and Bible-peril stories might scare the youngest."
+  },
+  "faith": {
+    "score": 4,
+    "acceptable": [
+      3,
+      4
+    ],
+    "note": "Bible stories, Scripture verses and trust in a loving God throughout; critics (including co-creator Phil Vischer) note many episodes lean toward moralism ('be good') more than the gospel, and broadcast TV edits removed God references."
+  },
+  "keyFacts": [
+    "An overtly Christian cartoon: Bible stories and moral tales end with a Scripture verse and a reminder that God loves you.",
+    "Content is gentle: slapstick, mild cartoon peril and Bible-story danger such as Goliath, the lions' den and the fiery furnace.",
+    "The first episode is about a child frightened by a monster movie; a few stories may briefly scare toddlers.",
+    "A few fairy-tale parodies include light magic, such as a blue fairy and a magic mirror.",
+    "There is no profanity, sexual content, substance use or LGBTQ content.",
+    "The broadcast TV version (NBC/Qubo) was edited to remove most explicit references to God; the DVDs keep them."
+  ],
+  "worldviewPositives": [
+    "Teaches biblical virtues: forgiveness, honesty, courage, contentment and trust in God.",
+    "Retells Bible stories (David, Daniel, Esther, Jonah, Joshua, Noah) for young children.",
+    "Affirms each child's worth as made and loved by God."
+  ],
+  "worldviewConcerns": [
+    "Some episodes teach moral behaviour more than grace and the gospel.",
+    "Light fairy-tale magic in a few parody episodes; heavy merchandising."
+  ],
+  "certainty": "high",
+  "uncertainties": "The original series spans about 50 videos and not every episode was individually verified; the separate Netflix series (VeggieTales in the House, in the City) are excluded.",
+  "sources": [
+    {
+      "title": "Common Sense Media: VeggieTales",
+      "url": "https://www.commonsensemedia.org/tv-reviews/veggietales"
+    },
+    {
+      "title": "Wikipedia: List of VeggieTales videos",
+      "url": "https://en.wikipedia.org/wiki/List_of_VeggieTales_videos"
+    },
+    {
+      "title": "Common Sense Media: VeggieTales, Where's God When I'm S-Scared?",
+      "url": "https://www.commonsensemedia.org/movie-reviews/veggietales-wheres-god-when-im-s-scared"
+    },
+    {
+      "title": "Dove: VeggieTales, Lord of the Beans",
+      "url": "https://dove.org/review/11461-veggietales-lord-of-the-beans/"
+    },
+    {
+      "title": "Plugged In: In League With Those Incredible Vegetables",
+      "url": "https://www.pluggedin.com/in-league-with-those-incredible-vegetables"
+    },
+    {
+      "title": "Wikipedia: VeggieTales",
+      "url": "https://en.wikipedia.org/wiki/VeggieTales"
+    },
+    {
+      "title": "Patheos (Gene Veith): VeggieTales creator repents of moralism",
+      "url": "https://www.patheos.com/blogs/geneveith/2012/06/veggietales-creator-repents-of-moralism"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "book-amari-night-brothers",
+  "title": "Amari and the Night Brothers",
+  "creator": "B. B. Alston",
+  "mediaType": "book",
+  "year": "2021",
+  "officialRating": "Publisher: ages 8-12",
+  "summary": "Twelve-year-old Amari Peters, searching for her missing older brother, is invited to summer tryouts at the secret Bureau of Supernatural Affairs, where she learns she has illegal magician's magic. Distrusted by other trainees and adults, she must prove herself while uncovering what happened to her brother and the villainous Night Brothers.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as LGBTQ and there is no same-sex romance; reviewers and readers report none." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; the brother's possible death is a source of grief, not suicide." },
+    "mocksFaith": { "answer": "no", "note": "Christianity is not mentioned or mocked; the book simply builds its own supernatural world." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Fights with hitting and kicking, hybrid monsters attacking, magical battles that fling people around, a spell forcing someone to relive their worst fear; some deaths, not described in detail." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Amari and a teen boy, Dylan, hold hands and grow close; an implied romance between two adult agents." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Amari remembers her drunk father's cruel words; a front hotel jokes about selling cigars; hints a neighborhood kid is involved with gang drug dealing." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Magic is the premise: magicians, witches, vampires, ghosts, fairies, a magical gem from Merlin, and a director who reads Amari's past and future through 'spirits of the stars'." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Monster and magic battles with some deaths, threats from villains, a fear-reliving spell, scuffles between kids; not gory." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "No profanity." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Hand-holding crush between Amari and Dylan; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Memory of an alcoholic father; a cigar joke; implied gang drug activity in Amari's neighborhood." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "A full supernatural world: magic powers, magicians who became vampires, witches, ghosts, divination of the future by star spirits, and the idea that magic and greatness pass down in the blood. No God or Christian faith." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Amari shoves a bully and sometimes breaks rules, but she is held accountable; themes of standing up to prejudice and believing in yourself." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Brand names such as YouTube are rare." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Clean language and romance, but pervasive magic, vampires and divination plus some frightening battles lead many Christian parents to wait until 10 or older." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong themes of courage, loyalty and resisting prejudice, but a magic-centered worldview with divination and no reference to God." },
+  "keyFacts": [
+    "Magic is central: Amari has rare magician's magic, and the world includes witches, vampires, ghosts and fairies presented as real.",
+    "A Bureau director uses stardust and 'spirits of the stars' to read Amari's past and future.",
+    "The villains, the Night Brothers, are magicians who became vampire-like and attacked the supernatural world.",
+    "Battles with hybrid monsters and magical attacks include some deaths, not described graphically.",
+    "There is no profanity and romance is limited to hand-holding.",
+    "Amari faces prejudice for being poor, Black and a magician; the book models perseverance and not answering hatred with anger."
+  ],
+  "worldviewPositives": [
+    "Loyalty to family: Amari's search for her brother drives the story.",
+    "A hardworking single mother is loving but holds Amari accountable.",
+    "Encourages resisting prejudice without retaliating in anger."
+  ],
+  "worldviewConcerns": [
+    "Normalizes magic, witches and divination as neutral or good tools.",
+    "Teaches that magical greatness is inherited in the blood.",
+    "No acknowledgement of God; self-belief is the source of strength."
+  ],
+  "certainty": "high",
+  "uncertainties": "Some readers read Amari's friendship with roommate Elsie or others as hinting at more, but nothing in the text supports an LGBTQ flag.",
+  "sources": [
+    { "title": "Plugged In: Amari and the Night Brothers", "url": "https://www.pluggedin.com/book-reviews/amari-and-the-night-brothers/" },
+    { "title": "Common Sense Media: Amari and the Night Brothers", "url": "https://www.commonsensemedia.org/book-reviews/amari-and-the-night-brothers" },
+    { "title": "Goodreads Q&A: Is this an LGBTQ book?", "url": "https://www.goodreads.com/questions/1257257-is-this-an-lgbtq-book" }
+  ]
+}

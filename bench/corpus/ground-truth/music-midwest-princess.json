@@ -1,0 +1,62 @@
+{
+  "id": "music-midwest-princess",
+  "title": "The Rise and Fall of a Midwest Princess",
+  "creator": "Chappell Roan",
+  "mediaType": "music",
+  "year": "2023",
+  "officialRating": "Explicit (Parental Advisory)",
+  "summary": "Chappell Roan's debut album is a campy synth-pop record about a small-town Midwestern girl moving to Los Angeles and discovering love, sex and her queer identity. It swings between drag-inspired party anthems and breakup ballads.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central theme: Roan is openly gay and has said the album helped her accept her queerness. 'Red Wine Supernova' and 'Naked in Manhattan' describe desire for and hookups with women, 'After Midnight' is read as a bisexual anthem (kissing boys and girls), 'HOT TO GO!' is a 'queerleader' chant, and 'Pink Pony Club' is set in a West Hollywood gay club." },
+    "nudity": { "answer": "borderline", "note": "Cover shows Roan clothed, dressed as a beauty-pageant contestant at a dressing table. No visual nudity, but 'Naked in Manhattan' fantasizes about getting undressed with a girl." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm content found; the sad songs ('Coffee', 'Kaleidoscope', 'California') are about heartbreak and homesickness." },
+    "mocksFaith": { "answer": "no", "note": "No song ridicules God or Christianity directly. 'Pink Pony Club' quotes a disapproving mother invoking God and celebrates defying her small-town Tennessee values, and Roan has said she left her conservative Christian upbringing behind, but the album rejects rather than mocks faith." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none", "mild"], "note": "No violence; 'My Kink Is Karma' wishes misfortune on an ex." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "'Casual' explicitly references oral sex in a car; 'Red Wine Supernova' describes a hookup with sex-toy ('wand') innuendo; 'My Kink Is Karma', 'HOT TO GO!' and 'Naked in Manhattan' are sexually charged." },
+    "language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Parental Advisory: f-words (heavy in 'Casual' and 'My Kink Is Karma'), 'bitch', 's--t', 'damn', God's name as an exclamation." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drinking and nightlife in 'Red Wine Supernova' and 'After Midnight'; no drug focus." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Only playful 'magic' and 'wand' wordplay and a slightly vampiric image in 'Red Wine Supernova'." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none", "mild"], "note": "None." },
+    "Language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Explicit label; repeated f-words on several tracks." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit sexual references, hookups and casual sex; clothed pageant-style cover; a song fantasizing about being naked with a girl." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "Same-sex desire and queer self-discovery are central to the album and to Roan's drag-inspired persona." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Wine and partying references." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "A disapproving mother's appeal to God in 'Pink Pony Club'; the album frames leaving conservative small-town values as liberation." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Celebrates casual sex, defying parents and finding freedom in nightlife; revenge on an ex ('My Kink Is Karma')." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Pop-culture and brand name-drops; heavy merch and vinyl-variant culture around the album." }
+  },
+  "age": { "suggested": 18, "min": 16, "max": 18, "note": "Explicit label, graphic sexual references and same-sex romance as a central theme; parenting guides suggest 15+ at minimum and note even 'clean' versions of 'HOT TO GO!' stay suggestive. Evangelical parents would generally treat it as adult listening." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Celebrates sexual freedom, casual sex and queer identity as liberation from a conservative Christian upbringing; honest about loneliness and heartbreak but with no moral or spiritual anchor." },
+  "keyFacts": [
+    "The album carries a Parental Advisory label for frequent f-words and explicit sexual lyrics.",
+    "Same-sex romance and queer self-discovery are the album's central theme ('Red Wine Supernova', 'Naked in Manhattan', 'After Midnight').",
+    "'Casual' explicitly references oral sex, and 'Red Wine Supernova' includes sex-toy innuendo.",
+    "'Pink Pony Club' tells of a Tennessee girl who becomes a dancer in a West Hollywood gay club despite her mother's God-invoking disapproval.",
+    "'HOT TO GO!' is a viral, kid-popular dance song, but it is about sexual tension even in its clean version.",
+    "The cover shows Roan clothed as a beauty-pageant contestant at a dressing table."
+  ],
+  "worldviewPositives": [
+    "Honest about loneliness, heartbreak and homesickness ('Coffee', 'Kaleidoscope', 'California').",
+    "Shows the emptiness of casual relationships ('Casual')."
+  ],
+  "worldviewConcerns": [
+    "Presents same-sex relationships and casual sex as liberating and good.",
+    "Frames leaving a Christian small-town upbringing as escape and freedom.",
+    "Explicit sexual lyrics and profanity; a popular dance song may draw young children to the album."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Lyrics sites could not be fetched and no Plugged In album review exists, so the profanity count and the exact wording of each sexual reference come from secondary guides and reviews. Nudity is borderline only because of the 'Naked in Manhattan' lyric.",
+  "sources": [
+    { "title": "Wikipedia: The Rise and Fall of a Midwest Princess", "url": "https://en.wikipedia.org/wiki/The_Rise_and_Fall_of_a_Midwest_Princess" },
+    { "title": "Wikipedia: Pink Pony Club", "url": "https://en.wikipedia.org/wiki/Pink_Pony_Club" },
+    { "title": "Screenwise: Chappell Roan parent guide", "url": "https://screenwiseapp.com/guides/chappell-roan" },
+    { "title": "Today's Parent: Chappell Roan and kids", "url": "https://www.todaysparent.com/kids/chappell-roan-kids/" },
+    { "title": "Autostraddle: Chappell Roan's debut album is the anthem for us Midwestern queers", "url": "https://www.autostraddle.com/chappell-roan-debut-album-is-the-anthem-for-us-midwestern-queers" },
+    { "title": "Loyola Maroon: Chappell Roan is the next queer pop princess", "url": "https://loyolamaroon.com/10039677/life-times/music-2/the-rise-and-fall-of-a-midwest-princess-review-chappell-roan-is-the-next-queer-pop-princess" },
+    { "title": "Plugged In: Good Luck, Babe! (artist background)", "url": "https://www.pluggedin.com/track-reviews/chappell-roan-good-luck-babe/" }
+  ]
+}

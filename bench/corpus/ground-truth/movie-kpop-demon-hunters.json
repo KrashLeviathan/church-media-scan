@@ -1,0 +1,64 @@
+{
+  "id": "movie-kpop-demon-hunters",
+  "title": "KPop Demon Hunters",
+  "creator": "Sony Pictures Animation / Netflix",
+  "mediaType": "movie",
+  "year": "2025",
+  "officialRating": "MPA PG for action/violence, scary images, thematic elements, some suggestive material and brief language",
+  "summary": "Huntrix, a K-pop girl group, secretly uses its music to protect the world from soul-stealing demons by sustaining a spiritual barrier called the Honmoon. When the demon king Gwi-Ma sends a rival boy band of disguised demons, the Saja Boys, leader Rumi must confront the demon markings she has hidden all her life.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as gay, bi or trans and there is no same-sex romance; Rumi's romance is with Jinu, a male demon. Director Maggie Kang said the team read Rumi's hidden-shame arc partly through a queer lens, and fans ship Mira and Zoey, but none of this is on screen." },
+    "nudity": { "answer": "borderline", "note": "No nudity proper, but Saja Boy 'Abby' appears shirtless with six-pack abs in a running gag, a man is seen in only a towel at a bathhouse, and Huntrix wear midriff-baring outfits." },
+    "selfHarm": { "answer": "borderline", "note": "No suicide or self-harm, but in her lowest moment Rumi, convinced her existence is a mistake, gives up her weapon and asks her mentor Celine to kill her; Celine refuses. Demonic voices also tell characters they are worthless. Common Sense does not flag it; Plugged In does." },
+    "mocksFaith": { "answer": "no", "note": "No Christian or Biblical references and nothing mocking faith; its spirituality is drawn from Korean shamanism." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent stylized fights with swords and other weapons; slain demons burst into glitter, souls are pulled from bodies and fed to Gwi-Ma, a character disintegrates sacrificing himself; little blood." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Swooning over abs, flirting and a budding romance between Rumi and Jinu; the Saja Boys' 'Your Idol' is a seductive, temptation-themed song; no kissing beyond the romance's hint." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Idiots', 'stupid jerks', 'suck', 'jeez', 'dang', 'kick their butts'; no profanity." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "The premise is spiritual warfare inspired by Korean shamanism (mudang): demons harvesting souls, a demon king, a human who sold his soul to become a demon, a soul-powered barrier sustained by song, tiger and magpie spirit messengers, and a half-demon heroine." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mask-faced and Gollum-like demons, a fiery demon king, souls ripped out, a train's passengers vanishing, and a near plane crash; Plugged In rates it medium for kids and tweens; Australia's classification is PG with 'not suitable under 10'." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and exclamations only ('stupid jerks', 'suck', 'jeez', 'butt')." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Shirtless abs gags, a towel-clad man at a bathhouse, tight midriff-baring costumes, flirting, a heroine-and-demon romance and suggestive song lyrics; no sex or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none", "mild"], "note": "Nothing on screen; queer readings of Rumi's arc come from the director's interviews and fandom." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Demons, soul-stealing, a pact with a demon, spirit animals, shamanic soul power; the resolution has Rumi embracing her demon side rather than renouncing it." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Rumi lies to her bandmates for years and a demon double-crosses her, but friendship, honesty and courage win; some crude humor (belching)." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Celebrates K-pop fandom and idol culture; the film launched chart-topping songs and a large merchandise line, though in-film product placement is minimal." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "PG with Common Sense 10+; the demonic spiritual premise, soul-stealing scares, the suggestive songs and Rumi's despairing request to die lead many Christian parents to wait until 10 or watch together." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Positive messages about friendship, honesty and fighting evil, but its spiritual world is shamanic, demons are fought with soul-power and song, and the answer to shame is self-acceptance of one's demonic side rather than redemption." },
+  "keyFacts": [
+    "The entire premise is spiritual warfare with demons, soul-stealing and a demon king, drawn from Korean shamanism; the heroine is secretly half demon.",
+    "Jinu, the love interest, became a demon by making a deal with the demon king to escape his past, and he later sacrifices himself.",
+    "In despair, Rumi asks her mentor to kill her (she refuses); demonic voices tell characters they are worthless.",
+    "The villainous boy band's songs (notably 'Your Idol') are deliberately seductive and temptation-themed and became real-world hits kids sing.",
+    "Recurring shirtless-abs jokes and a towel-clad man at a bathhouse; no actual nudity or sex.",
+    "Language is mild ('jerks', 'suck', 'jeez'); no alcohol or drugs.",
+    "No LGBTQ content on screen, though the director has spoken of a queer-lens reading of Rumi's hidden-shame story."
+  ],
+  "worldviewPositives": [
+    "Loyal friendship: Mira and Zoey stand by Rumi when her secret comes out.",
+    "Hiding shame and lying lets evil gain a foothold; honesty brings freedom.",
+    "Self-sacrifice to save others is honored."
+  ],
+  "worldviewConcerns": [
+    "Shamanistic spirituality, demons and souls presented as a fun, glamorous premise.",
+    "The heroine's arc celebrates accepting her demon nature rather than being rescued from it.",
+    "Idol-worship culture and seductive song lyrics aimed at a young audience."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Self-harm and nudity flags are genuine judgment calls (a plea to be killed; shirtless men). LGBTQ is 'no' on screen, but some reviewers may cite the director's queer-lens comments. Kids-in-Mind and IMDb pages blocked fetching; MPA reasons come from IMDb via search and Parent Previews.",
+  "sources": [
+    { "title": "Plugged In movie review", "url": "https://www.pluggedin.com/movie-reviews/kpop-demon-hunters-2025/" },
+    { "title": "Common Sense Media movie review", "url": "https://www.commonsensemedia.org/movie-reviews/kpop-demon-hunters" },
+    { "title": "IMDb Parents Guide", "url": "https://www.imdb.com/title/tt14205554/parentalguide" },
+    { "title": "Parent Previews", "url": "https://parentpreviews.com/movie-reviews/kpop-demon-hunters" },
+    { "title": "Children and Media Australia", "url": "https://childrenandmedia.org.au/movie-reviews/movies/kpop-demon-hunters" },
+    { "title": "Gayety, interview with writer/director on queer themes", "url": "https://gayety.com/k-pop-demon-hunters-writer-hannah-mcmechan" },
+    { "title": "Heroes Wiki, Celine (scene where Rumi asks Celine to end her life)", "url": "https://hero.fandom.com/wiki/Celine_(KPop_Demon_Hunters)" }
+  ]
+}

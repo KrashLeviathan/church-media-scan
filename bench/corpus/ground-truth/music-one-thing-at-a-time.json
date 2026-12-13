@@ -1,0 +1,61 @@
+{
+  "id": "music-one-thing-at-a-time",
+  "title": "One Thing at a Time",
+  "creator": "Morgan Wallen",
+  "mediaType": "music",
+  "year": "2023",
+  "officialRating": "Explicit (Parental Advisory); a clean version is also sold",
+  "summary": "Morgan Wallen's 36-track third album is a sprawling country record about drinking, heartbreak, small-town Tennessee life and regret. Bar and breakup songs dominate, with several tracks reaching toward faith and wanting to change.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ content; all romance is between men and women." },
+    "nudity": { "answer": "no", "note": "No nudity; the cover is a photo of Wallen outside a family home in Sneedville, Tennessee." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; 'Dying Man' worries that drinking will kill him and ends with a healthier relationship." },
+    "mocksFaith": { "answer": "borderline", "note": "Faith is mostly treated sincerely ('In the Bible', 'Don't Think Jesus', 'Outlook', 'Dying Man'), but Plugged In calls the sarcastic creation retelling in 'Man Made a Bar' (God made the world, man made a bar) borderline blasphemous and notes other irreverent religious asides." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none", "mild"], "note": "No real violence; at most bar-fight or rowdy imagery." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Flirting, kissing and lust; songs about luring a woman away from her boyfriend ('Thinkin' Bout Me') and hookups; nothing explicit." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent 'd--n', 'h--l' and 's--t' and one spelled-out stronger word, enough for an explicit label; no f-words reported." },
+    "substances": { "level": "significant", "acceptable": ["significant"], "note": "Drinking is constant across dozens of songs ('Born with a Beer in My Hand', 'Last Night', 'Whiskey Friends', 'I Deserve a Drink'), often as the cure for heartbreak; references to getting high and smoking." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None; 'Devil Don't Know' uses the devil only as a figure of speech." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none", "mild"], "note": "None of note." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mild-to-moderate profanity spread across the long album." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Romance, lust and cheating schemes; no explicit sex or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "significant", "acceptable": ["significant"], "note": "Alcohol is the album's defining theme; also marijuana and smoking references." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Several sincere faith songs and Bible references alongside a sarcastic creation parody in 'Man Made a Bar'; no occult." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Drinking to cope, blaming others and a repeated cycle of heartbreak and apology; tempered by moments of genuine regret ('Thought You Should Know', 'Dying Man')." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brand-name beers, whiskey and trucks ('F150-50') name-checked." }
+  },
+  "age": { "suggested": 15, "min": 13, "max": 17, "note": "No sexual explicitness or f-words, but an explicit label and relentless glamorizing of drinking; a clean version exists. Most evangelical parents would want mid-teens and a conversation about alcohol." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Real nods to God, the Bible, a praying mother and repentance, but Plugged In finds them outweighed by a pattern of drinking, heartbreak and blaming others, with some irreverent asides." },
+  "keyFacts": [
+    "Drinking is the dominant theme across most of the 36 tracks, often presented as the answer to heartbreak.",
+    "The standard edition carries an explicit label for scattered profanity, though there are no reported f-words.",
+    "'Man Made a Bar' with Eric Church sarcastically retells creation, which Plugged In calls borderline blasphemous.",
+    "Several songs ('In the Bible', 'Don't Think Jesus', 'Outlook', 'Dying Man') sincerely reflect on God and wanting to change.",
+    "'Thought You Should Know' is a tender song to his mother acknowledging her prayers for him.",
+    "Some songs involve trying to lure a woman away from her boyfriend and casual hookups, without explicit detail."
+  ],
+  "worldviewPositives": [
+    "Admits wrongdoing and apologizes; longs to be a better man.",
+    "Sincere faith references, a praying mother and a desire for redemption.",
+    "'Dying Man' recognizes the danger of heavy drinking."
+  ],
+  "worldviewConcerns": [
+    "Glamorizes heavy drinking as a lifestyle and coping mechanism.",
+    "Irreverent treatment of creation in 'Man Made a Bar'.",
+    "Repentance comes across as part of a cycle rather than real change."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The exact profanity per track was not verified line by line (lyrics sites blocked). mocksFaith is borderline because only one song is irreverent and most faith content is sincere.",
+  "sources": [
+    { "title": "Plugged In: One Thing at a Time", "url": "https://www.pluggedin.com/album-reviews/morgan-wallen-one-thing-at-a-time/" },
+    { "title": "Wikipedia: One Thing at a Time", "url": "https://en.wikipedia.org/wiki/One_Thing_at_a_Time" },
+    { "title": "Country Music Hall of Fame shop: One Thing at a Time (Parental Advisory label)", "url": "https://shop.countrymusichalloffame.org/collections/all/products/one-thing-at-a-time" },
+    { "title": "Country Now: How Morgan Wallen honors his family on One Thing at a Time", "url": "https://countrynow.com/how-morgan-wallen-honors-his-family-on-his-new-album-one-thing-at-a-time/" },
+    { "title": "Holler: One Thing at a Time album review", "url": "https://www.holler.country/reviews/album-review/morgan-wallen-one-thing-at-a-time/" }
+  ]
+}

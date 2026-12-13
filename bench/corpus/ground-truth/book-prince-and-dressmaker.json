@@ -1,0 +1,60 @@
+{
+  "id": "book-prince-and-dressmaker",
+  "title": "The Prince and the Dressmaker",
+  "creator": "Jen Wang",
+  "mediaType": "book",
+  "year": "2018",
+  "officialRating": "Publisher: ages 12-17",
+  "summary": "In 19th-century Paris, a young seamstress named Frances is secretly hired by Prince Sebastian, who loves wearing dresses and goes out as the glamorous 'Lady Crystallia'. When his secret is exposed, both must decide whether to live openly as themselves.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central: Prince Sebastian cross-dresses and lives part-time as Lady Crystallia; the author calls the character comfortable alternating between masculine and feminine and 'might call' them genderqueer. Frances kisses Sebastian while he is dressed as Crystallia. The book is affirming of this gender expression." },
+    "nudity": { "answer": "no", "note": "No nudity is reported by Common Sense Media or other guides; dress fittings and gowns only." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. After being outed Sebastian flees in shame to a monastery, but there is no suicidal content." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith. Sebastian briefly hides at a mountain monastery; religion is otherwise absent." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Frances slaps a drunk man who makes unwanted advances and knocks him down; otherwise none." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Growing romance between Frances and Sebastian, one near-kiss and one kiss (with Sebastian dressed as Crystallia); an unwanted drunken advance." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Sebastian (as Crystallia) gets drunk at a music hall and passes out, which leads to his unmasking; wine at dinners, background cigars, taverns." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "One slap; the emotional pain of public humiliation and parental rejection." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Romance between Frances and Sebastian/Crystallia with one kiss and one near-kiss; no nudity or sexual content." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The entire story is about a prince's cross-dressing and fluid gender expression, presented as good and something family and society must accept; ends with his father wearing a gown in support." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A drunken night ends with Sebastian passing out; social wine and cigars in the background." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult content; a monastery appears only as a hiding place." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Sebastian deceives his parents and court for much of the book; the message is that hiding who you are prevents happiness and that parents should embrace a child's self-expression. Frances models ambition, loyalty and talent." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None, beyond a love of fashion within the story." }
+  },
+  "age": { "suggested": 14, "min": 12, "max": 16, "note": "Content is mild and secular reviewers say 10-12+, but the central, affirming gender-fluidity message leads most evangelical parents to wait until a teen can discuss it from a biblical view of sex and gender, if at all." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Its central message celebrates fluid gender expression and urges acceptance of it, which conflicts with a historic Christian view of male and female; its themes of loyalty, friendship and a father's reconciliation are positive." },
+  "keyFacts": [
+    "Prince Sebastian secretly wears dresses and goes out as 'Lady Crystallia'; this cross-dressing and fluid gender expression is the heart of the book and is presented as wholly positive.",
+    "The author has described the character as comfortable alternating between masculine and feminine and possibly genderqueer, though the book never uses a label.",
+    "Sebastian is publicly outed at court while drunk, is rejected, and flees, before his parents fully accept him; the king walks a runway in a gown in support.",
+    "Frances and Sebastian fall in love; they share a near-kiss and a kiss, the kiss while he is dressed as Crystallia.",
+    "Content is otherwise mild: no profanity, no nudity, one slap of a drunk man making unwanted advances, and some drinking.",
+    "It is a graphic novel for teens that won Harvey and Eisner awards and is often on LGBTQ recommended lists."
+  ],
+  "worldviewPositives": [
+    "Frances is a loyal friend and a talented, hard-working young woman pursuing her calling.",
+    "A father admits his failure and seeks reconciliation with his son.",
+    "Kindness and loyalty are rewarded; cruelty and public shaming are shown as wrong."
+  ],
+  "worldviewConcerns": [
+    "Celebrates blurring the distinction between male and female and frames resistance to it as the problem.",
+    "Teaches that being true to one's self-chosen identity is the path to happiness.",
+    "Long-running deception of parents is treated sympathetically."
+  ],
+  "certainty": "high",
+  "uncertainties": "The LGBTQ answer rests on gender nonconformity and the author's 'genderqueer' description rather than an explicit label in the text; some reviewers say no character is explicitly trans. Not personally verified panel by panel that no partial undress appears during fittings.",
+  "sources": [
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/the-prince-and-the-dressmaker" },
+    { "title": "Wikipedia: The Prince and the Dressmaker", "url": "https://en.wikipedia.org/wiki/The_Prince_and_the_Dressmaker" },
+    { "title": "Screenwise parent guide", "url": "https://screenwiseapp.com/guides/the-prince-and-the-dressmaker" },
+    { "title": "Lambda Literary review", "url": "https://www.lambdaliterary.org/2018/02/prince-dressmaker-jen-wang/" }
+  ]
+}

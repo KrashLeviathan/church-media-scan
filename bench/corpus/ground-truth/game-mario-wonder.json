@@ -1,0 +1,60 @@
+{
+  "id": "game-mario-wonder",
+  "title": "Super Mario Bros. Wonder",
+  "creator": "Nintendo",
+  "mediaType": "game",
+  "year": "2023",
+  "officialRating": "ESRB: E (Everyone) for Mild Fantasy Violence; In-Game Purchases",
+  "summary": "Mario, Luigi, Peach, Daisy, Toad, Yoshi and friends visit the Flower Kingdom, where Bowser has merged with Prince Florian's castle using a Wonder Flower, and must run, jump and stomp through side-scrolling levels to stop him. Touching Wonder Flowers makes each level transform in surprising ways, and up to four players can play together locally or online.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters or romance of any kind." },
+    "nudity": { "answer": "no", "note": "None; Common Sense Media lists sex, romance and nudity as not present." },
+    "selfHarm": { "answer": "no", "note": "None." },
+    "mocksFaith": { "answer": "no", "note": "No religious content of any kind." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Cartoon platforming combat: stomping enemies, throwing shells and fireballs; defeated foes pop or fly off-screen; boss fights with Bowser Jr. and a fire-breathing Bowser; no blood." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Cartoon fantasy magic: Wonder Flowers that transform levels and characters, the wizard Kamek casting spells, and one haunted-mansion level with Boo ghosts and King Boo singing an opera." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Slapstick enemy-stomping and boss battles; a ghost-house level with Boos may mildly spook the youngest players." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Whimsical fantasy magic (Wonder Flowers, Kamek the Magikoopa) and cartoon Boo ghosts; no religion." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Heroes cooperate to stop a bully; multiplayer rewards helping teammates (reviving them, sharing power-ups)." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No microtransactions in the base game, but online play requires a paid Nintendo Switch Online subscription and the game prompts for it; the ESRB lists In-Game Purchases and a paid Nintendo Switch 2 Edition upgrade exists; part of the huge Mario brand." }
+  },
+  "age": { "suggested": 5, "min": 4, "max": 7, "note": "ESRB E; Common Sense Media 7+ mainly for skill. Content is entirely gentle cartoon fun, so evangelical parents would typically allow it as soon as a child can handle a platformer, around 5." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No faith content, but wholesome good-versus-evil play, teamwork and helping others; magic is whimsical and cartoonish." },
+  "keyFacts": [
+    "Violence is mild cartoon enemy-stomping and fireball-throwing with no blood; foes just pop or fly away.",
+    "Wonder Flowers and the wizard Kamek bring whimsical cartoon magic, and one haunted level features Boo ghosts and King Boo.",
+    "Online play shows other players' ghosts on the same level with no text or voice chat, only emoji-style stamps, and needs a paid Nintendo Switch Online membership.",
+    "There are no loot boxes or microtransactions in the base game, but the ESRB notes In-Game Purchases and a paid Switch 2 Edition upgrade is sold.",
+    "Local co-op for up to four players makes it a good family game."
+  ],
+  "worldviewPositives": [
+    "Teamwork and helping others in co-op play.",
+    "Heroes selflessly rescue a kingdom from a bully.",
+    "Clean content with no language, romance or crude humour."
+  ],
+  "worldviewConcerns": [
+    "Light fantasy magic and cartoon ghosts.",
+    "Prompts to buy an online subscription; can be habit-forming like any game."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "ESRB: Super Mario Bros. Wonder", "url": "https://www.esrb.org/search/?searchKeyword=super%20mario%20bros.%20wonder" },
+    { "title": "ESRB blog: What parents need to know about Super Mario Bros. Wonder", "url": "https://esrb.org/blog/what-parents-need-to-know-about-super-mario-bros-wonder" },
+    { "title": "Common Sense Media: Super Mario Bros. Wonder", "url": "https://www.commonsensemedia.org/game-reviews/super-mario-bros-wonder" },
+    { "title": "Super Mario Wiki: Light-Switch Mansion", "url": "https://www.mariowiki.com/Light-Switch_Mansion" },
+    { "title": "Super Mario Wiki: Super Mario Bros. Wonder", "url": "https://www.mariowiki.com/Super_Mario_Bros._Wonder" },
+    { "title": "Nintendo: Share the Wonder with online play", "url": "https://nintendo.com/us/whatsnew/share-the-wonder-with-online-play" }
+  ]
+}

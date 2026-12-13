@@ -1,0 +1,62 @@
+{
+  "id": "game-elden-ring",
+  "title": "Elden Ring",
+  "creator": "FromSoftware",
+  "mediaType": "game",
+  "year": "2022",
+  "officialRating": "ESRB M (Mature 17+): Blood and Gore, Language, Suggestive Themes, Violence; In-Game Purchases",
+  "summary": "A punishingly difficult open-world action RPG in which a 'Tarnished' warrior roams the decaying Lands Between, defeating demigods corrupted by shards of the shattered Elden Ring in order to become Elden Lord. Its story is told sparsely through cryptic dialogue and item descriptions in a dark-fantasy world of rival gods and magic.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No same-sex romance or character presented as gay, lesbian, bi or trans. The lore reveals the god Radagon and Queen Marika are two halves of one being (husband of Rennala and wife of Godfrey); some fans read this as gender fluidity, but the game presents it as a mythic twin-nature, not a gender identity." },
+    "nudity": { "answer": "yes", "note": "Partial: per ESRB a female humanoid monster is shown partially nude, with only scales/scars covering her breasts and pelvis (Common Sense Media and Plugged In note the same 'monstery female flesh'); the player character can also be stripped to underwear. No sexual nudity." },
+    "selfHarm": { "answer": "borderline", "note": "No on-screen suicide, but despair and death-wishes recur: Rya begs the player to kill her ('Kill me, please') in the Volcano Manor quest, Ranni engineered the death of her own body, and a boss cuts off its own arm." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion appears. The invented Golden Order faith and the 'Two Fingers' god are shown as flawed and manipulative, a cynical view of institutional religion, but Christianity and God are not mocked." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Constant brutal melee and magic combat with blood spray, dismemberment, severed fingers and tongues as items, corpses everywhere and grotesque body-horror monsters." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "No sex scenes; partially nude monsters; Fia, the 'Deathbed Companion', offers the player a lingering embrace; marriages of gods mentioned." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Infrequent 's--t', 'bloody' and 'hell' in sparse dialogue." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No drug or alcohol use beyond fantasy healing flasks and a 'Tonic of Forgetfulness'." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Sorcery and incantations are core combat; summoning spirits of the dead (Spirit Ashes); necromancy, death-rites and a blood cult; worship of invented gods, an Outer God of Frenzied Flame and the Greater Will." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Bloody, gory combat and nightmarish creatures (limb-grafted monsters, rotting dragons, giant spiders of severed hands); dying is constant." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 's--t' and 'hell'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Partially nude monsters and an embrace from Fia; no sexual activity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none", "mild"], "note": "No LGBTQ characters; the Radagon/Marika dual-being lore is the only element some read that way." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None of note." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Magic, necromancy, spirit summoning, blood rituals, invented pantheon and dark gods are central to play and lore." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Perseverance through failure is rewarded, but the hero kills nearly everything and many NPCs betray or manipulate; online invaders can harass." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No microtransactions; paid expansion (Shadow of the Erdtree) sold separately." }
+  },
+  "age": { "suggested": 17, "min": 15, "max": 18, "note": "Rated M for gory violence and grotesque horror imagery, with pervasive occult magic and false gods; Common Sense Media says 15+. Most evangelical parents would wait until 17 or later." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Bleak, hopeless dark-fantasy world built on invented gods, sorcery and necromancy; perseverance and restoring a broken world are positives, but there is no true God and religion is portrayed as manipulation." },
+  "keyFacts": [
+    "Combat is extremely bloody and the world is full of grotesque, body-horror monsters and corpses.",
+    "Sorcery, incantations, necromancy and summoning the spirits of the dead are core gameplay.",
+    "The lore centers on invented gods and a corrupt religion (the Golden Order) and an evil 'Frenzied Flame' god.",
+    "A partially nude female monster and some near-naked giants appear.",
+    "Online play lets other players invade your game to fight you; summoning helpers is also possible.",
+    "It is famously difficult and built around dying repeatedly."
+  ],
+  "worldviewPositives": [
+    "Perseverance and patience are rewarded.",
+    "Players can help others online through co-op summoning.",
+    "The goal is framed as healing a broken, corrupted world."
+  ],
+  "worldviewConcerns": [
+    "Pervasive occult magic, necromancy and worship of invented gods.",
+    "Graphic gore and disturbing imagery.",
+    "A cynical portrayal of faith and religion as manipulation."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The self-harm flag is borderline (death-wishes rather than a depicted suicide). Some would call the Radagon/Marika lore gender-fluid representation. Nudity is limited to monsters and statues.",
+  "sources": [
+    { "title": "ESRB: Elden Ring", "url": "https://www.esrb.org/ratings/38263/elden-ring/" },
+    { "title": "Common Sense Media: Elden Ring", "url": "https://www.commonsensemedia.org/game-reviews/elden-ring" },
+    { "title": "Plugged In: Elden Ring", "url": "https://www.pluggedin.com/game-reviews/elden-ring/" },
+    { "title": "Fextralife wiki: Rya", "url": "https://eldenring.wiki.fextralife.com/rya" },
+    { "title": "Fextralife wiki: Radagon of the Golden Order", "url": "https://eldenring.wiki.fextralife.com/Radagon+of+the+Golden+Order" },
+    { "title": "Fextralife wiki: Fia, Deathbed Companion", "url": "https://eldenring.wiki.fextralife.com/Fia" }
+  ]
+}

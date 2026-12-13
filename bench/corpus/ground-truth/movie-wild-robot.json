@@ -1,0 +1,59 @@
+{
+  "id": "movie-wild-robot",
+  "title": "The Wild Robot",
+  "creator": "DreamWorks Animation",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "PG for action/peril and thematic elements",
+  "summary": "After a shipwreck, the service robot Roz is stranded on a wild island, where she learns to survive among the animals and becomes the adoptive mother of an orphaned gosling, Brightbill. With help from a sly fox named Fink, she must prepare Brightbill for migration while her makers come looking for her.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; the 'family' is a female-voiced robot, a male fox friend and a gosling, with no romance." },
+    "nudity": { "answer": "no", "note": "None." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Baby opossums repeatedly joke about and fake their own deaths (morbid humor), which is not suicide." },
+    "mocksFaith": { "answer": "no", "note": "No religious mockery; Plugged In notes echoes of Christian ideals of sacrificial love." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Roz accidentally crushes a goose family; frequent off-screen predation; a fox drops a crab into boiling water; robots fire lasers and attack geese (one dies); wildfire, a deadly winter, explosions and an intense robot capture sequence; morbid possum death jokes." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Name-calling ('dummy', 'freak show', 'loser', 'jerk'), 'sucked', the euphemism 'male bovine excrement', and one arguable 'Oh my God'-type exclamation." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Animal deaths (mostly implied), predators, a wildfire, a brutal winter, and laser-firing robots in an intense finale; may frighten young children." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and a euphemism for 'bull' excrement; no profanity." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult; a story told by Fink casts Roz almost as a heavenly helper who descends when called." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Fink is a trickster who calls lying 'lying-adjacent'; Brightbill is bullied; the opossum mother shrugs off her children's apparent deaths for laughs. All grow toward kindness." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "No product placement on screen, but tie-in books, toys and merchandise." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 8, "note": "PG; Common Sense Media 8+, parents 7+. Animal deaths, peril and the robot battle are the main concerns for sensitive younger viewers." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "Celebrates self-giving, adoptive parental love, kindness that transcends one's 'programming', forgiveness and community; no religious content, but its themes echo Christian sacrificial love." },
+  "keyFacts": [
+    "Animal death is frequent: Roz accidentally kills a goose family at the start, predators eat other animals, and a gosling is nearly eaten.",
+    "Baby opossums repeatedly joke about dying and fake their deaths, a running morbid gag.",
+    "The finale features laser-firing robots attacking the animals and Roz being captured and forcibly reprogrammed, which may frighten young kids.",
+    "A wildfire and a deadly winter threaten the island's animals.",
+    "Language is limited to mild insults and a euphemism ('male bovine excrement').",
+    "No sexual content, substances, LGBTQ content or occult elements."
+  ],
+  "worldviewPositives": [
+    "A moving picture of sacrificial, adoptive motherly love.",
+    "Kindness, cooperation and forgiveness overcome predator-prey hostility on the island.",
+    "Anti-bullying: Brightbill's difference becomes his strength."
+  ],
+  "worldviewConcerns": [
+    "Morbid death humor may unsettle young children.",
+    "Fink treats lying lightly early on.",
+    "Mild environmental-catastrophe backdrop (flooded human cities)."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Plugged In: The Wild Robot (2024)", "url": "https://www.pluggedin.com/movie-reviews/wild-robot-2024/" },
+    { "title": "Common Sense Media: The Wild Robot", "url": "https://www.commonsensemedia.org/movie-reviews/the-wild-robot" },
+    { "title": "Parent Previews: The Wild Robot", "url": "https://parentpreviews.com/movie-reviews/the-wild-robot" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "book-to-kill-a-mockingbird",
+  "title": "To Kill a Mockingbird",
+  "creator": "Harper Lee",
+  "mediaType": "book",
+  "year": "1960",
+  "officialRating": "Publisher: ages 11-18",
+  "summary": "In 1930s Alabama, young Scout Finch and her brother Jem grow up under their widowed lawyer father Atticus, who defends a Black man, Tom Robinson, falsely accused of raping a white woman. Through the trial and their fascination with the reclusive neighbour Boo Radley, the children confront racism, injustice and courage.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance." },
+    "nudity": { "answer": "no", "note": "No nudity; Jem loses his trousers on a fence while sneaking into the Radley yard, but nothing is shown." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Tom Robinson is shot while trying to escape prison, which Atticus attributes to despair, and Mrs. Dubose battles morphine addiction before dying of illness; neither is suicide." },
+    "mocksFaith": { "answer": "no", "note": "Faith itself is treated respectfully (a warm service at the Black First Purchase church), though the book satirises hypocritical churchgoers: legalistic 'foot-washing Baptists' and the gossiping, racist missionary circle ladies." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "A lynch mob confronts Atticus and the children; Atticus shoots a rabid dog; Tom is shot 17 times off-page while escaping; Bob Ewell attacks Jem and Scout at night, breaking Jem's arm, and is killed with a knife. Not graphic." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The central trial concerns an alleged rape; testimony describes Mayella grabbing and kissing Tom and implies her father abused her; Atticus defines rape for Scout. Not explicit. Dill and Scout trade childish kisses." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The n-word is used frequently, plus racial insults; \"damn\" often, a few \"hell,\" \"son-of-a-bitch,\" \"bastard,\" \"jackass\" and one \"g--damn whore.\"" },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Bob Ewell is a violent drunk who spends relief money on whiskey; Mrs. Dubose is fighting a morphine addiction; Dolphus Raymond pretends to be drunk (his bottle holds Coca-Cola)." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only childish superstition: Jem's tales of 'Hot Steams' (wandering dead), and spooky rumours about Boo Radley." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Lynch mob, rabid dog, a man shot dead off-page, and a frightening night attack on the children that ends with the attacker dead; town gossip of Boo stabbing his father with scissors." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent n-word and racial slurs in period dialogue; moderate profanity (damn, hell, son-of-a-bitch, bastard, one g--damn)." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Rape trial testimony, Mayella's attempted seduction of Tom and implied incest by her father, discussed in court; no sex scenes or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing; Scout's tomboyishness and Aunt Alexandra's pressure to be 'ladylike' are about manners, not identity." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Drunkenness (Bob Ewell), a morphine addiction overcome before death (Mrs. Dubose), adults chewing tobacco and smoking." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Church life is part of the town; Scout learned to read from Bible passages; childish ghost superstitions; religious hypocrisy is criticised." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Widespread racism and cruelty in the town are shown as wrong and challenged by Atticus; the children sneak, fight and taunt Boo but learn better; the sheriff covers up how Ewell died to protect Boo." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "A passing mention of Coca-Cola." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 15, "note": "Commonly taught in grades 8-10; Common Sense says 12+, Plugged In 14+; the rape trial, racial slurs and profanity call for discussion." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "Champions justice, empathy, integrity and protecting the vulnerable, and exposes racist and hypocritical religion, though it is not explicitly Christian and has frequent profanity." },
+  "keyFacts": [
+    "The central plot is the trial of a Black man falsely accused of raping a white woman; testimony is non-graphic but includes her advances and implied abuse by her father.",
+    "The n-word and other racial slurs are used frequently in period dialogue, along with moderate profanity including one \"g--damn.\"",
+    "Bob Ewell attacks Jem and Scout at night, breaking Jem's arm, and dies by a knife; Tom Robinson is shot dead off-page trying to escape.",
+    "Atticus faces down a lynch mob and models integrity and courage in defending Tom.",
+    "Hypocritical churchgoers (the missionary circle, legalistic Baptists) are criticised, while the Black congregation's worship is shown warmly.",
+    "Mrs. Dubose is a morphine addict who breaks her addiction before dying; Atticus calls her truly brave."
+  ],
+  "worldviewPositives": [
+    "Every person bears dignity; racism and injustice are shown as sin.",
+    "Atticus models integrity, courage, humility and loving one's enemies.",
+    "Empathy - walking in another's shoes - and protecting the innocent (the 'mockingbird') are central."
+  ],
+  "worldviewConcerns": [
+    "Frequent racial slurs and profanity, including taking God's name in vain.",
+    "Mature discussion of rape and implied incest.",
+    "The ending condones covering up the truth about Ewell's death, which invites discussion."
+  ],
+  "certainty": "high",
+  "uncertainties": "Language level depends on how heavily the frequent n-word is weighed against fairly sparse other profanity.",
+  "sources": [
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/to-kill-a-mockingbird" },
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/to-kill-a-mockingbird/" },
+    { "title": "NCTE rationale: To Kill a Mockingbird", "url": "https://ncte.org/wp-content/uploads/To-Kill-a-Mockingbird-1.pdf" },
+    { "title": "Wikipedia: To Kill a Mockingbird", "url": "https://en.wikipedia.org/wiki/To_Kill_a_Mockingbird" }
+  ]
+}
