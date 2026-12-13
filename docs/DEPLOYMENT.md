@@ -371,3 +371,7 @@ Settings that live outside this repository. Check them once after the first depl
 - With their own key, AI calls are paid by each parent. **Included-AI calls are paid by the site's
   key.** Set a spending limit on that key with the provider; the per-person daily limit and the
   admin page's cost estimates help, but the budget alert above may not cover the provider's bill.
+- Each person (not admins) can spend at most $0.50 a day and $5 a month of included AI by default,
+  estimated from the prices on the admin page's *Settings* tab. Only Claude models have prices built
+  in: **for Gemini or OpenAI, enter the configured models' prices there, or the limits can't count
+  their cost.** Change the limits on the same tab.

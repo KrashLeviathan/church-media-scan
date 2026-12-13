@@ -560,6 +560,11 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
   background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
 }
 .shared-banner svg { color: var(--gold); flex: none; }
+.shared-note {
+  display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: -4px auto 0; max-width: 34rem;
+  color: var(--ink-soft); font-size: 0.82rem; line-height: 1.45; text-align: center;
+}
+.shared-note svg { flex: none; margin-top: 2px; }
 
 /* ─── Motion preferences ───────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -570,7 +575,7 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 /* ─── Print: a clean one-pager to hand to a spouse or small group ─── */
 @media print {
   body { background: #fff; }
-  .header, .footer, .share, .actions, .steps, .shared-banner { display: none !important; }
+  .header, .footer, .share, .actions, .steps, .shared-banner, .shared-note { display: none !important; }
   .card { box-shadow: none; border-color: #ddd; break-inside: avoid; animation: none; }
 }
 

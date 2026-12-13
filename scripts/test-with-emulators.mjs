@@ -10,7 +10,7 @@ const runIntegration = suites.length === 0 || suites.includes("integration");
 const runE2e = suites.length === 0 || suites.includes("e2e");
 
 const commands = [];
-if (runIntegration) commands.push("npm run test:integration -w functions");
+if (runIntegration) commands.push("npm --prefix functions run test:integration");
 if (runE2e) commands.push("npx playwright test");
 
 const mock = await startMockCatalog();

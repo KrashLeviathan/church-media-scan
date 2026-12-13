@@ -48,9 +48,17 @@ export interface ProxyDeps {
  */
 export const DEFAULT_SIZE_LIMITS = { maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 } as const;
 
+/**
+ * Estimated spending per person on the site's key (see Prices on /admin). A guide usually costs a
+ * few cents, so these allow normal use and stop anyone running up a large bill. Admins can change them.
+ */
+export const DEFAULT_SPEND_LIMITS = { dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 } as const;
+
 export function defaultSettings(config: ServerConfig): AppSettings {
-  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS };
+  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS };
 }
+
+const usd = (n: number) => `$${n.toFixed(2)}`;
 
 function corsHeaders(req: HttpRequest, config: ServerConfig): Record<string, string> | null {
   const origin = req.headers.origin;
@@ -302,13 +310,23 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
   const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
   if (tooBig) return withCors(tooBig);
-  const reservation = await store.reserveRequest(who.email, { isAdmin: who.isAdmin, limit: settings.dailyRequestLimit, now: now() });
+  const reservation = await store.reserveRequest(who.email, {
+    isAdmin: who.isAdmin,
+    limit: settings.dailyRequestLimit,
+    dailySpendUsd: settings.dailySpendLimitUsd,
+    monthlySpendUsd: settings.monthlySpendLimitUsd,
+    now: now(),
+  });
   if (!reservation.ok) {
-    return withCors(
-      reservation.reason === "not_allowed"
-        ? notAllowed()
-        : error(429, "daily_limit", "You've reached today's limit for the included AI. Try again tomorrow, or use your own API key."),
-    );
+    const refusal = {
+      not_allowed: notAllowed,
+      daily_limit: () => error(429, "daily_limit", "You've reached today's limit for the included AI. Try again tomorrow, or use your own API key."),
+      daily_spend: () =>
+        error(429, "spend_limit", `You've used today's ${usd(settings.dailySpendLimitUsd)} of included AI. Try again tomorrow, or use your own API key.`),
+      monthly_spend: () =>
+        error(429, "spend_limit", `You've used this month's ${usd(settings.monthlySpendLimitUsd)} of included AI. It starts again on the 1st, or you can use your own API key.`),
+    }[reservation.reason];
+    return withCors(refusal());
   }
 
   const base = config.upstreamBaseUrl ? `${config.upstreamBaseUrl}/${r.provider}` : UPSTREAMS[r.provider];

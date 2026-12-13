@@ -129,6 +129,39 @@ describe("accounts and the included AI (emulated)", () => {
     }
   });
 
+  it("stops a person at the daily spending limit", async () => {
+    const userEmail = `spender-${Date.now()}@example.com`;
+    const [admin, user] = await Promise.all([googleToken(ADMIN), googleToken(userEmail)]);
+    await api("/api/session", user, { method: "POST" });
+    await api("/api/admin/members", admin, { method: "POST", body: { email: userEmail, allowed: true } });
+    const aiCall = () =>
+      fetch(`${HOSTING}/api/ai/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${user}`, "Content-Type": "application/json" },
+        body: JSON.stringify(geminiRequest("You identify media")),
+      });
+
+    const before = (await api("/api/admin/settings", admin)).body.settings;
+    expect(before).toMatchObject({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 });
+    try {
+      // The mock answers with 1000 input and 200 output tokens: $0.10 + $0.20 a request at these prices.
+      const prices = { ...before.prices, "gemini-3.5-flash-lite": { input: 100, output: 1000 } };
+      expect((await api("/api/admin/settings", admin, { method: "PUT", body: { ...before, dailyRequestLimit: 0, prices } })).status).toBe(200);
+
+      expect((await aiCall()).status).toBe(200); // $0.30 spent
+      expect((await aiCall()).status).toBe(200); // started under $0.50, ends at $0.60
+      const refused = await aiCall();
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("x-cms-error")).toBe("spend_limit");
+
+      const member = (await api("/api/admin/members", admin)).body.members.find((m: { email: string }) => m.email === userEmail);
+      expect(member.spendDayUsd).toBeCloseTo(0.6, 6);
+      expect(member.spendMonthUsd).toBeCloseTo(0.6, 6);
+    } finally {
+      await api("/api/admin/settings", admin, { method: "PUT", body: before });
+    }
+  });
+
   it("rejects requests without a valid sign-in", async () => {
     expect((await fetch(`${HOSTING}/api/session`, { method: "POST" })).status).toBe(401);
     expect((await fetch(`${HOSTING}/api/session`, { method: "POST", headers: { Authorization: "Bearer not-a-real-token-at-all" } })).status).toBe(401);

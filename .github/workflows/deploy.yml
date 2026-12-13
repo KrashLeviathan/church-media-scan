@@ -52,10 +52,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
       # This job can mint a token that deploys to production (id-token: write), and every step can
       # read it, so no dependency's install script runs here. The build and the Firebase CLI don't
       # need them; the test job, which has no such token, installs normally.
       - run: npm ci --ignore-scripts
+      # Skipping scripts skips the root postinstall that installs functions/ (its own lockfile, which
+      # Cloud Build also installs from, so production runs the tested versions).
+      - run: npm ci --prefix functions --ignore-scripts
 
       # Settings for the sign-in and included-AI functions, from the repository's Actions
       # variables (see docs/DEPLOYMENT.md). firebase deploy reads functions/.env.<project id>.

@@ -1,4 +1,4 @@
-import { DEFAULT_SIZE_LIMITS, MAX_BODY_BYTES, defaultSettings } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, MAX_BODY_BYTES, defaultSettings } from "./aiProxy.js";
 import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
@@ -12,7 +12,8 @@ import { DEFAULT_PRICES, isPrice, type Price } from "./usage.js";
  *   POST /api/admin/members      { email, allowed } grant or remove access (adds the email if new)
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
- *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB }
+ *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB,
+ *                                  dailySpendLimitUsd, monthlySpendLimitUsd }
  *   /api/guides/**               saved guides and history (see guides.ts)
  */
 
@@ -199,6 +200,7 @@ async function settingsView(deps: ApiDeps) {
     settings,
     defaultPrices: DEFAULT_PRICES,
     defaultSizeLimits: DEFAULT_SIZE_LIMITS,
+    defaultSpendLimits: DEFAULT_SPEND_LIMITS,
     managed: {
       provider: deps.config.provider,
       model: deps.config.model,
@@ -238,5 +240,12 @@ function parseSettings(body: Record<string, unknown> | null): AppSettings | stri
     if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) return `${key} must be a whole number from ${min} to ${max}.`;
     sizes[key] = v;
   }
-  return { dailyRequestLimit: limit, prices: out, ...sizes };
+  // Spending limits in USD; missing ones (older admin pages) keep their defaults.
+  const spend = { ...DEFAULT_SPEND_LIMITS } as Record<keyof typeof DEFAULT_SPEND_LIMITS, number>;
+  for (const key of Object.keys(DEFAULT_SPEND_LIMITS) as (keyof typeof DEFAULT_SPEND_LIMITS)[]) {
+    const v = body?.[key] ?? DEFAULT_SPEND_LIMITS[key];
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 10_000) return `${key} must be an amount from 0 (no limit) to 10000.`;
+    spend[key] = v;
+  }
+  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend };
 }

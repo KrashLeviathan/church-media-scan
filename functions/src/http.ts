@@ -23,6 +23,7 @@ export type ErrorCode =
   | "not_allowed"
   | "not_admin"
   | "daily_limit"
+  | "spend_limit"
   | "not_configured"
   | "bad_request"
   | "not_found"

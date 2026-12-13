@@ -3,7 +3,7 @@ import { initAccount, useAccount } from "../lib/account";
 import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
 import { decodeShareFragment, type SharePayload } from "../lib/share";
 import { Header } from "./Header";
-import { CameraIcon, ClockIcon, HeartIcon } from "./Icons";
+import { CameraIcon, ClockIcon, HeartIcon, InfoIcon } from "./Icons";
 import { ReportView } from "./ReportView";
 import { ShareBar } from "./ShareBar";
 
@@ -22,6 +22,7 @@ export function SharedReportPage({ id }: { id?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const account = useAccount();
   const [kept, setKept] = useState<{ added: boolean; mine: boolean } | null>(null);
+  const [keepFailed, setKeepFailed] = useState(false);
   const opened = state.kind === "ok" && !!state.saved;
   const signedIn = account.status === "signedIn";
 
@@ -35,7 +36,7 @@ export function SharedReportPage({ id }: { id?: string }) {
     let cancelled = false;
     keepGuide(id, signedIn).then(
       (r) => !cancelled && setKept(r),
-      () => {}, // Not being listed doesn't stop anyone reading the guide.
+      () => !cancelled && setKeepFailed(true), // Not being listed doesn't stop anyone reading the guide.
     );
     return () => {
       cancelled = true;
@@ -107,6 +108,15 @@ export function SharedReportPage({ id }: { id?: string }) {
               <p className="shared-banner">
                 <HeartIcon size={16} />
                 <span>Someone shared this guide with you.</span>
+              </p>
+            )}
+            {(!state.saved || (kept ? !kept.mine : keepFailed)) && (
+              <p className="shared-note" data-testid="shared-note">
+                <InfoIcon size={15} />
+                <span>
+                  Whoever shared this link made the guide with AI. Media Scan doesn't check shared guides, so take care with
+                  any links in it.
+                </span>
               </p>
             )}
             <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} />

@@ -20,6 +20,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      # Also installs functions/, which has its own lockfile (the root postinstall script).
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:unit

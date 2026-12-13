@@ -108,13 +108,13 @@ than scraping them.
 |---|---|
 | API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Remember my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. The included AI's key lives in Secret Manager and is never sent to browsers. |
 | Photos | Re-encoded on the device, which strips metadata. With their own key, sent only to the AI provider. With the included AI, they pass through the `ai` function on the way to the provider; it neither stores nor logs request or response content. |
-| Server data | No logging of queries. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
+| Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. |
 | Shared guides | Saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). Fallback links keep the guide in the `#fragment`, which browsers never send to servers. Either way the guide is size-limited (including against decompression bombs), validated with zod in the browser, and rendered as plain text. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
-| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default, editable on `/admin`), only the configured models and tools, only the request fields and settings the app itself sends (so no other service tier, stored prompts, cached context, higher reasoning effort or output limits), capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
+| Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default) and spending limits ($0.50 a day and $5 a month of estimated cost by default, which count only models with a price on `/admin`), all editable on `/admin`, only the configured models and tools, only the request fields and settings the app itself sends (so no other service tier, stored prompts, cached context, higher reasoning effort or output limits), capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
 
 > Set a monthly spending limit on the included AI's key with its provider. People using their own
 > keys should do the same.
@@ -159,6 +159,10 @@ Requirements: Node 22+.
 npm install
 npm run dev        # Functions, Auth and Firestore emulators + Vite dev server → http://localhost:5173
 ```
+
+`npm install` also installs `functions/`, which is its own npm package with its own
+`package-lock.json`: deploys upload that lockfile, so production runs exactly the versions the tests
+ran. Add a function dependency with `npm install <package> --prefix functions`.
 
 The Firestore emulator needs Java 11 or newer.
 

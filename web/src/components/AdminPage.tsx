@@ -56,8 +56,13 @@ interface SizeLimits {
   maxRequestKB: number;
 }
 
+interface SpendLimits {
+  dailySpendLimitUsd: number;
+  monthlySpendLimitUsd: number;
+}
+
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits;
+  settings: { dailyRequestLimit: number; prices: Record<string, Price> } & SizeLimits & SpendLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
   managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
@@ -609,6 +614,7 @@ function SettingsTab() {
   const [limit, setLimit] = useState("");
   const [rows, setRows] = useState<PriceRow[]>([]);
   const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
+  const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -619,6 +625,7 @@ function SettingsTab() {
     setLimit(String(v.settings.dailyRequestLimit));
     setRows(toRows(v.settings.prices));
     setSizes(toSizeFields(v.settings));
+    setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
   }
 
   useEffect(() => {
@@ -655,6 +662,8 @@ function SettingsTab() {
           maxImagesPerRequest: Number(sizes.maxImagesPerRequest),
           maxImageKB: Number(sizes.maxImageKB),
           maxRequestKB: Number(sizes.maxRequestKB),
+          dailySpendLimitUsd: Number(spend.dailySpendLimitUsd),
+          monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
         },
       }));
       setSaved(true);
@@ -709,6 +718,23 @@ function SettingsTab() {
         Admins have no limit.
       </p>
 
+      <h2>Spending limits</h2>
+      <p className="hint">
+        The most each person's included-AI requests may cost, in US dollars, estimated from the prices below. Each request
+        is checked before it starts, so the one that crosses a limit still finishes. Days and months are UTC. 0 means no
+        limit. Admins have no limit.
+      </p>
+      <div className="size-limits">
+        <div>
+          <label htmlFor={`${id}-spend-day`}>Per person per day ($)</label>
+          <input id={`${id}-spend-day`} type="number" min={0} max={10000} step={0.01} value={spend.dailySpendLimitUsd} onChange={(e) => setSpend((s) => ({ ...s, dailySpendLimitUsd: e.target.value }))} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-spend-month`}>Per person per month ($)</label>
+          <input id={`${id}-spend-month`} type="number" min={0} max={10000} step={0.01} value={spend.monthlySpendLimitUsd} onChange={(e) => setSpend((s) => ({ ...s, monthlySpendLimitUsd: e.target.value }))} />
+        </div>
+      </div>
+
       <h2>Size limits</h2>
       <p className="hint">
         These stop anyone from sending large or many images, or very long requests, on the site's key. The app sends one
@@ -744,7 +770,10 @@ function SettingsTab() {
         names that start with it. Check your provider's price list.
       </p>
       {unpricedModels.length > 0 && (
-        <p className="field-error">No price set for {unpricedModels.join(" and ")}, so its cost shows as $0.</p>
+        <p className="field-error">
+          No price set for {unpricedModels.join(" and ")}, so {unpricedModels.length > 1 ? "their" : "its"} cost shows as $0
+          and doesn't count toward the spending limits.
+        </p>
       )}
       <div className="table-wrap">
         <table className="price-table">

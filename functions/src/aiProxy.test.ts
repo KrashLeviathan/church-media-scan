@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, handleAiProxy, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
+import { DEFAULT_PRICES } from "./usage.js";
 
 const NOW = new Date("2026-12-12T15:00:00Z");
 const ORIGIN = "https://churchmediascan.com";
@@ -135,15 +136,42 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
+  });
+
+  it("stops each person at the daily and monthly spending limits, but not admins", async () => {
+    // Each request costs $0.02035 (see the first test). No request-count limit here.
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1 });
+    const statuses = async (n: number, token?: string) => {
+      const out: number[] = [];
+      for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
+      return out;
+    };
+    // $0, $0.02, $0.04 spent before each: the third crosses $0.05 but was allowed to start.
+    expect(await statuses(4)).toEqual([200, 200, 200, 429]);
+    const refused = await handleAiProxy(request(), deps);
+    expect(refused.headers["x-cms-error"]).toBe("spend_limit");
+    expect(JSON.parse(refused.body).error.message).toMatch(/today's \$0\.05/);
+    expect(await statuses(3, "token-admin-xxxxxxxxxxxxxxxx")).toEqual([200, 200, 200]);
+
+    // A new day: the daily limit starts again, the month's spending ($0.061) carries on.
+    deps.now = () => new Date("2026-12-13T09:00:00Z");
+    expect(await statuses(3)).toEqual([200, 200, 429]);
+    const monthly = await handleAiProxy(request(), deps);
+    expect(JSON.parse(monthly.body).error.message).toMatch(/this month's \$0\.10.*on the 1st/);
+    expect(await store.getMember("alice@example.com")).toMatchObject({ spendDay: "2026-12-13", spendMonth: "2026-12" });
+
+    // A new month starts again.
+    deps.now = () => new Date("2027-01-01T00:00:01Z");
+    expect(await statuses(1)).toEqual([200]);
   });
 
   it("only allows the configured provider, endpoints, models and tools", async () => {
@@ -299,7 +327,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048 });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);
