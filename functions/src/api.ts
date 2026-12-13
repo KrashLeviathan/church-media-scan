@@ -13,7 +13,7 @@ import { DEFAULT_PRICES, isPrice, UNPRICED_REQUEST_USD, type Price } from "./usa
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
  *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB,
- *                                  dailySpendLimitUsd, monthlySpendLimitUsd }
+ *                                  dailySpendLimitUsd, monthlySpendLimitUsd, useDecisionModel }
  *   /api/guides/**               saved guides and history (see guides.ts)
  */
 
@@ -36,6 +36,8 @@ export interface SessionResponse {
     provider: ServerConfig["provider"];
     model: string;
     reviewModel: string;
+    /** Gemini's Decisions API model for fast mode; null for other providers. */
+    decisionModel: string | null;
     configured: boolean;
     dailyRequestLimit: number;
     usedToday: number;
@@ -111,6 +113,8 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
           provider: deps.config.provider,
           model: deps.config.model,
           reviewModel: deps.config.reviewModel,
+          // Null when an admin turned it off, so fast mode searches with the identify model instead.
+          decisionModel: settings.useDecisionModel ? deps.config.decisionModel : null,
           configured: deps.config.managedAiEnabled,
           dailyRequestLimit: who.isAdmin ? 0 : settings.dailyRequestLimit,
           usedToday: usedToday(member, now),
@@ -205,6 +209,7 @@ async function settingsView(deps: ApiDeps) {
       provider: deps.config.provider,
       model: deps.config.model,
       reviewModel: deps.config.reviewModel,
+      decisionModel: deps.config.decisionModel,
       configured: deps.config.managedAiEnabled,
     },
   };
@@ -247,5 +252,8 @@ function parseSettings(body: Record<string, unknown> | null): AppSettings | stri
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 10_000) return `${key} must be an amount from 0 (no limit) to 10000.`;
     spend[key] = v;
   }
-  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend };
+  // On unless switched off; older admin pages don't send it.
+  const useDecisionModel = body?.useDecisionModel ?? true;
+  if (typeof useDecisionModel !== "boolean") return "useDecisionModel must be true or false.";
+  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend, useDecisionModel };
 }

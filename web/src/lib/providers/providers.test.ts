@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { analyzeMedia, identifyMedia } from "../scan";
-import { sampleIdentification, sampleReport } from "../testFixtures";
+import { analyzeMedia, identifyMedia, NotFoundError, QUICK_NO_SEARCH_CAVEAT, quickCheck } from "../scan";
+import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../testFixtures";
 import { ProviderError } from "./types";
 
 const image = { mediaType: "image/jpeg" as const, base64: "AAAA" };
@@ -374,5 +374,167 @@ describe("Anthropic provider", () => {
   it("maps auth errors", async () => {
     const { f } = captureFetch({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }, 401);
     await expect(identifyMedia(settings, { typedQuery: "x" }, undefined, f)).rejects.toMatchObject({ kind: "auth" });
+  });
+});
+
+describe("fast mode (quick check)", () => {
+  const quickText = JSON.stringify(sampleQuickDraft);
+
+  it("Gemini: one request with the photo, Google Search and the JSON schema, on the identify model", async () => {
+    const { f, calls } = captureFetch({
+      candidates: [
+        {
+          content: { parts: [{ text: quickText }] },
+          finishReason: "STOP",
+          groundingMetadata: { webSearchQueries: ["narnia parents guide"], groundingChunks: [{ web: { uri: CITED.url, title: CITED.title } }] },
+        },
+      ],
+    });
+    const settings = { provider: "gemini" as const, model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", apiKey: "AIza-test" };
+    const report = await quickCheck(settings, { image }, undefined, f);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toContain("/models/gemini-3.5-flash-lite:generateContent");
+    const body = JSON.parse(String(calls[0]!.init.body));
+    expect(body.tools).toEqual([{ googleSearch: {} }]);
+    expect(body.generationConfig.responseMimeType).toBe("application/json");
+    expect(body.generationConfig.responseJsonSchema.properties.questions.required).toEqual(["lgbtq", "nudity", "selfHarm", "mocksFaith"]);
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
+    expect(body.contents[0].parts[0]).toEqual({ inlineData: { mimeType: "image/jpeg", data: "AAAA" } });
+    expect(body.systemInstruction.parts[0].text).toContain("A wrong \"no\" is the worst mistake");
+    expect(report.kind).toBe("quick");
+    expect(report.sources).toEqual([CITED]);
+    expect(report.questions.lgbtq.answer).toBe("no");
+  });
+
+  it("Gemini: answers from memory, and says so, when the key has no search quota", async () => {
+    const bodies: Record<string, any>[] = [];
+    const f = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      if (body.tools) return jsonResponse({ error: { message: "Search quota exceeded" } }, 429);
+      return jsonResponse({ candidates: [{ content: { parts: [{ text: quickText }] }, finishReason: "STOP" }] });
+    }) as unknown as typeof fetch;
+    const report = await quickCheck({ provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "AIza-test" }, { typedQuery: "narnia" }, undefined, f);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]!.tools).toBeUndefined();
+    expect(report.confidence).toBe("low");
+    expect(report.caveats.startsWith(QUICK_NO_SEARCH_CAVEAT)).toBe(true);
+    expect(report.questions.lgbtq.answer).toBe("unsure");
+  });
+
+  it("tells the parent when nothing could be identified", async () => {
+    const { f } = captureFetch({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ ...sampleQuickDraft, found: false }) }] }, finishReason: "STOP" }],
+    });
+    await expect(quickCheck({ provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "AIza-test" }, { image }, undefined, f)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+
+  it("OpenAI: web search capped at a few calls, with a strict schema", async () => {
+    const { f, calls } = captureFetch({
+      status: "completed",
+      output: [
+        { type: "web_search_call", status: "completed", action: { type: "search", query: "narnia parents guide" } },
+        { type: "message", content: [{ type: "output_text", text: quickText, annotations: [{ type: "url_citation", ...CITED }] }] },
+      ],
+    });
+    const report = await quickCheck({ provider: "openai", model: "gpt-5.4-mini", apiKey: "sk-test" }, { image }, undefined, f);
+    const body = JSON.parse(String(calls[0]!.init.body));
+    expect(body.model).toBe("gpt-5.4-mini");
+    expect(body.tools).toEqual([{ type: "web_search" }]);
+    expect(body.max_tool_calls).toBe(3);
+    expect(body.text.format).toMatchObject({ type: "json_schema", strict: true, name: "quick_check" });
+    expect(body.reasoning).toEqual({ effort: "low" });
+    expect(report.sources).toEqual([CITED]);
+  });
+
+  it("Anthropic: web search capped at a few uses, structured output, sources from the search results", async () => {
+    const { f, calls } = captureFetch({
+      id: "msg_1",
+      type: "message",
+      role: "assistant",
+      model: "claude-haiku-5-5",
+      content: [
+        { type: "server_tool_use", id: "s1", name: "web_search", input: { query: "narnia parents guide" } },
+        { type: "web_search_tool_result", tool_use_id: "s1", content: [{ type: "web_search_result", url: CITED.url, title: CITED.title, encrypted_content: "x" }] },
+        { type: "text", text: quickText },
+      ],
+      stop_reason: "end_turn",
+      usage: { input_tokens: 1, output_tokens: 1 },
+    });
+    const report = await quickCheck({ provider: "anthropic", model: "claude-haiku-5-5", apiKey: "sk-ant-test" }, { image }, undefined, f);
+    const body = JSON.parse(String(calls[0]!.init.body));
+    expect(body.model).toBe("claude-haiku-5-5");
+    expect(body.tools[0]).toMatchObject({ name: "web_search", max_uses: 3 });
+    expect(body.output_config).toMatchObject({ effort: "low", format: { type: "json_schema" } });
+    expect(report.sources).toEqual([CITED]);
+    expect(report.levels.violence.level).toBe("moderate");
+  });
+
+  describe("Gemini with the Decisions API", () => {
+    const settings = { provider: "gemini" as const, model: "gemini-3.5-flash-lite", decisionModel: "gemini-decision-1", apiKey: "AIza-test" };
+    const identified = { candidates: [{ content: { parts: [{ text: JSON.stringify(sampleIdentification) }] }, finishReason: "STOP" }] };
+
+    function routed(decisions: () => Response) {
+      const calls: { url: string; body: Record<string, any>; key: string | null }[] = [];
+      const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const body = JSON.parse(String(init?.body));
+        calls.push({ url, body, key: new Headers(init?.headers).get("x-goog-api-key") });
+        if (url.endsWith("/v1beta/decisions")) return decisions();
+        if (body.tools) {
+          return jsonResponse({ candidates: [{ content: { parts: [{ text: quickText }] }, finishReason: "STOP", groundingMetadata: { webSearchQueries: ["q"] } }] });
+        }
+        return jsonResponse(identified);
+      }) as unknown as typeof fetch;
+      return { f, calls };
+    }
+
+    it("identifies with the identify model, then asks the decisions model about that title, as text", async () => {
+      const { f, calls } = routed(() => jsonResponse({ answers: sampleDecisionAnswers, usage: { total_input_tokens: 900, total_output_tokens: 0 } }));
+      const report = await quickCheck(settings, { image }, undefined, f);
+      expect(calls.map((c) => c.url)).toEqual([
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/decisions",
+      ]);
+      const { body, key } = calls[1]!;
+      expect(key).toBe("AIza-test");
+      expect(Object.keys(body)).toEqual(["model", "input", "questions"]);
+      expect(body.model).toBe("gemini-decision-1");
+      expect(body.input).toEqual([{ type: "text", text: expect.stringContaining('The work: "The Lion, the Witch and the Wardrobe" by C. S. Lewis (1950), a book.') }]);
+      expect(Object.keys(body.questions)).toEqual(["lgbtq", "nudity", "selfHarm", "mocksFaith", "violence", "sex", "language", "substances", "occult", "age", "faith"]);
+      expect(body.questions.lgbtq.type).toBe("noul");
+      expect(body.questions.violence).toMatchObject({ type: "score", criteria: expect.arrayContaining([expect.stringMatching(/^None/)]) });
+      expect(body.questions.age.type).toBe("choice");
+      expect(report.method).toBe("decisions");
+      expect(report.levels.violence.level).toBe("moderate");
+    });
+
+    it("falls back to the search check when the key can't use the decisions model", async () => {
+      const { f, calls } = routed(() => jsonResponse({ error: { message: "not found" } }, 404));
+      const report = await quickCheck(settings, { image }, undefined, f);
+      expect(calls).toHaveLength(3);
+      expect(calls[2]!.body.tools).toEqual([{ googleSearch: {} }]);
+      expect(report.method).toBe("search");
+    });
+
+    it("falls back on an answer in an unexpected shape too", async () => {
+      const { f } = routed(() => jsonResponse({ answers: { lgbtq: { type: "noul", noul: 7 } } }));
+      expect((await quickCheck(settings, { image }, undefined, f)).method).toBe("search");
+    });
+
+    it("doesn't fall back when the key itself is rejected", async () => {
+      const { f, calls } = routed(() => jsonResponse({}, 403));
+      await expect(quickCheck(settings, { image }, undefined, f)).rejects.toMatchObject({ kind: "auth" });
+      expect(calls).toHaveLength(2);
+    });
+
+    it("tells the parent when the cover can't be identified, without asking the decisions model", async () => {
+      const notFound = { candidates: [{ content: { parts: [{ text: JSON.stringify({ ...sampleIdentification, found: false }) }] }, finishReason: "STOP" }] };
+      const f = vi.fn(async () => jsonResponse(notFound)) as unknown as typeof fetch;
+      await expect(quickCheck(settings, { image }, undefined, f)).rejects.toBeInstanceOf(NotFoundError);
+      expect(f).toHaveBeenCalledTimes(1);
+    });
   });
 });

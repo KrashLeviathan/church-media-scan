@@ -30,6 +30,9 @@ export const CONTENT_CATEGORIES = [
   "Consumerism",
 ] as const;
 
+/** A level of content, from none to significant; "unknown" when it couldn't be verified. */
+export const CONTENT_LEVELS = ["none", "mild", "moderate", "significant", "unknown"] as const;
+
 const Point = z.object({
   theme: z.string().describe("Short label, e.g. 'Self-sacrifice' or 'Mocking faith'"),
   explanation: z.string().describe("1-3 sentences tied to specifics in the work"),
@@ -55,7 +58,7 @@ export const ReportDraft = z.object({
       z.object({
         category: z.enum(CONTENT_CATEGORIES),
         level: z
-          .enum(["none", "mild", "moderate", "significant", "unknown"])
+          .enum(CONTENT_LEVELS)
           .describe("Use 'none' only when you know the work and are confident nothing is present; use 'unknown' when you cannot verify"),
         details: z.string().describe("Concrete, non-graphic description of what is present, naming characters where relevant"),
         evidence: z
@@ -94,6 +97,87 @@ export const Report = ReportDraft.extend({
     .default([]),
 });
 export type Report = z.infer<typeof Report>;
+
+/**
+ * Fast mode: a quick check in one AI call (identify the cover and answer a few questions), shown as
+ * a dashboard. Less thorough than a full guide, and labelled so. Its yes/no questions and its
+ * how-much questions are fixed, so the dashboard always has the same tiles.
+ */
+export const QUICK_QUESTIONS = {
+  lgbtq: "LGBTQ characters or relationships",
+  nudity: "Nudity",
+  selfHarm: "Suicide or self-harm",
+  mocksFaith: "Mocks God or faith",
+} as const;
+export type QuickQuestionId = keyof typeof QUICK_QUESTIONS;
+
+export const QUICK_LEVELS = {
+  violence: "Violence & gore",
+  sex: "Sex & romance",
+  language: "Bad language",
+  substances: "Drugs & alcohol",
+  occult: "Occult & magic",
+} as const;
+export type QuickLevelId = keyof typeof QUICK_LEVELS;
+
+const QUICK_NOTE = z.string().describe("One short, non-graphic sentence on what is there (naming characters where relevant); empty string if nothing");
+const QUICK_SOURCE = z
+  .string()
+  .describe("The site(s) from your search that support this answer, by name (e.g. 'IMDb Parents Guide'); 'own knowledge' if none did; empty string if nothing supports it");
+
+const YesNo = z.object({
+  answer: z.enum(["yes", "no", "unsure"]).describe("'no' only when a source that covers this work in detail supports it; 'unsure' when you can't verify"),
+  note: QUICK_NOTE,
+  source: QUICK_SOURCE,
+});
+export type QuickAnswer = z.infer<typeof YesNo>;
+
+const Degree = z.object({
+  level: z.enum(CONTENT_LEVELS).describe("'none' only when a source that covers this work in detail supports it; 'unknown' when you can't verify"),
+  note: QUICK_NOTE,
+  source: QUICK_SOURCE,
+});
+export type QuickDegree = z.infer<typeof Degree>;
+
+const mapValues = <K extends string, V>(keys: Record<K, unknown>, value: V) =>
+  Object.fromEntries(Object.keys(keys).map((k) => [k, value])) as Record<K, V>;
+
+/** What the AI returns in fast mode. */
+export const QuickDraft = z.object({
+  found: z.boolean().describe("false if no identifiable media is in the photo or text"),
+  media: z.object({
+    title: z.string().describe("Full title, or empty string if unknown"),
+    creator: z.string().describe("Author, studio, developer or artist; empty string if unknown"),
+    mediaType: MediaType,
+    year: z.string().describe("Release/publication year if known, else empty string"),
+  }),
+  officialRating: z.string().describe("MPAA/ESRB/TV rating or publisher age range if known, else empty string"),
+  suggestedMinimumAge: z.number().int().describe("Suggested minimum age in years"),
+  questions: z.object(mapValues(QUICK_QUESTIONS, YesNo)),
+  levels: z.object(mapValues(QUICK_LEVELS, Degree)),
+  faith: z.string().describe("One sentence on how the work's message lines up with a Christian worldview"),
+  bottomLine: z.string().describe("1-2 sentence takeaway for a busy parent"),
+  confidence: Confidence.describe("high = sources cover this exact work in detail; medium = some answers rest on your own knowledge; low = little or nothing found"),
+  caveats: z.string().describe("What you couldn't verify; empty string if none"),
+});
+export type QuickDraft = z.infer<typeof QuickDraft>;
+
+/** The finished quick check: the draft (minus `found`) plus the pages the AI read, marked as a quick check. */
+export const QuickReport = QuickDraft.omit({ found: true }).extend({
+  kind: z.literal("quick"),
+  /** How it was answered: a model that searched the web, or Gemini's Decisions API (no search, likelihoods only). */
+  method: z.enum(["search", "decisions"]).optional(),
+  sources: Report.shape.sources,
+});
+export type QuickReport = z.infer<typeof QuickReport>;
+
+/** Anything that can be shown, saved and shared: a full guide or a quick check. */
+export const AnyReport = z.union([QuickReport, Report]);
+export type AnyReport = z.infer<typeof AnyReport>;
+
+export function isQuick(report: AnyReport): report is QuickReport {
+  return "kind" in report && report.kind === "quick";
+}
 
 type JsonSchema = Record<string, unknown>;
 const KEEP = new Set(["type", "properties", "required", "items", "enum", "description", "additionalProperties"]);

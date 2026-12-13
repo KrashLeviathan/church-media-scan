@@ -149,19 +149,65 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
   // Identify, research and write-up, all through our proxy; nothing goes to a provider from the browser.
   expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
+  await expect(person.getByTestId("share-status")).toContainText("Saved until");
+
+  // Fast mode: one request through the proxy, which reads the cover, searches and answers.
+  await person.getByRole("button", { name: "Scan something else" }).click();
+  await person.getByRole("switch", { name: "Fast mode" }).check();
+  await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(report.getByTestId("quick-warning")).toBeVisible();
+  // Gemini identifies the cover, then asks its Decisions API (no search); the others search in one request.
+  const fastRequests = AI_PROVIDER === "gemini" ? 2 : 1;
+  if (AI_PROVIDER === "gemini") await expect(report.getByTestId("quick-warning")).toContainText("Gemini Decision 1");
+  else await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
+  expect(aiRequests).toEqual(Array(3 + fastRequests).fill(AI_PROVIDER));
   expect(providerRequests).toEqual([]);
   expect(personCsp).toEqual([]);
 
-  // The guide is in their history, which follows their account.
+  // Both are in their history, which follows their account; the quick check is labelled.
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
   await person.goto("/history");
-  await expect(person.getByTestId("history-list").getByRole("link", { name: sampleReport.media.title })).toBeVisible();
+  const history = person.getByTestId("history-list");
+  await expect(history.getByRole("link", { name: sampleReport.media.title })).toHaveCount(2);
+  await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
-  // The admin sees the three requests on the usage page.
+  // With Gemini, the admin can switch the decisions model off: fast mode then searches with the identify model.
+  let extraRequests = 0;
+  if (AI_PROVIDER === "gemini") {
+    await admin.getByRole("tab", { name: "Settings" }).click();
+    const useDecisions = admin.getByRole("switch", { name: "Use the decisions model for fast mode" });
+    await expect(useDecisions).toBeChecked();
+    await useDecisions.click();
+    await expect(admin.getByTestId("admin-decision-unsaved")).toBeVisible();
+    await admin.getByRole("button", { name: "Save settings" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    await expect(admin.getByTestId("admin-decision-unsaved")).toHaveCount(0);
+
+    await person.goto("/");
+    await person.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
+    await person.getByRole("button", { name: "AI settings" }).click();
+    await expect(person.getByRole("radio", { name: /Included AI/ })).toBeChecked();
+    await person.getByRole("button", { name: "Done" }).click();
+    await expect(person.getByRole("switch", { name: "Fast mode" })).toBeChecked();
+    await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+    await expect(report.getByTestId("quick-warning")).not.toContainText("Gemini Decision 1");
+    await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
+    extraRequests = 1;
+    expect(aiRequests).toEqual(Array(3 + fastRequests + extraRequests).fill(AI_PROVIDER));
+    await expect(person.getByTestId("share-status")).toContainText("Saved until");
+
+    // Back on, for the other tests.
+    await useDecisions.click();
+    await admin.getByRole("button", { name: "Save settings" }).click();
+    await expect(useDecisions).toBeChecked();
+    await expect(admin.getByTestId("admin-decision-unsaved")).toHaveCount(0);
+  }
+
+  // The admin sees every request on the usage page.
   await admin.getByRole("tab", { name: "Usage & costs" }).click();
   const byPerson = admin.getByTestId("usage-by-person");
-  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText("3");
+  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText(String(3 + fastRequests + extraRequests));
   await expect(admin.getByTestId("usage-totals")).toBeVisible();
   expect(adminCsp).toEqual([]);
 

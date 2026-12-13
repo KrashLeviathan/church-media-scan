@@ -160,6 +160,12 @@ export function SettingsPanel({ prefs, apiKey, account, onPrefsChange, onApiKeyC
         Using: {reviewModelFor(prefs, prefs.provider)}. It researches the title on the web and judges the content, so a
         stronger model catches more. It must support web search.
       </p>
+      <p className="hint" data-testid="fast-mode-models">
+        Fast mode:{" "}
+        {provider.decisionModel
+          ? `the identify model reads the cover, then ${provider.decisionModel} (Gemini's Decisions API) answers the quick questions. If your key can't use it, fast mode searches with the identify model instead.`
+          : "the identify model reads the cover, searches briefly and answers the quick questions in one step, so it must support web search too."}
+      </p>
 
       <label htmlFor={`${id}-key`}>API key</label>
       <div className="key-field">

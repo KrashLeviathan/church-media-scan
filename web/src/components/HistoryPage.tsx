@@ -116,7 +116,12 @@ export function HistoryPage() {
                       <a className="history-title" href={`/r/${g.id}`}>
                         {g.title}
                       </a>
-                      {g.shared && <span className="tag">Shared with you</span>}
+                      {(g.shared || g.kind === "quick") && (
+                        <span className="tags">
+                          {g.kind === "quick" && <span className="tag quick">Quick check</span>}
+                          {g.shared && <span className="tag">Shared with you</span>}
+                        </span>
+                      )}
                       <span className="muted">
                         {[g.creator, g.year].filter(Boolean).join(" · ")}
                         {g.creator || g.year ? " · " : ""}

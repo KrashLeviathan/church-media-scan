@@ -29,7 +29,7 @@ type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
 
 type RefDoc = Omit<GuideRef, "expiresAt"> & { expiresAt: Timestamp };
 
-const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt"] as const;
+const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt", "kind"] as const;
 
 const iso = (t: Timestamp) => t.toDate().toISOString();
 
@@ -161,6 +161,7 @@ export class FirestoreStore implements Store {
       maxRequestKB: num("maxRequestKB"),
       dailySpendLimitUsd: num("dailySpendLimitUsd"),
       monthlySpendLimitUsd: num("monthlySpendLimitUsd"),
+      useDecisionModel: typeof data.useDecisionModel === "boolean" ? data.useDecisionModel : defaults.useDecisionModel,
     };
   }
 

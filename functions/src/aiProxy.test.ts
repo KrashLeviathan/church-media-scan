@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
+import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, defaultSettings, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
@@ -136,20 +136,20 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
   });
 
   it("stops each person at the daily and monthly spending limits, but not admins", async () => {
     // Each request costs $0.02035 (see the first test). No request-count limit here.
-    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1 });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, useDecisionModel: true });
     const statuses = async (n: number, token?: string) => {
       const out: number[] = [];
       for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
@@ -175,7 +175,7 @@ describe("AI proxy", () => {
   });
 
   it("counts requests for a model with no price at a fixed estimate toward the spending limits", async () => {
-    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5 });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, useDecisionModel: true });
     const statuses: number[] = [];
     for (let i = 0; i < 4; i++) statuses.push((await handleAiProxy(request(), deps)).status);
     // $0, $0.05, $0.10 counted before each: the fourth is refused.
@@ -352,6 +352,46 @@ describe("AI proxy", () => {
     expect(badModel.status).toBe(400);
   });
 
+  it("allows Gemini's Decisions API for fast mode: the decisions model, text input and a few questions only", async () => {
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    const decide = (body: unknown) => handleAiProxy(request({ path: "/gemini/v1beta/decisions", query: "", body }), gemini);
+    const questions = { lgbtq: { type: "noul", instructions: "Any LGBTQ characters?" }, violence: { type: "score", instructions: "How violent?", criteria: ["none", "lots"] } };
+    upstream.mockResolvedValueOnce(
+      new Response(JSON.stringify({ answers: {}, usage: { total_input_tokens: 2000, total_output_tokens: 0, total_tokens: 2000 } })),
+    );
+    const ok = await decide({ model: "gemini-decision-1", input: [{ type: "text", text: "The Hobbit" }], questions });
+    expect(ok.status).toBe(200);
+    expect(upstream.mock.calls[0]![0]).toBe("https://generativelanguage.googleapis.com/v1beta/decisions");
+    expect(upstream.mock.calls[0]![1].headers["x-goog-api-key"]).toBe("sk-ant-server-key");
+    // Usage is input tokens only, priced like any other model.
+    const usage = (await store.usageReport("2026-12-01", 10)).recent[0]!;
+    expect(usage).toMatchObject({ model: "gemini-decision-1", inputTokens: 2000, outputTokens: 0 });
+    expect(usage.costUsd).toBeCloseTo(0.0002);
+
+    const refused = await Promise.all([
+      decide({ model: "gemini-3.5-flash-lite", input: "x", questions }), // not the decisions model
+      decide({ model: "gemini-decision-1", input: [{ type: "image", data: "AAAA", mime_type: "image/jpeg" }], questions }),
+      decide({ model: "gemini-decision-1", input: [{ type: "text", text: "x", uri: "https://example.com/a.pdf" }], questions }),
+      decide({ model: "gemini-decision-1", input: "x", questions: {} }),
+      decide({ model: "gemini-decision-1", input: "x", questions: Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`q${i}`, { type: "noul" }])) }),
+      decide({ model: "gemini-decision-1", input: "x", questions: { q: { type: "essay" } } }),
+      decide({ model: "gemini-decision-1", input: "x", questions, generationConfig: {} }),
+    ]);
+    expect(refused.map((r) => r.status)).toEqual([400, 400, 400, 400, 400, 400, 400]);
+    // The decisions model can't be used for anything else, and other providers have none.
+    const misuse = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-decision-1:generateContent", query: "", body: { contents: [] } }), gemini);
+    expect(misuse.status).toBe(400);
+    expect(loadConfig({ MANAGED_AI_PROVIDER: "openai" }).decisionModel).toBeNull();
+    expect(upstream).toHaveBeenCalledTimes(1);
+
+    // An admin can switch the decisions model off; fast mode then searches with the identify model.
+    await store.saveSettings({ ...defaultSettings(gemini.config), useDecisionModel: false });
+    const off = await decide({ model: "gemini-decision-1", input: "The Hobbit", questions });
+    expect(off.status).toBe(400);
+    expect(JSON.parse(off.body).error.message).toContain("doesn't use the decisions model");
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
   describe("size limits", () => {
     /** Base64 for `kb` KB of image data. */
     const b64 = (kb: number) => Buffer.alloc(kb * 1024, 7).toString("base64");
@@ -384,7 +424,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);

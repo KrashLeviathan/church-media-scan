@@ -50,6 +50,11 @@ export interface AppSettings {
   /** Estimated USD of included-AI requests per person per UTC day and month. 0 means no limit. */
   dailySpendLimitUsd: number;
   monthlySpendLimitUsd: number;
+  /**
+   * Whether fast mode asks the decisions model (Gemini only). Off, it searches with the identify model
+   * instead. Has no effect when the deployment has no decisions model.
+   */
+  useDecisionModel: boolean;
 }
 
 export interface UsageEvent {
@@ -118,6 +123,8 @@ export interface SavedGuide {
   year: string;
   /** The share payload ({ report, model, generatedAt }) as JSON text. The web app validates it before showing it. */
   payload: string;
+  /** "quick" for a quick check from fast mode; absent for a full guide. */
+  kind?: "quick";
   createdAt: string;
   expiresAt: string;
 }
@@ -141,6 +148,8 @@ export interface GuideRef {
   addedAt: string;
   /** The guide's own expiry. */
   expiresAt: string;
+  /** "quick" for a quick check from fast mode; absent for a full guide. */
+  kind?: "quick";
 }
 
 /** One line of a history list: everything but the guide itself. */
@@ -156,6 +165,8 @@ export interface GuideSummary {
   addedAt: string;
   /** Someone else's guide, opened from their link. */
   shared: boolean;
+  /** "quick" for a quick check from fast mode; absent for a full guide. */
+  kind?: "quick";
 }
 
 /** One counter of a rate limit: at most `limit` hits per UTC day for `key`. */
@@ -198,14 +209,17 @@ export interface Store {
 
 export const GUIDE_RETENTION_DAYS = 30;
 
+/** `{ kind: "quick" }` for a quick check, else nothing (Firestore refuses undefined fields). */
+export const kindField = (kind: unknown): { kind?: "quick" } => (kind === "quick" ? { kind } : {});
+
 export function summarize(g: Omit<SavedGuide, "owner" | "payload">): GuideSummary {
   const { id, title, creator, mediaType, year, createdAt, expiresAt } = g;
-  return { id, title, creator, mediaType, year, createdAt, expiresAt, addedAt: createdAt, shared: false };
+  return { id, title, creator, mediaType, year, createdAt, expiresAt, addedAt: createdAt, shared: false, ...kindField(g.kind) };
 }
 
 export function summarizeRef(r: GuideRef): GuideSummary {
   const { guideId, title, creator, mediaType, year, createdAt, addedAt, expiresAt } = r;
-  return { id: guideId, title, creator, mediaType, year, createdAt, expiresAt, addedAt, shared: true };
+  return { id: guideId, title, creator, mediaType, year, createdAt, expiresAt, addedAt, shared: true, ...kindField(r.kind) };
 }
 
 /** A history list: unexpired, one line per guide (own beats shared), newest first. */

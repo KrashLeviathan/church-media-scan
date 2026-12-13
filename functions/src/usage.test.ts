@@ -60,8 +60,10 @@ describe("cost", () => {
       expect(priceFor(model, DEFAULT_PRICES), model).not.toBeNull();
       expect(priceFor(reviewModel, DEFAULT_PRICES), reviewModel).not.toBeNull();
     }
+    expect(priceFor(loadConfig({ MANAGED_AI_PROVIDER: "gemini" }).decisionModel!, DEFAULT_PRICES)).not.toBeNull();
     for (const [model, p] of Object.entries(DEFAULT_PRICES)) {
-      expect(p.output, model).toBeGreaterThan(p.input);
+      // The Decisions API has no output tokens, so no output price.
+      if (model !== "gemini-decision-1") expect(p.output, model).toBeGreaterThan(p.input);
       expect(p.cachedInput ?? p.input, model).toBeLessThanOrEqual(p.input);
     }
   });

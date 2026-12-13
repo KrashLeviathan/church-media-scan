@@ -142,7 +142,7 @@ describe("accounts and the included AI (emulated)", () => {
       });
 
     const before = (await api("/api/admin/settings", admin)).body.settings;
-    expect(before).toMatchObject({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 });
+    expect(before).toMatchObject({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5, useDecisionModel: true });
     try {
       // The mock answers with 1000 input and 200 output tokens: $0.10 + $0.20 a request at these prices.
       const prices = { ...before.prices, "gemini-3.5-flash-lite": { input: 100, output: 1000 } };

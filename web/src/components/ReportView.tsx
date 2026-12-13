@@ -1,24 +1,22 @@
-import { reviewLinks } from "../lib/links";
-import type { Report } from "../lib/schema";
-import { AlertIcon, ChatIcon, HeartIcon, LinkIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
-
-const LEVEL_LABEL = { none: "None", mild: "Mild", moderate: "Moderate", significant: "Significant", unknown: "Not verified" } as const;
-const TYPE_LABEL = {
-  book: "Book",
-  movie: "Movie",
-  tv: "TV show",
-  game: "Video game",
-  music: "Music",
-  other: "Media",
-} as const;
+import { isQuick, type AnyReport, type Report } from "../lib/schema";
+import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
+import { QuickReportView } from "./QuickReportView";
+import { CrossIcon, LevelBadge, MoreReviews, TYPE_LABEL } from "./ReportParts";
 
 /**
- * Renders a report. Reports may come from a shared link (untrusted input), so
- * everything is rendered as plain text through React; no HTML is ever injected.
+ * Renders a report: a full guide, or a quick check from fast mode. Reports may come from a shared
+ * link (untrusted input), so everything is rendered as plain text through React; no HTML is ever injected.
  */
-export function ReportView({ report, generatedAt, model }: { report: Report; generatedAt?: string; model?: string }) {
+export function ReportView({ report, generatedAt, model }: { report: AnyReport; generatedAt?: string; model?: string }) {
+  return isQuick(report) ? (
+    <QuickReportView report={report} generatedAt={generatedAt} model={model} />
+  ) : (
+    <GuideView report={report} generatedAt={generatedAt} model={model} />
+  );
+}
+
+function GuideView({ report, generatedAt, model }: { report: Report; generatedAt?: string; model?: string }) {
   const { media, audience, worldview } = report;
-  const links = reviewLinks(media.title, media.mediaType);
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
 
   return (
@@ -62,15 +60,7 @@ export function ReportView({ report, generatedAt, model }: { report: Report; gen
             <li key={c.category}>
               <div className="content-head">
                 <span>{c.category}</span>
-                <span className="level-wrap">
-                  <span className={`meter level-${c.level}`} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className={`level level-${c.level}`}>{LEVEL_LABEL[c.level]}</span>
-                </span>
+                <LevelBadge level={c.level} />
               </div>
               <p>{c.details}</p>
               {c.evidence && <p className="evidence">Source: {c.evidence}</p>}
@@ -121,62 +111,14 @@ export function ReportView({ report, generatedAt, model }: { report: Report; gen
         </section>
       )}
 
-      <section className="card meta">
-        <div className="card-head">
-          <span className="card-icon">
-            <LinkIcon />
-          </span>
-          <h2>Check other reviews</h2>
-        </div>
-        <ul className="links">
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} target="_blank" rel="noopener noreferrer">
-                {l.label} ↗
-              </a>
-            </li>
-          ))}
-        </ul>
-        {report.sources.length > 0 && (
-          <>
-            <h3 className="sources-head">Pages the AI read for this guide</h3>
-            <ol className="sources">
-              {report.sources.map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.title} ↗
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-        <p className="disclaimer">
-          AI-generated guide (confidence: {report.confidence}
-          {model && `, ${model}`}
-          {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). AI can make mistakes, so please preview
-          the media yourself or read a trusted review before deciding.
-          {report.caveats && ` Notes: ${report.caveats}`}
-        </p>
-      </section>
+      <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this guide">
+        AI-generated guide (confidence: {report.confidence}
+        {model && `, ${model}`}
+        {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). AI can make mistakes, so please preview the
+        media yourself or read a trusted review before deciding.
+        {report.caveats && ` Notes: ${report.caveats}`}
+      </MoreReviews>
     </article>
-  );
-}
-
-function CrossIcon() {
-  return (
-    <svg
-      width={20}
-      height={20}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3v18M6.5 8.5h11" />
-    </svg>
   );
 }
 

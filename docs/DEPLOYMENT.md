@@ -231,8 +231,13 @@ gh variable set ADMIN_EMAILS --body "you@gmail.com"
 gh variable set MANAGED_AI_PROVIDER --body "anthropic"      # gemini | anthropic | openai
 gh variable set MANAGED_AI_MODEL --body "claude-haiku-5-5"
 gh variable set MANAGED_AI_REVIEW_MODEL --body "claude-opus-5-5"
+gh variable set MANAGED_AI_DECISION_MODEL --body "gemini-decision-1"  # Gemini only: fast mode's Decisions API model
 gh variable set DAILY_REQUEST_LIMIT --body "60"             # default per-person limit; editable on /admin
 ```
+
+With Gemini, fast mode answers its quick questions with the Decisions API (`gemini-decision-1` by
+default). Admins can switch that off on `/admin` → Settings; fast mode then searches with the
+identify model instead, as it does with the other providers.
 
 A scan makes three requests (identify, research, review), so 60 a day is about 20 guides per person.
 

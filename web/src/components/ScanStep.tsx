@@ -1,7 +1,7 @@
 import { useId, useState, type ClipboardEvent, type FormEvent } from "react";
 import { prepareImage } from "../lib/image";
 import type { AiImage } from "../lib/providers";
-import { AlertIcon, BookIcon, CameraIcon, FilmIcon, GameIcon, MusicIcon, SearchIcon, TvIcon } from "./Icons";
+import { AlertIcon, BoltIcon, BookIcon, CameraIcon, FilmIcon, GameIcon, MusicIcon, SearchIcon, TvIcon } from "./Icons";
 
 const CHIPS = [
   { label: "Books", Icon: BookIcon },
@@ -19,9 +19,12 @@ export interface ScanInput {
 
 interface Props {
   onSubmit: (input: ScanInput) => void;
+  /** Fast mode: a quick check in one step instead of a confirm step and a full guide. */
+  fast: boolean;
+  onFastChange: (fast: boolean) => void;
 }
 
-export function ScanStep({ onSubmit }: Props) {
+export function ScanStep({ onSubmit, fast, onFastChange }: Props) {
   const id = useId();
   const [query, setQuery] = useState("");
   const [imageError, setImageError] = useState<string | null>(null);
@@ -57,8 +60,9 @@ export function ScanStep({ onSubmit }: Props) {
         What are your kids <em>reading, watching</em> or playing?
       </h1>
       <p className="lede">
-        Snap or paste the cover of a book, movie, game or album. In a minute or two you'll have a faith-informed guide
-        you can share.
+        {fast
+          ? "Snap or paste the cover of a book, movie, game or album. Fast mode gives you quick answers to the big questions in one step."
+          : "Snap or paste the cover of a book, movie, game or album. In a minute or two you'll have a faith-informed guide you can share."}
       </p>
       <p className="disclaimer">
         <AlertIcon size={18} />
@@ -76,6 +80,30 @@ export function ScanStep({ onSubmit }: Props) {
           </li>
         ))}
       </ul>
+
+      <label className={`fast-toggle${fast ? " on" : ""}`} data-testid="fast-mode">
+        <span className="fast-icon" aria-hidden="true">
+          <BoltIcon size={18} />
+        </span>
+        <span className="fast-text">
+          <strong>Fast mode</strong>
+          <span id={`${id}-fast-sub`}>
+            {fast
+              ? "On: one step, quick yes/no answers and a dashboard. Less accurate than a full guide."
+              : "Skip the full review: quick yes/no answers in one step, but less accurate."}
+          </span>
+        </span>
+        <span className="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Fast mode"
+            checked={fast}
+            aria-describedby={`${id}-fast-sub`}
+            onChange={(e) => onFastChange(e.target.checked)}
+          />
+        </span>
+      </label>
 
       <label className="camera-button" htmlFor={`${id}-photo`}>
         <span className="viewfinder" aria-hidden="true" />
@@ -119,7 +147,7 @@ export function ScanStep({ onSubmit }: Props) {
             />
           </div>
           <button type="submit" disabled={!query.trim()}>
-            Look up
+            {fast ? "Check" : "Look up"}
           </button>
         </div>
       </form>

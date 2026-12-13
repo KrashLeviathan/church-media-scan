@@ -6,7 +6,9 @@ import {
   readErrorDetail,
   statusToError,
   type CallOptions,
+  type DecisionRequest,
   type Effort,
+  type GroundedResult,
   type ResearchRequest,
   type ResearchResult,
   type StructuredRequest,
@@ -75,16 +77,34 @@ async function call(opts: CallOptions, body: Record<string, unknown>): Promise<{
   return { text, grounding: candidate?.groundingMetadata };
 }
 
-export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+function structuredBody(req: StructuredRequest, model: string): Record<string, unknown> {
   const parts: unknown[] = [{ text: req.userText }];
   if (req.image) parts.unshift({ inlineData: { mimeType: req.image.mediaType, data: req.image.base64 } });
-  const { text } = await call(opts, {
+  return {
     systemInstruction: { parts: [{ text: req.system }] },
     contents: [{ role: "user", parts }],
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema, ...thinking(opts.model, req.effort) },
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: req.jsonSchema, ...thinking(model, req.effort) },
     ...(req.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
-  });
+  };
+}
+
+/** Gemini links go through a Google redirect; the title is the site's domain. */
+function grounded(grounding: GroundingMetadata | undefined) {
+  return {
+    sources: cleanSources((grounding?.groundingChunks ?? []).map((c) => ({ title: c.web?.title, url: c.web?.uri }))),
+    queries: (grounding?.webSearchQueries ?? []).filter((q) => typeof q === "string"),
+  };
+}
+
+export async function generate(req: StructuredRequest, opts: CallOptions): Promise<unknown> {
+  const { text } = await call(opts, structuredBody(req, opts.model));
   return parseJsonOutput("Gemini", text);
+}
+
+/** Google Search grounding with structured output (Gemini 3 and later). Gemini has no search limit to set. */
+export async function generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult> {
+  const { text, grounding } = await call(opts, structuredBody({ ...req, webSearch: true }, opts.model));
+  return { value: parseJsonOutput("Gemini", text), ...grounded(grounding) };
 }
 
 export async function research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult> {
@@ -95,12 +115,33 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
     ...(req.effort ? { generationConfig: thinking(opts.model, req.effort) } : {}),
   });
   if (!text.trim()) throw new ProviderError("Gemini returned an empty response.", "bad_output");
-  return {
-    notes: text,
-    // Gemini links go through a Google redirect; the title is the site's domain.
-    sources: cleanSources((grounding?.groundingChunks ?? []).map((c) => ({ title: c.web?.title, url: c.web?.uri }))),
-    queries: (grounding?.webSearchQueries ?? []).filter((q) => typeof q === "string"),
-  };
+  return { notes: text, ...grounded(grounding) };
+}
+
+/**
+ * The Decisions API (https://aistudio.google.com/docs/decisions-api): the questions share one text
+ * input, and each answer is a probability (yes/no), a choice with probabilities, or a score on a
+ * scale. It has no output tokens and no web search. Returns the `answers` object as sent.
+ */
+export async function decide(req: DecisionRequest, opts: CallOptions): Promise<unknown> {
+  const doFetch = opts.fetch ?? fetch;
+  if (!/^[\w.-]+$/.test(opts.model)) throw new ProviderError("Invalid Gemini model name.");
+  let res: Response;
+  try {
+    res = await fetchWithRetry(doFetch, "https://generativelanguage.googleapis.com/v1beta/decisions", {
+      method: "POST",
+      signal: opts.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": opts.apiKey },
+      body: JSON.stringify({ model: opts.model, input: [{ type: "text", text: req.input }], questions: req.questions }),
+    });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    throw new ProviderError("Couldn't reach Google. Check your connection.", "network");
+  }
+  if (!res.ok) throw statusToError("Gemini", res.status, res.status === 429 || res.status === 402 ? await readErrorDetail(res, opts.apiKey) : null);
+  const data = (await res.json().catch(() => null)) as { answers?: unknown } | null;
+  if (!data?.answers) throw new ProviderError("Gemini returned an empty response.", "bad_output");
+  return data.answers;
 }
 
 interface ListModelsResponse {

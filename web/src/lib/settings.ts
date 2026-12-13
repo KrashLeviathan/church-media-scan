@@ -16,9 +16,11 @@ export interface Prefs {
   rememberKey: boolean;
   /** When signed in with access, use the included AI rather than this browser's own key. */
   useIncluded: boolean;
+  /** Fast mode: one quick check (a dashboard of answers) instead of the confirm step and a full guide. */
+  fastMode: boolean;
 }
 
-const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false, useIncluded: true };
+const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false, useIncluded: true, fastMode: false };
 
 function storage(): Storage | null {
   try {
@@ -36,7 +38,7 @@ export function loadPrefs(): Prefs {
     const provider = p.provider && p.provider in PROVIDERS ? p.provider : DEFAULT_PREFS.provider;
     const models = typeof p.models === "object" && p.models ? p.models : {};
     const reviewModels = typeof p.reviewModels === "object" && p.reviewModels ? p.reviewModels : {};
-    return { provider, models, reviewModels, rememberKey: p.rememberKey === true, useIncluded: p.useIncluded !== false };
+    return { provider, models, reviewModels, rememberKey: p.rememberKey === true, useIncluded: p.useIncluded !== false, fastMode: p.fastMode === true };
   } catch {
     return DEFAULT_PREFS;
   }

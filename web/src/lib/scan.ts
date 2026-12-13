@@ -1,11 +1,38 @@
-import type { z } from "zod";
-import { analysisSystem, analysisUserText, identifyUserText, IDENTIFY_SYSTEM, MAX_RESEARCH_SEARCHES, RESEARCH_SYSTEM, researchUserText } from "./prompts";
-import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type ProviderId, type ResearchResult } from "./providers";
-import { CONTENT_CATEGORIES, Identification, ReportDraft, toPortableJsonSchema, type Report } from "./schema";
+import { z } from "zod";
+import {
+  analysisSystem,
+  analysisUserText,
+  DECISION_AGES,
+  decisionInput,
+  decisionQuestions,
+  FAITH_LEVELS,
+  identifyUserText,
+  IDENTIFY_SYSTEM,
+  MAX_QUICK_SEARCHES,
+  MAX_RESEARCH_SEARCHES,
+  QUICK_SYSTEM,
+  quickUserText,
+  RESEARCH_SYSTEM,
+  researchUserText,
+} from "./prompts";
+import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type GroundedResult, type ProviderId, type ResearchResult } from "./providers";
+import {
+  CONTENT_CATEGORIES,
+  Identification,
+  QUICK_LEVELS,
+  QUICK_QUESTIONS,
+  QuickDraft,
+  ReportDraft,
+  toPortableJsonSchema,
+  type QuickReport,
+  type Report,
+} from "./schema";
 import type { CatalogRecord } from "./lookup";
 
 export interface AiSettings {
   provider: ProviderId;
+  /** Gemini only: the Decisions API model for fast mode; without it, fast mode searches with `model`. */
+  decisionModel?: string;
   /** Model for identifying the cover (cheap and fast is fine). */
   model: string;
   /** Model for researching and writing the guide; judgement matters here. Defaults to `model`. */
@@ -17,6 +44,7 @@ export interface AiSettings {
 
 const identificationJson = toPortableJsonSchema(Identification);
 const reportJson = toPortableJsonSchema(ReportDraft);
+const quickJson = toPortableJsonSchema(QuickDraft);
 
 function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T {
   const parsed = schema.safeParse(value);
@@ -171,4 +199,237 @@ export async function analyzeMedia(
     opts,
   );
   return applyEvidenceRules(validate(ReportDraft, raw, provider.label), research, noResearchCaveat);
+}
+
+export const QUICK_NO_SEARCH_CAVEAT =
+  "The AI couldn't search the web for this quick check (the provider refused it), so the answers come from its own knowledge only and may miss details.";
+
+export const QUICK_NOT_SEARCHED_CAVEAT =
+  "The AI didn't find any web sources for this title, so the answers come from its own knowledge only and may miss details.";
+
+/** Shown with every quick check, whatever the AI says about itself. */
+export const QUICK_CAVEAT = "Fast mode checks quickly and searches less than a full guide, so it can miss things.";
+
+const UNCONFIRMED_NOTE = "No source the AI found confirmed this.";
+
+/** The AI couldn't tell what was in the photo, or the typed title matched nothing. */
+export class NotFoundError extends Error {
+  constructor() {
+    super("We couldn't tell what this is. Try a clearer photo of the front cover, or type the title.");
+    this.name = "NotFoundError";
+  }
+}
+
+/**
+ * The evidence rules for a quick check, as for full guides (see applyEvidenceRules):
+ * - "no" or "none" needs a named source from a real search, else it becomes "unsure" or "unknown"
+ *   (and the source it named, which no search confirmed, is dropped);
+ * - confidence is "low" without a search and at most "medium" with one, since fast mode searches
+ *   less than a full guide;
+ * - the check lists the web pages the search actually read.
+ */
+export function applyQuickEvidenceRules(
+  draft: QuickDraft,
+  search: Pick<GroundedResult, "sources"> | null,
+  noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT,
+): QuickReport {
+  const confirmed = (source: string) => !!search && !unsupported(source);
+  const unverified: string[] = [];
+  const unconfirmed = (note: string) => (note ? `${UNCONFIRMED_NOTE} The AI's own impression: ${note}` : UNCONFIRMED_NOTE);
+
+  const questions = { ...draft.questions };
+  for (const id of Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]) {
+    const q = questions[id];
+    if (q.answer === "no" && !confirmed(q.source)) questions[id] = { answer: "unsure", note: unconfirmed(q.note), source: "" };
+    if (questions[id].answer === "unsure") unverified.push(QUICK_QUESTIONS[id]);
+  }
+  const levels = { ...draft.levels };
+  for (const id of Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[]) {
+    const l = levels[id];
+    if (l.level === "none" && !confirmed(l.source)) levels[id] = { level: "unknown", note: unconfirmed(l.note), source: "" };
+    if (levels[id].level === "unknown") unverified.push(QUICK_LEVELS[id]);
+  }
+
+  const { found: _found, ...rest } = draft;
+  const caveats = [draft.caveats];
+  let confidence = draft.confidence === "high" ? "medium" : draft.confidence;
+  if (!search) {
+    confidence = "low";
+    caveats.unshift(noSearchCaveat);
+  } else if (unverified.length > 0) {
+    caveats.push(`Not confirmed by any source: ${unverified.join(", ")}.`);
+  }
+  return {
+    ...rest,
+    kind: "quick",
+    method: "search",
+    questions,
+    levels,
+    confidence,
+    caveats: caveats.filter(Boolean).join(" "),
+    sources: search?.sources ?? [],
+  };
+}
+
+/**
+ * Fast mode: one request with the cheaper identify model, which reads the cover, runs a quick
+ * web search and answers fixed questions. No confirm step and no separate research step.
+ */
+export async function quickCheck(
+  settings: AiSettings,
+  input: { image?: AiImage; typedQuery?: string },
+  signal?: AbortSignal,
+  fetchImpl?: typeof fetch,
+): Promise<QuickReport> {
+  const provider = PROVIDERS[settings.provider];
+  if (provider.decide && settings.decisionModel) {
+    try {
+      return await decisionsCheck(settings, input, signal, fetchImpl);
+    } catch (error) {
+      // A bad key or a lost connection would fail the other way too. Anything else (the decisions
+      // model isn't available to this key, a refusal, an odd answer) falls back to the search below.
+      if (!(error instanceof ProviderError) || error.kind === "auth" || error.kind === "network") throw error;
+    }
+  }
+  const opts = callOpts(settings, signal, fetchImpl);
+  const req = {
+    system: QUICK_SYSTEM,
+    effort: "low" as const,
+    userText: quickUserText(input.typedQuery ?? null),
+    image: input.image,
+    schemaName: "quick_check",
+    jsonSchema: quickJson,
+    maxSearches: MAX_QUICK_SEARCHES,
+  };
+  let result: GroundedResult;
+  let noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT;
+  try {
+    result = await provider.generateWithSearch(req, opts);
+  } catch (error) {
+    // A key without search quota (429), or a model that can't search and answer in JSON together (400):
+    // answer from the model's own knowledge instead, and say so.
+    if (!(error instanceof ProviderError) || (error.kind !== "rate_limit" && error.kind !== "bad_request")) throw error;
+    result = { value: await provider.generate(req, opts), sources: [], queries: [] };
+    noSearchCaveat = QUICK_NO_SEARCH_CAVEAT;
+  }
+  // An answer without a single search is only the model's memory; don't present it as researched.
+  const searched = result.queries.length > 0 || result.sources.length > 0;
+  const draft = validate(QuickDraft, result.value, provider.label);
+  if (!draft.found || !draft.media.title.trim()) throw new NotFoundError();
+  return applyQuickEvidenceRules(draft, searched ? result : null, noSearchCaveat);
+}
+
+/** Probabilities of 0 to 1, as the Decisions API sends them. */
+const Probability = z.number().min(0).max(1);
+const NoulAnswer = z.looseObject({ type: z.literal("noul"), noul: Probability });
+const ScoreAnswer = z.looseObject({ type: z.literal("score"), score: z.number(), probabilities: z.record(z.string(), Probability) });
+const ChoiceAnswer = z.looseObject({ type: z.literal("choice"), choice: z.string(), probabilities: z.record(z.string(), Probability) });
+export const DecisionAnswers = z.looseObject({
+  ...Object.fromEntries(Object.keys(QUICK_QUESTIONS).map((k) => [k, NoulAnswer])),
+  ...Object.fromEntries(Object.keys(QUICK_LEVELS).map((k) => [k, ScoreAnswer])),
+  age: ChoiceAnswer,
+  faith: ScoreAnswer,
+}) as unknown as z.ZodType<
+  Record<keyof typeof QUICK_QUESTIONS, z.infer<typeof NoulAnswer>> &
+    Record<keyof typeof QUICK_LEVELS | "faith", z.infer<typeof ScoreAnswer>> & { age: z.infer<typeof ChoiceAnswer> }
+>;
+export type DecisionAnswers = z.infer<typeof DecisionAnswers>;
+
+/** "Yes" from this likelihood up; "No" only at or below NO_AT (a wrong "no" misleads most); else "Not sure". */
+export const YES_AT = 0.6;
+export const NO_AT = 0.1;
+/** "None" only when the model is at least this sure; otherwise the level is "Not verified". */
+export const NONE_AT = 0.9;
+/** The suggested age covers at least this share of the model's probability (it errs older). */
+const AGE_COVERAGE = 0.75;
+
+export const DECISIONS_CAVEAT =
+  "Answered by Gemini Decision 1 from what it already knows about this title. It doesn't search the web or explain its answers, so these are likelihoods, not checked facts.";
+
+const LEVELS = ["none", "mild", "moderate", "significant"] as const;
+const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+function listText(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/**
+ * Turns the Decisions API's probabilities into a quick check. The rules lean the same way as the
+ * evidence rules elsewhere: "No" and "None" need a confident model, the suggested age errs older,
+ * and the whole check is low confidence, because no web search backs it.
+ */
+export function decisionsToQuickReport(id: Identification, answers: DecisionAnswers): QuickReport {
+  const unsure: string[] = [];
+  const questions = Object.fromEntries(
+    (Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).map((key) => {
+      const p = answers[key].noul;
+      const answer = p >= YES_AT ? "yes" : p <= NO_AT ? "no" : "unsure";
+      if (answer === "unsure") unsure.push(QUICK_QUESTIONS[key]);
+      return [key, { answer, note: `Likelihood: ${pct(p)}.`, source: "" }];
+    }),
+  ) as QuickReport["questions"];
+
+  const levels = Object.fromEntries(
+    (Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[]).map((key) => {
+      const ranked = LEVELS.map((level, i) => ({ level, p: answers[key].probabilities[String(i)] ?? 0 })).sort((a, b) => b.p - a.p);
+      const [top, next] = ranked as [(typeof ranked)[0], (typeof ranked)[0]];
+      const maybe = next.p >= 0.2 ? `, but it could be ${next.level} (${pct(next.p)})` : "";
+      if (top.level === "none" && top.p < NONE_AT) {
+        unsure.push(QUICK_LEVELS[key]);
+        return [key, { level: "unknown", note: `Probably none (${pct(top.p)})${maybe}.`, source: "" }];
+      }
+      return [key, { level: top.level, note: `Most likely ${top.level} (${pct(top.p)})${maybe}.`, source: "" }];
+    }),
+  ) as QuickReport["levels"];
+
+  let covered = 0;
+  let suggestedMinimumAge = 18;
+  for (const [key, age] of Object.entries(DECISION_AGES).sort((a, b) => a[1] - b[1])) {
+    covered += answers.age.probabilities[key] ?? 0;
+    if (covered >= AGE_COVERAGE) {
+      suggestedMinimumAge = age;
+      break;
+    }
+  }
+
+  const faith = FAITH_LEVELS[Math.min(FAITH_LEVELS.length - 1, Math.max(0, Math.round(answers.faith.score)))]!;
+  const flagged = [
+    ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).filter((k) => questions[k].answer === "yes").map((k) => QUICK_QUESTIONS[k].toLowerCase()),
+    ...(Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[])
+      .filter((k) => levels[k].level === "moderate" || levels[k].level === "significant")
+      .map((k) => `${levels[k].level} ${QUICK_LEVELS[k].toLowerCase()}`),
+  ];
+  const age = suggestedMinimumAge >= 18 ? "Adults only." : `Suggested for ages ${suggestedMinimumAge}+.`;
+
+  return {
+    kind: "quick",
+    method: "decisions",
+    media: { title: id.title, creator: id.creator, mediaType: id.mediaType, year: id.year },
+    officialRating: "",
+    suggestedMinimumAge,
+    questions,
+    levels,
+    faith: `The AI rates its message as ${faith}.`,
+    bottomLine: flagged.length ? `Likely: ${listText(flagged)}. ${age}` : `Nothing major flagged. ${age}`,
+    confidence: "low",
+    caveats: [DECISIONS_CAVEAT, unsure.length ? `Not sure about: ${unsure.join(", ")}.` : ""].filter(Boolean).join(" "),
+    sources: [],
+  };
+}
+
+/** Fast mode with Gemini: the identify model reads the cover, then the Decisions API answers about that title. */
+async function decisionsCheck(
+  settings: AiSettings,
+  input: { image?: AiImage; typedQuery?: string },
+  signal?: AbortSignal,
+  fetchImpl?: typeof fetch,
+): Promise<QuickReport> {
+  const provider = PROVIDERS[settings.provider];
+  const id = await identifyMedia(settings, input, signal, fetchImpl);
+  if (!id.found || !id.title.trim()) throw new NotFoundError();
+  const raw = await provider.decide!(
+    { input: decisionInput(id), questions: decisionQuestions() },
+    { ...callOpts(settings, signal, fetchImpl), model: settings.decisionModel! },
+  );
+  return decisionsToQuickReport(id, validate(DecisionAnswers, raw, provider.label));
 }

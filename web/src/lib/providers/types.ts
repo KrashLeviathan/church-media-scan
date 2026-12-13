@@ -20,6 +20,18 @@ export interface StructuredRequest {
   jsonSchema: Record<string, unknown>;
   /** Let the model use the provider's built-in web search before answering. */
   webSearch?: boolean;
+  /** Upper bound on web searches, where the provider supports one. */
+  maxSearches?: number;
+}
+
+/** A structured answer written after searching the web, with what the search found. */
+export interface GroundedResult {
+  /** The model's JSON output (not yet validated). */
+  value: unknown;
+  /** Pages the provider says the model read or cited (https only, deduplicated). */
+  sources: WebSource[];
+  /** Search queries the model actually ran, when the provider reports them. */
+  queries: string[];
 }
 
 /** A free-text research request: the model searches the web and writes notes. */
@@ -29,6 +41,21 @@ export interface ResearchRequest {
   /** Upper bound on web searches, where the provider supports one. */
   maxSearches?: number;
   userText: string;
+}
+
+/**
+ * A question for Gemini's Decisions API: yes/no ("noul"), one of a fixed set ("choice"), or a
+ * level on an ordered scale ("score"). It answers with probabilities, never text.
+ */
+export type DecisionQuestion =
+  | { type: "noul"; instructions: string; criteria?: { true_description: string; false_description: string } }
+  | { type: "choice"; instructions: string; criteria: Record<string, string> }
+  | { type: "score"; instructions: string; criteria: string[] };
+
+export interface DecisionRequest {
+  /** The shared text every question is about. */
+  input: string;
+  questions: Record<string, DecisionQuestion>;
 }
 
 export interface WebSource {
@@ -62,10 +89,16 @@ export interface ProviderInfo {
   suggestedModels: string[];
   keyUrl: string;
   keyPlaceholder: string;
+  /** Gemini only: the Decisions API model fast mode uses to answer its questions. */
+  decisionModel?: string;
+  /** Gemini only: asks the Decisions API; returns its `answers` object (not yet validated). */
+  decide?(req: DecisionRequest, opts: CallOptions): Promise<unknown>;
   /** Optional: the model codes this key can use, for the Settings autocomplete. */
   listModels?(opts: CallOptions): Promise<string[]>;
   /** Returns the model's JSON output (not yet validated). */
   generate(req: StructuredRequest, opts: CallOptions): Promise<unknown>;
+  /** Searches the web, then returns JSON output plus the sources behind it (fast mode). */
+  generateWithSearch(req: StructuredRequest, opts: CallOptions): Promise<GroundedResult>;
   /** Searches the web and returns notes plus the sources behind them. */
   research(req: ResearchRequest, opts: CallOptions): Promise<ResearchResult>;
 }
@@ -105,7 +138,17 @@ export function cleanSources(raw: { title?: string | null; url?: string | null }
 export class ProviderError extends Error {
   constructor(
     message: string,
-    readonly kind: "auth" | "billing" | "rate_limit" | "unavailable" | "refused" | "truncated" | "bad_output" | "network" | "other" = "other",
+    readonly kind:
+      | "auth"
+      | "billing"
+      | "rate_limit"
+      | "unavailable"
+      | "refused"
+      | "truncated"
+      | "bad_output"
+      | "network"
+      | "bad_request"
+      | "other" = "other",
   ) {
     super(message);
     this.name = "ProviderError";
@@ -127,6 +170,8 @@ export function statusToError(provider: string, status: number, detail?: string 
     );
   }
   if (status === 404) return new ProviderError(`${provider} doesn't recognise that model name. Check it in Settings.`, "other");
+  // E.g. a model that can't combine web search with structured output.
+  if (status === 400) return new ProviderError(`${provider} request failed (HTTP 400).`, "bad_request");
   if (RETRYABLE_STATUSES.has(status)) {
     return new ProviderError(`${provider} is overloaded or temporarily unavailable (HTTP ${status}). Wait a minute and try again.`, "unavailable");
   }

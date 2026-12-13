@@ -125,7 +125,7 @@ describe("admin", () => {
   it("reads and validates settings", async () => {
     const res = await call("GET", "/api/admin/settings", ADMIN);
     expect(res.body.settings.dailyRequestLimit).toBe(60);
-    expect(res.body.managed).toEqual({ provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", configured: true });
+    expect(res.body.managed).toEqual({ provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", decisionModel: "gemini-decision-1", configured: true });
 
     const saved = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } } });
     expect(saved.status).toBe(200);
@@ -138,6 +138,7 @@ describe("admin", () => {
       maxRequestKB: 4096,
       dailySpendLimitUsd: 0.5,
       monthlySpendLimitUsd: 5,
+      useDecisionModel: true,
     });
     expect(res.body.defaultSpendLimits).toEqual({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 });
     expect(res.body.defaultSizeLimits).toEqual({ maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 });
@@ -153,6 +154,14 @@ describe("admin", () => {
     for (const bad of [{ dailySpendLimitUsd: -0.01 }, { monthlySpendLimitUsd: "5" }, { dailySpendLimitUsd: 10_001 }]) {
       expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, ...bad })).status, JSON.stringify(bad)).toBe(400);
     }
+
+    // Fast mode's decisions model can be switched off; the session then offers none, so the app searches instead.
+    expect((await call("POST", "/session", ADMIN)).body.managed.decisionModel).toBe("gemini-decision-1");
+    const off = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, useDecisionModel: false });
+    expect(off.body.settings.useDecisionModel).toBe(false);
+    expect(off.body.managed.decisionModel).toBe("gemini-decision-1");
+    expect((await call("POST", "/session", ADMIN)).body.managed.decisionModel).toBeNull();
+    expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, useDecisionModel: "no" })).status).toBe(400);
 
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: -1, prices: {} })).status).toBe(400);
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: { x: { input: "1", output: 1 } } })).status).toBe(400);

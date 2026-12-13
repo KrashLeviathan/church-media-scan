@@ -55,7 +55,7 @@ export const DEFAULT_SIZE_LIMITS = { maxImagesPerRequest: 1, maxImageKB: 1500, m
 export const DEFAULT_SPEND_LIMITS = { dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 } as const;
 
 export function defaultSettings(config: ServerConfig): AppSettings {
-  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS };
+  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true };
 }
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -99,6 +99,32 @@ const ALLOWED_FIELDS: Record<ProviderId, ReadonlySet<string>> = {
   gemini: new Set(["systemInstruction", "contents", "generationConfig", "tools"]),
 };
 
+/** Fast mode's Decisions API request: one shared text input and a few questions. */
+const DECISION_FIELDS = new Set(["model", "input", "questions"]);
+const MAX_DECISION_QUESTIONS = 20;
+const QUESTION_TYPES = new Set(["noul", "choice", "score"]);
+
+/**
+ * Checks a Gemini Decisions API request. Only text input (the app sends the identified title, not
+ * the photo), so no media or URLs the provider would fetch; and a handful of questions.
+ */
+function checkDecisions(body: Json): { model: string } | string {
+  const extra = Object.keys(body).find((k) => !DECISION_FIELDS.has(k));
+  if (extra) return `Unsupported request field "${extra.slice(0, 50)}".`;
+  const input = body.input;
+  const blocks = typeof input === "string" ? [] : Array.isArray(input) ? (input as unknown[]) : null;
+  if (blocks === null) return "Unsupported input.";
+  if (blocks.some((b) => !b || typeof b !== "object" || Object.keys(b).join() !== "type,text" || (b as Json).type !== "text" || typeof (b as Json).text !== "string")) {
+    return "Only text can be sent to the decisions model.";
+  }
+  const questions = body.questions;
+  if (!questions || typeof questions !== "object" || Array.isArray(questions)) return "Unsupported questions.";
+  const list = Object.values(questions as Json);
+  if (list.length === 0 || list.length > MAX_DECISION_QUESTIONS) return `Ask between 1 and ${MAX_DECISION_QUESTIONS} questions.`;
+  if (list.some((q) => !q || typeof q !== "object" || !QUESTION_TYPES.has((q as Json).type as string))) return "Unsupported question.";
+  return { model: String(body.model ?? "") };
+}
+
 /** The reasoning effort levels the app asks for. */
 const EFFORTS = new Set(["low", "medium"]);
 
@@ -118,8 +144,13 @@ function badEffort(effort: unknown): string | null {
  * Checks the request is one the app makes and tightens it; returns the model, or an error.
  * Only non-streaming generate calls are allowed, with output and web searches capped.
  */
-function checkRequest(r: Route, query: string, body: Json): { model: string } | string {
+function checkRequest(r: Route, query: string, body: Json): { model: string; decision?: true } | string {
   if (body.stream === true) return "Streaming isn't supported.";
+  if (r.provider === "gemini" && r.upstreamPath === "/v1beta/decisions") {
+    if (query) return "Unsupported endpoint.";
+    const checked = checkDecisions(body);
+    return typeof checked === "string" ? checked : { ...checked, decision: true };
+  }
   const extra = Object.keys(body).find((k) => !ALLOWED_FIELDS[r.provider].has(k));
   if (extra) return `Unsupported request field "${extra.slice(0, 50)}".`;
   if ("tools" in body && !Array.isArray(body.tools)) return "Unsupported tool.";
@@ -301,12 +332,18 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
 
   const checked = checkRequest(r, req.query, body);
   if (typeof checked === "string") return withCors(error(400, "bad_request", checked));
-  const allowedModels = new Set([config.model, config.reviewModel]);
+  // The decisions endpoint takes only the decisions model, and generateContent only the other two.
+  const allowedModels = new Set(checked.decision ? [config.decisionModel] : [config.model, config.reviewModel]);
   if (!allowedModels.has(checked.model)) {
     return withCors(error(400, "bad_request", `The included AI can't use the model "${checked.model.slice(0, 100)}".`));
   }
 
   const settings = await store.getSettings(defaultSettings(config));
+  // Admins can turn the decisions model off; the app then searches with the identify model instead.
+  // A page signed in before the switch still asks for it, gets this 400 and falls back on its own.
+  if (checked.decision && !settings.useDecisionModel) {
+    return withCors(error(400, "bad_request", "The included AI's fast mode doesn't use the decisions model right now."));
+  }
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
   const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
   if (tooBig) return withCors(tooBig);

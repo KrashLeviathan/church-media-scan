@@ -229,6 +229,29 @@ describe("saved guides", () => {
     expect(OWNER_DAILY_KEEPS).toBeGreaterThan(OWNER_DAILY_GUIDES);
   });
 
+  it("marks quick checks from fast mode in the owner's history and in histories they're shared into", async () => {
+    const quick = { ...payload("Quick one"), report: { ...payload("Quick one").report, kind: "quick" } };
+    const saved = await call("POST", "/api/guides", { token: ALICE }, { payload: quick });
+    now = new Date(START.getTime() + 1000);
+    await save({ token: ALICE }, "Full one");
+    expect(saved.status).toBe(201);
+    const mine = (await call("GET", "/api/guides", { token: ALICE })).body.guides;
+    expect(mine.map((g: { title: string; kind?: string }) => [g.title, g.kind])).toEqual([
+      ["Full one", undefined],
+      ["Quick one", "quick"],
+    ]);
+    // Other values are ignored rather than stored.
+    now = new Date(START.getTime() + 2000);
+    await call("POST", "/api/guides", { token: BOB }, { payload: { ...payload("Odd"), report: { ...payload("Odd").report, kind: "<b>x</b>" } } });
+    now = new Date(START.getTime() + 3000);
+    await call("POST", `/api/guides/${saved.body.id}/keep`, { token: BOB });
+    const bobs = (await call("GET", "/api/guides", { token: BOB })).body.guides;
+    expect(bobs.map((g: { title: string; kind?: string; shared: boolean }) => [g.title, g.kind, g.shared])).toEqual([
+      ["Quick one", "quick", true],
+      ["Odd", undefined, false],
+    ]);
+  });
+
   it("refuses unknown paths and methods", async () => {
     expect((await call("GET", "/api/guides/not-a-key")).status).toBe(404);
     expect((await call("PUT", "/api/guides", { guest: GUEST })).status).toBe(405);
