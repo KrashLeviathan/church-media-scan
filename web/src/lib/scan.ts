@@ -1,7 +1,11 @@
-import type { z } from "zod";
+import { z } from "zod";
 import {
   analysisSystem,
   analysisUserText,
+  DECISION_AGES,
+  decisionInput,
+  decisionQuestions,
+  FAITH_LEVELS,
   identifyUserText,
   IDENTIFY_SYSTEM,
   MAX_QUICK_SEARCHES,
@@ -27,6 +31,8 @@ import type { CatalogRecord } from "./lookup";
 
 export interface AiSettings {
   provider: ProviderId;
+  /** Gemini only: the Decisions API model for fast mode; without it, fast mode searches with `model`. */
+  decisionModel?: string;
   /** Model for identifying the cover (cheap and fast is fine). */
   model: string;
   /** Model for researching and writing the guide; judgement matters here. Defaults to `model`. */
@@ -256,6 +262,7 @@ export function applyQuickEvidenceRules(
   return {
     ...rest,
     kind: "quick",
+    method: "search",
     questions,
     levels,
     confidence,
@@ -275,6 +282,15 @@ export async function quickCheck(
   fetchImpl?: typeof fetch,
 ): Promise<QuickReport> {
   const provider = PROVIDERS[settings.provider];
+  if (provider.decide && settings.decisionModel) {
+    try {
+      return await decisionsCheck(settings, input, signal, fetchImpl);
+    } catch (error) {
+      // A bad key or a lost connection would fail the other way too. Anything else (the decisions
+      // model isn't available to this key, a refusal, an odd answer) falls back to the search below.
+      if (!(error instanceof ProviderError) || error.kind === "auth" || error.kind === "network") throw error;
+    }
+  }
   const opts = callOpts(settings, signal, fetchImpl);
   const req = {
     system: QUICK_SYSTEM,
@@ -301,4 +317,119 @@ export async function quickCheck(
   const draft = validate(QuickDraft, result.value, provider.label);
   if (!draft.found || !draft.media.title.trim()) throw new NotFoundError();
   return applyQuickEvidenceRules(draft, searched ? result : null, noSearchCaveat);
+}
+
+/** Probabilities of 0 to 1, as the Decisions API sends them. */
+const Probability = z.number().min(0).max(1);
+const NoulAnswer = z.looseObject({ type: z.literal("noul"), noul: Probability });
+const ScoreAnswer = z.looseObject({ type: z.literal("score"), score: z.number(), probabilities: z.record(z.string(), Probability) });
+const ChoiceAnswer = z.looseObject({ type: z.literal("choice"), choice: z.string(), probabilities: z.record(z.string(), Probability) });
+export const DecisionAnswers = z.looseObject({
+  ...Object.fromEntries(Object.keys(QUICK_QUESTIONS).map((k) => [k, NoulAnswer])),
+  ...Object.fromEntries(Object.keys(QUICK_LEVELS).map((k) => [k, ScoreAnswer])),
+  age: ChoiceAnswer,
+  faith: ScoreAnswer,
+}) as unknown as z.ZodType<
+  Record<keyof typeof QUICK_QUESTIONS, z.infer<typeof NoulAnswer>> &
+    Record<keyof typeof QUICK_LEVELS | "faith", z.infer<typeof ScoreAnswer>> & { age: z.infer<typeof ChoiceAnswer> }
+>;
+export type DecisionAnswers = z.infer<typeof DecisionAnswers>;
+
+/** "Yes" from this likelihood up; "No" only at or below NO_AT (a wrong "no" misleads most); else "Not sure". */
+export const YES_AT = 0.6;
+export const NO_AT = 0.1;
+/** "None" only when the model is at least this sure; otherwise the level is "Not verified". */
+export const NONE_AT = 0.9;
+/** The suggested age covers at least this share of the model's probability (it errs older). */
+const AGE_COVERAGE = 0.75;
+
+export const DECISIONS_CAVEAT =
+  "Answered by Gemini Decision 1 from what it already knows about this title. It doesn't search the web or explain its answers, so these are likelihoods, not checked facts.";
+
+const LEVELS = ["none", "mild", "moderate", "significant"] as const;
+const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+function listText(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/**
+ * Turns the Decisions API's probabilities into a quick check. The rules lean the same way as the
+ * evidence rules elsewhere: "No" and "None" need a confident model, the suggested age errs older,
+ * and the whole check is low confidence, because no web search backs it.
+ */
+export function decisionsToQuickReport(id: Identification, answers: DecisionAnswers): QuickReport {
+  const unsure: string[] = [];
+  const questions = Object.fromEntries(
+    (Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).map((key) => {
+      const p = answers[key].noul;
+      const answer = p >= YES_AT ? "yes" : p <= NO_AT ? "no" : "unsure";
+      if (answer === "unsure") unsure.push(QUICK_QUESTIONS[key]);
+      return [key, { answer, note: `Likelihood: ${pct(p)}.`, source: "" }];
+    }),
+  ) as QuickReport["questions"];
+
+  const levels = Object.fromEntries(
+    (Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[]).map((key) => {
+      const ranked = LEVELS.map((level, i) => ({ level, p: answers[key].probabilities[String(i)] ?? 0 })).sort((a, b) => b.p - a.p);
+      const [top, next] = ranked as [(typeof ranked)[0], (typeof ranked)[0]];
+      const maybe = next.p >= 0.2 ? `, but it could be ${next.level} (${pct(next.p)})` : "";
+      if (top.level === "none" && top.p < NONE_AT) {
+        unsure.push(QUICK_LEVELS[key]);
+        return [key, { level: "unknown", note: `Probably none (${pct(top.p)})${maybe}.`, source: "" }];
+      }
+      return [key, { level: top.level, note: `Most likely ${top.level} (${pct(top.p)})${maybe}.`, source: "" }];
+    }),
+  ) as QuickReport["levels"];
+
+  let covered = 0;
+  let suggestedMinimumAge = 18;
+  for (const [key, age] of Object.entries(DECISION_AGES).sort((a, b) => a[1] - b[1])) {
+    covered += answers.age.probabilities[key] ?? 0;
+    if (covered >= AGE_COVERAGE) {
+      suggestedMinimumAge = age;
+      break;
+    }
+  }
+
+  const faith = FAITH_LEVELS[Math.min(FAITH_LEVELS.length - 1, Math.max(0, Math.round(answers.faith.score)))]!;
+  const flagged = [
+    ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).filter((k) => questions[k].answer === "yes").map((k) => QUICK_QUESTIONS[k].toLowerCase()),
+    ...(Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[])
+      .filter((k) => levels[k].level === "moderate" || levels[k].level === "significant")
+      .map((k) => `${levels[k].level} ${QUICK_LEVELS[k].toLowerCase()}`),
+  ];
+  const age = suggestedMinimumAge >= 18 ? "Adults only." : `Suggested for ages ${suggestedMinimumAge}+.`;
+
+  return {
+    kind: "quick",
+    method: "decisions",
+    media: { title: id.title, creator: id.creator, mediaType: id.mediaType, year: id.year },
+    officialRating: "",
+    suggestedMinimumAge,
+    questions,
+    levels,
+    faith: `The AI rates its message as ${faith}.`,
+    bottomLine: flagged.length ? `Likely: ${listText(flagged)}. ${age}` : `Nothing major flagged. ${age}`,
+    confidence: "low",
+    caveats: [DECISIONS_CAVEAT, unsure.length ? `Not sure about: ${unsure.join(", ")}.` : ""].filter(Boolean).join(" "),
+    sources: [],
+  };
+}
+
+/** Fast mode with Gemini: the identify model reads the cover, then the Decisions API answers about that title. */
+async function decisionsCheck(
+  settings: AiSettings,
+  input: { image?: AiImage; typedQuery?: string },
+  signal?: AbortSignal,
+  fetchImpl?: typeof fetch,
+): Promise<QuickReport> {
+  const provider = PROVIDERS[settings.provider];
+  const id = await identifyMedia(settings, input, signal, fetchImpl);
+  if (!id.found || !id.title.trim()) throw new NotFoundError();
+  const raw = await provider.decide!(
+    { input: decisionInput(id), questions: decisionQuestions() },
+    { ...callOpts(settings, signal, fetchImpl), model: settings.decisionModel! },
+  );
+  return decisionsToQuickReport(id, validate(DecisionAnswers, raw, provider.label));
 }

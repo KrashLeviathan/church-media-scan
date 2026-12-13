@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { researchUserText } from "./prompts";
-import { NO_SEARCH_CAVEAT, NOT_SEARCHED_CAVEAT, QUICK_NOT_SEARCHED_CAVEAT, applyEvidenceRules, applyQuickEvidenceRules } from "./scan";
+import {
+  DECISIONS_CAVEAT,
+  DecisionAnswers,
+  NO_SEARCH_CAVEAT,
+  NOT_SEARCHED_CAVEAT,
+  QUICK_NOT_SEARCHED_CAVEAT,
+  applyEvidenceRules,
+  applyQuickEvidenceRules,
+  decisionsToQuickReport,
+} from "./scan";
 import { QuickReport, type ReportDraft } from "./schema";
-import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
+import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 const { sources: _sources, ...base } = sampleReport;
 const draft = (areas: Partial<Record<string, { level: ReportDraft["contentAreas"][number]["level"]; evidence: string }>>): ReportDraft => ({
@@ -93,6 +102,56 @@ describe("quick check evidence rules", () => {
     expect(r.confidence).toBe("low");
     expect(r.sources).toEqual([]);
     expect(r.caveats.startsWith(QUICK_NOT_SEARCHED_CAVEAT)).toBe(true);
+  });
+});
+
+describe("quick check from Gemini's Decisions API", () => {
+  const answers = DecisionAnswers.parse(sampleDecisionAnswers);
+  const tweak = (over: Record<string, unknown>) => DecisionAnswers.parse({ ...sampleDecisionAnswers, ...over });
+
+  it("turns likelihoods into answers, levels, an age and a bottom line, at low confidence", () => {
+    const r = decisionsToQuickReport(sampleIdentification, answers);
+    expect(QuickReport.parse(r)).toEqual(r);
+    expect(r).toMatchObject({ kind: "quick", method: "decisions", confidence: "low", sources: [], officialRating: "" });
+    expect(r.media).toEqual({ title: sampleIdentification.title, creator: "C. S. Lewis", mediaType: "book", year: "1950" });
+    expect(r.questions.lgbtq).toEqual({ answer: "no", note: "Likelihood: 3%.", source: "" });
+    expect(r.levels.violence).toEqual({ level: "moderate", note: "Most likely moderate (60%), but it could be mild (25%).", source: "" });
+    expect(r.levels.sex.level).toBe("none");
+    expect(r.levels.substances.level).toBe("mild");
+    // The age covers at least 75% of the probability, so it errs older than the single likeliest answer.
+    expect(r.suggestedMinimumAge).toBe(8);
+    expect(r.faith).toBe("The AI rates its message as strongly in line with a Christian worldview (redemption, virtue, truth).");
+    expect(r.bottomLine).toBe("Likely: moderate violence & gore. Suggested for ages 8+.");
+    expect(r.caveats).toBe(DECISIONS_CAVEAT);
+  });
+
+  it("says 'No' and 'None' only when the model is confident, and 'Not sure' in between", () => {
+    const r = decisionsToQuickReport(
+      sampleIdentification,
+      tweak({
+        lgbtq: { type: "noul", noul: 0.2 },
+        nudity: { type: "noul", noul: 0.6 },
+        language: { type: "score", score: 0.3, probabilities: { "0": 0.7, "1": 0.3 } },
+      }),
+    );
+    expect(r.questions.lgbtq.answer).toBe("unsure");
+    expect(r.questions.nudity.answer).toBe("yes");
+    expect(r.levels.language).toEqual({ level: "unknown", note: "Probably none (70%), but it could be mild (30%).", source: "" });
+    expect(r.bottomLine).toBe("Likely: nudity and moderate violence & gore. Suggested for ages 8+.");
+    expect(r.caveats).toBe(`${DECISIONS_CAVEAT} Not sure about: LGBTQ characters or relationships, Bad language.`);
+  });
+
+  it("suggests adults only when the probability sits at the top, and says when nothing is flagged", () => {
+    const adult = decisionsToQuickReport(sampleIdentification, tweak({ age: { type: "choice", choice: "age18", probabilities: { age17: 0.3, age18: 0.7 } } }));
+    expect(adult.suggestedMinimumAge).toBe(18);
+    expect(adult.bottomLine).toMatch(/Adults only\.$/);
+    const calm = decisionsToQuickReport(sampleIdentification, tweak({ violence: { type: "score", score: 0, probabilities: { "0": 0.95, "1": 0.05 } } }));
+    expect(calm.bottomLine).toBe("Nothing major flagged. Suggested for ages 8+.");
+  });
+
+  it("rejects answers that are missing or out of range", () => {
+    expect(DecisionAnswers.safeParse({ ...sampleDecisionAnswers, nudity: undefined }).success).toBe(false);
+    expect(DecisionAnswers.safeParse({ ...sampleDecisionAnswers, lgbtq: { type: "noul", noul: 1.5 } }).success).toBe(false);
   });
 });
 

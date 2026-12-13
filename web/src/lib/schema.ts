@@ -165,6 +165,8 @@ export type QuickDraft = z.infer<typeof QuickDraft>;
 /** The finished quick check: the draft (minus `found`) plus the pages the AI read, marked as a quick check. */
 export const QuickReport = QuickDraft.omit({ found: true }).extend({
   kind: z.literal("quick"),
+  /** How it was answered: a model that searched the web, or Gemini's Decisions API (no search, likelihoods only). */
+  method: z.enum(["search", "decisions"]).optional(),
   sources: Report.shape.sources,
 });
 export type QuickReport = z.infer<typeof QuickReport>;

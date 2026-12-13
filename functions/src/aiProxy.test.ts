@@ -352,6 +352,39 @@ describe("AI proxy", () => {
     expect(badModel.status).toBe(400);
   });
 
+  it("allows Gemini's Decisions API for fast mode: the decisions model, text input and a few questions only", async () => {
+    const gemini = { ...deps, config: loadConfig({ MANAGED_AI_PROVIDER: "gemini" }) };
+    const decide = (body: unknown) => handleAiProxy(request({ path: "/gemini/v1beta/decisions", query: "", body }), gemini);
+    const questions = { lgbtq: { type: "noul", instructions: "Any LGBTQ characters?" }, violence: { type: "score", instructions: "How violent?", criteria: ["none", "lots"] } };
+    upstream.mockResolvedValueOnce(
+      new Response(JSON.stringify({ answers: {}, usage: { total_input_tokens: 2000, total_output_tokens: 0, total_tokens: 2000 } })),
+    );
+    const ok = await decide({ model: "gemini-decision-1", input: [{ type: "text", text: "The Hobbit" }], questions });
+    expect(ok.status).toBe(200);
+    expect(upstream.mock.calls[0]![0]).toBe("https://generativelanguage.googleapis.com/v1beta/decisions");
+    expect(upstream.mock.calls[0]![1].headers["x-goog-api-key"]).toBe("sk-ant-server-key");
+    // Usage is input tokens only, priced like any other model.
+    const usage = (await store.usageReport("2026-12-01", 10)).recent[0]!;
+    expect(usage).toMatchObject({ model: "gemini-decision-1", inputTokens: 2000, outputTokens: 0 });
+    expect(usage.costUsd).toBeCloseTo(0.0002);
+
+    const refused = await Promise.all([
+      decide({ model: "gemini-3.5-flash-lite", input: "x", questions }), // not the decisions model
+      decide({ model: "gemini-decision-1", input: [{ type: "image", data: "AAAA", mime_type: "image/jpeg" }], questions }),
+      decide({ model: "gemini-decision-1", input: [{ type: "text", text: "x", uri: "https://example.com/a.pdf" }], questions }),
+      decide({ model: "gemini-decision-1", input: "x", questions: {} }),
+      decide({ model: "gemini-decision-1", input: "x", questions: Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`q${i}`, { type: "noul" }])) }),
+      decide({ model: "gemini-decision-1", input: "x", questions: { q: { type: "essay" } } }),
+      decide({ model: "gemini-decision-1", input: "x", questions, generationConfig: {} }),
+    ]);
+    expect(refused.map((r) => r.status)).toEqual([400, 400, 400, 400, 400, 400, 400]);
+    // The decisions model can't be used for anything else, and other providers have none.
+    const misuse = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-decision-1:generateContent", query: "", body: { contents: [] } }), gemini);
+    expect(misuse.status).toBe(400);
+    expect(loadConfig({ MANAGED_AI_PROVIDER: "openai" }).decisionModel).toBeNull();
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
   describe("size limits", () => {
     /** Base64 for `kb` KB of image data. */
     const b64 = (kb: number) => Buffer.alloc(kb * 1024, 7).toString("base64");

@@ -23,6 +23,8 @@ export interface Session {
     provider: ProviderId;
     model: string;
     reviewModel: string;
+    /** Gemini's Decisions API model for fast mode; null for other providers. */
+    decisionModel: string | null;
     configured: boolean;
     /** 0 means no limit. */
     dailyRequestLimit: number;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createManagedClient } from "./managed";
 import type { ProviderId } from "./providers";
 import { analyzeMedia, identifyMedia, quickCheck } from "./scan";
-import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
+import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 /**
  * The included-AI proxy (functions/src/aiProxy.ts) forwards only the request fields the app sends.
@@ -25,6 +25,9 @@ const MODELS: Record<ProviderId, { model: string; reviewModel: string }> = {
 
 /** What each provider answers: a web search during research (and fast mode), else the JSON the step asks for. */
 function upstreamAnswer(provider: ProviderId, requestBody: string): unknown {
+  if (provider === "gemini" && requestBody.includes('"model":"gemini-decision-1"')) {
+    return { answers: sampleDecisionAnswers, usage: { total_input_tokens: 500, total_output_tokens: 0, total_tokens: 500 } };
+  }
   const quick = requestBody.includes("quick answers");
   const research = quick || requestBody.includes("You research the content");
   const text = quick
@@ -93,11 +96,19 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
       const report = await analyzeMedia(settings, sampleIdentification, [], "Review prompt");
       const quick = await quickCheck(settings, { image: { mediaType: "image/jpeg", base64: "AAAA" } });
 
+      // Gemini's fast mode: identify, then the Decisions API, as the app sends it with the included AI.
+      const decided = provider === "gemini" ? await quickCheck({ ...settings, decisionModel: "gemini-decision-1" }, { image: { mediaType: "image/jpeg", base64: "AAAA" } }) : null;
+
       expect(refusals).toEqual([]);
-      expect(forwarded).toHaveLength(4); // identify, research, write the guide; then fast mode's one request
+      // identify, research, write the guide; fast mode's one request; and for Gemini, identify + decisions.
+      expect(forwarded).toHaveLength(provider === "gemini" ? 6 : 4);
       expect(report.media.title).toBe(sampleReport.media.title);
       expect(quick.media.title).toBe(sampleQuickDraft.media.title);
       expect(quick.sources).toEqual([]); // the fake search reports a query but no pages
+      if (decided) {
+        expect(decided.method).toBe("decisions");
+        expect(forwarded.at(-1)).toMatch(/\/v1beta\/decisions$/);
+      }
     });
   }
 });

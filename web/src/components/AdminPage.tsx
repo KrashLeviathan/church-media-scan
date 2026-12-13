@@ -67,7 +67,7 @@ interface SettingsView {
   defaultSizeLimits: SizeLimits;
   /** What a request for a model with no price counts as toward the spending limits. */
   unpricedRequestUsd: number;
-  managed: { provider: ProviderId; model: string; reviewModel: string; configured: boolean };
+  managed: { provider: ProviderId; model: string; reviewModel: string; decisionModel: string | null; configured: boolean };
 }
 
 /* ─── Formatting ─────────────────────────────────────────── */
@@ -693,7 +693,7 @@ function SettingsTab() {
   }
 
   const m = view.managed;
-  const unpricedModels = [m.model, m.reviewModel].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
+  const unpricedModels = [m.model, m.reviewModel, ...(m.decisionModel ? [m.decisionModel] : [])].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
   return (
     <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
       <div className="card-head">
@@ -709,6 +709,12 @@ function SettingsTab() {
         <dd><code>{m.model}</code></dd>
         <dt>Writing guides</dt>
         <dd><code>{m.reviewModel}</code></dd>
+        {m.decisionModel && (
+          <>
+            <dt>Fast mode answers</dt>
+            <dd><code>{m.decisionModel}</code></dd>
+          </>
+        )}
         <dt>Status</dt>
         <dd className={m.configured ? "good" : "caution"}>{m.configured ? "On" : "Off: MANAGED_AI_ENABLED isn't true"}</dd>
       </dl>

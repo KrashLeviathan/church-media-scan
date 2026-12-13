@@ -48,6 +48,8 @@ export const DEFAULT_PRICES: Record<string, Price> = {
   "gemini-3-flash-preview": { input: 0.5, output: 3, perSearch: 0.014 },
   "gemini-3.5-flash-lite": { input: 0.3, output: 2.5, cachedInput: 0.03, perSearch: 0.014 },
   "gemini-3.1-flash-lite": { input: 0.25, output: 1.5, cachedInput: 0.025, perSearch: 0.014 },
+  // Decisions API: input tokens only (it has no output tokens).
+  "gemini-decision-1": { input: 0.1, output: 0 },
   // OpenAI
   "gpt-6.3-astra": { input: 8, output: 40, cachedInput: 0.4 },
   "gpt-6.2-astra": { input: 8, output: 40, cachedInput: 0.4 },
@@ -119,6 +121,11 @@ export function extractUsage(provider: ProviderId, body: unknown): Usage | null 
       outputTokens: num(u.output_tokens),
       searches: arr(b.output).filter((o) => obj(o).type === "web_search_call").length,
     };
+  }
+  // The Decisions API (fast mode): input tokens only.
+  if (!b.usageMetadata && b.usage) {
+    const d = obj(b.usage);
+    return { inputTokens: num(d.total_input_tokens), cachedInputTokens: 0, outputTokens: num(d.total_output_tokens), searches: 0 };
   }
   const u = obj(b.usageMetadata);
   if (!b.usageMetadata) return null;

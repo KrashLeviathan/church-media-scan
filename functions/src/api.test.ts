@@ -125,7 +125,7 @@ describe("admin", () => {
   it("reads and validates settings", async () => {
     const res = await call("GET", "/api/admin/settings", ADMIN);
     expect(res.body.settings.dailyRequestLimit).toBe(60);
-    expect(res.body.managed).toEqual({ provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", configured: true });
+    expect(res.body.managed).toEqual({ provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", decisionModel: "gemini-decision-1", configured: true });
 
     const saved = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } } });
     expect(saved.status).toBe(200);

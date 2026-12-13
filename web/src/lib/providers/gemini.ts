@@ -6,6 +6,7 @@ import {
   readErrorDetail,
   statusToError,
   type CallOptions,
+  type DecisionRequest,
   type Effort,
   type GroundedResult,
   type ResearchRequest,
@@ -115,6 +116,32 @@ export async function research(req: ResearchRequest, opts: CallOptions): Promise
   });
   if (!text.trim()) throw new ProviderError("Gemini returned an empty response.", "bad_output");
   return { notes: text, ...grounded(grounding) };
+}
+
+/**
+ * The Decisions API (https://aistudio.google.com/docs/decisions-api): the questions share one text
+ * input, and each answer is a probability (yes/no), a choice with probabilities, or a score on a
+ * scale. It has no output tokens and no web search. Returns the `answers` object as sent.
+ */
+export async function decide(req: DecisionRequest, opts: CallOptions): Promise<unknown> {
+  const doFetch = opts.fetch ?? fetch;
+  if (!/^[\w.-]+$/.test(opts.model)) throw new ProviderError("Invalid Gemini model name.");
+  let res: Response;
+  try {
+    res = await fetchWithRetry(doFetch, "https://generativelanguage.googleapis.com/v1beta/decisions", {
+      method: "POST",
+      signal: opts.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": opts.apiKey },
+      body: JSON.stringify({ model: opts.model, input: [{ type: "text", text: req.input }], questions: req.questions }),
+    });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    throw new ProviderError("Couldn't reach Google. Check your connection.", "network");
+  }
+  if (!res.ok) throw statusToError("Gemini", res.status, res.status === 429 || res.status === 402 ? await readErrorDetail(res, opts.apiKey) : null);
+  const data = (await res.json().catch(() => null)) as { answers?: unknown } | null;
+  if (!data?.answers) throw new ProviderError("Gemini returned an empty response.", "bad_output");
+  return data.answers;
 }
 
 interface ListModelsResponse {

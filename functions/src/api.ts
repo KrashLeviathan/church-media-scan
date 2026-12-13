@@ -36,6 +36,8 @@ export interface SessionResponse {
     provider: ServerConfig["provider"];
     model: string;
     reviewModel: string;
+    /** Gemini's Decisions API model for fast mode; null for other providers. */
+    decisionModel: string | null;
     configured: boolean;
     dailyRequestLimit: number;
     usedToday: number;
@@ -111,6 +113,7 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
           provider: deps.config.provider,
           model: deps.config.model,
           reviewModel: deps.config.reviewModel,
+          decisionModel: deps.config.decisionModel,
           configured: deps.config.managedAiEnabled,
           dailyRequestLimit: who.isAdmin ? 0 : settings.dailyRequestLimit,
           usedToday: usedToday(member, now),
@@ -205,6 +208,7 @@ async function settingsView(deps: ApiDeps) {
       provider: deps.config.provider,
       model: deps.config.model,
       reviewModel: deps.config.reviewModel,
+      decisionModel: deps.config.decisionModel,
       configured: deps.config.managedAiEnabled,
     },
   };

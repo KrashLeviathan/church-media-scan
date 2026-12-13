@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
 import { encodeShareFragment } from "../web/src/lib/share";
-import { sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures";
+import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures";
 
 // A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
 const PNG_1PX = Buffer.from(
@@ -15,8 +15,8 @@ const CORS = {
   "content-type": "application/json",
 };
 
-type Kind = "identification" | "research" | "report" | "quick";
-const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport };
+type Kind = "identification" | "research" | "report" | "quick" | "decisions";
+const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport, decisions: sampleDecisionAnswers };
 const answer = (kind: Kind) => (kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(ANSWERS[kind]));
 const isResearch = (body: string) => body.includes("You research the content");
 /** Fast mode's one request. */
@@ -63,8 +63,20 @@ const PROVIDERS = {
     key: "AIza-e2e-secret-key",
     pattern: "https://generativelanguage.googleapis.com/**",
     kindOf: (body: string): Kind =>
-      isQuick(body) ? "quick" : isResearch(body) ? "research" : body.includes("You identify") ? "identification" : "report",
-    respond: (kind: Kind) => ({ candidates: [{ content: { parts: [{ text: answer(kind) }] }, finishReason: "STOP" }] }),
+      body.includes('"model":"gemini-decision-1"')
+        ? "decisions"
+        : isQuick(body)
+          ? "quick"
+          : isResearch(body)
+            ? "research"
+            : body.includes("You identify")
+              ? "identification"
+              : "report",
+    // Fast mode with Gemini asks the Decisions API, which answers with probabilities only.
+    respond: (kind: Kind) =>
+      kind === "decisions"
+        ? { answers: sampleDecisionAnswers, usage: { total_input_tokens: 800, total_output_tokens: 0 } }
+        : { candidates: [{ content: { parts: [{ text: answer(kind) }] }, finishReason: "STOP" }] },
   },
 } as const;
 
@@ -170,7 +182,10 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(report.getByTestId("quick-warning")).toContainText("less accurate");
     await expect(report.getByTestId("quick-answers")).toContainText("LGBTQ characters or relationships");
     await expect(report.getByTestId("quick-levels").getByRole("listitem").filter({ hasText: "Violence & gore" })).toContainText("Moderate");
-    expect(calls).toEqual(["quick"]);
+    // Gemini reads the cover, then asks its Decisions API; the others search and answer in one request.
+    const fast: Kind[] = id === "gemini" ? ["identification", "decisions"] : ["quick"];
+    expect(calls).toEqual(fast);
+    if (id === "gemini") await expect(report.getByTestId("quick-warning")).toContainText("Gemini Decision 1");
 
     await expect(page.getByTestId("share-status")).toContainText("Saved until");
     const shareUrl = await page.getByTestId("share-url").inputValue();
@@ -190,7 +205,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue(sampleQuickDraft.media.title);
     await page.getByRole("button", { name: "Review it" }).click();
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
-    expect(calls).toEqual(["quick", "research", "report"]);
+    expect(calls).toEqual([...fast, "research", "report"]);
 
     // Fast mode stays on for next time.
     await page.reload();

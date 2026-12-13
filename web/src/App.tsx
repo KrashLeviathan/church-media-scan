@@ -9,7 +9,7 @@ import { ScanStep, type ScanInput } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
-import { ProviderError } from "./lib/providers";
+import { PROVIDERS, ProviderError } from "./lib/providers";
 import { saveGuide, type SaveState } from "./lib/saved";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
@@ -64,10 +64,23 @@ export function App() {
   function aiSettings(): AiSettings {
     if (usingIncluded) {
       managedRef.current = createManagedClient(managed.provider, idToken);
-      return { provider: managed.provider, model: managed.model, reviewModel: managed.reviewModel, apiKey: MANAGED_KEY_PLACEHOLDER, fetch: managedRef.current.fetch };
+      return {
+        provider: managed.provider,
+        model: managed.model,
+        reviewModel: managed.reviewModel,
+        decisionModel: managed.decisionModel ?? undefined,
+        apiKey: MANAGED_KEY_PLACEHOLDER,
+        fetch: managedRef.current.fetch,
+      };
     }
     managedRef.current = null;
-    return { provider: prefs.provider, model: modelFor(prefs, prefs.provider), reviewModel: reviewModelFor(prefs, prefs.provider), apiKey };
+    return {
+      provider: prefs.provider,
+      model: modelFor(prefs, prefs.provider),
+      reviewModel: reviewModelFor(prefs, prefs.provider),
+      decisionModel: PROVIDERS[prefs.provider].decisionModel,
+      apiKey,
+    };
   }
 
   /** The included AI's own explanation (no access, daily limit, ...) beats the provider code's generic one. */
@@ -156,7 +169,8 @@ export function App() {
     try {
       const report = await quickCheck(settings, { image: input.image, typedQuery: input.typedQuery }, signal);
       if (signal.aborted) return;
-      showReport({ report, model: settings.model, generatedAt: new Date().toISOString() });
+      const model = report.method === "decisions" ? settings.decisionModel! : settings.model;
+      showReport({ report, model, generatedAt: new Date().toISOString() });
     } catch (e) {
       if (signal.aborted) return;
       setError(scanError(e));
@@ -264,7 +278,7 @@ export function App() {
         {step.name === "checking" && (
           <Busy
             label="Quick check"
-            sub="Reading the cover, then a quick search for the big questions. Fast mode is quicker than a full guide, but less thorough."
+            sub="Reading the cover, then quick answers to the big questions. Fast mode is quicker than a full guide, but less thorough."
             previewUrl={previewUrl}
             onCancel={startOver}
           />

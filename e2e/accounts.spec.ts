@@ -156,8 +156,11 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await person.getByRole("switch", { name: "Fast mode" }).check();
   await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(report.getByTestId("quick-warning")).toBeVisible();
-  await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
-  expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
+  // Gemini identifies the cover, then asks its Decisions API (no search); the others search in one request.
+  const fastRequests = AI_PROVIDER === "gemini" ? 2 : 1;
+  if (AI_PROVIDER === "gemini") await expect(report.getByTestId("quick-warning")).toContainText("Gemini Decision 1");
+  else await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
+  expect(aiRequests).toEqual(Array(3 + fastRequests).fill(AI_PROVIDER));
   expect(providerRequests).toEqual([]);
   expect(personCsp).toEqual([]);
 
@@ -169,10 +172,10 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
-  // The admin sees the four requests on the usage page.
+  // The admin sees every request on the usage page.
   await admin.getByRole("tab", { name: "Usage & costs" }).click();
   const byPerson = admin.getByTestId("usage-by-person");
-  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText("4");
+  await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText(String(3 + fastRequests));
   await expect(admin.getByTestId("usage-totals")).toBeVisible();
   expect(adminCsp).toEqual([]);
 

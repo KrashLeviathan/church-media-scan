@@ -86,28 +86,44 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 
 ### Fast mode
 
-With the **Fast mode** switch on (it is remembered in this browser), steps 1 to 4 become one request:
+With the **Fast mode** switch on (it is remembered in this browser), steps 1 to 4 become one step
+with no confirm screen. Instead of writing a guide, fast mode answers fixed questions: four yes/no
+questions (LGBTQ characters or relationships, nudity, suicide or self-harm, mocking God or faith) and
+five how-much questions (violence and gore, sex and romance, language, drugs and alcohol, occult and
+magic), plus a suggested age, a one-line Christian-lens note and a bottom line.
 
-- The **identify model** (the cheap, fast one: Flash-Lite, Haiku or GPT mini by default) gets the
-  photo or typed title, the provider's web search (at most 3 searches; Gemini has no cap to set),
-  low reasoning effort, and a fixed JSON schema (`QuickDraft` in `web/src/lib/schema.ts`). It
-  identifies the work, runs a quick search, and answers four yes/no questions (LGBTQ characters or
-  relationships, nudity, suicide or self-harm, mocking God or faith) and five how-much questions
-  (violence and gore, sex and romance, language, drugs and alcohol, occult and magic), each with a
-  one-line note and its source, plus a suggested age, a one-sentence Christian-lens note and a bottom
-  line.
-- The same evidence rules apply: a "no" or "none" without a named source from a real search becomes
-  "Not sure" or "Not verified", a quick check is never rated high confidence, and it is low when
-  nothing was searched. If the provider refuses the search (no quota, or a model that can't search
-  and answer in JSON at once), it answers from the model's knowledge and says so.
+- **With Anthropic or OpenAI** (and as Gemini's fallback) it is one request. The **identify model**
+  (the cheap, fast one: Flash-Lite, Haiku or GPT mini by default) gets the photo or typed title, the
+  provider's web search (at most 3 searches; Gemini has no cap to set), low reasoning effort, and a
+  fixed JSON schema (`QuickDraft` in `web/src/lib/schema.ts`). It identifies the work, runs a quick
+  search, and answers each question with a one-line note and its source. The full guide's evidence
+  rules apply: a "no" or "none" without a named source from a real search becomes "Not sure" or
+  "Not verified", a quick check is never rated high confidence, and it is low when nothing was
+  searched. If the provider refuses the search (no quota, or a model that can't search and answer in
+  JSON at once), it answers from the model's knowledge and says so.
+- **With Gemini** it uses Google's [Decisions API](https://aistudio.google.com/docs/decisions-api)
+  (`gemini-decision-1`, `POST /v1beta/decisions`), which answers yes/no, choice and scale questions
+  with probabilities and bills input tokens only. That model writes no text and can't search, so the
+  identify model reads the cover first, and Decision 1 then gets the identified title as text (never
+  the photo) and answers the questions plus an age and a Christian-worldview scale
+  (`decisionQuestions` in `web/src/lib/prompts.ts`). The app turns the probabilities into the
+  dashboard (`decisionsToQuickReport` in `web/src/lib/scan.ts`): "Yes" from 60% likely, "No" only at
+  10% or less, "None" only at 90% or more, otherwise "Not sure" or "Not verified"; the age covers 75%
+  of the probability, so it errs older. Each tile shows its likelihood, the check is always low
+  confidence, and it says the answers come from the model's own knowledge. If the decisions model
+  fails for any reason but a bad key or no network (not available to the key, a refusal, an odd
+  answer), fast mode quietly falls back to the search check above.
 - If the AI can't tell what the photo shows, the parent is asked for a clearer photo or the title.
 - The result is a dashboard, labelled as a quick check that is less accurate than a full guide. It is
   saved and shared like a guide (history marks it "Quick check"), and **Get the full guide** opens
   the usual confirm step with the title filled in.
 
-The review instructions on `/prompt` apply to full guides only. The included AI needs no new
-settings: fast mode uses the same identify model and web search tool the proxy already allows, and
-each quick check counts as one request.
+The review instructions on `/prompt` apply to full guides only. For the included AI, the proxy allows
+the identify model with web search, and, when the provider is Gemini, the decisions model
+(`MANAGED_AI_DECISION_MODEL`, default `gemini-decision-1`) on the decisions endpoint only, with text
+input only (no media or URLs) and at most 20 questions. Its usage is counted from
+`total_input_tokens` and priced at $0.10 per million input tokens by default (editable on `/admin`).
+A quick check counts as one request, or two with Gemini's Decisions API.
 
 ## Saved guides
 
@@ -310,7 +326,9 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
 ## Limitations
 
 - Fast mode skips the confirm step and searches less, so it misidentifies and misses more than a
-  full guide. Its dashboard says so and offers the full guide.
+  full guide. Its dashboard says so and offers the full guide. With Gemini it uses the Decisions
+  API, which can't search, so its answers are only the model's own likelihoods and are often "Not
+  sure" for lesser-known titles.
 - The AI can misidentify media or get details wrong. The app asks the parent to confirm the match,
   shows a confidence level, and tells parents to verify against a trusted review.
 - Catalog grounding currently covers books only. Other media rely on the model's own knowledge.

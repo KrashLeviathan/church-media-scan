@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { analyzeMedia, identifyMedia, NotFoundError, QUICK_NO_SEARCH_CAVEAT, quickCheck } from "../scan";
-import { sampleIdentification, sampleQuickDraft, sampleReport } from "../testFixtures";
+import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../testFixtures";
 import { ProviderError } from "./types";
 
 const image = { mediaType: "image/jpeg" as const, base64: "AAAA" };
@@ -470,5 +470,71 @@ describe("fast mode (quick check)", () => {
     expect(body.output_config).toMatchObject({ effort: "low", format: { type: "json_schema" } });
     expect(report.sources).toEqual([CITED]);
     expect(report.levels.violence.level).toBe("moderate");
+  });
+
+  describe("Gemini with the Decisions API", () => {
+    const settings = { provider: "gemini" as const, model: "gemini-3.5-flash-lite", decisionModel: "gemini-decision-1", apiKey: "AIza-test" };
+    const identified = { candidates: [{ content: { parts: [{ text: JSON.stringify(sampleIdentification) }] }, finishReason: "STOP" }] };
+
+    function routed(decisions: () => Response) {
+      const calls: { url: string; body: Record<string, any>; key: string | null }[] = [];
+      const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const body = JSON.parse(String(init?.body));
+        calls.push({ url, body, key: new Headers(init?.headers).get("x-goog-api-key") });
+        if (url.endsWith("/v1beta/decisions")) return decisions();
+        if (body.tools) {
+          return jsonResponse({ candidates: [{ content: { parts: [{ text: quickText }] }, finishReason: "STOP", groundingMetadata: { webSearchQueries: ["q"] } }] });
+        }
+        return jsonResponse(identified);
+      }) as unknown as typeof fetch;
+      return { f, calls };
+    }
+
+    it("identifies with the identify model, then asks the decisions model about that title, as text", async () => {
+      const { f, calls } = routed(() => jsonResponse({ answers: sampleDecisionAnswers, usage: { total_input_tokens: 900, total_output_tokens: 0 } }));
+      const report = await quickCheck(settings, { image }, undefined, f);
+      expect(calls.map((c) => c.url)).toEqual([
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/decisions",
+      ]);
+      const { body, key } = calls[1]!;
+      expect(key).toBe("AIza-test");
+      expect(Object.keys(body)).toEqual(["model", "input", "questions"]);
+      expect(body.model).toBe("gemini-decision-1");
+      expect(body.input).toEqual([{ type: "text", text: expect.stringContaining('The work: "The Lion, the Witch and the Wardrobe" by C. S. Lewis (1950), a book.') }]);
+      expect(Object.keys(body.questions)).toEqual(["lgbtq", "nudity", "selfHarm", "mocksFaith", "violence", "sex", "language", "substances", "occult", "age", "faith"]);
+      expect(body.questions.lgbtq.type).toBe("noul");
+      expect(body.questions.violence).toMatchObject({ type: "score", criteria: expect.arrayContaining([expect.stringMatching(/^None/)]) });
+      expect(body.questions.age.type).toBe("choice");
+      expect(report.method).toBe("decisions");
+      expect(report.levels.violence.level).toBe("moderate");
+    });
+
+    it("falls back to the search check when the key can't use the decisions model", async () => {
+      const { f, calls } = routed(() => jsonResponse({ error: { message: "not found" } }, 404));
+      const report = await quickCheck(settings, { image }, undefined, f);
+      expect(calls).toHaveLength(3);
+      expect(calls[2]!.body.tools).toEqual([{ googleSearch: {} }]);
+      expect(report.method).toBe("search");
+    });
+
+    it("falls back on an answer in an unexpected shape too", async () => {
+      const { f } = routed(() => jsonResponse({ answers: { lgbtq: { type: "noul", noul: 7 } } }));
+      expect((await quickCheck(settings, { image }, undefined, f)).method).toBe("search");
+    });
+
+    it("doesn't fall back when the key itself is rejected", async () => {
+      const { f, calls } = routed(() => jsonResponse({}, 403));
+      await expect(quickCheck(settings, { image }, undefined, f)).rejects.toMatchObject({ kind: "auth" });
+      expect(calls).toHaveLength(2);
+    });
+
+    it("tells the parent when the cover can't be identified, without asking the decisions model", async () => {
+      const notFound = { candidates: [{ content: { parts: [{ text: JSON.stringify({ ...sampleIdentification, found: false }) }] }, finishReason: "STOP" }] };
+      const f = vi.fn(async () => jsonResponse(notFound)) as unknown as typeof fetch;
+      await expect(quickCheck(settings, { image }, undefined, f)).rejects.toBeInstanceOf(NotFoundError);
+      expect(f).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -29,8 +29,10 @@ export function QuickReportView({ report, generatedAt, model }: { report: QuickR
         <p className="quick-warning" data-testid="quick-warning">
           <BoltIcon size={18} />
           <span>
-            <strong>Quick check.</strong> Fast mode answers in one quick step and searches less than a full guide, so it's
-            less accurate and can miss things. Check anything that matters to you.
+            <strong>Quick check.</strong>{" "}
+            {report.method === "decisions"
+              ? "Gemini Decision 1 answered from what it already knows about this title, without searching the web or explaining its answers. These are likelihoods, less accurate than a full guide, so check anything that matters to you."
+              : "Fast mode answers in one quick step and searches less than a full guide, so it's less accurate and can miss things. Check anything that matters to you."}
           </span>
         </p>
         <div className="bottom-line">

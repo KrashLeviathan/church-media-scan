@@ -39,6 +39,9 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     // Cheap and stable, with image input, Google Search grounding and structured output.
     suggestedModels: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"],
     listModels: async (opts) => (await import("./gemini")).listModels(opts),
+    // Fast mode: answers yes/no and scale questions with probabilities, billed for input only.
+    decisionModel: "gemini-decision-1",
+    decide: async (req, opts) => (await import("./gemini")).decide(req, opts),
     keyUrl: "https://aistudio.google.com/apikey",
     keyPlaceholder: "AIza…",
     generate: async (req, opts) => (await import("./gemini")).generate(req, opts),

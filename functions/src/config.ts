@@ -18,6 +18,12 @@ const DEFAULT_MODELS: Record<ProviderId, { model: string; reviewModel: string }>
   gemini: { model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash" },
 };
 
+/**
+ * Gemini's Decisions API model, for fast mode's quick checks: it answers yes/no, choice and scale
+ * questions with probabilities and no text output. Other providers have none.
+ */
+export const DEFAULT_DECISION_MODEL = "gemini-decision-1";
+
 export const DEFAULT_DAILY_REQUEST_LIMIT = 60;
 export const DEFAULT_GUEST_GUIDES_PER_DAY = 2000;
 
@@ -28,6 +34,8 @@ export interface ServerConfig {
   provider: ProviderId;
   model: string;
   reviewModel: string;
+  /** Gemini only: the Decisions API model fast mode may use (MANAGED_AI_DECISION_MODEL); null for other providers. */
+  decisionModel: string | null;
   /**
    * Whether the included AI is switched on (MANAGED_AI_ENABLED=true). Set by the deploy, not read
    * from the key: `api` reports this to the browser and has no access to the key, and `ai` treats
@@ -62,6 +70,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   const model = env.MANAGED_AI_MODEL?.trim() || defaults.model;
   const reviewModel = env.MANAGED_AI_REVIEW_MODEL?.trim() || defaults.reviewModel;
   if (!MODEL_NAME.test(model) || !MODEL_NAME.test(reviewModel)) throw new Error("Invalid MANAGED_AI_MODEL or MANAGED_AI_REVIEW_MODEL");
+  const decisionModel = provider === "gemini" ? env.MANAGED_AI_DECISION_MODEL?.trim() || DEFAULT_DECISION_MODEL : null;
+  if (decisionModel && !MODEL_NAME.test(decisionModel)) throw new Error("Invalid MANAGED_AI_DECISION_MODEL");
 
   const emulator = env.FUNCTIONS_EMULATOR === "true";
   const project = env.GCLOUD_PROJECT ?? env.GCP_PROJECT ?? "";
@@ -83,6 +93,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     provider,
     model,
     reviewModel,
+    decisionModel,
     managedAiEnabled,
     defaultDailyRequestLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_REQUEST_LIMIT,
     guestGuidesPerDay: Number.isFinite(guestGuides) && guestGuides >= 0 ? guestGuides : DEFAULT_GUEST_GUIDES_PER_DAY,
