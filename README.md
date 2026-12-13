@@ -175,7 +175,7 @@ Gemini the lists are filled from the models your key can use. The defaults are:
 |---|---|---|
 | Gemini | `gemini-3.5-flash-lite` | `gemini-3.8-flash` |
 | Anthropic | `claude-haiku-5-5` | `claude-opus-5-5` |
-| OpenAI | `gpt-5.5-mini` | `gpt-5.5` |
+| OpenAI | `gpt-5.4-mini` | `gpt-5.5` |
 
 To skip pasting a key during local development, copy `web/.env.example` to
 `web/.env.development.local` (git-ignored) and fill in `VITE_GEMINI_API_KEY` (or the others). Vite reads

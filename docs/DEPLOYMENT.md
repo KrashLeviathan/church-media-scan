@@ -383,6 +383,6 @@ Settings that live outside this repository. Check them once after the first depl
   admin page's cost estimates help, but the budget alert above may not cover the provider's bill.
 - Each person (not admins) can spend at most $0.50 a day and $5 a month of included AI by default,
   estimated from the prices on the admin page's *Settings* tab. **A model with no price there isn't
-  counted**, and the tab warns when one of the configured models has none (OpenAI's default
-  `gpt-5.5-mini` isn't in the built-in list). Change the limits on the same tab. Prices saved before
+  counted**, and the tab warns when one of the configured models has none. Change the limits on
+  the same tab. Prices saved before
   an update keep their old values: *Restore default prices* and *Save* pick up the new built-in ones.

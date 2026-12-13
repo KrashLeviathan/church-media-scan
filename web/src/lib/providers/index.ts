@@ -20,9 +20,9 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     id: "openai",
     label: "OpenAI (GPT)",
     // Model names change often; people can type any model their key supports in Settings.
-    defaultModel: "gpt-5.5-mini",
+    defaultModel: "gpt-5.4-mini",
     defaultReviewModel: "gpt-5.5",
-    suggestedModels: ["gpt-5.5", "gpt-5.5-mini"],
+    suggestedModels: ["gpt-5.5", "gpt-5.4-mini"],
     keyUrl: "https://platform.openai.com/api-keys",
     keyPlaceholder: "sk-…",
     generate: async (req, opts) => (await import("./openai")).generate(req, opts),

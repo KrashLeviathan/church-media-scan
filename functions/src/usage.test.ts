@@ -1,3 +1,4 @@
+import { loadConfig, PROVIDER_IDS } from "./config.js";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PRICES, estimateCost, extractUsage, priceFor } from "./usage.js";
 
@@ -53,12 +54,12 @@ describe("cost", () => {
     expect(priceFor("other", prices)).toBeNull();
   });
 
-  it("has a default price for each provider's default models, except OpenAI's identify model", () => {
-    for (const model of ["claude-haiku-5-5", "claude-opus-5-5", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gpt-5.5"]) {
+  it("has a default price for each provider's default models", () => {
+    for (const provider of PROVIDER_IDS) {
+      const { model, reviewModel } = loadConfig({ MANAGED_AI_PROVIDER: provider });
       expect(priceFor(model, DEFAULT_PRICES), model).not.toBeNull();
+      expect(priceFor(reviewModel, DEFAULT_PRICES), reviewModel).not.toBeNull();
     }
-    // Not in the December 2026 price list; the admin page asks for it.
-    expect(priceFor("gpt-5.5-mini", DEFAULT_PRICES)).toBeNull();
     for (const [model, p] of Object.entries(DEFAULT_PRICES)) {
       expect(p.output, model).toBeGreaterThan(p.input);
       expect(p.cachedInput ?? p.input, model).toBeLessThanOrEqual(p.input);

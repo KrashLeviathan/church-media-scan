@@ -14,7 +14,7 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
 /** Same defaults as the web app's provider table (web/src/lib/providers/index.ts). */
 const DEFAULT_MODELS: Record<ProviderId, { model: string; reviewModel: string }> = {
   anthropic: { model: "claude-haiku-5-5", reviewModel: "claude-opus-5-5" },
-  openai: { model: "gpt-5.5-mini", reviewModel: "gpt-5.5" },
+  openai: { model: "gpt-5.4-mini", reviewModel: "gpt-5.5" },
   gemini: { model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash" },
 };
 
