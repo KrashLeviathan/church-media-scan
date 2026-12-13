@@ -1,0 +1,40 @@
+# Weekly dependency updates. Minor and patch updates are grouped into one PR per ecosystem;
+# major updates come one per PR. Security updates are separate and not delayed.
+# CI runs the full test suite on each PR.
+version: 2
+updates:
+  # The workflows pin actions to commit SHAs (with the version in a comment); Dependabot
+  # bumps both.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
+    cooldown:
+      default-days: 7
+
+  # The web app (a workspace) and the dev and deploy tooling share the root lockfile.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      web-and-tooling:
+        update-types: [minor, patch]
+    # Wait a week after a release before proposing it, so a compromised version is likely to be
+    # caught and pulled first.
+    cooldown:
+      default-days: 7
+
+  # The functions have their own lockfile, which Cloud Build installs from in production.
+  - package-ecosystem: npm
+    directory: /functions
+    schedule:
+      interval: weekly
+    groups:
+      functions:
+        update-types: [minor, patch]
+    cooldown:
+      default-days: 7

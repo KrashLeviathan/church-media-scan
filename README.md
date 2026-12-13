@@ -149,6 +149,7 @@ scripts/                   Emulator test runner, mock catalog and AI servers, bo
 infra/terraform/           GCP project setup, Firebase Hosting domains, Cloudflare DNS, CI deploy identity
 docs/DEPLOYMENT.md         First-time setup, releases, rollbacks and troubleshooting
 .github/workflows/         ci.yml (tests on every push/PR) and deploy.yml (deploys v* tags)
+.github/dependabot.yml     Weekly updates for the actions and both npm lockfiles
 ```
 
 ## Getting started
@@ -215,7 +216,13 @@ npm run test:emulators  # builds, starts the Functions, Hosting, Auth and Firest
                         #   - e2e/*: Playwright through the real built app, for all three providers,
                         #     plus sign-in, admin access, included-AI scans and usage
 npm test                # both
+npm run check:bundle    # after a build: fails if anything shaped like an API key is in web/dist
 ```
+
+CI also runs `npm audit --omit=dev --audit-level=high` for the root (web app) and `functions/`
+lockfiles, so a known high or critical vulnerability in a shipped dependency fails the build, and
+the deploy job runs `check:bundle` on the bundle it is about to ship. Workflows pin each action to a
+commit SHA, with the version in a comment; Dependabot keeps those and the npm dependencies current.
 
 The emulator suite starts a small **mock catalog server** (`scripts/mock-catalog.mjs`) and points the
 function at it with environment variables, so tests are deterministic and never call Open Library or
