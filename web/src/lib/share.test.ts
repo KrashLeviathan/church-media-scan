@@ -71,12 +71,12 @@ describe("quick checks (fast mode)", () => {
 
   it("copy as text: answers, levels and the fast-mode warning", () => {
     const text = reportToText(sampleQuickReport, "https://example.app/r/abc");
-    expect(text).toContain("Quick check (fast mode, less thorough than a full guide)");
+    expect(text).toContain("Quick check (less thorough than a full guide)");
     expect(text).toContain("✅ LGBTQ characters or relationships? No");
     expect(text).toContain("🟠 Violence & gore: Moderate");
     expect(text).toContain("  Source: Plugged In");
     expect(text).toContain("Quick check: https://example.app/r/abc");
-    expect(text).toContain("Fast mode can miss things");
+    expect(text).toContain("A quick check can miss things");
     expect(text).not.toContain("\n\n\n");
   });
 });

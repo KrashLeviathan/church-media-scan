@@ -28,18 +28,25 @@ import {
   type Report,
 } from "./schema";
 import type { CatalogRecord } from "./lookup";
+import { chainFor, taggedFetch, withFallback, type ChainLink, type Routing, type TaskId } from "./routing";
 
 export interface AiSettings {
   provider: ProviderId;
-  /** Gemini only: the Decisions API model for fast mode; without it, fast mode searches with `model`. */
-  decisionModel?: string;
-  /** Model for identifying the cover (cheap and fast is fine). */
-  model: string;
-  /** Model for researching and writing the guide; judgement matters here. Defaults to `model`. */
-  reviewModel?: string;
+  /** The model, and fallbacks, for each part of each scan level (see routing.ts). */
+  routing: Routing;
   apiKey: string;
   /** Overrides fetch for every provider request (used by the included-AI mode). */
   fetch?: typeof fetch;
+  /** Included AI: tag each request with its task, for the admin's model-health report. */
+  tagRequests?: boolean;
+  /** Included AI: false for its own refusals (the daily limit, ...), which another model wouldn't get past. */
+  canFallBack?: (error: unknown) => boolean;
+}
+
+/** A finished step's result and the model that produced it. */
+export interface Produced<T> {
+  value: T;
+  model: string;
 }
 
 const identificationJson = toPortableJsonSchema(Identification);
@@ -52,30 +59,55 @@ function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T 
   return parsed.data;
 }
 
-function callOpts(s: AiSettings, signal?: AbortSignal, f?: typeof fetch): CallOptions {
-  return { apiKey: s.apiKey, model: s.model, signal, fetch: f ?? s.fetch };
+/** Options for one request: the chain link's model, and in included-AI mode, its task tags. */
+function callOpts(s: AiSettings, task: TaskId, link: ChainLink, priorFailure: string | undefined, signal?: AbortSignal): CallOptions {
+  const f = s.fetch && s.tagRequests ? taggedFetch(s.fetch, { task, attempt: link.attempt, priorFailure }) : s.fetch;
+  return { apiKey: s.apiKey, model: link.model, signal, fetch: f };
 }
+
+/** Runs one step of a task with each of its models in turn (see withFallback). */
+function runTask<T>(
+  settings: AiSettings,
+  task: TaskId,
+  run: (opts: CallOptions, link: ChainLink) => Promise<T>,
+  signal?: AbortSignal,
+  chain: ChainLink[] = chainFor(settings.routing, task),
+): Promise<Produced<T>> {
+  return withFallback(chain, (link, prior) => run(callOpts(settings, task, link, prior, signal), link), settings.canFallBack);
+}
+
+/** Which identify task each level uses. */
+export type IdentifyTask = "quick1.identify" | "full3.identify" | "full4.identify";
 
 export async function identifyMedia(
   settings: AiSettings,
+  task: IdentifyTask,
   input: { image?: AiImage; typedQuery?: string },
   signal?: AbortSignal,
-  fetchImpl?: typeof fetch,
 ): Promise<Identification> {
   const provider = PROVIDERS[settings.provider];
-  const raw = await provider.generate(
-    {
-      system: IDENTIFY_SYSTEM,
-      // Reading a cover needs little reasoning; this keeps the first step quick.
-      effort: "low",
-      userText: identifyUserText(input.typedQuery ?? null),
-      image: input.image,
-      schemaName: "identification",
-      jsonSchema: identificationJson,
+  const { value } = await runTask(
+    settings,
+    task,
+    async (opts) => {
+      const raw = await provider.generate(
+        {
+          system: IDENTIFY_SYSTEM,
+          // Reading a cover needs little reasoning; this keeps the first step quick.
+          effort: "low",
+          userText: identifyUserText(input.typedQuery ?? null),
+          image: input.image,
+          schemaName: "identification",
+          jsonSchema: identificationJson,
+        },
+        opts,
+      );
+      // Inside the attempt, so an answer in the wrong shape tries the next model.
+      return validate(Identification, raw, provider.label);
     },
-    callOpts(settings, signal, fetchImpl),
+    signal,
   );
-  return validate(Identification, raw, provider.label);
+  return value;
 }
 
 export function summarizeCatalog(records: CatalogRecord[]): string | null {
@@ -150,32 +182,45 @@ export function applyEvidenceRules(
   };
 }
 
+/** Which review task each full-guide level uses. */
+export type ReviewTask = "full3.review" | "full4.review";
+
 export async function analyzeMedia(
   settings: AiSettings,
+  task: ReviewTask,
   identification: Identification,
   catalog: CatalogRecord[],
   reviewPrompt: string,
   signal?: AbortSignal,
-  fetchImpl?: typeof fetch,
-): Promise<Report> {
+): Promise<Produced<Report>> {
   const provider = PROVIDERS[settings.provider];
-  const opts = { ...callOpts(settings, signal, fetchImpl), model: settings.reviewModel?.trim() || settings.model };
   const catalogSummary = summarizeCatalog(catalog);
+  let chain = chainFor(settings.routing, task);
 
   // Step 1: targeted web research, as its own request so the model has to search before it judges.
   let research: ResearchResult | null = null;
   let noResearchCaveat = NOT_SEARCHED_CAVEAT;
   try {
-    research = await provider.research(
-      {
-        system: RESEARCH_SYSTEM,
-        userText: researchUserText(identification, catalogSummary),
-        // Choosing searches and judging sources is where accuracy is won, so this step keeps medium effort.
-        effort: "medium",
-        maxSearches: MAX_RESEARCH_SEARCHES,
-      },
-      opts,
+    const done = await runTask(
+      settings,
+      task,
+      (opts) =>
+        provider.research(
+          {
+            system: RESEARCH_SYSTEM,
+            userText: researchUserText(identification, catalogSummary),
+            // Choosing searches and judging sources is where accuracy is won, so this step keeps medium effort.
+            effort: "medium",
+            maxSearches: MAX_RESEARCH_SEARCHES,
+          },
+          opts,
+        ),
+      signal,
+      chain,
     );
+    research = done.value;
+    // Write with the model that researched: any before it in the chain just failed.
+    chain = chain.slice(chain.findIndex((l) => l.model === done.model));
     // Notes written without a single search are only the model's memory; don't present them as research.
     if (research.queries.length === 0 && research.sources.length === 0) research = null;
   } catch (error) {
@@ -186,19 +231,28 @@ export async function analyzeMedia(
   }
 
   // Step 2: write the guide from the notes.
-  const raw = await provider.generate(
-    {
-      system: analysisSystem(reviewPrompt, research !== null),
-      // The facts are already in the notes; writing them up doesn't need long deliberation.
-      // Without research the model works from memory, so let it think harder.
-      effort: research ? "low" : "medium",
-      userText: analysisUserText(identification, catalogSummary, research?.notes ?? null),
-      schemaName: "parent_media_guide",
-      jsonSchema: reportJson,
+  const { value, model } = await runTask(
+    settings,
+    task,
+    async (opts) => {
+      const raw = await provider.generate(
+        {
+          system: analysisSystem(reviewPrompt, research !== null),
+          // The facts are already in the notes; writing them up doesn't need long deliberation.
+          // Without research the model works from memory, so let it think harder.
+          effort: research ? "low" : "medium",
+          userText: analysisUserText(identification, catalogSummary, research?.notes ?? null),
+          schemaName: "parent_media_guide",
+          jsonSchema: reportJson,
+        },
+        opts,
+      );
+      return validate(ReportDraft, raw, provider.label);
     },
-    opts,
+    signal,
+    chain,
   );
-  return applyEvidenceRules(validate(ReportDraft, raw, provider.label), research, noResearchCaveat);
+  return { value: applyEvidenceRules(value, research, noResearchCaveat), model };
 }
 
 export const QUICK_NO_SEARCH_CAVEAT =
@@ -208,7 +262,7 @@ export const QUICK_NOT_SEARCHED_CAVEAT =
   "The AI didn't find any web sources for this title, so the answers come from its own knowledge only and may miss details.";
 
 /** Shown with every quick check, whatever the AI says about itself. */
-export const QUICK_CAVEAT = "Fast mode checks quickly and searches less than a full guide, so it can miss things.";
+export const QUICK_CAVEAT = "A quick check searches less than a full guide, so it can miss things.";
 
 const UNCONFIRMED_NOTE = "No source the AI found confirmed this.";
 
@@ -224,7 +278,7 @@ export class NotFoundError extends Error {
  * The evidence rules for a quick check, as for full guides (see applyEvidenceRules):
  * - "no" or "none" needs a named source from a real search, else it becomes "unsure" or "unknown"
  *   (and the source it named, which no search confirmed, is dropped);
- * - confidence is "low" without a search and at most "medium" with one, since fast mode searches
+ * - confidence is "low" without a search and at most "medium" with one, since a quick check searches
  *   less than a full guide;
  * - the check lists the web pages the search actually read.
  */
@@ -272,26 +326,46 @@ export function applyQuickEvidenceRules(
 }
 
 /**
- * Fast mode: one request with the cheaper identify model, which reads the cover, runs a quick
- * web search and answers fixed questions. No confirm step and no separate research step.
+ * A quick check: a dashboard of answers in one step, with no confirm step.
+ * - Level 1 with a provider that has a Decisions API (Gemini): the identify model reads the cover,
+ *   then the decisions model answers. If that fails for any reason but a bad key or the network,
+ *   it falls back to level 2's search check.
+ * - Level 1 otherwise: the search check below with level 1's identify model (the cheap one).
+ * - Level 2: one request that reads the cover, runs a quick web search and answers the questions.
  */
 export async function quickCheck(
   settings: AiSettings,
+  level: 1 | 2,
   input: { image?: AiImage; typedQuery?: string },
   signal?: AbortSignal,
-  fetchImpl?: typeof fetch,
-): Promise<QuickReport> {
+): Promise<Produced<QuickReport>> {
   const provider = PROVIDERS[settings.provider];
-  if (provider.decide && settings.decisionModel) {
-    try {
-      return await decisionsCheck(settings, input, signal, fetchImpl);
-    } catch (error) {
-      // A bad key or a lost connection would fail the other way too. Anything else (the decisions
-      // model isn't available to this key, a refusal, an odd answer) falls back to the search below.
-      if (!(error instanceof ProviderError) || error.kind === "auth" || error.kind === "network") throw error;
+  if (level === 1) {
+    if (provider.decide && chainFor(settings.routing, "quick1.decide").length > 0) {
+      try {
+        return await decisionsCheck(settings, input, signal);
+      } catch (error) {
+        // A bad key or a lost connection would fail the other way too, and the included AI's own
+        // refusals (the daily limit, ...) would refuse that as well. Anything else (the decisions
+        // model isn't available to this key, a refusal, an odd answer) falls back to the search below.
+        if (!(error instanceof ProviderError) || error.kind === "auth" || error.kind === "network") throw error;
+        if (settings.canFallBack?.(error) === false) throw error;
+      }
+    } else {
+      return searchCheck(settings, "quick1.identify", input, signal);
     }
   }
-  const opts = callOpts(settings, signal, fetchImpl);
+  return searchCheck(settings, "quick2.check", input, signal);
+}
+
+/** The quick check in one request that searches the web (see quickCheck). */
+async function searchCheck(
+  settings: AiSettings,
+  task: "quick1.identify" | "quick2.check",
+  input: { image?: AiImage; typedQuery?: string },
+  signal?: AbortSignal,
+): Promise<Produced<QuickReport>> {
+  const provider = PROVIDERS[settings.provider];
   const req = {
     system: QUICK_SYSTEM,
     effort: "low" as const,
@@ -301,22 +375,29 @@ export async function quickCheck(
     jsonSchema: quickJson,
     maxSearches: MAX_QUICK_SEARCHES,
   };
-  let result: GroundedResult;
-  let noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT;
-  try {
-    result = await provider.generateWithSearch(req, opts);
-  } catch (error) {
-    // A key without search quota (429), or a model that can't search and answer in JSON together (400):
-    // answer from the model's own knowledge instead, and say so.
-    if (!(error instanceof ProviderError) || (error.kind !== "rate_limit" && error.kind !== "bad_request")) throw error;
-    result = { value: await provider.generate(req, opts), sources: [], queries: [] };
-    noSearchCaveat = QUICK_NO_SEARCH_CAVEAT;
-  }
+  const { value, model } = await runTask(
+    settings,
+    task,
+    async (opts) => {
+      let result: GroundedResult;
+      let noSearchCaveat = QUICK_NOT_SEARCHED_CAVEAT;
+      try {
+        result = await provider.generateWithSearch(req, opts);
+      } catch (error) {
+        // A key without search quota (429), or a model that can't search and answer in JSON together (400):
+        // answer from the model's own knowledge instead, and say so.
+        if (!(error instanceof ProviderError) || (error.kind !== "rate_limit" && error.kind !== "bad_request")) throw error;
+        result = { value: await provider.generate(req, opts), sources: [], queries: [] };
+        noSearchCaveat = QUICK_NO_SEARCH_CAVEAT;
+      }
+      return { result, noSearchCaveat, draft: validate(QuickDraft, result.value, provider.label) };
+    },
+    signal,
+  );
   // An answer without a single search is only the model's memory; don't present it as researched.
-  const searched = result.queries.length > 0 || result.sources.length > 0;
-  const draft = validate(QuickDraft, result.value, provider.label);
-  if (!draft.found || !draft.media.title.trim()) throw new NotFoundError();
-  return applyQuickEvidenceRules(draft, searched ? result : null, noSearchCaveat);
+  const searched = value.result.queries.length > 0 || value.result.sources.length > 0;
+  if (!value.draft.found || !value.draft.media.title.trim()) throw new NotFoundError();
+  return { value: applyQuickEvidenceRules(value.draft, searched ? value.result : null, value.noSearchCaveat), model };
 }
 
 /** Probabilities of 0 to 1, as the Decisions API sends them. */
@@ -417,19 +498,20 @@ export function decisionsToQuickReport(id: Identification, answers: DecisionAnsw
   };
 }
 
-/** Fast mode with Gemini: the identify model reads the cover, then the Decisions API answers about that title. */
+/** Level 1 with Gemini: the identify model reads the cover, then the Decisions API answers about that title. */
 async function decisionsCheck(
   settings: AiSettings,
   input: { image?: AiImage; typedQuery?: string },
   signal?: AbortSignal,
-  fetchImpl?: typeof fetch,
-): Promise<QuickReport> {
+): Promise<Produced<QuickReport>> {
   const provider = PROVIDERS[settings.provider];
-  const id = await identifyMedia(settings, input, signal, fetchImpl);
+  const id = await identifyMedia(settings, "quick1.identify", input, signal);
   if (!id.found || !id.title.trim()) throw new NotFoundError();
-  const raw = await provider.decide!(
-    { input: decisionInput(id), questions: decisionQuestions() },
-    { ...callOpts(settings, signal, fetchImpl), model: settings.decisionModel! },
+  const { value, model } = await runTask(
+    settings,
+    "quick1.decide",
+    async (opts) => validate(DecisionAnswers, await provider.decide!({ input: decisionInput(id), questions: decisionQuestions() }, opts), provider.label),
+    signal,
   );
-  return decisionsToQuickReport(id, validate(DecisionAnswers, raw, provider.label));
+  return { value: decisionsToQuickReport(id, value), model };
 }

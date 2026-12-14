@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Auth, User } from "firebase/auth";
 import type { ProviderId } from "./providers";
+import type { Routing } from "./routing";
 
 /**
  * Optional Google sign-in. Signing in is only needed for the included AI key and the admin page;
@@ -21,10 +22,9 @@ export interface Session {
   allowed: boolean;
   managed: {
     provider: ProviderId;
-    model: string;
-    reviewModel: string;
-    /** Gemini's Decisions API model for fast mode; null for other providers. */
-    decisionModel: string | null;
+    /** The models for each scan level, with fallbacks, as an admin set them. */
+    routing: Routing;
+    /** The deployment has the key and an admin hasn't switched the included AI off. */
     configured: boolean;
     /** 0 means no limit. */
     dailyRequestLimit: number;

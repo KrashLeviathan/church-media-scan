@@ -42,10 +42,12 @@ export function AboutPage() {
             </li>
           </ol>
           <p>
-            <strong>In a hurry?</strong> Turn on <strong>Fast mode</strong> on the scan page. It skips the confirm step
-            and the full review: one quick step answers the big questions (LGBTQ characters? nudity? how much violence or
-            bad language?) on a single dashboard. It searches less, so it is less accurate than a full guide and can
-            miss things. You can turn any quick check into a full guide with one tap.
+            <strong>In a hurry?</strong> Slide <strong>How thorough?</strong> on the scan page to the left. Its two
+            quick stops skip the confirm step and the full review: one quick step answers the big questions (LGBTQ
+            characters? nudity? how much violence or bad language?) on a single dashboard. The quickest gives the AI's
+            best guess from what it already knows; the next one searches the web briefly and names its sources. Both
+            are less accurate than a full guide and can miss things. You can turn any quick check into a full guide
+            with one tap. The two full-guide stops differ in how strong a model writes the guide.
           </p>
 
           <h2>Take it with a grain of salt</h2>

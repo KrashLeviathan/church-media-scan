@@ -1,3 +1,4 @@
+import type { Routing, TaskId } from "./routing.js";
 import { UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
@@ -51,10 +52,28 @@ export interface AppSettings {
   dailySpendLimitUsd: number;
   monthlySpendLimitUsd: number;
   /**
-   * Whether fast mode asks the decisions model (Gemini only). Off, it searches with the identify model
-   * instead. Has no effect when the deployment has no decisions model.
+   * The admin's on/off switch for the included AI. Off, nobody (admins included) can use it, and
+   * the app asks for an API key instead. It is on only if the deployment has a key as well
+   * (ServerConfig.managedAiEnabled).
    */
-  useDecisionModel: boolean;
+  includedAiEnabled: boolean;
+  /** The model, and fallbacks, for each part of each scan level (see routing.ts). */
+  routing: Routing;
+}
+
+/** Which model of a task's chain a request used: its own, the task's fallback, or the global fallback. */
+export type Attempt = "primary" | "fallback" | "global";
+export const ATTEMPTS: readonly Attempt[] = ["primary", "fallback", "global"];
+
+/** How one model did at one task on one day, for spotting a model that keeps failing. */
+export interface ModelHealth {
+  /** Which of the task's models it was when last used. */
+  role: Attempt;
+  requests: number;
+  /** Requests the provider refused or failed, plus answers the app couldn't use (reported by the next attempt). */
+  failures: number;
+  lastError: string | null;
+  lastFailureAt: string | null;
 }
 
 export interface UsageEvent {
@@ -70,6 +89,14 @@ export interface UsageEvent {
   /** null when no price is configured for the model. */
   costUsd: number | null;
   durationMs: number;
+  /** Which part of which scan level it was for, when the app said (older pages don't). */
+  task?: TaskId | null;
+  attempt?: Attempt | null;
+  /**
+   * Set on a fallback request when the app gave up on the previous model for a reason the provider
+   * didn't report as an error (its answer was cut off, refused, or not in the expected shape).
+   */
+  priorFailure?: { model: string; reason: string } | null;
 }
 
 export interface DailyUsage {
@@ -81,10 +108,25 @@ export interface DailyUsage {
   searches: number;
   costUsd: number;
   unpricedRequests: number;
-  byModel: Record<string, { requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number }>;
+  byModel: Record<string, { requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number; unpricedRequests?: number }>;
   /** Requests and cost per person that day. */
   byUser: Record<string, { requests: number; costUsd: number }>;
+  /** Per task, per model: requests and failures (see ModelHealth). */
+  byTask?: Record<string, Record<string, ModelHealth>>;
 }
+
+/** What a request adds to the per-task model health: its own request, and a failure for a model the app gave up on. */
+export function healthUpdates(e: UsageEvent): { task: string; model: string; role: Attempt | null; requests: number; failure: string | null }[] {
+  if (!e.task) return [];
+  const out: { task: string; model: string; role: Attempt | null; requests: number; failure: string | null }[] = [
+    { task: e.task, model: e.model, role: e.attempt ?? "primary", requests: 1, failure: e.status >= 400 ? `HTTP ${e.status}` : null },
+  ];
+  if (e.priorFailure) out.push({ task: e.task, model: e.priorFailure.model, role: null, requests: 0, failure: e.priorFailure.reason });
+  return out;
+}
+
+/** Whether a finished request had no estimated cost although it succeeded (no price, or no token counts). */
+export const isUnpriced = (e: Pick<UsageEvent, "costUsd" | "status">) => e.costUsd === null && e.status < 400;
 
 export type Reservation =
   | { ok: true; used: number }
@@ -374,7 +416,20 @@ export class MemoryStore implements Store {
       inputTokens: model.inputTokens + e.inputTokens,
       outputTokens: model.outputTokens + e.outputTokens,
       searches: model.searches + e.searches,
+      unpricedRequests: (model.unpricedRequests ?? 0) + (isUnpriced(e) ? 1 : 0),
     };
+    for (const h of healthUpdates(e)) {
+      const byTask = (day.byTask ??= {});
+      const models = (byTask[h.task] ??= {});
+      const prev = models[h.model] ?? { role: h.role ?? "primary", requests: 0, failures: 0, lastError: null, lastFailureAt: null };
+      models[h.model] = {
+        role: h.role ?? prev.role,
+        requests: prev.requests + h.requests,
+        failures: prev.failures + (h.failure ? 1 : 0),
+        lastError: h.failure ?? prev.lastError,
+        lastFailureAt: h.failure ? e.at : prev.lastFailureAt,
+      };
+    }
     const user = day.byUser[e.email] ?? { requests: 0, costUsd: 0 };
     day.byUser[e.email] = { requests: user.requests + 1, costUsd: user.costUsd + (e.costUsd ?? 0) };
     day.requests++;
@@ -383,7 +438,7 @@ export class MemoryStore implements Store {
     day.outputTokens += e.outputTokens;
     day.searches += e.searches;
     day.costUsd += e.costUsd ?? 0;
-    if (e.costUsd === null && e.status < 400) day.unpricedRequests++;
+    if (isUnpriced(e)) day.unpricedRequests++;
     this.days.set(day.day, day);
   }
 

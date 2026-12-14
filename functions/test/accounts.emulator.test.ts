@@ -66,7 +66,10 @@ describe("accounts and the included AI (emulated)", () => {
 
     const grant = await api("/api/admin/members", admin, { method: "POST", body: { email: userEmail, allowed: true } });
     expect(grant.body.member).toMatchObject({ email: userEmail, allowed: true, allowedChangedBy: ADMIN });
-    expect((await api("/api/session", user, { method: "POST" })).body).toMatchObject({ allowed: true, managed: { model: "gemini-3.5-flash-lite" } });
+    expect((await api("/api/session", user, { method: "POST" })).body).toMatchObject({
+      allowed: true,
+      managed: { routing: { tasks: { "full4.identify": { model: "gemini-3.5-flash-lite" } } } },
+    });
 
     // Now the proxy forwards to the (mock) provider with the server's key.
     const ok = await aiCall(user);
@@ -142,7 +145,7 @@ describe("accounts and the included AI (emulated)", () => {
       });
 
     const before = (await api("/api/admin/settings", admin)).body.settings;
-    expect(before).toMatchObject({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5, useDecisionModel: true });
+    expect(before).toMatchObject({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5, includedAiEnabled: true });
     try {
       // The mock answers with 1000 input and 200 output tokens: $0.10 + $0.20 a request at these prices.
       const prices = { ...before.prices, "gemini-3.5-flash-lite": { input: 100, output: 1000 } };

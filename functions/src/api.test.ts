@@ -55,8 +55,11 @@ describe("session", () => {
     expect(res.body).toMatchObject({
       isAdmin: true,
       allowed: true,
-      managed: { provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", configured: true, dailyRequestLimit: 0 },
+      managed: { provider: "gemini", configured: true, dailyRequestLimit: 0 },
     });
+    expect(res.body.managed.routing.tasks["quick1.decide"]).toEqual({ model: "gemini-decision-1", fallback: "" });
+    expect(res.body.managed.routing.tasks["quick2.check"].model).toBe("gemini-3-flash-preview");
+    expect(res.body.managed.routing.tasks["full4.review"].model).toBe("gemini-3.8-flash");
   });
 
   it("rejects missing, bad and unverified tokens", async () => {
@@ -114,6 +117,28 @@ describe("admin", () => {
       { email: "bob@example.com", requests: 1, costUsd: 0 },
     ]);
     expect(res.body.recent).toHaveLength(3);
+    // The model behind the request with no cost is named, with the reason.
+    expect(res.body.unpriced).toEqual([{ model: "gemini-3.5-flash-lite", requests: 1, reason: "no_usage" }]);
+  });
+
+  it("names unpriced models and reports how each task's models are doing", async () => {
+    const base = { provider: "gemini", cachedInputTokens: 0, durationMs: 1000, inputTokens: 10, outputTokens: 0, searches: 0, email: "a@example.com" };
+    await store.recordUsage({ ...base, at: "2026-12-12T09:00:00Z", status: 200, model: "mystery-model", costUsd: null, task: "quick1.identify", attempt: "primary" });
+    // quick2's model is gone (404); its fallback answers, but in the wrong shape, so the global fallback is tried.
+    await store.recordUsage({ ...base, at: "2026-12-12T10:00:00Z", status: 404, model: "gemini-3-flash-preview", costUsd: 0, task: "quick2.check", attempt: "primary" });
+    await store.recordUsage({ ...base, at: "2026-12-12T10:00:01Z", status: 200, model: "gemini-3.5-flash-lite", costUsd: 0.001, task: "quick2.check", attempt: "fallback" });
+    await store.recordUsage({
+      ...base, at: "2026-12-12T10:00:02Z", status: 200, model: "gemini-3.1-flash-lite", costUsd: 0.001, task: "quick2.check", attempt: "global",
+      priorFailure: { model: "gemini-3.5-flash-lite", reason: "Answer not in the expected shape" },
+    });
+    const res = await call("GET", "/api/admin/usage", ADMIN, undefined, "days=7");
+    expect(res.body.unpriced).toEqual([{ model: "mystery-model", requests: 1, reason: "no_price" }]);
+    expect(res.body.modelHealth).toEqual([
+      { task: "quick1.identify", model: "mystery-model", role: "primary", requests: 1, failures: 0, lastError: null, lastFailureAt: null },
+      { task: "quick2.check", model: "gemini-3-flash-preview", role: "primary", requests: 1, failures: 1, lastError: "HTTP 404", lastFailureAt: "2026-12-12T10:00:00Z" },
+      { task: "quick2.check", model: "gemini-3.5-flash-lite", role: "fallback", requests: 1, failures: 1, lastError: "Answer not in the expected shape", lastFailureAt: "2026-12-12T10:00:02Z" },
+      { task: "quick2.check", model: "gemini-3.1-flash-lite", role: "global", requests: 1, failures: 0, lastError: null, lastFailureAt: null },
+    ]);
   });
 
   it("reports the included AI as off when MANAGED_AI_ENABLED isn't true", async () => {
@@ -125,7 +150,8 @@ describe("admin", () => {
   it("reads and validates settings", async () => {
     const res = await call("GET", "/api/admin/settings", ADMIN);
     expect(res.body.settings.dailyRequestLimit).toBe(60);
-    expect(res.body.managed).toEqual({ provider: "gemini", model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash", decisionModel: "gemini-decision-1", configured: true });
+    expect(res.body.managed).toEqual({ provider: "gemini", deployed: true, configured: true });
+    expect(res.body.unpricedModels).toEqual([]);
 
     const saved = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: { "gemini-3.8-flash": { input: 0.3, output: 2.5, perSearch: 0.035 } } });
     expect(saved.status).toBe(200);
@@ -138,7 +164,8 @@ describe("admin", () => {
       maxRequestKB: 4096,
       dailySpendLimitUsd: 0.5,
       monthlySpendLimitUsd: 5,
-      useDecisionModel: true,
+      includedAiEnabled: true,
+      routing: deps.config.defaultRouting,
     });
     expect(res.body.defaultSpendLimits).toEqual({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 });
     expect(res.body.defaultSizeLimits).toEqual({ maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 });
@@ -155,13 +182,31 @@ describe("admin", () => {
       expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, ...bad })).status, JSON.stringify(bad)).toBe(400);
     }
 
-    // Fast mode's decisions model can be switched off; the session then offers none, so the app searches instead.
-    expect((await call("POST", "/session", ADMIN)).body.managed.decisionModel).toBe("gemini-decision-1");
-    const off = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, useDecisionModel: false });
-    expect(off.body.settings.useDecisionModel).toBe(false);
-    expect(off.body.managed.decisionModel).toBe("gemini-decision-1");
-    expect((await call("POST", "/session", ADMIN)).body.managed.decisionModel).toBeNull();
-    expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, useDecisionModel: "no" })).status).toBe(400);
+    // The admin's switch turns the included AI off for everyone; the deployment still has its key.
+    const off = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, includedAiEnabled: false });
+    expect(off.body.settings.includedAiEnabled).toBe(false);
+    expect(off.body.managed).toEqual({ provider: "gemini", deployed: true, configured: false });
+    expect((await call("POST", "/session", ADMIN)).body.managed.configured).toBe(false);
+    expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, includedAiEnabled: "no" })).status).toBe(400);
+
+    // Models for each task: saved, cleaned up, and checked.
+    const routing = structuredClone(deps.config.defaultRouting);
+    routing.tasks["quick2.check"] = { model: " gemini-4-neon ", fallback: "" };
+    routing.globalFallback = "";
+    const routed = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, routing });
+    expect(routed.body.settings.routing.tasks["quick2.check"]).toEqual({ model: "gemini-4-neon", fallback: "" });
+    expect(routed.body.settings.routing.globalFallback).toBe("");
+    expect((await call("POST", "/session", ADMIN)).body.managed.routing.tasks["quick2.check"].model).toBe("gemini-4-neon");
+    // Settings sent without routing (an older admin page) keep it.
+    expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {} })).body.settings.routing.tasks["quick2.check"].model).toBe("gemini-4-neon");
+    for (const bad of [
+      { ...routing, tasks: { ...routing.tasks, "full4.review": { model: "", fallback: "" } } },
+      { ...routing, tasks: { ...routing.tasks, "quick1.decide": { model: "", fallback: "" } } },
+      { ...routing, tasks: { ...routing.tasks, "full3.identify": { model: "bad name!", fallback: "" } } },
+      { ...routing, globalFallback: 5 },
+    ]) {
+      expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, routing: bad })).status).toBe(400);
+    }
 
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: -1, prices: {} })).status).toBe(400);
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: { x: { input: "1", output: 1 } } })).status).toBe(400);

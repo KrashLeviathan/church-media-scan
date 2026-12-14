@@ -5,7 +5,7 @@ import { CrossIcon, LevelBadge, MoreReviews, TYPE_LABEL } from "./ReportParts";
 const ANSWER_LABEL = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
 
 /**
- * Fast mode's quick check, as a dashboard: yes/no answers and how-much meters at a glance, each
+ * A quick check, as a dashboard: yes/no answers and how-much meters at a glance, each
  * with a one-line note and its source. Rendered as plain text, like a full guide (it may come
  * from a shared link).
  */
@@ -32,7 +32,7 @@ export function QuickReportView({ report, generatedAt, model }: { report: QuickR
             <strong>Quick check.</strong>{" "}
             {report.method === "decisions"
               ? "Gemini Decision 1 answered from what it already knows about this title, without searching the web or explaining its answers. These are likelihoods, less accurate than a full guide, so check anything that matters to you."
-              : "Fast mode answers in one quick step and searches less than a full guide, so it's less accurate and can miss things. Check anything that matters to you."}
+              : "A quick check answers in one step and searches less than a full guide, so it's less accurate and can miss things. Check anything that matters to you."}
           </span>
         </p>
         <div className="bottom-line">
@@ -105,7 +105,7 @@ export function QuickReportView({ report, generatedAt, model }: { report: QuickR
       <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this check">
         AI-generated quick check (confidence: {report.confidence}
         {model && `, ${model}`}
-        {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). Fast mode is less thorough than a full guide,
+        {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). A quick check is less thorough than a full guide,
         so please preview the media yourself or read a trusted review before deciding.
         {report.caveats && ` Notes: ${report.caveats}`}
       </MoreReviews>

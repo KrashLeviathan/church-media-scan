@@ -160,11 +160,13 @@ export function SettingsPanel({ prefs, apiKey, account, onPrefsChange, onApiKeyC
         Using: {reviewModelFor(prefs, prefs.provider)}. It researches the title on the web and judges the content, so a
         stronger model catches more. It must support web search.
       </p>
-      <p className="hint" data-testid="fast-mode-models">
-        Fast mode:{" "}
+      <p className="hint" data-testid="level-models">
+        On the scan page's slider, <strong>Quickest</strong>:{" "}
         {provider.decisionModel
-          ? `the identify model reads the cover, then ${provider.decisionModel} (Gemini's Decisions API) answers the quick questions. If your key can't use it, fast mode searches with the identify model instead.`
-          : "the identify model reads the cover, searches briefly and answers the quick questions in one step, so it must support web search too."}
+          ? `the identify model reads the cover, then ${provider.decisionModel} (Gemini's Decisions API) answers the quick questions. If your key can't use it, it searches with the guide model instead.`
+          : "the identify model reads the cover, searches briefly and answers the quick questions in one step, so it must support web search too."}{" "}
+        <strong>Quick</strong>: the guide model does that search check. <strong>Thorough</strong>: a full guide written
+        by the identify model. <strong>Best</strong>: a full guide written by the guide model.
       </p>
 
       <label htmlFor={`${id}-key`}>API key</label>
@@ -259,7 +261,7 @@ function AccessNote({ account }: { account: AccountState }) {
     );
   }
   if (!session.managed?.configured) {
-    return <p className="access-note">The included AI isn't set up yet. Use your own API key for now.</p>;
+    return <p className="access-note">The included AI isn't available right now. Use your own API key for now.</p>;
   }
   return null;
 }

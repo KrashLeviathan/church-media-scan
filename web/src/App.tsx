@@ -10,19 +10,24 @@ import { ScanStep, type ScanInput, type StepError } from "./components/ScanStep"
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
-import { PROVIDERS, ProviderError } from "./lib/providers";
+import { ProviderError } from "./lib/providers";
 import { saveGuide, type SaveState } from "./lib/saved";
+import { byoRouting, isQuickLevel, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, savePrefs, type Prefs } from "./lib/settings";
 
+/** The slider's full-guide stops. */
+type GuideLevel = 3 | 4;
+
 type Step =
   | { name: "scan" }
-  | { name: "identifying" }
-  | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null }
+  /** `typed`: from a typed title rather than a photo, which changes what the busy screen says. */
+  | { name: "identifying"; typed: boolean }
+  | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null; level: GuideLevel }
   | { name: "analyzing"; identification: Identification }
-  /** Fast mode: identifying and answering in one step. */
-  | { name: "checking" }
+  /** A quick check: identifying and answering in one step. */
+  | { name: "checking"; typed: boolean }
   | { name: "report"; report: AnyReport; model: string; generatedAt: string; save: SaveState };
 
 function friendlyError(error: unknown): string {
@@ -66,22 +71,21 @@ export function App() {
   /** The AI settings for one scan; in included-AI mode, a fresh proxy client so errors are its own. */
   function aiSettings(): AiSettings {
     if (usingIncluded) {
-      managedRef.current = createManagedClient(managed.provider, idToken);
+      const client = createManagedClient(managed.provider, idToken);
+      managedRef.current = client;
       return {
         provider: managed.provider,
-        model: managed.model,
-        reviewModel: managed.reviewModel,
-        decisionModel: managed.decisionModel ?? undefined,
+        routing: managed.routing,
         apiKey: MANAGED_KEY_PLACEHOLDER,
-        fetch: managedRef.current.fetch,
+        fetch: client.fetch,
+        tagRequests: true,
+        canFallBack: () => client.canFallBack(),
       };
     }
     managedRef.current = null;
     return {
       provider: prefs.provider,
-      model: modelFor(prefs, prefs.provider),
-      reviewModel: reviewModelFor(prefs, prefs.provider),
-      decisionModel: PROVIDERS[prefs.provider].decisionModel,
+      routing: byoRouting(prefs.provider, modelFor(prefs, prefs.provider), reviewModelFor(prefs, prefs.provider)),
       apiKey,
     };
   }
@@ -119,8 +123,8 @@ export function App() {
     return matchingRecords(records, id.title);
   }
 
-  function setFastMode(fastMode: boolean) {
-    const next = { ...prefs, fastMode };
+  function setLevel(level: Level) {
+    const next = { ...prefs, level };
     savePrefs(next);
     setPrefs(next);
   }
@@ -141,18 +145,21 @@ export function App() {
     if (!requireKey()) return;
     setError(null);
     setPreviewUrl(input.previewUrl ?? null);
-    if (prefs.fastMode) return handleQuick(input);
+    const level = prefs.level;
+    if (isQuickLevel(level)) return handleQuick(input, level as 1 | 2);
+    const guideLevel = level as GuideLevel;
     const { signal } = newController();
-    setStep({ name: "identifying" });
+    setStep({ name: "identifying", typed: !input.image });
     const settings = aiSettings();
     try {
       const identification = await identifyMedia(
         settings,
+        `full${guideLevel}.identify`,
         { image: input.image, typedQuery: input.typedQuery },
         signal,
       );
       if (signal.aborted) return;
-      setStep({ name: "confirm", identification, catalog: null });
+      setStep({ name: "confirm", identification, catalog: null, level: guideLevel });
       const catalog = await findCatalog(identification, signal);
       if (!signal.aborted) {
         setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
@@ -164,15 +171,14 @@ export function App() {
     }
   }
 
-  /** Fast mode: one call reads the cover and answers the quick questions; no confirm step. */
-  async function handleQuick(input: ScanInput) {
+  /** A quick check: reads the cover (or the typed title) and answers the quick questions; no confirm step. */
+  async function handleQuick(input: ScanInput, level: 1 | 2) {
     const { signal } = newController();
-    setStep({ name: "checking" });
+    setStep({ name: "checking", typed: !input.image });
     const settings = aiSettings();
     try {
-      const report = await quickCheck(settings, { image: input.image, typedQuery: input.typedQuery }, signal);
+      const { value: report, model } = await quickCheck(settings, level, { image: input.image, typedQuery: input.typedQuery }, signal);
       if (signal.aborted) return;
-      const model = report.method === "decisions" ? settings.decisionModel! : settings.model;
       showReport({ report, model, generatedAt: new Date().toISOString() });
     } catch (e) {
       if (signal.aborted) return;
@@ -181,7 +187,7 @@ export function App() {
     }
   }
 
-  /** From a quick check to the full guide: the usual confirm step, filled in with what fast mode found. */
+  /** From a quick check to the best full guide: the usual confirm step, filled in with what the check found. */
   async function handleFullGuide(report: QuickReport) {
     setError(null);
     const { signal } = newController();
@@ -194,9 +200,9 @@ export function App() {
       year: media.year,
       isbn: "",
       confidence: "medium",
-      notes: "Fast mode found this title.",
+      notes: "The quick check found this title.",
     };
-    setStep({ name: "confirm", identification, catalog: null });
+    setStep({ name: "confirm", identification, catalog: null, level: 4 });
     window.scrollTo({ top: 0, behavior: "smooth" });
     try {
       const catalog = await findCatalog(identification, signal);
@@ -206,7 +212,7 @@ export function App() {
     }
   }
 
-  async function handleAnalyze(identification: Identification, found: CatalogRecord[]) {
+  async function handleAnalyze(identification: Identification, found: CatalogRecord[], level: GuideLevel) {
     if (!requireKey()) return;
     setError(null);
     const { signal } = newController();
@@ -219,18 +225,18 @@ export function App() {
         catalog = await findCatalog(identification, signal);
         if (signal.aborted) return;
       }
-      const report = await analyzeMedia(settings, identification, catalog, loadReviewPrompt(), signal);
+      const { value: report, model } = await analyzeMedia(settings, `full${level}.review`, identification, catalog, loadReviewPrompt(), signal);
       if (signal.aborted) return;
-      showReport({ report, model: settings.reviewModel ?? settings.model, generatedAt: new Date().toISOString() });
+      showReport({ report, model, generatedAt: new Date().toISOString() });
     } catch (e) {
       if (signal.aborted) return;
       setError(scanError(e));
-      setStep({ name: "confirm", identification, catalog });
+      setStep({ name: "confirm", identification, catalog, level });
     }
   }
 
-  // Fast mode's steps: scan, then the answers. Switching modes on the scan page switches the list.
-  const quickFlow = step.name === "checking" || (step.name === "report" ? isQuick(step.report) : step.name === "scan" && prefs.fastMode);
+  // A quick check's steps: scan, then the answers. Moving the slider on the scan page switches the list.
+  const quickFlow = step.name === "checking" || (step.name === "report" ? isQuick(step.report) : step.name === "scan" && isQuickLevel(prefs.level));
 
   function startOver() {
     abortRef.current?.abort();
@@ -269,14 +275,16 @@ export function App() {
 
         <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
 
-        {step.name === "scan" && (
-          <ScanStep onSubmit={handleScan} fast={prefs.fastMode} onFastChange={setFastMode} error={error} />
-        )}
+        {step.name === "scan" && <ScanStep onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} />}
 
         {step.name === "checking" && (
           <Busy
             label="Quick check"
-            sub="Reading the cover, then quick answers to the big questions. Fast mode is quicker than a full guide, but less thorough."
+            sub={
+              step.typed
+                ? "Finding the title, then quick answers to the big questions. Quicker than a full guide, but less thorough."
+                : "Reading the cover, then quick answers to the big questions. Quicker than a full guide, but less thorough."
+            }
             previewUrl={previewUrl}
             onCancel={startOver}
           />
@@ -284,8 +292,8 @@ export function App() {
 
         {step.name === "identifying" && (
           <Busy
-            label="Identifying"
-            sub="Reading the cover and matching it to a title"
+            label={step.typed ? "Looking it up" : "Identifying"}
+            sub={step.typed ? "Matching what you typed to a title" : "Reading the cover and matching it to a title"}
             previewUrl={previewUrl}
             onCancel={startOver}
           />
@@ -296,7 +304,7 @@ export function App() {
             identification={step.identification}
             catalog={step.catalog}
             previewUrl={previewUrl}
-            onAnalyze={handleAnalyze}
+            onAnalyze={(id, found) => handleAnalyze(id, found, step.level)}
             onStartOver={startOver}
             error={error}
           />
@@ -345,7 +353,7 @@ const QUICK_STEPS = ["Scan", "Quick check"];
 function stepIndex(name: Step["name"]): number {
   if (name === "scan" || name === "identifying" || name === "checking") return 0;
   if (name === "confirm" || name === "analyzing") return 1;
-  // The last step: the guide, or the quick check (StepProgress caps it at fast mode's two steps).
+  // The last step: the guide, or the quick check (StepProgress caps it at a quick check's two steps).
   return 2;
 }
 

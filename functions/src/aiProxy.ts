@@ -1,6 +1,7 @@
 import type { ProviderId, ServerConfig } from "./config.js";
 import { error, identify, isResult, type HttpRequest, type HttpResult, type VerifyIdToken } from "./http.js";
-import type { AppSettings, Store } from "./store.js";
+import { allowedModels, TASK_IDS, type TaskId } from "./routing.js";
+import { ATTEMPTS, type AppSettings, type Attempt, type Store, type UsageEvent } from "./store.js";
 import { DEFAULT_PRICES, estimateCost, extractUsage, priceFor } from "./usage.js";
 
 /**
@@ -55,8 +56,34 @@ export const DEFAULT_SIZE_LIMITS = { maxImagesPerRequest: 1, maxImageKB: 1500, m
 export const DEFAULT_SPEND_LIMITS = { dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 } as const;
 
 export function defaultSettings(config: ServerConfig): AppSettings {
-  return { dailyRequestLimit: config.defaultDailyRequestLimit, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true };
+  return {
+    dailyRequestLimit: config.defaultDailyRequestLimit,
+    prices: DEFAULT_PRICES,
+    ...DEFAULT_SIZE_LIMITS,
+    ...DEFAULT_SPEND_LIMITS,
+    includedAiEnabled: true,
+    routing: config.defaultRouting,
+  };
 }
+
+/**
+ * What the app says about a request, for the model-health report on /admin: which part of which
+ * scan level it is for (x-cms-task), whether it is the task's own model or a fallback
+ * (x-cms-attempt), and, on a fallback, why the app gave up on the previous model when the provider
+ * didn't report an error (x-cms-prior-failure: "<model> <reason>"). Anything malformed is ignored.
+ */
+export function requestTags(headers: HttpRequest["headers"]): Pick<UsageEvent, "task" | "attempt" | "priorFailure"> {
+  const task = (TASK_IDS as readonly string[]).includes(headers["x-cms-task"] ?? "") ? (headers["x-cms-task"] as TaskId) : null;
+  const attempt = (ATTEMPTS as readonly string[]).includes(headers["x-cms-attempt"] ?? "") ? (headers["x-cms-attempt"] as Attempt) : null;
+  const m = /^([\w.-]{1,100}) (bad_output|truncated|refused)$/.exec(headers["x-cms-prior-failure"] ?? "");
+  return { task, attempt: task ? attempt : null, priorFailure: task && m ? { model: m[1]!, reason: REASONS[m[2]!]! } : null };
+}
+
+const REASONS: Record<string, string> = {
+  bad_output: "Answer not in the expected shape",
+  truncated: "Answer cut off",
+  refused: "Declined to answer",
+};
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
 
@@ -332,18 +359,17 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
 
   const checked = checkRequest(r, req.query, body);
   if (typeof checked === "string") return withCors(error(400, "bad_request", checked));
-  // The decisions endpoint takes only the decisions model, and generateContent only the other two.
-  const allowedModels = new Set(checked.decision ? [config.decisionModel] : [config.model, config.reviewModel]);
-  if (!allowedModels.has(checked.model)) {
+  const settings = await store.getSettings(defaultSettings(config));
+  if (!settings.includedAiEnabled) {
+    return withCors(error(503, "switched_off", "An admin has switched the included AI off for now. Use your own API key in AI settings."));
+  }
+  // Only the models the admin set for the scan levels (and their fallbacks): the decisions endpoint
+  // takes the decisions step's models, and the others the rest.
+  const allowed = allowedModels(settings.routing);
+  if (!(checked.decision ? allowed.decide : allowed.generate).has(checked.model)) {
     return withCors(error(400, "bad_request", `The included AI can't use the model "${checked.model.slice(0, 100)}".`));
   }
-
-  const settings = await store.getSettings(defaultSettings(config));
-  // Admins can turn the decisions model off; the app then searches with the identify model instead.
-  // A page signed in before the switch still asks for it, gets this 400 and falls back on its own.
-  if (checked.decision && !settings.useDecisionModel) {
-    return withCors(error(400, "bad_request", "The included AI's fast mode doesn't use the decisions model right now."));
-  }
+  const tags = requestTags(req.headers);
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
   const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
   if (tooBig) return withCors(tooBig);
@@ -379,7 +405,7 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     });
   } catch (e) {
     log("upstream fetch failed", { provider: r.provider, error: String(e) });
-    await recordSafely(deps, { at: now().toISOString(), email: who.email, provider: r.provider, model: checked.model, status: 502, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, searches: 0, costUsd: null, durationMs: Date.now() - started });
+    await recordSafely(deps, { at: now().toISOString(), email: who.email, provider: r.provider, model: checked.model, status: 502, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, searches: 0, costUsd: null, durationMs: Date.now() - started, ...tags });
     return withCors(error(502, "upstream_unreachable", `Couldn't reach ${PROVIDER_LABEL[r.provider]}. Try again.`));
   }
   const text = await res.text();
@@ -401,6 +427,7 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     ...u,
     costUsd: usage ? estimateCost(usage, priceFor(checked.model, settings.prices)) : res.ok ? null : 0,
     durationMs: Date.now() - started,
+    ...tags,
   });
 
   // The provider rejected *our* key: that's for an admin to fix, not "check your key in Settings".

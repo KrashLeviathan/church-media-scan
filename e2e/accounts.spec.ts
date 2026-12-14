@@ -151,9 +151,9 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
 
-  // Fast mode: one request through the proxy, which reads the cover, searches and answers.
+  // The quickest check: through the proxy, Gemini reads the cover then asks its Decisions API; the others search in one request.
   await person.getByRole("button", { name: "Scan something else" }).click();
-  await person.getByRole("switch", { name: "Fast mode" }).check();
+  await person.getByRole("slider", { name: "How thorough?" }).fill("1");
   await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(report.getByTestId("quick-warning")).toBeVisible();
   // Gemini identifies the cover, then asks its Decisions API (no search); the others search in one request.
@@ -172,44 +172,56 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
-  // With Gemini, the admin can switch the decisions model off: fast mode then searches with the identify model.
-  let extraRequests = 0;
-  if (AI_PROVIDER === "gemini") {
-    await admin.getByRole("tab", { name: "Settings" }).click();
-    const useDecisions = admin.getByRole("switch", { name: "Use the decisions model for fast mode" });
-    await expect(useDecisions).toBeChecked();
-    await useDecisions.click();
-    await expect(admin.getByTestId("admin-decision-unsaved")).toBeVisible();
-    await admin.getByRole("button", { name: "Save settings" }).click();
-    await expect(admin.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
-    await expect(admin.getByTestId("admin-decision-unsaved")).toHaveCount(0);
+  // The admin points the second stop at a model that has been retired: its fallback answers instead.
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  const quickModel = admin.getByLabel("Quick · Identify, search and answer: model");
+  const before = await quickModel.inputValue();
+  const retired = `${AI_PROVIDER === "anthropic" ? "claude" : AI_PROVIDER === "openai" ? "gpt" : "gemini"}-retired-1`;
+  await quickModel.fill(retired);
+  await admin.getByRole("button", { name: "Save settings" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
 
-    await person.goto("/");
-    await person.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
-    await person.getByRole("button", { name: "AI settings" }).click();
-    await expect(person.getByRole("radio", { name: /Included AI/ })).toBeChecked();
-    await person.getByRole("button", { name: "Done" }).click();
-    await expect(person.getByRole("switch", { name: "Fast mode" })).toBeChecked();
-    await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
-    await expect(report.getByTestId("quick-warning")).not.toContainText("Gemini Decision 1");
-    await expect(report.getByRole("link", { name: mockWebSource.title })).toHaveAttribute("href", mockWebSource.url);
-    extraRequests = 1;
-    expect(aiRequests).toEqual(Array(3 + fastRequests + extraRequests).fill(AI_PROVIDER));
-    await expect(person.getByTestId("share-status")).toContainText("Saved until");
+  await person.goto("/");
+  await person.getByRole("slider", { name: "How thorough?" }).fill("2");
+  await person.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await person.getByRole("button", { name: "Check" }).click();
+  await expect(report.getByTestId("quick-answers")).toBeVisible();
+  await expect(person.getByTestId("share-status")).toContainText("Saved until");
+  // The retired model, then its fallback.
+  const extraRequests = 2;
+  expect(aiRequests).toEqual(Array(3 + fastRequests + extraRequests).fill(AI_PROVIDER));
 
-    // Back on, for the other tests.
-    await useDecisions.click();
-    await admin.getByRole("button", { name: "Save settings" }).click();
-    await expect(useDecisions).toBeChecked();
-    await expect(admin.getByTestId("admin-decision-unsaved")).toHaveCount(0);
-  }
-
-  // The admin sees every request on the usage page.
+  // The admin sees every request on the usage page, and the failing model.
   await admin.getByRole("tab", { name: "Usage & costs" }).click();
   const byPerson = admin.getByTestId("usage-by-person");
   await expect(byPerson.getByRole("row", { name: new RegExp(email) })).toContainText(String(3 + fastRequests + extraRequests));
   await expect(admin.getByTestId("usage-totals")).toBeVisible();
+  const health = admin.getByTestId("model-health");
+  await expect(health.getByRole("row").filter({ hasText: retired })).toContainText("HTTP 404");
+  await expect(health.getByRole("row").filter({ hasText: "Best · Research and write the guide" }).first()).toBeVisible();
   expect(adminCsp).toEqual([]);
+
+  // Back to the default model, for the other tests.
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  await quickModel.fill(before);
+  await admin.getByRole("button", { name: "Save settings" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+
+  // The admin's switch turns the included AI off for everyone.
+  const included = admin.getByRole("switch", { name: "Included AI" });
+  await expect(included).toBeChecked();
+  await included.click();
+  await expect(admin.getByTestId("admin-enabled-unsaved")).toBeVisible();
+  await admin.getByRole("button", { name: "Save settings" }).click();
+  await expect(admin.getByTestId("admin-enabled-unsaved")).toHaveCount(0);
+  await person.reload();
+  // With no way to run the AI, the settings open by themselves and say why.
+  await expect(person.getByText("The included AI isn't available right now.")).toBeVisible();
+  await expect(person.getByLabel("API key", { exact: true })).toBeVisible();
+  await included.click();
+  await admin.getByRole("button", { name: "Save settings" }).click();
+  await expect(admin.getByTestId("admin-enabled-unsaved")).toHaveCount(0);
+  await expect(included).toBeChecked();
 
   // Taking access away again.
   await admin.getByRole("tab", { name: "People" }).click();
