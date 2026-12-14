@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { idToken, initAccount, managedAi, saveAccountLevel, useAccount } from "./lib/account";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
@@ -12,24 +13,11 @@ import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { ProviderError } from "./lib/providers";
 import { saveGuide, type SaveState } from "./lib/saved";
+import { isBusy, navEntry, newEntryKey, pageFor, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
 import { byoRouting, isQuickLevel, LEVELS, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, savePrefs, type Prefs } from "./lib/settings";
-
-/** The slider's full-guide stops. */
-type GuideLevel = 3 | 4;
-
-type Step =
-  | { name: "scan" }
-  /** `typed`: from a typed title rather than a photo, which changes what the busy screen says. */
-  | { name: "identifying"; typed: boolean }
-  | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null; level: GuideLevel }
-  | { name: "analyzing"; identification: Identification }
-  /** A quick check: identifying and answering in one step. */
-  | { name: "checking"; typed: boolean }
-  /** `level`: the slider stop it was made at, shown on the guide and in history. */
-  | { name: "report"; report: AnyReport; model: string; generatedAt: string; level: Level; save: SaveState };
 
 function friendlyError(error: unknown): string {
   if (error instanceof ProviderError) return error.message;
@@ -49,8 +37,18 @@ export function App() {
   const accountSettled = account.status === "signedOut" || (account.status === "signedIn" && (!!account.session || !!account.error));
   const settingsOpen = settingsChoice ?? false;
   const [noticeDismissed, setNoticeDismissed] = useState(false);
-  const [step, setStep] = useState<Step>({ name: "scan" });
+  // The page this history entry holds (see lib/flow.ts): after a reload, or Back from another page of
+  // the site, that's where the person was. A photo's preview doesn't outlive the document that made it.
+  const [initial] = useState(() => readNavEntry(window.history.state));
+  const [step, setStep] = useState<Step>(() => (initial ? pageFor(initial, new Map()) : { name: "scan" }));
+  const [entryKey, setEntryKey] = useState(() => initial?.key ?? newEntryKey());
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  /** The previews made in this document, which are kept so Back and Forward can show them again. */
+  const previews = useRef(new Set<string>());
+  /** How each guide's save ended, by generatedAt, for a guide's page shown again after it was left. */
+  const saves = useRef(new Map<string, SaveState>());
+  /** The error to show on the page a failed run goes back to. */
+  const pendingError = useRef<string | null>(null);
   // Shown below the button that led to it (ScanStep, ConfirmStep); `id` tells a repeat of the same message apart.
   const [error, setErrorState] = useState<StepError | null>(null);
   const setError = (message: string | null) => setErrorState(message === null ? null : { message, id: alertId() });
@@ -84,7 +82,39 @@ export function App() {
   useEffect(() => () => void (levelSyncRef.current && clearTimeout(levelSyncRef.current)), []);
 
   useEffect(() => {
-    if (window.location.search) window.history.replaceState(null, "", "/");
+    if (window.location.search) window.history.replaceState(window.history.state, "", "/");
+  }, []);
+
+  // Keeps this history entry up to date with its page (a run's entry keeps the page it started from).
+  useEffect(() => {
+    if (!isBusy(step)) window.history.replaceState(navEntry(entryKey, step, previewUrl), "");
+  }, [step, entryKey, previewUrl]);
+
+  // Back and Forward: cancel whatever is running and show that entry's page.
+  useEffect(() => {
+    function onPopState(e: PopStateEvent) {
+      abortRef.current?.abort();
+      const entry = readNavEntry(e.state);
+      const page = entry ? pageFor(entry, saves.current) : ({ name: "scan" } as const);
+      const message = pendingError.current;
+      pendingError.current = null;
+      // Rendered at once, so the browser can put the scroll position back.
+      flushSync(() => {
+        setErrorState(message === null ? null : { message, id: alertId() });
+        setEntryKey(entry?.key ?? newEntryKey());
+        setPreviewUrl(entry?.preview && previews.current.has(entry.preview) ? entry.preview : null);
+        setStep(page);
+      });
+      if (page.name === "confirm" && page.catalog === null) void fillCatalog(page.identification, newController().signal);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  });
+
+  // A confirm page restored before its catalog lookup finished: look it up again.
+  useEffect(() => {
+    if (step.name === "confirm" && step.catalog === null) void fillCatalog(step.identification, newController().signal);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the page this entry opened on
   }, []);
 
   // Once we know whether the included AI is available, open settings if there's no way to run the AI yet.
@@ -122,12 +152,53 @@ export function App() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  useEffect(() => () => void (previewUrl && URL.revokeObjectURL(previewUrl)), [previewUrl]);
+  useEffect(() => {
+    const made = previews.current;
+    return () => made.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   function newController(): AbortController {
     abortRef.current?.abort();
     abortRef.current = new AbortController();
     return abortRef.current;
+  }
+
+  /**
+   * Moves to `next` in a new history entry, so Back returns to the current page. A run in progress
+   * records `from`, the page Back (or its Cancel) returns to, which is the current page unless given.
+   */
+  function go(next: Step, preview: string | null, from?: Page) {
+    const key = newEntryKey();
+    const busy = isBusy(next);
+    const page = busy ? (from ?? (isBusy(step) ? { name: "scan" as const } : step)) : next;
+    window.history.pushState(navEntry(key, page, preview, busy), "");
+    setEntryKey(key);
+    setPreviewUrl(preview);
+    setStep(next);
+  }
+
+  /** The scan page a run starts from, which Back returns to: with the title that was typed, if any. */
+  function scanPage(input: ScanInput): Page {
+    const page: Page = input.typedQuery ? { name: "scan", query: input.typedQuery } : { name: "scan" };
+    window.history.replaceState(navEntry(entryKey, page, null), "");
+    return page;
+  }
+
+  /** A run failed: back to the page it started from, with the reason under its button. */
+  function runFailed(message: string) {
+    pendingError.current = message;
+    window.history.back();
+  }
+
+  /** Fills in the catalog records of the confirm page for `identification`, if it's still showing. */
+  async function fillCatalog(identification: Identification, signal: AbortSignal) {
+    let catalog: CatalogRecord[];
+    try {
+      catalog = await findCatalog(identification, signal);
+    } catch {
+      catalog = [];
+    }
+    if (!signal.aborted) setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
   }
 
   function requireKey(): boolean {
@@ -161,10 +232,13 @@ export function App() {
 
   /** Shows a finished guide or quick check, then saves it for 30 days (the short share link and the history). */
   function showReport(payload: { report: AnyReport; model: string; generatedAt: string; level: Level }) {
-    const { report } = payload;
+    const { generatedAt } = payload;
     setStep({ name: "report", ...payload, save: { status: "saving" } });
     window.scrollTo({ top: 0, behavior: "smooth" });
-    const settle = (save: SaveState) => setStep((s) => (s.name === "report" && s.report === report ? { ...s, save } : s));
+    const settle = (save: SaveState) => {
+      saves.current.set(generatedAt, save);
+      setStep((s) => (s.name === "report" && s.generatedAt === generatedAt ? { ...s, save } : s));
+    };
     saveGuide(payload, account.status === "signedIn").then(
       (ref) => settle({ status: "saved", ref }),
       (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
@@ -174,12 +248,13 @@ export function App() {
   async function handleScan(input: ScanInput) {
     if (!requireKey()) return;
     setError(null);
-    setPreviewUrl(input.previewUrl ?? null);
+    const preview = input.previewUrl ?? null;
+    if (preview) previews.current.add(preview);
     const level = prefs.level;
-    if (isQuickLevel(level)) return handleQuick(input, level as 1 | 2);
+    if (isQuickLevel(level)) return handleQuick(input, preview, level as 1 | 2);
     const guideLevel = level as GuideLevel;
     const { signal } = newController();
-    setStep({ name: "identifying", typed: !input.image });
+    go({ name: "identifying", typed: !input.image }, preview, scanPage(input));
     const settings = aiSettings();
     try {
       const identification = await identifyMedia(
@@ -190,30 +265,23 @@ export function App() {
       );
       if (signal.aborted) return;
       setStep({ name: "confirm", identification, catalog: null, level: guideLevel });
-      const catalog = await findCatalog(identification, signal);
-      if (!signal.aborted) {
-        setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
-      }
+      void fillCatalog(identification, signal);
     } catch (e) {
-      if (signal.aborted) return;
-      setError(scanError(e));
-      setStep({ name: "scan" });
+      if (!signal.aborted) runFailed(scanError(e));
     }
   }
 
   /** A quick check: reads the cover (or the typed title) and answers the quick questions; no confirm step. */
-  async function handleQuick(input: ScanInput, level: 1 | 2) {
+  async function handleQuick(input: ScanInput, preview: string | null, level: 1 | 2) {
     const { signal } = newController();
-    setStep({ name: "checking", typed: !input.image });
+    go({ name: "checking", typed: !input.image }, preview, scanPage(input));
     const settings = aiSettings();
     try {
       const { value: report, model } = await quickCheck(settings, level, { image: input.image, typedQuery: input.typedQuery }, signal);
       if (signal.aborted) return;
       showReport({ report, model, generatedAt: new Date().toISOString(), level });
     } catch (e) {
-      if (signal.aborted) return;
-      setError(scanError(e));
-      setStep({ name: "scan" });
+      if (!signal.aborted) runFailed(scanError(e));
     }
   }
 
@@ -232,21 +300,19 @@ export function App() {
       confidence: "medium",
       notes: "The quick check found this title.",
     };
-    setStep({ name: "confirm", identification, catalog: null, level: 4 });
+    go({ name: "confirm", identification, catalog: null, level: 4 }, previewUrl);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    try {
-      const catalog = await findCatalog(identification, signal);
-      if (!signal.aborted) setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog } : s));
-    } catch {
-      if (!signal.aborted) setStep((s) => (s.name === "confirm" && s.identification === identification ? { ...s, catalog: [] } : s));
-    }
+    await fillCatalog(identification, signal);
   }
 
   async function handleAnalyze(identification: Identification, found: CatalogRecord[], level: GuideLevel) {
     if (!requireKey()) return;
     setError(null);
     const { signal } = newController();
-    setStep({ name: "analyzing", identification });
+    // Back from the guide (or a failed or cancelled review) shows the confirm page as it was sent, edits included.
+    const confirmed: Page = { name: "confirm", identification, catalog: found, level };
+    window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "");
+    go({ name: "analyzing", identification }, previewUrl, confirmed);
     let catalog = matchingRecords(found, identification.title);
     const settings = aiSettings();
     try {
@@ -259,20 +325,25 @@ export function App() {
       if (signal.aborted) return;
       showReport({ report, model, generatedAt: new Date().toISOString(), level });
     } catch (e) {
-      if (signal.aborted) return;
-      setError(scanError(e));
-      setStep({ name: "confirm", identification, catalog, level });
+      if (!signal.aborted) runFailed(scanError(e));
     }
   }
 
   // A quick check's steps: scan, then the answers. Moving the slider on the scan page switches the list.
   const quickFlow = step.name === "checking" || (step.name === "report" ? isQuick(step.report) : step.name === "scan" && isQuickLevel(prefs.level));
 
+  /** "Start over", "Scan something else": a new scan page, so Back still returns to this one. */
   function startOver() {
     abortRef.current?.abort();
     setError(null);
-    setPreviewUrl(null);
-    setStep({ name: "scan" });
+    go({ name: "scan" }, null);
+    window.scrollTo({ top: 0 });
+  }
+
+  /** A run's Cancel: back to the page it started from, as the browser's Back does. */
+  function cancelRun() {
+    abortRef.current?.abort();
+    window.history.back();
   }
 
   return (
@@ -305,7 +376,7 @@ export function App() {
 
         <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
 
-        {step.name === "scan" && <ScanStep onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} />}
+        {step.name === "scan" && <ScanStep key={entryKey} initialQuery={step.query} onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} />}
 
         {step.name === "checking" && (
           <Busy
@@ -316,7 +387,7 @@ export function App() {
                 : "Reading the cover, then quick answers to the big questions. Quicker than a full guide, but less thorough."
             }
             previewUrl={previewUrl}
-            onCancel={startOver}
+            onCancel={cancelRun}
           />
         )}
 
@@ -325,12 +396,13 @@ export function App() {
             label={step.typed ? "Looking it up" : "Identifying"}
             sub={step.typed ? "Matching what you typed to a title" : "Reading the cover and matching it to a title"}
             previewUrl={previewUrl}
-            onCancel={startOver}
+            onCancel={cancelRun}
           />
         )}
 
         {step.name === "confirm" && (
           <ConfirmStep
+            key={entryKey}
             identification={step.identification}
             catalog={step.catalog}
             previewUrl={previewUrl}
@@ -345,12 +417,12 @@ export function App() {
             label={`Reviewing “${step.identification.title}”`}
             sub="Searching reviews, then weighing content, themes and worldview. This can take a minute or two."
             previewUrl={previewUrl}
-            onCancel={startOver}
+            onCancel={cancelRun}
           />
         )}
 
         {step.name === "report" && (
-          <>
+          <Fragment key={entryKey}>
             <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} level={step.level} />
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
@@ -362,7 +434,7 @@ export function App() {
                 Scan something else
               </button>
             </div>
-          </>
+          </Fragment>
         )}
       </main>
       <footer className="footer">

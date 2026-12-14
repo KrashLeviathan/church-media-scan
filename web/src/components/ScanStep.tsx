@@ -24,11 +24,13 @@ interface Props {
   /** The speed/quality slider: 1 and 2 are quick checks, 3 and 4 full guides. */
   level: Level;
   onLevelChange: (level: Level) => void;
+  /** The title in the search box at first (Back to a scan page that searched for one). */
+  initialQuery?: string;
 }
 
-export function ScanStep({ onSubmit, error, level, onLevelChange }: Props) {
+export function ScanStep({ onSubmit, error, level, onLevelChange, initialQuery = "" }: Props) {
   const id = useId();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [imageError, setImageError] = useState<StepError | null>(null);
   const quick = isQuickLevel(level);
   // Which control the last scan came from, so its error shows up right below it.

@@ -13,7 +13,9 @@ the guide with a spouse or friend in one tap.
   from photo to a dashboard of quick answers (LGBTQ characters? nudity? how much violence, language,
   ...), with no confirm step: quicker and cheaper, but less accurate than a full guide, and they say
   so. The two full-guide stops write the whole guide, with a lighter or a stronger model. One tap
-  turns a quick check into a full guide.
+  turns a quick check into a full guide. Each page of the flow (scan, confirm, the guide or quick
+  check) has its own browser history entry, so Back and Forward move between them, Back while the AI
+  works cancels it, and a reload keeps the page (see `web/src/lib/flow.ts`).
 - **Photos are never stored.** Finished guides are saved for 30 days so their owner can find them
   again on `/history` and share them by a short link, then deleted.
 - **Private history, easy sharing:** only the person who made a guide can list or delete it (their

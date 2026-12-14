@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEven
 import { apiFetch, initAccount, useAccount } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
 import { LEVEL_INFO, LEVELS, TASK_IDS, TASK_INFO, type Routing, type TaskId } from "../lib/routing";
+import { ago } from "../lib/time";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
@@ -108,15 +109,6 @@ export function usd(n: number): string {
   if (Math.abs(n) >= 1) return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (Math.abs(n) < 0.0001) return "<$0.0001";
   return `$${n.toFixed(4).replace(/0+$/, "").replace(/\.$/, ".00")}`;
-}
-
-function ago(iso: string | null): string {
-  if (!iso) return "never";
-  const seconds = (Date.parse(iso) - alertId()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31_536_000], ["month", 2_592_000], ["day", 86_400], ["hour", 3600], ["minute", 60]];
-  for (const [unit, size] of units) if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
-  return "just now";
 }
 
 const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -450,7 +442,7 @@ function UsageTab() {
           {report.byModel.length === 0 ? (
             <p className="muted">No requests in this period.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap stack">
               <table>
                 <thead>
                   <tr><th>Model</th><th className="num">Requests</th><th className="num">Tokens in</th><th className="num">Tokens out</th><th className="num">Searches</th><th className="num">Est. cost</th></tr>
@@ -458,12 +450,12 @@ function UsageTab() {
                 <tbody>
                   {report.byModel.map((m) => (
                     <tr key={m.model}>
-                      <td><code>{m.model}</code></td>
-                      <td className="num">{number.format(m.requests)}</td>
-                      <td className="num">{compact.format(m.inputTokens)}</td>
-                      <td className="num">{compact.format(m.outputTokens)}</td>
-                      <td className="num">{number.format(m.searches)}</td>
-                      <td className="num">{usd(m.costUsd)}</td>
+                      <td data-label="Model"><code>{m.model}</code></td>
+                      <td className="num" data-label="Requests">{number.format(m.requests)}</td>
+                      <td className="num" data-label="Tokens in">{compact.format(m.inputTokens)}</td>
+                      <td className="num" data-label="Tokens out">{compact.format(m.outputTokens)}</td>
+                      <td className="num" data-label="Searches">{number.format(m.searches)}</td>
+                      <td className="num" data-label="Est. cost">{usd(m.costUsd)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -475,7 +467,7 @@ function UsageTab() {
           {report.byUser.length === 0 ? (
             <p className="muted">No requests in this period.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap stack">
               <table data-testid="usage-by-person">
                 <thead>
                   <tr><th>Person</th><th className="num">Requests</th><th className="num">≈ Guides</th><th className="num">Est. cost</th></tr>
@@ -483,10 +475,10 @@ function UsageTab() {
                 <tbody>
                   {report.byUser.map((u) => (
                     <tr key={u.email}>
-                      <td>{u.email}</td>
-                      <td className="num">{number.format(u.requests)}</td>
-                      <td className="num">{number.format(Math.round(u.requests / 3))}</td>
-                      <td className="num">{usd(u.costUsd)}</td>
+                      <td data-label="Person">{u.email}</td>
+                      <td className="num" data-label="Requests">{number.format(u.requests)}</td>
+                      <td className="num" data-label="≈ Guides">{number.format(Math.round(u.requests / 3))}</td>
+                      <td className="num" data-label="Est. cost">{usd(u.costUsd)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -498,7 +490,7 @@ function UsageTab() {
           {report.recent.length === 0 ? (
             <p className="muted">None yet.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap stack">
               <table>
                 <thead>
                   <tr><th>When</th><th>Person</th><th>Model</th><th className="num">Status</th><th className="num">Tokens</th><th className="num">Time</th><th className="num">Est. cost</th></tr>
@@ -506,13 +498,13 @@ function UsageTab() {
                 <tbody>
                   {report.recent.map((r, i) => (
                     <tr key={`${r.at}-${i}`}>
-                      <td title={new Date(r.at).toLocaleString()}>{ago(r.at)}</td>
-                      <td>{r.email}</td>
-                      <td><code>{r.model}</code></td>
-                      <td className={`num${r.status >= 400 ? " bad" : ""}`}>{r.status}</td>
-                      <td className="num">{compact.format(r.inputTokens + r.outputTokens)}</td>
-                      <td className="num">{(r.durationMs / 1000).toFixed(1)}s</td>
-                      <td className="num">{r.costUsd === null ? "no price" : usd(r.costUsd)}</td>
+                      <td data-label="When" title={new Date(r.at).toLocaleString()}>{ago(r.at)}</td>
+                      <td className="wide" data-label="Person">{r.email}</td>
+                      <td className="wide" data-label="Model"><code>{r.model}</code></td>
+                      <td className={`num${r.status >= 400 ? " bad" : ""}`} data-label="Status">{r.status}</td>
+                      <td className="num" data-label="Tokens">{compact.format(r.inputTokens + r.outputTokens)}</td>
+                      <td className="num" data-label="Time">{(r.durationMs / 1000).toFixed(1)}s</td>
+                      <td className="num" data-label="Est. cost">{r.costUsd === null ? "no price" : usd(r.costUsd)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -549,7 +541,7 @@ function ModelHealthSection({ health }: { health: ModelHealth[] }) {
       {health.length === 0 ? (
         <p className="muted">No requests in this period.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap stack">
           <table data-testid="model-health">
             <thead>
               <tr><th>Step</th><th>Model</th><th className="num">Requests</th><th className="num">Failed</th><th>Last failure</th></tr>
@@ -557,14 +549,14 @@ function ModelHealthSection({ health }: { health: ModelHealth[] }) {
             <tbody>
               {health.map((h) => (
                 <tr key={`${h.task}|${h.model}`} className={isFailing(h) ? "bad-row" : undefined}>
-                  <td>{taskLabel(h.task)}</td>
-                  <td>
+                  <td data-label="Step">{taskLabel(h.task)}</td>
+                  <td className="wide" data-label="Model">
                     <code>{h.model}</code>
                     {h.role !== "primary" && <span className="badge quiet">{ROLE_LABEL[h.role]}</span>}
                   </td>
-                  <td className="num">{number.format(h.requests)}</td>
-                  <td className={`num${h.failures ? " bad" : ""}`}>{number.format(h.failures)}</td>
-                  <td>{h.lastFailureAt ? `${h.lastError ?? "Failed"}, ${ago(h.lastFailureAt)}` : "—"}</td>
+                  <td className="num" data-label="Requests">{number.format(h.requests)}</td>
+                  <td className={`num${h.failures ? " bad" : ""}`} data-label="Failed">{number.format(h.failures)}</td>
+                  <td className="wide" data-label="Last failure">{h.lastFailureAt ? `${h.lastError ?? "Failed"}, ${ago(h.lastFailureAt)}` : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -1005,7 +997,7 @@ function SettingsTab() {
           {unpricedModels.length > 1 ? "their prices" : "its price"} so the limits match what it really costs.
         </p>
       )}
-      <div className="table-wrap">
+      <div className="table-wrap stack">
         <table className="price-table">
           <thead>
             <tr><th>Model</th><th>Input</th><th>Cached input</th><th>Output</th><th>Per search</th><th><span className="visually-hidden">Remove</span></th></tr>
@@ -1013,12 +1005,12 @@ function SettingsTab() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td><input aria-label="Model" value={r.model} spellCheck={false} onChange={(e) => update(r.key, "model", e.target.value)} /></td>
-                <td><input aria-label={`Input price for ${r.model}`} inputMode="decimal" value={r.input} onChange={(e) => update(r.key, "input", e.target.value)} /></td>
-                <td><input aria-label={`Cached input price for ${r.model}`} inputMode="decimal" placeholder="= input" value={r.cachedInput} onChange={(e) => update(r.key, "cachedInput", e.target.value)} /></td>
-                <td><input aria-label={`Output price for ${r.model}`} inputMode="decimal" value={r.output} onChange={(e) => update(r.key, "output", e.target.value)} /></td>
-                <td><input aria-label={`Price per search for ${r.model}`} inputMode="decimal" placeholder="0" value={r.perSearch} onChange={(e) => update(r.key, "perSearch", e.target.value)} /></td>
-                <td>
+                <td data-label="Model"><input aria-label="Model" value={r.model} spellCheck={false} onChange={(e) => update(r.key, "model", e.target.value)} /></td>
+                <td data-label="Input"><input aria-label={`Input price for ${r.model}`} inputMode="decimal" value={r.input} onChange={(e) => update(r.key, "input", e.target.value)} /></td>
+                <td data-label="Cached input"><input aria-label={`Cached input price for ${r.model}`} inputMode="decimal" placeholder="= input" value={r.cachedInput} onChange={(e) => update(r.key, "cachedInput", e.target.value)} /></td>
+                <td data-label="Output"><input aria-label={`Output price for ${r.model}`} inputMode="decimal" value={r.output} onChange={(e) => update(r.key, "output", e.target.value)} /></td>
+                <td data-label="Per search"><input aria-label={`Price per search for ${r.model}`} inputMode="decimal" placeholder="0" value={r.perSearch} onChange={(e) => update(r.key, "perSearch", e.target.value)} /></td>
+                <td className="row-action">
                   <button type="button" className="link" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>Remove</button>
                 </td>
               </tr>

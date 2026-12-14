@@ -212,8 +212,10 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
     expect(calls).toEqual([...fast, "research", "report"]);
 
-    // The slider stays where it was for next time.
+    // A reload keeps the guide; the slider stays where it was for next time.
     await page.reload();
+    await expect(report.getByText("Substitutionary atonement")).toBeVisible();
+    await page.getByRole("button", { name: "Scan something else" }).click();
     await expect(slider).toHaveValue("1");
     // The key was kept only in memory, so it needs entering again.
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
@@ -261,13 +263,15 @@ test("a scan error shows right below the button that was clicked, and is announc
   // The same with a photo: below the photo button instead.
   await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(alert).toHaveText(/Add your AI provider and API key first/);
-  const place = await alert.evaluate((el) => {
-    const top = el.getBoundingClientRect().top;
-    const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
-    const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
-    return { belowCamera: top > camera, aboveDivider: top < divider };
-  });
-  expect(place).toEqual({ belowCamera: true, aboveDivider: true });
+  // Polled: the title's message has the same text, and is there until the photo's replaces it.
+  const place = () =>
+    alert.evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
+      const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
+      return { belowCamera: top > camera, aboveDivider: top < divider };
+    });
+  await expect.poll(place).toEqual({ belowCamera: true, aboveDivider: true });
 });
 
 test("API key is not persisted unless the user opts in", async ({ page }) => {
