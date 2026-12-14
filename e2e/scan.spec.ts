@@ -19,7 +19,7 @@ type Kind = "identification" | "research" | "report" | "quick" | "decisions";
 const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport, decisions: sampleDecisionAnswers };
 const answer = (kind: Kind) => (kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(ANSWERS[kind]));
 const isResearch = (body: string) => body.includes("You research the content");
-/** Fast mode's one request. */
+/** A quick check's one search request. */
 const isQuick = (body: string) => body.includes("quick answers");
 
 /** Fake each provider's API at the network layer so no real AI calls (or keys) are used. */
@@ -72,7 +72,7 @@ const PROVIDERS = {
             : body.includes("You identify")
               ? "identification"
               : "report",
-    // Fast mode with Gemini asks the Decisions API, which answers with probabilities only.
+    // The quickest check with Gemini asks the Decisions API, which answers with probabilities only.
     respond: (kind: Kind) =>
       kind === "decisions"
         ? { answers: sampleDecisionAnswers, usage: { total_input_tokens: 800, total_output_tokens: 0 } }
@@ -163,7 +163,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
 }
 
 for (const [id, provider] of Object.entries(PROVIDERS)) {
-  test(`fast mode: one step to a quick check, shared by link, then the full guide (${id})`, async ({ page, browser }) => {
+  test(`quickest stop: one step to a quick check, shared by link, then the full guide (${id})`, async ({ page, browser }) => {
     const calls = await fakeProvider(page, provider);
     const security = watchSecurity(page, provider.key);
 
@@ -171,7 +171,12 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
-    await page.getByRole("switch", { name: "Fast mode" }).check();
+    const slider = page.getByRole("slider", { name: "How thorough?" });
+    // A full guide by default.
+    await expect(slider).toHaveValue("4");
+    await expect(page.getByRole("list", { name: "Progress" })).toHaveText(/Scan.*Confirm.*Guide/);
+    await slider.fill("1");
+    await expect(page.getByTestId("level-picker")).toContainText("Quickest");
     await expect(page.getByRole("list", { name: "Progress" })).toHaveText(/Scan.*Quick check/);
 
     await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
@@ -207,9 +212,19 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
     expect(calls).toEqual([...fast, "research", "report"]);
 
-    // Fast mode stays on for next time.
+    // The slider stays where it was for next time.
     await page.reload();
-    await expect(page.getByRole("switch", { name: "Fast mode" })).toBeChecked();
+    await expect(slider).toHaveValue("1");
+    // The key was kept only in memory, so it needs entering again.
+    await page.getByLabel("API key", { exact: true }).fill(provider.key);
+    await page.getByRole("button", { name: "Done" }).click();
+
+    // The second stop: one request that searches and answers, whatever the provider.
+    await slider.fill("2");
+    await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(report.getByTestId("quick-answers")).toBeVisible();
+    expect(calls).toEqual([...fast, "research", "report", "quick"]);
   });
 }
 
@@ -236,17 +251,23 @@ test("a scan error shows right below the button that was clicked, and is announc
   const alert = page.getByRole("alert");
   await expect(alert).toHaveText(/Add your AI provider and API key first/);
   await expect(alert).toBeInViewport();
-  const [button, message] = [await lookUp.boundingBox(), await alert.boundingBox()];
-  expect(message!.y).toBeGreaterThan(button!.y + button!.height);
+  // Measured together: the page may still be scrolling the message into view.
+  const gap = await alert.evaluate((el) => {
+    const button = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Look up")!;
+    return el.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThan(0);
 
   // The same with a photo: below the photo button instead.
   await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(alert).toHaveText(/Add your AI provider and API key first/);
-  const camera = await page.getByText("Take or choose a photo").boundingBox();
-  const divider = await page.getByText("or type a title", { exact: true }).boundingBox();
-  const below = (await alert.boundingBox())!;
-  expect(below.y).toBeGreaterThan(camera!.y);
-  expect(below.y).toBeLessThan(divider!.y);
+  const place = await alert.evaluate((el) => {
+    const top = el.getBoundingClientRect().top;
+    const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
+    const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
+    return { belowCamera: top > camera, aboveDivider: top < divider };
+  });
+  expect(place).toEqual({ belowCamera: true, aboveDivider: true });
 });
 
 test("API key is not persisted unless the user opts in", async ({ page }) => {
@@ -287,9 +308,34 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
   const shareUrl = await page.getByTestId("share-url").inputValue();
 
+  // And a quick check, for the history's filters.
+  await page.getByRole("button", { name: "Scan something else" }).click();
+  await page.getByRole("slider", { name: "How thorough?" }).fill("2");
+  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByTestId("share-status")).toContainText("Saved until");
+
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "History", exact: true }).click();
   const list = page.getByTestId("history-list");
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  // Filter by kind, and search by title or author.
+  await page.getByRole("button", { name: "Quick checks (1)" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list).toContainText("Quick check");
+  await page.getByRole("button", { name: "Full guides (1)" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list).not.toContainText("Quick check");
+  await page.getByRole("button", { name: "All (2)" }).click();
+  await page.getByRole("searchbox", { name: "Search your guides" }).fill("lewis lion");
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("searchbox", { name: "Search your guides" }).fill("hobbit");
+  await expect(page.getByTestId("history-no-match")).toBeVisible();
+  await page.getByRole("button", { name: "Show all" }).click();
+  // Leave only the full guide for the rest of the test.
+  page.once("dialog", (d) => void d.accept());
+  await list.getByRole("listitem").filter({ hasText: "Quick check" }).getByRole("button", { name: /^Delete / }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
   await expect(list).toContainText("deleted in 29 days");
   await expect(list).not.toContainText("Shared with you");

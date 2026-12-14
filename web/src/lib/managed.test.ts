@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER } from "./managed";
 import type { ProviderId } from "./providers";
+import { byoRouting } from "./routing";
 import { identifyMedia } from "./scan";
 import { sampleIdentification } from "./testFixtures";
 
@@ -34,7 +35,8 @@ describe("included-AI client", () => {
       const { calls, fetchImpl } = recorder(() => new Response(JSON.stringify(RESPONSES[provider]), { status: 200, headers: { "content-type": "application/json" } }));
       const client = createManagedClient(provider, async () => "id-token-123", fetchImpl, "https://proxy.example/ai");
       const id = await identifyMedia(
-        { provider, model: provider === "gemini" ? "gemini-3.5-flash-lite" : "some-model", apiKey: MANAGED_KEY_PLACEHOLDER, fetch: client.fetch },
+        { provider, routing: byoRouting(provider, provider === "gemini" ? "gemini-3.5-flash-lite" : "some-model", "x"), apiKey: MANAGED_KEY_PLACEHOLDER, fetch: client.fetch },
+        "full4.identify",
         { typedQuery: "lion witch wardrobe" },
       );
       expect(id.title).toBe(sampleIdentification.title);
@@ -58,9 +60,11 @@ describe("included-AI client", () => {
     );
     const client = createManagedClient("gemini", async () => "t", fetchImpl, "/api/ai");
     await expect(
-      identifyMedia({ provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: MANAGED_KEY_PLACEHOLDER, fetch: client.fetch }, { typedQuery: "x" }),
+      identifyMedia({ provider: "gemini", routing: byoRouting("gemini", "gemini-3.5-flash-lite", "x"), apiKey: MANAGED_KEY_PLACEHOLDER, fetch: client.fetch }, "full4.identify", { typedQuery: "x" }),
     ).rejects.toThrow();
     expect(client.lastError()).toBe("Ask an admin for access.");
+    // The proxy's own refusal: another model wouldn't get past it.
+    expect(client.canFallBack()).toBe(false);
   });
 
   it("forgets the proxy's explanation once a later request succeeds", async () => {
@@ -76,6 +80,8 @@ describe("included-AI client", () => {
     const client = createManagedClient("gemini", async () => "t", fetchImpl, "/api/ai");
     await client.fetch("https://generativelanguage.googleapis.com/v1beta/models/m:generateContent", { method: "POST" });
     expect(client.lastError()).toMatch(/busy/);
+    // The provider failed it: another model might do better.
+    expect(client.canFallBack()).toBe(true);
     await client.fetch("https://generativelanguage.googleapis.com/v1beta/models/m:generateContent", { method: "POST" });
     expect(client.lastError()).toBeNull();
   });

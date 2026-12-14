@@ -9,9 +9,11 @@ the guide with a spouse or friend in one tap.
 - **Or sign in for the included AI:** people an admin has approved sign in with Google and scan with
   the site's own key, so they don't need one. Admins manage who has access and see usage and
   estimated costs on `/admin`.
-- **Fast mode** (a switch on the scan page): one step from photo to a dashboard of quick answers
-  (LGBTQ characters? nudity? how much violence, language, ...), with no confirm step. It's quicker
-  and cheaper, but less accurate than a full guide, and says so. One tap turns it into a full guide.
+- **A speed/quality slider** on the scan page with four stops. The two quick stops go in one step
+  from photo to a dashboard of quick answers (LGBTQ characters? nudity? how much violence, language,
+  ...), with no confirm step: quicker and cheaper, but less accurate than a full guide, and they say
+  so. The two full-guide stops write the whole guide, with a lighter or a stronger model. One tap
+  turns a quick check into a full guide.
 - **Photos are never stored.** Finished guides are saved for 30 days so their owner can find them
   again on `/history` and share them by a short link, then deleted.
 - **Private history, easy sharing:** only the person who made a guide can list or delete it (their
@@ -84,50 +86,87 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 6. **History:** `/history` lists the guides you saved in the last 30 days, with links to open, copy or
    delete them. See "Saved guides" below.
 
-### Fast mode
+### The speed/quality slider
 
-With the **Fast mode** switch on (it is remembered in this browser), steps 1 to 4 become one step
-with no confirm screen. Instead of writing a guide, fast mode answers fixed questions: four yes/no
+The scan page's **How thorough?** slider (remembered in this browser) has four stops. Each stop's
+steps ("tasks") have their own model; `web/src/lib/routing.ts` and `functions/src/routing.ts` list
+them. The defaults with the included AI on Gemini:
+
+| Stop | What it does | Models (default) |
+|---|---|---|
+| 1 Quickest | Quick check: identify, then the Decisions API answers | `gemini-3.5-flash-lite` identifies, `gemini-decision-1` answers |
+| 2 Quick | Quick check in one grounded request (search and answer) | `gemini-3-flash-preview` |
+| 3 Thorough | Full guide: identify, confirm, research, write | `gemini-3.5-flash-lite` identifies and reviews |
+| 4 Best | Full guide | `gemini-3.5-flash-lite` identifies, `gemini-3.8-flash` reviews |
+
+The stops come from the model benchmark (`bench/PILOT_2026-12-13.md`). With a person's own key, their
+two models from AI settings stand in: the identify model identifies everywhere and writes stop 3's
+guide, the guide model does stop 2's check and writes stop 4's guide, and with Gemini stop 1 uses
+`gemini-decision-1`.
+
+**Quick checks** (stops 1 and 2) answer fixed questions instead of writing a guide: four yes/no
 questions (LGBTQ characters or relationships, nudity, suicide or self-harm, mocking God or faith) and
 five how-much questions (violence and gore, sex and romance, language, drugs and alcohol, occult and
 magic), plus a suggested age, a one-line Christian-lens note and a bottom line.
 
-- **With Anthropic or OpenAI** (and as Gemini's fallback) it is one request. The **identify model**
-  (the cheap, fast one: Flash-Lite, Haiku or GPT mini by default) gets the photo or typed title, the
-  provider's web search (at most 3 searches; Gemini has no cap to set), low reasoning effort, and a
-  fixed JSON schema (`QuickDraft` in `web/src/lib/schema.ts`). It identifies the work, runs a quick
-  search, and answers each question with a one-line note and its source. The full guide's evidence
-  rules apply: a "no" or "none" without a named source from a real search becomes "Not sure" or
-  "Not verified", a quick check is never rated high confidence, and it is low when nothing was
-  searched. If the provider refuses the search (no quota, or a model that can't search and answer in
-  JSON at once), it answers from the model's knowledge and says so.
-- **With Gemini** it uses Google's [Decisions API](https://aistudio.google.com/docs/decisions-api)
-  (`gemini-decision-1`, `POST /v1beta/decisions`), which answers yes/no, choice and scale questions
-  with probabilities and bills input tokens only. That model writes no text and can't search, so the
-  identify model reads the cover first, and Decision 1 then gets the identified title as text (never
-  the photo) and answers the questions plus an age and a Christian-worldview scale
-  (`decisionQuestions` in `web/src/lib/prompts.ts`). The app turns the probabilities into the
-  dashboard (`decisionsToQuickReport` in `web/src/lib/scan.ts`): "Yes" from 60% likely, "No" only at
-  10% or less, "None" only at 90% or more, otherwise "Not sure" or "Not verified"; the age covers 75%
-  of the probability, so it errs older. Each tile shows its likelihood, the check is always low
-  confidence, and it says the answers come from the model's own knowledge. If the decisions model
-  fails for any reason but a bad key or no network (not available to the key, a refusal, an odd
-  answer), fast mode quietly falls back to the search check above.
+- **The search check** (stop 2, and stop 1 with Anthropic or OpenAI, which have no Decisions API) is
+  one request. The model gets the photo or typed title, the provider's web search (at most 3
+  searches; Gemini has no cap to set), low reasoning effort, and a fixed JSON schema (`QuickDraft` in
+  `web/src/lib/schema.ts`). It identifies the work, runs a quick search, and answers each question
+  with a one-line note and its source. The full guide's evidence rules apply: a "no" or "none"
+  without a named source from a real search becomes "Not sure" or "Not verified", a quick check is
+  never rated high confidence, and it is low when nothing was searched. If the provider refuses the
+  search (no quota, or a model that can't search and answer in JSON at once), it answers from the
+  model's knowledge and says so.
+- **The Decisions API** (stop 1 with Gemini): Google's
+  [Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`,
+  `POST /v1beta/decisions`) answers yes/no, choice and scale questions with probabilities and bills
+  input tokens only. That model writes no text and can't search, so the identify model reads the
+  cover first, and Decision 1 then gets the identified title as text (never the photo) and answers the
+  questions plus an age and a Christian-worldview scale (`decisionQuestions` in
+  `web/src/lib/prompts.ts`). The app turns the probabilities into the dashboard
+  (`decisionsToQuickReport` in `web/src/lib/scan.ts`): "Yes" from 60% likely, "No" only at 10% or
+  less, "None" only at 90% or more, otherwise "Not sure" or "Not verified"; the age covers 75% of the
+  probability, so it errs older. Each tile shows its likelihood, the check is always low confidence,
+  and it says the answers come from the model's own knowledge. If the decisions models fail for any
+  reason but a bad key, no network or one of the included AI's own limits, it falls back to stop 2's
+  search check.
 - If the AI can't tell what the photo shows, the parent is asked for a clearer photo or the title.
 - The result is a dashboard, labelled as a quick check that is less accurate than a full guide. It is
   saved and shared like a guide (history marks it "Quick check"), and **Get the full guide** opens
-  the usual confirm step with the title filled in.
+  the usual confirm step with the title filled in (and writes a stop 4 guide).
 
-The review instructions on `/prompt` apply to full guides only. For the included AI, the proxy allows
-the identify model with web search, and, when the provider is Gemini, the decisions model
-(`MANAGED_AI_DECISION_MODEL`, default `gemini-decision-1`) on the decisions endpoint only, with text
-input only (no media or URLs) and at most 20 questions. Its usage is counted from
-`total_input_tokens` and priced at $0.10 per million input tokens by default (editable on `/admin`).
-A quick check counts as one request, or two with Gemini's Decisions API. Admins can switch the
-decisions model off under **Settings** on `/admin` ("Answer fast mode with gemini-decision-1", on by
-default): the sign-in session then offers no decisions model, so fast mode searches with the identify
-model, and the proxy refuses decisions requests from pages opened before the change, which fall back
-on their own.
+The review instructions on `/prompt` apply to full guides only.
+
+### Models, fallbacks and failures (included AI)
+
+Admins set every task's model on `/admin` → **Settings** → **Models**, plus an optional **fallback**
+per task and one **global fallback**. Each step tries its model, then its fallback, then the global
+fallback (the Decisions API step skips the global fallback, which isn't a decisions model). The app
+moves on only when the failure is the model's: unknown or retired (404), the provider failed or is
+overloaded (5xx), refused the request's shape (400), or its answer was cut off, refused or not in
+the expected shape. A bad key, billing, rate limits, the network, and the included AI's own limits
+stop at once, since another model wouldn't get past them. A full guide writes with whichever model
+did its research.
+
+The proxy forwards only models named in that routing (the Decisions API endpoint only the decisions
+step's, with text input only, no media or URLs, and at most 20 questions). Each request carries its
+task (`x-cms-task`), whether it is the task's model or a fallback (`x-cms-attempt`), and, on a
+fallback after an answer the app couldn't use, which model gave it (`x-cms-prior-failure`). The proxy
+records these with the usage, and `/admin` → **Usage & costs** → **Model failures** lists each task's
+models with their requests and failures, flagging a task's own model that fails at least twice and at
+least half the time (Settings shows the same warning next to the model). The older deploy settings
+`MANAGED_AI_MODEL`, `MANAGED_AI_REVIEW_MODEL` and `MANAGED_AI_DECISION_MODEL` now only change the
+defaults that admins start from.
+
+The Decisions API's usage is counted from `total_input_tokens` and priced at $0.10 per million input
+tokens by default (editable on `/admin`). A quick check counts as one request, or two with the
+Decisions API, plus one for each fallback tried.
+
+**On/off.** The **Included AI** switch on `/admin` → Settings turns the included AI off for everyone,
+admins included, without a redeploy: the session then reports it unavailable, the app asks for a key,
+and the proxy refuses requests (`switched_off`). It is on only while the deployment also has the key
+turned on (`MANAGED_AI_ENABLED=true`); Settings says so when it doesn't.
 
 ## Saved guides
 
@@ -179,7 +218,8 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/share.ts         Fallback (self-contained) links and the plain-text summary
   src/lib/saved.ts         Saved guides: short links, history, the guest key
   src/components/HistoryPage.tsx  /history: your saved guides
-  src/components/QuickReportView.tsx  Fast mode's quick-check dashboard
+  src/components/QuickReportView.tsx  The quick-check dashboard
+  src/lib/routing.ts       The slider's stops, each task's models and fallbacks
   src/lib/image.ts         Client-side resize and EXIF stripping
   src/lib/account.ts       Google sign-in (Firebase Auth, lazy-loaded) and the signed-in session
   src/lib/managed.ts       Sends the provider SDKs' requests to the `ai` function in included-AI mode
@@ -331,9 +371,9 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
 
 ## Limitations
 
-- Fast mode skips the confirm step and searches less, so it misidentifies and misses more than a
-  full guide. Its dashboard says so and offers the full guide. With Gemini it uses the Decisions
-  API, which can't search, so its answers are only the model's own likelihoods and are often "Not
+- Quick checks skip the confirm step and search less, so they misidentify and miss more than a
+  full guide. The dashboard says so and offers the full guide. The quickest stop with Gemini uses the
+  Decisions API, which can't search, so its answers are only the model's own likelihoods and are often "Not
   sure" for lesser-known titles.
 - The AI can misidentify media or get details wrong. The app asks the parent to confirm the match,
   shows a confidence level, and tells parents to verify against a trusted review.

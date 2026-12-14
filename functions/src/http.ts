@@ -25,6 +25,7 @@ export type ErrorCode =
   | "daily_limit"
   | "spend_limit"
   | "not_configured"
+  | "switched_off"
   | "bad_request"
   | "not_found"
   | "method_not_allowed"

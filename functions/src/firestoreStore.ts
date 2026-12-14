@@ -5,6 +5,8 @@ import {
   dayOf,
   decideReservation,
   emptyDay,
+  healthUpdates,
+  isUnpriced,
   mergeHistory,
   newMember,
   normalizeMember,
@@ -23,6 +25,21 @@ import {
   type Store,
   type UsageEvent,
 } from "./store.js";
+
+/** The per-task model health a usage event adds to its day's totals (nested, so model names with dots stay single keys). */
+function healthFields(e: UsageEvent): Record<string, unknown> {
+  const inc = FieldValue.increment;
+  const byTask: Record<string, Record<string, Record<string, unknown>>> = {};
+  for (const h of healthUpdates(e)) {
+    (byTask[h.task] ??= {})[h.model] = {
+      requests: inc(h.requests),
+      failures: inc(h.failure ? 1 : 0),
+      ...(h.role ? { role: h.role } : {}),
+      ...(h.failure ? { lastError: h.failure, lastFailureAt: e.at } : {}),
+    };
+  }
+  return Object.keys(byTask).length ? { byTask } : {};
+}
 
 /** A guide as stored: expiresAt is a Timestamp so the TTL policy (infra/terraform/accounts.tf) can delete it. */
 type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
@@ -136,11 +153,19 @@ export class FirestoreStore implements Store {
           outputTokens: inc(e.outputTokens),
           searches: inc(e.searches),
           costUsd: inc(cost),
-          unpricedRequests: inc(e.costUsd === null && e.status < 400 ? 1 : 0),
+          unpricedRequests: inc(isUnpriced(e) ? 1 : 0),
           byModel: {
-            [e.model]: { requests: inc(1), costUsd: inc(cost), inputTokens: inc(e.inputTokens), outputTokens: inc(e.outputTokens), searches: inc(e.searches) },
+            [e.model]: {
+              requests: inc(1),
+              costUsd: inc(cost),
+              inputTokens: inc(e.inputTokens),
+              outputTokens: inc(e.outputTokens),
+              searches: inc(e.searches),
+              unpricedRequests: inc(isUnpriced(e) ? 1 : 0),
+            },
           },
           byUser: { [e.email]: { requests: inc(1), costUsd: inc(cost) } },
+          ...healthFields(e),
         },
         { merge: true },
       );
@@ -161,7 +186,8 @@ export class FirestoreStore implements Store {
       maxRequestKB: num("maxRequestKB"),
       dailySpendLimitUsd: num("dailySpendLimitUsd"),
       monthlySpendLimitUsd: num("monthlySpendLimitUsd"),
-      useDecisionModel: typeof data.useDecisionModel === "boolean" ? data.useDecisionModel : defaults.useDecisionModel,
+      includedAiEnabled: typeof data.includedAiEnabled === "boolean" ? data.includedAiEnabled : defaults.includedAiEnabled,
+      routing: data.routing && typeof data.routing === "object" && data.routing.tasks ? { ...defaults.routing, ...data.routing, tasks: { ...defaults.routing.tasks, ...data.routing.tasks } } : defaults.routing,
     };
   }
 

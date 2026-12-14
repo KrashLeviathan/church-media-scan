@@ -8,21 +8,10 @@
  * (git-ignored, for your own dev overrides) or the environment.
  */
 
+import { defaultRouting, type Routing } from "./routing.js";
+
 export const PROVIDER_IDS = ["anthropic", "openai", "gemini"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
-
-/** Same defaults as the web app's provider table (web/src/lib/providers/index.ts). */
-const DEFAULT_MODELS: Record<ProviderId, { model: string; reviewModel: string }> = {
-  anthropic: { model: "claude-haiku-5-5", reviewModel: "claude-opus-5-5" },
-  openai: { model: "gpt-5.4-mini", reviewModel: "gpt-5.5" },
-  gemini: { model: "gemini-3.5-flash-lite", reviewModel: "gemini-3.8-flash" },
-};
-
-/**
- * Gemini's Decisions API model, for fast mode's quick checks: it answers yes/no, choice and scale
- * questions with probabilities and no text output. Other providers have none.
- */
-export const DEFAULT_DECISION_MODEL = "gemini-decision-1";
 
 export const DEFAULT_DAILY_REQUEST_LIMIT = 60;
 export const DEFAULT_GUEST_GUIDES_PER_DAY = 2000;
@@ -30,16 +19,15 @@ export const DEFAULT_GUEST_GUIDES_PER_DAY = 2000;
 export interface ServerConfig {
   /** Lower-cased Google account emails that may use the admin pages. */
   adminEmails: Set<string>;
-  /** Which provider the included key belongs to, and the two models people may use with it. */
+  /** Which provider the included key belongs to. */
   provider: ProviderId;
-  model: string;
-  reviewModel: string;
-  /** Gemini only: the Decisions API model fast mode may use (MANAGED_AI_DECISION_MODEL); null for other providers. */
-  decisionModel: string | null;
+  /** The models for each scan level until an admin changes them on /admin (see routing.ts). */
+  defaultRouting: Routing;
   /**
-   * Whether the included AI is switched on (MANAGED_AI_ENABLED=true). Set by the deploy, not read
-   * from the key: `api` reports this to the browser and has no access to the key, and `ai` treats
-   * the key as missing while it's off. In the emulator it defaults to whether a key is set.
+   * Whether the deployment has the included AI's key (MANAGED_AI_ENABLED=true). Set by the deploy,
+   * not read from the key: `api` reports this to the browser and has no access to the key, and `ai`
+   * treats the key as missing while it's off. In the emulator it defaults to whether a key is set.
+   * Admins can also switch the included AI off on /admin (AppSettings.includedAiEnabled).
    */
   managedAiEnabled: boolean;
   /** Default AI requests per person per day (a scan is about 3); admins can change it on /admin. */
@@ -66,12 +54,13 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   const provider = (PROVIDER_IDS as readonly string[]).includes(env.MANAGED_AI_PROVIDER ?? "")
     ? (env.MANAGED_AI_PROVIDER as ProviderId)
     : "gemini";
-  const defaults = DEFAULT_MODELS[provider];
-  const model = env.MANAGED_AI_MODEL?.trim() || defaults.model;
-  const reviewModel = env.MANAGED_AI_REVIEW_MODEL?.trim() || defaults.reviewModel;
-  if (!MODEL_NAME.test(model) || !MODEL_NAME.test(reviewModel)) throw new Error("Invalid MANAGED_AI_MODEL or MANAGED_AI_REVIEW_MODEL");
-  const decisionModel = provider === "gemini" ? env.MANAGED_AI_DECISION_MODEL?.trim() || DEFAULT_DECISION_MODEL : null;
-  if (decisionModel && !MODEL_NAME.test(decisionModel)) throw new Error("Invalid MANAGED_AI_DECISION_MODEL");
+  // Older deployments chose models with these; they now only change the defaults admins start from.
+  const model = env.MANAGED_AI_MODEL?.trim() || undefined;
+  const reviewModel = env.MANAGED_AI_REVIEW_MODEL?.trim() || undefined;
+  const decisionModel = provider === "gemini" ? env.MANAGED_AI_DECISION_MODEL?.trim() || undefined : undefined;
+  for (const m of [model, reviewModel, decisionModel]) {
+    if (m && !MODEL_NAME.test(m)) throw new Error("Invalid MANAGED_AI_MODEL, MANAGED_AI_REVIEW_MODEL or MANAGED_AI_DECISION_MODEL");
+  }
 
   const emulator = env.FUNCTIONS_EMULATOR === "true";
   const project = env.GCLOUD_PROJECT ?? env.GCP_PROJECT ?? "";
@@ -91,9 +80,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   return {
     adminEmails: new Set(list(env.ADMIN_EMAILS).map((e) => e.toLowerCase())),
     provider,
-    model,
-    reviewModel,
-    decisionModel,
+    defaultRouting: defaultRouting(provider, { model, reviewModel, decisionModel }),
     managedAiEnabled,
     defaultDailyRequestLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_REQUEST_LIMIT,
     guestGuidesPerDay: Number.isFinite(guestGuides) && guestGuides >= 0 ? guestGuides : DEFAULT_GUEST_GUIDES_PER_DAY,

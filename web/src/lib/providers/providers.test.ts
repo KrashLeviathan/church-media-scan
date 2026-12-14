@@ -1,7 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
-import { analyzeMedia, identifyMedia, NotFoundError, QUICK_NO_SEARCH_CAVEAT, quickCheck } from "../scan";
+import { byoRouting } from "../routing";
+import * as scan from "../scan";
+import { NotFoundError, QUICK_NO_SEARCH_CAVEAT, type AiSettings } from "../scan";
 import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../testFixtures";
 import { ProviderError } from "./types";
+
+/**
+ * These tests describe each provider with one identify model, an optional review model and an
+ * optional decisions model, as a person's own key does; these wrappers turn them into routing.
+ */
+interface Simple {
+  provider: AiSettings["provider"];
+  model: string;
+  reviewModel?: string;
+  decisionModel?: string;
+  apiKey: string;
+}
+const ai = (s: Simple, f?: typeof fetch): AiSettings => {
+  const routing = byoRouting(s.provider, s.model, s.reviewModel?.trim() || s.model);
+  routing.tasks["quick1.decide"].model = s.decisionModel ?? "";
+  return { provider: s.provider, apiKey: s.apiKey, fetch: f, routing };
+};
+const identifyMedia = (s: Simple, input: { image?: typeof image; typedQuery?: string }, signal?: AbortSignal, f?: typeof fetch) =>
+  scan.identifyMedia(ai(s, f), "full4.identify", input, signal);
+const analyzeMedia = async (s: Simple, id: typeof sampleIdentification, catalog: [], prompt: string, signal?: AbortSignal, f?: typeof fetch) =>
+  (await scan.analyzeMedia(ai(s, f), "full4.review", id, catalog, prompt, signal)).value;
+const quickCheck = async (s: Simple, input: { image?: typeof image; typedQuery?: string }, signal?: AbortSignal, f?: typeof fetch) =>
+  (await scan.quickCheck(ai(s, f), 1, input, signal)).value;
 
 const image = { mediaType: "image/jpeg" as const, base64: "AAAA" };
 const family = "Custom review prompt for the Smith family.";

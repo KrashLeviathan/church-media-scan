@@ -83,6 +83,8 @@ export function startMockAi(port = 0) {
       if (key !== MOCK_AI_KEY) return fail(401, "invalid key");
       if (!ENDPOINTS[provider]?.test(url)) return fail(404, `unknown endpoint ${url}`);
       if (provider === "anthropic" && !req.headers["anthropic-version"]) return fail(400, "anthropic-version header is required");
+      // A model that has been retired, for testing fallbacks: any model name with "-retired" in it.
+      if (/-retired/.test(url) || /"model":"[\w.-]*-retired[\w.-]*"/.test(body)) return fail(404, "model not found");
       const kind = kindOf(body);
       calls.push({ provider, kind, url });
       res.end(JSON.stringify(respond(provider, kind)));

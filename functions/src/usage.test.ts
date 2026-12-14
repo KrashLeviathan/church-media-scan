@@ -1,3 +1,4 @@
+import { routingModels } from "./routing.js";
 import { loadConfig, PROVIDER_IDS } from "./config.js";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PRICES, estimateCost, extractUsage, priceFor } from "./usage.js";
@@ -56,11 +57,10 @@ describe("cost", () => {
 
   it("has a default price for each provider's default models", () => {
     for (const provider of PROVIDER_IDS) {
-      const { model, reviewModel } = loadConfig({ MANAGED_AI_PROVIDER: provider });
-      expect(priceFor(model, DEFAULT_PRICES), model).not.toBeNull();
-      expect(priceFor(reviewModel, DEFAULT_PRICES), reviewModel).not.toBeNull();
+      for (const model of routingModels(loadConfig({ MANAGED_AI_PROVIDER: provider }).defaultRouting)) {
+        expect(priceFor(model, DEFAULT_PRICES), model).not.toBeNull();
+      }
     }
-    expect(priceFor(loadConfig({ MANAGED_AI_PROVIDER: "gemini" }).decisionModel!, DEFAULT_PRICES)).not.toBeNull();
     for (const [model, p] of Object.entries(DEFAULT_PRICES)) {
       // The Decisions API has no output tokens, so no output price.
       if (model !== "gemini-decision-1") expect(p.output, model).toBeGreaterThan(p.input);

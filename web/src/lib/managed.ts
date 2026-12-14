@@ -27,7 +27,15 @@ export interface ManagedClient {
   fetch: typeof fetch;
   /** The proxy's own explanation, if it refused the latest request (no access, daily limit, the provider failed, ...). */
   lastError(): string | null;
+  /**
+   * Whether another model might get past the latest failure: yes when the provider failed it, no
+   * when the proxy itself refused it (no access, the daily or spending limit, switched off, too large).
+   */
+  canFallBack(): boolean;
 }
+
+/** The proxy's error codes that mean the provider, not the proxy, failed the request. */
+const PROVIDER_FAILURES = new Set(["upstream_error", "upstream_unreachable", "bad_request"]);
 
 export function createManagedClient(
   provider: ProviderId,
@@ -36,6 +44,7 @@ export function createManagedClient(
   proxyUrl = AI_PROXY_URL,
 ): ManagedClient {
   let lastError: string | null = null;
+  let lastCode: string | null = null;
 
   const managedFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
@@ -45,13 +54,19 @@ export function createManagedClient(
     headers.set("Authorization", `Bearer ${await getToken()}`);
     // Only the latest answer counts: a busy provider's message shouldn't outlive a retry that worked.
     lastError = null;
+    lastCode = null;
     const res = await baseFetch(`${proxyUrl}/${provider}${url.pathname}${url.search}`, { ...init, headers });
-    if (res.headers.get("x-cms-error")) {
+    lastCode = res.headers.get("x-cms-error");
+    if (lastCode) {
       const body = (await res.clone().json().catch(() => null)) as { error?: { message?: unknown } } | null;
       lastError = typeof body?.error?.message === "string" ? body.error.message : "The included AI couldn't handle this request.";
     }
     return res;
   };
 
-  return { fetch: managedFetch as typeof fetch, lastError: () => lastError };
+  return {
+    fetch: managedFetch as typeof fetch,
+    lastError: () => lastError,
+    canFallBack: () => lastCode === null || PROVIDER_FAILURES.has(lastCode),
+  };
 }

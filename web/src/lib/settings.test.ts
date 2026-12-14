@@ -1,6 +1,25 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_REVIEW_PROMPT, analysisSystem } from "./prompts";
-import { loadReviewPrompt, saveReviewPrompt } from "./settings";
+import { loadPrefs, loadReviewPrompt, savePrefs, saveReviewPrompt } from "./settings";
+
+describe("prefs", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("starts at the best guide and remembers the slider", () => {
+    expect(loadPrefs().level).toBe(4);
+    savePrefs({ ...loadPrefs(), level: 2 });
+    expect(loadPrefs().level).toBe(2);
+  });
+
+  it("turns the old fast-mode switch into a slider position", () => {
+    localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", fastMode: true }));
+    expect(loadPrefs().level).toBe(1);
+    localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", fastMode: false }));
+    expect(loadPrefs().level).toBe(4);
+    localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", level: 9 }));
+    expect(loadPrefs().level).toBe(4);
+  });
+});
 
 describe("review prompt storage", () => {
   beforeEach(() => localStorage.clear());

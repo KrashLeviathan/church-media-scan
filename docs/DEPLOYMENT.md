@@ -224,20 +224,22 @@ public). Comma-separate several:
 gh variable set ADMIN_EMAILS --body "you@gmail.com"
 ```
 
-**Optionally choose the provider and models.** The included AI defaults to Gemini with
-`gemini-3.5-flash-lite` (identify) and `gemini-3.8-flash` (research and review). To change them:
+**Optionally choose the provider.** The included AI defaults to Gemini. Admins choose the model for
+each stop of the scan page's slider, with fallbacks, on `/admin` → Settings → Models (see the README,
+"Models, fallbacks and failures"). The model variables below only change the defaults admins start
+from:
 
 ```bash
 gh variable set MANAGED_AI_PROVIDER --body "anthropic"      # gemini | anthropic | openai
 gh variable set MANAGED_AI_MODEL --body "claude-haiku-5-5"
 gh variable set MANAGED_AI_REVIEW_MODEL --body "claude-opus-5-5"
-gh variable set MANAGED_AI_DECISION_MODEL --body "gemini-decision-1"  # Gemini only: fast mode's Decisions API model
+gh variable set MANAGED_AI_DECISION_MODEL --body "gemini-decision-1"  # Gemini only: the quickest stop's Decisions API model
 gh variable set DAILY_REQUEST_LIMIT --body "60"             # default per-person limit; editable on /admin
 ```
 
-With Gemini, fast mode answers its quick questions with the Decisions API (`gemini-decision-1` by
-default). Admins can switch that off on `/admin` → Settings; fast mode then searches with the
-identify model instead, as it does with the other providers.
+With Gemini, the slider's quickest stop answers its quick questions with the Decisions API
+(`gemini-decision-1` by default). Admins can also switch the whole included AI off and on again under
+`/admin` → Settings, without a redeploy.
 
 A scan makes three requests (identify, research, review), so 60 a day is about 20 guides per person.
 
@@ -370,7 +372,7 @@ Settings that live outside this repository. Check them once after the first depl
 | Sign-in: *This domain isn't authorized* | Add the domain under Authentication → Settings → Authorized domains (step 10). |
 | Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
 | Sign-in popup: *Access blocked … has not completed the Google verification process* | The OAuth app is in *Testing*. Publish it, or add the person as a test user (step 10). |
-| Signed in, but "the included AI isn't set up" | `MANAGED_AI_ENABLED` isn't `true` (the admin page's *Settings* tab says *Off*), or the secret still holds only the placeholder, or the functions weren't redeployed after either change. |
+| Signed in, but "the included AI isn't available right now" | An admin switched it off (`/admin` → Settings), or `MANAGED_AI_ENABLED` isn't `true` (Settings says the deployment hasn't turned the key on), or the secret still holds only the placeholder, or the functions weren't redeployed after either change. |
 | Included AI: *Google is busy right now (HTTP 503)*, *… reached Google's rate limit or quota (HTTP 429)* or similar | The provider refused or failed the request. People see only the status; the provider's own message (which can name the key's project or quotas) is in the `ai` function's logs: `gcloud logging read 'resource.labels.service_name="ai" AND textPayload:"upstream error"' --project <project-id> --limit 20`. For 429s, check the key's quota and spending limit with the provider. |
 | Your account isn't treated as an admin | `ADMIN_EMAILS` isn't set or doesn't match your Google email; set it and redeploy the functions. |
 | Domain stuck in *needs setup* | Ensure there are no extra `A`/`AAAA`/`CNAME` records for the name and the records are grey-cloud (DNS-only). Compare with `terraform output firebase_dns_requirements`. |

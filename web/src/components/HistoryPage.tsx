@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
 import { SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
-import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, TrashIcon } from "./Icons";
+import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, SearchIcon, TrashIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
+
+type Kind = "all" | "quick" | "full";
 
 type State = { kind: "loading" } | { kind: "ok"; guides: GuideSummary[] } | { kind: "error"; message: string };
 
@@ -19,6 +21,8 @@ export function HistoryPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // What a button in a guide's row did (copied, or couldn't copy or delete), shown in that row, next to the button.
   const [rowNotice, setRowNotice] = useState<{ guideId: string; text: string; announce?: string; ok: boolean; id: number } | null>(null);
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<Kind>("all");
   const signedIn = account.status === "signedIn";
   // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
   const viewer = signedIn ? account.email : null;
@@ -41,6 +45,21 @@ export function HistoryPage() {
     };
     // Reload when someone signs in or out (or as someone else).
   }, [account.status, signedIn, viewer]);
+
+  const guides = useMemo(() => (state.kind === "ok" ? state.guides : []), [state]);
+  const counts = useMemo(() => {
+    const quick = guides.filter((g) => g.kind === "quick").length;
+    return { all: guides.length, quick, full: guides.length - quick };
+  }, [guides]);
+  const shown = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return guides.filter((g) => {
+      if (kind === "quick" && g.kind !== "quick") return false;
+      if (kind === "full" && g.kind === "quick") return false;
+      const text = `${g.title} ${g.creator}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+  }, [guides, query, kind]);
 
   async function remove(g: GuideSummary) {
     const question = g.shared
@@ -109,8 +128,46 @@ export function HistoryPage() {
           )}
           {state.kind === "ok" && state.guides.length === 0 && <p data-testid="history-empty">No saved guides yet.</p>}
           {state.kind === "ok" && state.guides.length > 0 && (
+            <div className="people-tools history-tools">
+              <div className="search-field">
+                <SearchIcon size={18} />
+                <input
+                  type="search"
+                  aria-label="Search your guides"
+                  placeholder="Search by title or author"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <div className="segmented" role="group" aria-label="Show">
+                {(
+                  [
+                    ["all", `All (${counts.all})`],
+                    ["quick", `Quick checks (${counts.quick})`],
+                    ["full", `Full guides (${counts.full})`],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {state.kind === "ok" && state.guides.length > 0 && shown.length === 0 && (
+            <p className="muted" data-testid="history-no-match">
+              No guides match.{" "}
+              <button type="button" className="link" onClick={() => {
+                  setQuery("");
+                  setKind("all");
+                }}>
+                Show all
+              </button>
+            </p>
+          )}
+          {state.kind === "ok" && shown.length > 0 && (
             <ul className="history-list" data-testid="history-list">
-              {state.guides.map((g) => {
+              {shown.map((g) => {
                 const TypeIcon = MEDIA_ICON[g.mediaType] ?? MEDIA_ICON.other;
                 return (
                   <li key={g.id}>

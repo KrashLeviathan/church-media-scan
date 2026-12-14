@@ -107,7 +107,7 @@ function quickToText(report: QuickReport, url?: string, meta?: Meta): string {
   const note = (n: string, source: string) => [...(n ? [`  ${n}`] : []), ...(source ? [`  Source: ${source}`] : [])];
   const lines = [
     `${media.title}${media.creator ? ` — ${media.creator}` : ""}${media.year ? ` (${media.year})` : ""}`,
-    `${MEDIA_TEXT[media.mediaType] ?? "Media"} · Quick check (fast mode, less thorough than a full guide${report.method === "decisions" ? "; likelihoods from the AI's own knowledge, no web search" : ""})`,
+    `${MEDIA_TEXT[media.mediaType] ?? "Media"} · Quick check (less thorough than a full guide${report.method === "decisions" ? "; likelihoods from the AI's own knowledge, no web search" : ""})`,
     "",
     "BOTTOM LINE",
     report.bottomLine,
@@ -134,7 +134,7 @@ function quickToText(report: QuickReport, url?: string, meta?: Meta): string {
   if (report.sources.length) lines.push("", "Pages the AI read:", ...report.sources.map((s) => `- ${s.title}: ${s.url}`));
   if (url) lines.push("", `Quick check: ${url}`);
   const made = [meta?.model, meta?.generatedAt?.slice(0, 10)].filter(Boolean).join(", ");
-  lines.push("", `AI-generated quick check${made ? ` (${made})` : ""}. Fast mode can miss things; please verify before deciding.`);
+  lines.push("", `AI-generated quick check${made ? ` (${made})` : ""}. A quick check can miss things; please verify before deciding.`);
   return tidy(lines);
 }
 

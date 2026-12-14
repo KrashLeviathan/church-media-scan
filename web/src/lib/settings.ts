@@ -1,5 +1,6 @@
 import { DEFAULT_REVIEW_PROMPT } from "./prompts";
 import { PROVIDERS, type ProviderId } from "./providers";
+import { DEFAULT_LEVEL, LEVELS, type Level } from "./routing";
 
 /**
  * Settings live only in this browser. The provider and model are remembered for
@@ -16,11 +17,11 @@ export interface Prefs {
   rememberKey: boolean;
   /** When signed in with access, use the included AI rather than this browser's own key. */
   useIncluded: boolean;
-  /** Fast mode: one quick check (a dashboard of answers) instead of the confirm step and a full guide. */
-  fastMode: boolean;
+  /** The scan page's speed/quality slider: 1 and 2 are quick checks, 3 and 4 full guides (see routing.ts). */
+  level: Level;
 }
 
-const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false, useIncluded: true, fastMode: false };
+const DEFAULT_PREFS: Prefs = { provider: "gemini", models: {}, reviewModels: {}, rememberKey: false, useIncluded: true, level: DEFAULT_LEVEL };
 
 function storage(): Storage | null {
   try {
@@ -34,11 +35,13 @@ export function loadPrefs(): Prefs {
   try {
     const raw = storage()?.getItem(PREFS_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const p = JSON.parse(raw) as Partial<Prefs>;
+    const p = JSON.parse(raw) as Partial<Prefs> & { fastMode?: boolean };
     const provider = p.provider && p.provider in PROVIDERS ? p.provider : DEFAULT_PREFS.provider;
     const models = typeof p.models === "object" && p.models ? p.models : {};
     const reviewModels = typeof p.reviewModels === "object" && p.reviewModels ? p.reviewModels : {};
-    return { provider, models, reviewModels, rememberKey: p.rememberKey === true, useIncluded: p.useIncluded !== false, fastMode: p.fastMode === true };
+    // Before the slider there was a fast-mode switch: on was the quickest check, off the best guide.
+    const level = (LEVELS as readonly unknown[]).includes(p.level) ? (p.level as Level) : p.fastMode === true ? 1 : DEFAULT_LEVEL;
+    return { provider, models, reviewModels, rememberKey: p.rememberKey === true, useIncluded: p.useIncluded !== false, level };
   } catch {
     return DEFAULT_PREFS;
   }

@@ -136,20 +136,20 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
   });
 
   it("stops each person at the daily and monthly spending limits, but not admins", async () => {
     // Each request costs $0.02035 (see the first test). No request-count limit here.
-    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, useDecisionModel: true });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, includedAiEnabled: true, routing: deps.config.defaultRouting });
     const statuses = async (n: number, token?: string) => {
       const out: number[] = [];
       for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
@@ -175,7 +175,7 @@ describe("AI proxy", () => {
   });
 
   it("counts requests for a model with no price at a fixed estimate toward the spending limits", async () => {
-    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, useDecisionModel: true });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, includedAiEnabled: true, routing: deps.config.defaultRouting });
     const statuses: number[] = [];
     for (let i = 0; i < 4; i++) statuses.push((await handleAiProxy(request(), deps)).status);
     // $0, $0.05, $0.10 counted before each: the fourth is refused.
@@ -270,6 +270,40 @@ describe("AI proxy", () => {
       deps,
     );
     expect(JSON.parse(upstream.mock.calls[0]![1].body).tools[0].max_uses).toBe(8);
+  });
+
+  it("refuses everyone, admins too, while an admin has switched the included AI off", async () => {
+    await store.saveSettings({ ...defaultSettings(deps.config), includedAiEnabled: false });
+    for (const token of ["token-alice-xxxxxxxxxxxxxxxx", "token-admin-xxxxxxxxxxxxxxxx"]) {
+      const res = await handleAiProxy(request({ token }), deps);
+      expect(res.status).toBe(503);
+      expect(res.headers["x-cms-error"]).toBe("switched_off");
+    }
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("allows every model in the admin's routing, fallbacks included, and records the task each request was for", async () => {
+    const routing = structuredClone(deps.config.defaultRouting);
+    routing.tasks["full4.review"] = { model: "claude-opus-5-5", fallback: "claude-sonnet-4-6" };
+    routing.globalFallback = "claude-haiku-4-5";
+    await store.saveSettings({ ...defaultSettings(deps.config), routing });
+    const tagged = (model: string, headers: Record<string, string>) => {
+      const r = request({ body: { model, max_tokens: 10, messages: [] } });
+      return handleAiProxy({ ...r, headers: { ...r.headers, ...headers } }, deps);
+    };
+    expect((await tagged("claude-sonnet-4-6", { "x-cms-task": "full4.review", "x-cms-attempt": "fallback" })).status).toBe(200);
+    expect(
+      (await tagged("claude-haiku-4-5", { "x-cms-task": "full4.review", "x-cms-attempt": "global", "x-cms-prior-failure": "claude-sonnet-4-6 bad_output" })).status,
+    ).toBe(200);
+    // Not in the routing.
+    expect((await tagged("claude-sonnet-4-5", {})).status).toBe(400);
+    // Malformed tags are ignored, not refused.
+    expect((await tagged("claude-haiku-4-5", { "x-cms-task": "nope", "x-cms-prior-failure": "x; drop" })).status).toBe(200);
+    expect(store.events.map((e) => [e.task, e.attempt, e.priorFailure])).toEqual([
+      ["full4.review", "fallback", null],
+      ["full4.review", "global", { model: "claude-sonnet-4-6", reason: "Answer not in the expected shape" }],
+      [null, null, null],
+    ]);
   });
 
   it("says so when no key is configured", async () => {
@@ -381,14 +415,16 @@ describe("AI proxy", () => {
     // The decisions model can't be used for anything else, and other providers have none.
     const misuse = await handleAiProxy(request({ path: "/gemini/v1beta/models/gemini-decision-1:generateContent", query: "", body: { contents: [] } }), gemini);
     expect(misuse.status).toBe(400);
-    expect(loadConfig({ MANAGED_AI_PROVIDER: "openai" }).decisionModel).toBeNull();
+    expect(loadConfig({ MANAGED_AI_PROVIDER: "openai" }).defaultRouting.tasks["quick1.decide"].model).toBe("");
     expect(upstream).toHaveBeenCalledTimes(1);
 
-    // An admin can switch the decisions model off; fast mode then searches with the identify model.
-    await store.saveSettings({ ...defaultSettings(gemini.config), useDecisionModel: false });
+    // The admin's routing decides which decisions models are allowed: one taken out is refused.
+    const routing = structuredClone(gemini.config.defaultRouting);
+    routing.tasks["quick1.decide"] = { model: "gemini-decision-2", fallback: "" };
+    await store.saveSettings({ ...defaultSettings(gemini.config), routing });
     const off = await decide({ model: "gemini-decision-1", input: "The Hobbit", questions });
     expect(off.status).toBe(400);
-    expect(JSON.parse(off.body).error.message).toContain("doesn't use the decisions model");
+    expect(JSON.parse(off.body).error.message).toContain("can't use the model");
     expect(upstream).toHaveBeenCalledTimes(1);
   });
 
@@ -424,7 +460,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, useDecisionModel: true });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);

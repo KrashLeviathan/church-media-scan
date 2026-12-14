@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { apiFetch, initAccount, useAccount } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
+import { LEVEL_INFO, LEVELS, TASK_IDS, TASK_INFO, type Routing, type TaskId } from "../lib/routing";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
-import { AlertIcon, BoltIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
+import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
 
 /* Shapes returned by functions/src/api.ts. */
@@ -39,9 +40,22 @@ interface UsageReport {
   to: string;
   days: DayRow[];
   totals: { requests: number; errors: number; inputTokens: number; outputTokens: number; searches: number; costUsd: number; unpricedRequests: number; activeUsers: number };
-  byModel: { model: string; requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number }[];
+  byModel: { model: string; requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number; unpricedRequests: number }[];
   byUser: { email: string; requests: number; costUsd: number }[];
+  /** The models behind requests with no estimated cost, and why (see functions/src/api.ts). */
+  unpriced: { model: string | null; requests: number; reason: "no_price" | "no_usage" | "unknown" }[];
+  modelHealth: ModelHealth[];
   recent: { at: string; email: string; model: string; status: number; inputTokens: number; outputTokens: number; searches: number; costUsd: number | null; durationMs: number }[];
+}
+
+interface ModelHealth {
+  task: string;
+  model: string;
+  role: "primary" | "fallback" | "global";
+  requests: number;
+  failures: number;
+  lastError: string | null;
+  lastFailureAt: string | null;
 }
 
 interface Price {
@@ -63,13 +77,26 @@ interface SpendLimits {
 }
 
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price>; useDecisionModel: boolean } & SizeLimits & SpendLimits;
+  settings: { dailyRequestLimit: number; prices: Record<string, Price>; includedAiEnabled: boolean; routing: Routing } & SizeLimits & SpendLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
+  defaultRouting: Routing;
   /** What a request for a model with no price counts as toward the spending limits. */
   unpricedRequestUsd: number;
-  managed: { provider: ProviderId; model: string; reviewModel: string; decisionModel: string | null; configured: boolean };
+  /** `deployed`: the deployment has the key (MANAGED_AI_ENABLED); `configured`: that, and the admin's switch is on. */
+  managed: { provider: ProviderId; deployed: boolean; configured: boolean };
 }
+
+/** "Quick (2) · Identify, search and answer" for a task id. */
+function taskLabel(task: string): string {
+  const info = TASK_INFO[task as TaskId];
+  return info ? `${LEVEL_INFO[info.level].name} · ${info.step}` : task;
+}
+
+const ROLE_LABEL: Record<ModelHealth["role"], string> = { primary: "its model", fallback: "fallback", global: "global fallback" };
+
+/** A task's own model that failed at least twice and at least half the time: worth a look. */
+const isFailing = (h: ModelHealth) => h.role === "primary" && h.failures >= 2 && h.failures * 2 >= h.requests;
 
 /* ─── Formatting ─────────────────────────────────────────── */
 
@@ -384,15 +411,31 @@ function UsageTab() {
             <Stat label="Web searches" value={number.format(t.searches)} sub={`${compact.format(t.inputTokens)} in · ${compact.format(t.outputTokens)} out tokens`} />
           </div>
 
-          {t.unpricedRequests > 0 && (
-            <div className="notice" role="status">
+          {report.unpriced.length > 0 && (
+            <div className="notice" role="status" data-testid="unpriced-notice">
               <AlertIcon size={18} />
-              <span>
-                {number.format(t.unpricedRequests)} request{t.unpricedRequests === 1 ? "" : "s"} used a model with no price set, so the
-                cost above is too low. Add its price in Settings.
-              </span>
+              <div>
+                <p>
+                  {number.format(t.unpricedRequests)} request{t.unpricedRequests === 1 ? " has" : "s have"} no estimated cost, so the
+                  cost above is too low:
+                </p>
+                <ul>
+                  {report.unpriced.map((u) => (
+                    <li key={u.model ?? "?"}>
+                      {u.model ? <code>{u.model}</code> : "A model the records from that time don't name"} ({number.format(u.requests)}):{" "}
+                      {u.reason === "no_price"
+                        ? "it has no price. Add it under Prices in Settings."
+                        : u.reason === "no_usage"
+                          ? "it has a price now, so these came before the price was set, or the provider's answer had no token counts."
+                          : "add prices in Settings for every model you use."}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
+
+          <ModelHealthSection health={report.modelHealth} />
 
           <div className="chart-head">
             <h2>By day</h2>
@@ -479,6 +522,56 @@ function UsageTab() {
         </>
       )}
     </section>
+  );
+}
+
+/** How each task's models did: a model that keeps failing means its fallback is doing the work, or nothing is. */
+function ModelHealthSection({ health }: { health: ModelHealth[] }) {
+  const failing = health.filter(isFailing);
+  return (
+    <>
+      <h2>Model failures</h2>
+      <p className="hint">
+        Each scan step tries its model, then its fallback, then the global fallback (set in Settings). A model that fails
+        again and again may have been renamed or retired: change it in Settings. Failures include errors from the
+        provider and answers the app couldn't use.
+      </p>
+      {failing.map((h) => (
+        <div key={`${h.task}|${h.model}`} className="notice warn" role="status" data-testid="failing-model">
+          <AlertIcon size={18} />
+          <span>
+            <code>{h.model}</code> failed {number.format(h.failures)} of {number.format(h.requests)} times for {taskLabel(h.task)}
+            {h.lastError && ` (last: ${h.lastError}, ${ago(h.lastFailureAt)})`}. Its fallbacks are answering in its place, if
+            they can. Check the model name in Settings.
+          </span>
+        </div>
+      ))}
+      {health.length === 0 ? (
+        <p className="muted">No requests in this period.</p>
+      ) : (
+        <div className="table-wrap">
+          <table data-testid="model-health">
+            <thead>
+              <tr><th>Step</th><th>Model</th><th className="num">Requests</th><th className="num">Failed</th><th>Last failure</th></tr>
+            </thead>
+            <tbody>
+              {health.map((h) => (
+                <tr key={`${h.task}|${h.model}`} className={isFailing(h) ? "bad-row" : undefined}>
+                  <td>{taskLabel(h.task)}</td>
+                  <td>
+                    <code>{h.model}</code>
+                    {h.role !== "primary" && <span className="badge quiet">{ROLE_LABEL[h.role]}</span>}
+                  </td>
+                  <td className="num">{number.format(h.requests)}</td>
+                  <td className={`num${h.failures ? " bad" : ""}`}>{number.format(h.failures)}</td>
+                  <td>{h.lastFailureAt ? `${h.lastError ?? "Failed"}, ${ago(h.lastFailureAt)}` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -626,7 +719,9 @@ function SettingsTab() {
   const [rows, setRows] = useState<PriceRow[]>([]);
   const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
   const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
-  const [useDecision, setUseDecision] = useState(true);
+  const [enabled, setEnabled] = useState(true);
+  const [routing, setRouting] = useState<Routing | null>(null);
+  const [health, setHealth] = useState<ModelHealth[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -638,11 +733,14 @@ function SettingsTab() {
     setRows(toRows(v.settings.prices));
     setSizes(toSizeFields(v.settings));
     setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
-    setUseDecision(v.settings.useDecisionModel);
+    setEnabled(v.settings.includedAiEnabled);
+    setRouting(structuredClone(v.settings.routing));
   }
 
   useEffect(() => {
     apiFetch<SettingsView>("/api/admin/settings").then(apply, (e: Error) => setError(e.message));
+    // The last week's failures, to flag a model next to where it's set.
+    apiFetch<UsageReport>("/api/admin/usage?days=7").then((r) => setHealth(r.modelHealth), () => {});
   }, []);
 
   async function save(e: FormEvent) {
@@ -677,7 +775,8 @@ function SettingsTab() {
           maxRequestKB: Number(sizes.maxRequestKB),
           dailySpendLimitUsd: Number(spend.dailySpendLimitUsd),
           monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
-          useDecisionModel: useDecision,
+          includedAiEnabled: enabled,
+          routing,
         },
       }));
       setSaved(true);
@@ -701,7 +800,18 @@ function SettingsTab() {
   }
 
   const m = view.managed;
-  const unpricedModels = [m.model, m.reviewModel, ...(m.decisionModel && useDecision ? [m.decisionModel] : [])].filter((model) => !rows.some((r) => r.model.trim() && priceCovers(r.model.trim(), model)));
+  const r = routing ?? view.settings.routing;
+  const setTask = (task: TaskId, field: "model" | "fallback", value: string) =>
+    setRouting((cur) => {
+      const next = structuredClone(cur ?? view.settings.routing);
+      next.tasks[task][field] = value;
+      return next;
+    });
+  const routedModels = [...new Set([...TASK_IDS.flatMap((t) => [r.tasks[t].model, r.tasks[t].fallback]), r.globalFallback].map((x) => x.trim()).filter(Boolean))];
+  const unpricedModels = routedModels.filter((model) => !rows.some((row) => row.model.trim() && priceCovers(row.model.trim(), model)));
+  const knownModels = [...new Set([...rows.map((row) => row.model.trim()).filter(Boolean), ...routedModels])].sort();
+  const failingFor = (task: TaskId) => health.find((h) => h.task === task && h.model === r.tasks[task].model && isFailing(h));
+  const decisions = PROVIDERS[m.provider].decisionModel !== undefined;
   return (
     <form className="card admin-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
       <div className="card-head">
@@ -710,57 +820,122 @@ function SettingsTab() {
       </div>
 
       <h2>Included AI</h2>
-      <dl className="facts">
-        <dt>Provider</dt>
-        <dd>{PROVIDERS[m.provider].label}</dd>
-        <dt>Identifying covers</dt>
-        <dd><code>{m.model}</code></dd>
-        <dt>Writing guides</dt>
-        <dd><code>{m.reviewModel}</code></dd>
-        <dt>Fast mode</dt>
-        <dd>
-          {m.decisionModel && view.settings.useDecisionModel ? (
-            <><code>{m.model}</code> reads the cover, then <code>{m.decisionModel}</code> answers</>
-          ) : (
-            <><code>{m.model}</code> with web search</>
-          )}
-        </dd>
-        <dt>Status</dt>
-        <dd className={m.configured ? "good" : "caution"}>{m.configured ? "On" : "Off: MANAGED_AI_ENABLED isn't true"}</dd>
-      </dl>
       <p className="hint">
-        These come from the deployment (see docs/DEPLOYMENT.md, "Included AI"). The key lives in Secret Manager and never
-        reaches browsers. If scans say the included AI isn't set up while this says On, the key hasn't been added yet.
+        The AI that people with access use without a key of their own, on the site's {PROVIDERS[m.provider].label} key. The
+        provider and key come from the deployment (see docs/DEPLOYMENT.md, "Included AI"); the key lives in Secret Manager
+        and never reaches browsers.
       </p>
+      <label className={`toggle-row${enabled ? " on" : ""}`} data-testid="admin-included-ai">
+        <span className="toggle-text">
+          <strong>Included AI is {enabled ? "on" : "off"}</strong>
+          <span id={`${id}-enabled-sub`}>
+            {enabled
+              ? "People with access can scan without a key of their own."
+              : "Nobody, admins included, can use the included AI. The app asks everyone for their own API key."}
+          </span>
+        </span>
+        <span className="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Included AI"
+            aria-describedby={`${id}-enabled-sub`}
+            checked={enabled}
+            onChange={(e) => setEnabled(e.target.checked)}
+          />
+        </span>
+      </label>
+      {!m.deployed && (
+        <p className="field-error" data-testid="admin-not-deployed">
+          The deployment hasn't turned the key on (MANAGED_AI_ENABLED isn't true), so the included AI stays off whatever
+          this switch says. See docs/DEPLOYMENT.md.
+        </p>
+      )}
+      {enabled !== view.settings.includedAiEnabled && (
+        <p className="hint" data-testid="admin-enabled-unsaved">Save to apply. People who have the site open pick it up when they reload.</p>
+      )}
 
-      {m.decisionModel && (
-        <label className={`fast-toggle admin-fast${useDecision ? " on" : ""}`} data-testid="admin-decision-model">
-          <span className="fast-icon" aria-hidden="true">
-            <BoltIcon size={18} />
-          </span>
-          <span className="fast-text">
-            <strong>Answer fast mode with {m.decisionModel}</strong>
-            <span id={`${id}-decision-sub`}>
-              {useDecision
-                ? `On: ${m.model} reads the cover, then Gemini's Decisions API answers the quick questions as likelihoods from what it already knows (no web search; input tokens only). If it fails, fast mode searches instead.`
-                : `Off: ${m.model} reads the cover, searches the web briefly and answers the quick questions in one request, with sources.`}
-            </span>
-          </span>
-          <span className="switch">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label="Use the decisions model for fast mode"
-              aria-describedby={`${id}-decision-sub`}
-              checked={useDecision}
-              onChange={(e) => setUseDecision(e.target.checked)}
-            />
-          </span>
-        </label>
-      )}
-      {m.decisionModel && useDecision !== view.settings.useDecisionModel && (
-        <p className="hint" data-testid="admin-decision-unsaved">Save to apply. People who have the site open pick it up when they reload.</p>
-      )}
+      <h2>Models</h2>
+      <p className="hint">
+        The scan page's slider has four stops. Each step tries its model first, then its fallback, then the global
+        fallback below, so a model that's retired or failing doesn't stop scans (Usage & costs shows how often each one
+        fails). Any model your {PROVIDERS[m.provider].label} key can use works; give it a price below.
+      </p>
+      <datalist id={`${id}-models`}>
+        {knownModels.map((model) => <option key={model} value={model} />)}
+      </datalist>
+      <div className="routing" data-testid="admin-routing">
+        {LEVELS.map((level) => (
+          <fieldset key={level} className="routing-level">
+            <legend>
+              <strong>{level} · {LEVEL_INFO[level].name}</strong> <span className="muted">{LEVEL_INFO[level].kind}</span>
+            </legend>
+            {TASK_IDS.filter((t) => TASK_INFO[t].level === level).map((task) => {
+              const decide = task === "quick1.decide";
+              const failing = failingFor(task);
+              if (decide && !decisions) {
+                return (
+                  <p key={task} className="hint">
+                    {PROVIDERS[m.provider].label} has no Decisions API, so this stop checks with a quick web search using the model above.
+                  </p>
+                );
+              }
+              return (
+                <div key={task} className="routing-task">
+                  <span className="routing-step">{TASK_INFO[task].step}</span>
+                  <div className="routing-fields">
+                    <label>
+                      <span className="visually-hidden">{taskLabel(task)}: model</span>
+                      <input list={`${id}-models`} spellCheck={false} autoCapitalize="off" value={r.tasks[task].model} onChange={(e) => setTask(task, "model", e.target.value)} />
+                    </label>
+                    <label>
+                      <span className="visually-hidden">{taskLabel(task)}: fallback</span>
+                      <input
+                        list={`${id}-models`}
+                        spellCheck={false}
+                        autoCapitalize="off"
+                        placeholder={decide ? "No fallback" : "Fallback (optional)"}
+                        value={r.tasks[task].fallback}
+                        onChange={(e) => setTask(task, "fallback", e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  {decide && (
+                    <p className="hint">
+                      Decisions API models only. If they fail, this stop checks with stop 2's models instead (and the global
+                      fallback doesn't apply).
+                    </p>
+                  )}
+                  {failing && (
+                    <p className="field-error">
+                      <code>{failing.model}</code> failed {failing.failures} of {failing.requests} times in the last 7 days
+                      {failing.lastError ? ` (last: ${failing.lastError})` : ""}.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </fieldset>
+        ))}
+        <div className="routing-task global">
+          <label htmlFor={`${id}-global`} className="routing-step">Global fallback</label>
+          <input
+            id={`${id}-global`}
+            list={`${id}-models`}
+            spellCheck={false}
+            autoCapitalize="off"
+            placeholder="None"
+            value={r.globalFallback}
+            onChange={(e) => setRouting((cur) => ({ ...(cur ?? view.settings.routing), globalFallback: e.target.value }))}
+          />
+          <p className="hint">Tried last, by every step but the Decisions API one, when its model and fallback both fail.</p>
+        </div>
+      </div>
+      <div className="actions tight">
+        <button type="button" className="secondary" onClick={() => setRouting(structuredClone(view.defaultRouting))}>
+          Restore default models
+        </button>
+      </div>
 
       <label htmlFor={`${id}-limit`}>AI requests per person per day</label>
       <input id={`${id}-limit`} type="number" min={0} max={100000} step={1} value={limit} onChange={(e) => setLimit(e.target.value)} />
@@ -819,7 +994,9 @@ function SettingsTab() {
       <p className="hint">
         US dollars per million tokens, and per web search. Used to estimate costs and for the spending limits. A model
         name also covers its dated and preview versions (such as <code>gpt-5.5-2026-03-05</code>), not other models that
-        start the same way. Check your provider's price list.
+        start the same way. Check your provider's price list. Leave <em>Cached input</em> empty to charge cached tokens
+        at the input price, and <em>Per search</em> empty for models that don't search. The Decisions API
+        (<code>gemini-decision-1</code>) bills input tokens only, so its output is 0 and the other two can stay empty.
       </p>
       {unpricedModels.length > 0 && (
         <p className="field-error">

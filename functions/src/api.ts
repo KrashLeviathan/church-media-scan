@@ -2,8 +2,9 @@ import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, MAX_BODY_BYTES, defaultSetti
 import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
-import { dayOf, emptyDay, newMember, usedToday, type AppSettings, type DailyUsage, type Member, type Store } from "./store.js";
-import { DEFAULT_PRICES, isPrice, UNPRICED_REQUEST_USD, type Price } from "./usage.js";
+import { parseRouting, routingModels, TASK_IDS, type Routing } from "./routing.js";
+import { dayOf, emptyDay, newMember, usedToday, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
+import { DEFAULT_PRICES, isPrice, priceFor, UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
  * Same-origin JSON API behind the Hosting rewrite /api/** (paths may arrive with or without /api):
@@ -13,7 +14,7 @@ import { DEFAULT_PRICES, isPrice, UNPRICED_REQUEST_USD, type Price } from "./usa
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
  *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB,
- *                                  dailySpendLimitUsd, monthlySpendLimitUsd, useDecisionModel }
+ *                                  dailySpendLimitUsd, monthlySpendLimitUsd, includedAiEnabled, routing }
  *   /api/guides/**               saved guides and history (see guides.ts)
  */
 
@@ -34,10 +35,9 @@ export interface SessionResponse {
   /** Present when allowed. */
   managed: {
     provider: ServerConfig["provider"];
-    model: string;
-    reviewModel: string;
-    /** Gemini's Decisions API model for fast mode; null for other providers. */
-    decisionModel: string | null;
+    /** The models for each scan level, with fallbacks (see routing.ts). */
+    routing: Routing;
+    /** The deployment has the key and an admin hasn't switched the included AI off. */
     configured: boolean;
     dailyRequestLimit: number;
     usedToday: number;
@@ -87,7 +87,7 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   if (req.method === "GET") return json(200, await settingsView(deps));
   if (req.method === "PUT") {
     const body = parseBody(req);
-    const parsed = parseSettings(body);
+    const parsed = parseSettings(body, await deps.store.getSettings(defaultSettings(deps.config)), deps.config.provider);
     if (typeof parsed === "string") return error(400, "bad_request", parsed);
     await deps.store.saveSettings(parsed);
     return json(200, await settingsView(deps));
@@ -111,11 +111,8 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
     managed: settings
       ? {
           provider: deps.config.provider,
-          model: deps.config.model,
-          reviewModel: deps.config.reviewModel,
-          // Null when an admin turned it off, so fast mode searches with the identify model instead.
-          decisionModel: settings.useDecisionModel ? deps.config.decisionModel : null,
-          configured: deps.config.managedAiEnabled,
+          routing: settings.routing,
+          configured: deps.config.managedAiEnabled && settings.includedAiEnabled,
           dailyRequestLimit: who.isAdmin ? 0 : settings.dailyRequestLimit,
           usedToday: usedToday(member, now),
         }
@@ -139,8 +136,25 @@ export interface UsageResponse {
   to: string;
   days: Omit<DailyUsage, "byModel" | "byUser">[];
   totals: { requests: number; errors: number; inputTokens: number; outputTokens: number; searches: number; costUsd: number; unpricedRequests: number; activeUsers: number };
-  byModel: { model: string; requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number }[];
+  byModel: { model: string; requests: number; costUsd: number; inputTokens: number; outputTokens: number; searches: number; unpricedRequests: number }[];
   byUser: { email: string; requests: number; costUsd: number }[];
+  /**
+   * The models behind requests with no estimated cost, and why: no price is set for the model now
+   * ("no_price"), or it has one now, so those requests came before it was set or the provider's
+   * answer had no token counts ("no_usage"). Older days didn't record the model; their requests
+   * are listed under model null.
+   */
+  unpriced: { model: string | null; requests: number; reason: "no_price" | "no_usage" | "unknown" }[];
+  /** Per task and model, over the period: requests and failures, worst first within each task. */
+  modelHealth: {
+    task: string;
+    model: string;
+    role: Attempt;
+    requests: number;
+    failures: number;
+    lastError: string | null;
+    lastFailureAt: string | null;
+  }[];
   recent: Awaited<ReturnType<Store["usageReport"]>>["recent"];
 }
 
@@ -157,9 +171,13 @@ async function usage(deps: ApiDeps, numDays: number, now: Date): Promise<UsageRe
 
   const byModel = new Map<string, UsageResponse["byModel"][number]>();
   const byUser = new Map<string, UsageResponse["byUser"][number]>();
+  const health = new Map<string, UsageResponse["modelHealth"][number]>();
+  let unattributedUnpriced = 0;
   for (const d of days) {
+    let attributed = 0;
     for (const [model, m] of Object.entries(d.byModel ?? {})) {
-      const t = byModel.get(model) ?? { model, requests: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, searches: 0 };
+      const t = byModel.get(model) ?? { model, requests: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, searches: 0, unpricedRequests: 0 };
+      attributed += m.unpricedRequests ?? 0;
       byModel.set(model, {
         model,
         requests: t.requests + (m.requests ?? 0),
@@ -167,13 +185,43 @@ async function usage(deps: ApiDeps, numDays: number, now: Date): Promise<UsageRe
         inputTokens: t.inputTokens + (m.inputTokens ?? 0),
         outputTokens: t.outputTokens + (m.outputTokens ?? 0),
         searches: t.searches + (m.searches ?? 0),
+        unpricedRequests: t.unpricedRequests + (m.unpricedRequests ?? 0),
       });
+    }
+    unattributedUnpriced += Math.max(0, (d.unpricedRequests ?? 0) - attributed);
+    for (const [task, models] of Object.entries(d.byTask ?? {})) {
+      for (const [model, h] of Object.entries(models)) {
+        const key = `${task}|${model}`;
+        const t = health.get(key) ?? { task, model, role: h.role ?? "primary", requests: 0, failures: 0, lastError: null, lastFailureAt: null };
+        const later = (h.lastFailureAt ?? "") > (t.lastFailureAt ?? "");
+        health.set(key, {
+          ...t,
+          role: h.role ?? t.role,
+          requests: t.requests + (h.requests ?? 0),
+          failures: t.failures + (h.failures ?? 0),
+          lastError: later ? (h.lastError ?? null) : t.lastError,
+          lastFailureAt: later ? (h.lastFailureAt ?? null) : t.lastFailureAt,
+        });
+      }
     }
     for (const [email, u] of Object.entries(d.byUser ?? {})) {
       const t = byUser.get(email) ?? { email, requests: 0, costUsd: 0 };
       byUser.set(email, { email, requests: t.requests + (u.requests ?? 0), costUsd: t.costUsd + (u.costUsd ?? 0) });
     }
   }
+
+  const prices = (await deps.store.getSettings(defaultSettings(deps.config))).prices;
+  const unpriced: UsageResponse["unpriced"] = [...byModel.values()]
+    .filter((m) => m.unpricedRequests > 0)
+    .map((m) => ({ model: m.model, requests: m.unpricedRequests, reason: priceFor(m.model, prices) ? ("no_usage" as const) : ("no_price" as const) }));
+  if (unattributedUnpriced > 0) {
+    // Days before the model was recorded: name the models used then that have no price now.
+    const suspects = [...byModel.values()].filter((m) => m.unpricedRequests === 0 && !priceFor(m.model, prices));
+    if (suspects.length === 1) unpriced.push({ model: suspects[0]!.model, requests: unattributedUnpriced, reason: "no_price" });
+    else unpriced.push({ model: null, requests: unattributedUnpriced, reason: "unknown" });
+  }
+  const order = (task: string) => (TASK_IDS as readonly string[]).indexOf(task);
+  const roles: Attempt[] = ["primary", "fallback", "global"];
 
   const sum = (k: "requests" | "errors" | "inputTokens" | "outputTokens" | "searches" | "costUsd" | "unpricedRequests") =>
     days.reduce((acc, d) => acc + (d[k] ?? 0), 0);
@@ -193,6 +241,8 @@ async function usage(deps: ApiDeps, numDays: number, now: Date): Promise<UsageRe
     },
     byModel: [...byModel.values()].sort((a, b) => b.costUsd - a.costUsd || b.requests - a.requests),
     byUser: [...byUser.values()].sort((a, b) => b.costUsd - a.costUsd || b.requests - a.requests),
+    unpriced,
+    modelHealth: [...health.values()].sort((a, b) => order(a.task) - order(b.task) || roles.indexOf(a.role) - roles.indexOf(b.role) || b.failures - a.failures),
     recent: report.recent,
   };
 }
@@ -205,12 +255,14 @@ async function settingsView(deps: ApiDeps) {
     defaultSizeLimits: DEFAULT_SIZE_LIMITS,
     defaultSpendLimits: DEFAULT_SPEND_LIMITS,
     unpricedRequestUsd: UNPRICED_REQUEST_USD,
+    defaultRouting: deps.config.defaultRouting,
+    /** Models named in the routing that no price covers. */
+    unpricedModels: routingModels(settings.routing).filter((m) => !priceFor(m, settings.prices)),
     managed: {
       provider: deps.config.provider,
-      model: deps.config.model,
-      reviewModel: deps.config.reviewModel,
-      decisionModel: deps.config.decisionModel,
-      configured: deps.config.managedAiEnabled,
+      /** Whether the deployment has the key (MANAGED_AI_ENABLED); settings.includedAiEnabled is the admin's switch. */
+      deployed: deps.config.managedAiEnabled,
+      configured: deps.config.managedAiEnabled && settings.includedAiEnabled,
     },
   };
 }
@@ -222,7 +274,7 @@ const SIZE_RANGES: [keyof typeof DEFAULT_SIZE_LIMITS, number, number][] = [
   ["maxRequestKB", 1024, MAX_BODY_BYTES / 1024],
 ];
 
-function parseSettings(body: Record<string, unknown> | null): AppSettings | string {
+function parseSettings(body: Record<string, unknown> | null, current: AppSettings, provider: ServerConfig["provider"]): AppSettings | string {
   const limit = body?.dailyRequestLimit;
   if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 0 || limit > 100_000) {
     return "dailyRequestLimit must be a whole number from 0 (no limit) to 100000.";
@@ -252,8 +304,10 @@ function parseSettings(body: Record<string, unknown> | null): AppSettings | stri
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 10_000) return `${key} must be an amount from 0 (no limit) to 10000.`;
     spend[key] = v;
   }
-  // On unless switched off; older admin pages don't send it.
-  const useDecisionModel = body?.useDecisionModel ?? true;
-  if (typeof useDecisionModel !== "boolean") return "useDecisionModel must be true or false.";
-  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend, useDecisionModel };
+  // Older admin pages send neither of these: they keep their current values.
+  const includedAiEnabled = body?.includedAiEnabled ?? current.includedAiEnabled;
+  if (typeof includedAiEnabled !== "boolean") return "includedAiEnabled must be true or false.";
+  const routing = body?.routing === undefined ? current.routing : parseRouting(body.routing, provider);
+  if (typeof routing === "string") return routing;
+  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend, includedAiEnabled, routing };
 }
