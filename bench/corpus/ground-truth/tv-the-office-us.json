@@ -1,0 +1,66 @@
+{
+  "id": "tv-the-office-us",
+  "title": "The Office",
+  "creator": "Greg Daniels (developed for NBC)",
+  "mediaType": "tv",
+  "year": "2005",
+  "officialRating": "TV-14",
+  "summary": "A mockumentary crew films the employees of the Dunder Mifflin paper company's Scranton branch, led by the cringe-inducing, attention-hungry manager Michael Scott. Over nine seasons, office pranks, awkward meetings and romances, especially Jim and Pam's, play out alongside workplace satire.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Oscar Martinez, a recurring main-cast accountant, is gay: Michael outs him in 'Gay Witch Hunt' (S3) and kisses him on the mouth trying to show acceptance; Oscar has a partner, Gil, and later an affair with Angela's husband, State Senator Robert Lipton, who comes out publicly in Season 9." },
+    "nudity": { "answer": "borderline", "note": "Common Sense Media reports 'occasional (but comical) blurred nudity'; other guides (Bark) report none. Plugged In notes Post-it drawings of breasts and a penis (blurred) in 'Body Language', plus cleavage." },
+    "selfHarm": { "answer": "yes", "note": "Played for laughs: in 'Safety Training' (S3) Michael stands on the roof to 'demonstrate' depression and suicide and is talked down; in the Halloween cold open of 'Koi Pond' (S6) he fakes hanging himself for kids in a haunted house and says 'suicide is never the answer' (later cut from reruns)." },
+    "mocksFaith": { "answer": "borderline", "note": "Christians are mostly caricatured rather than attacked: Angela is a judgmental, hypocritical churchgoer who carries on an affair with Dwight; Michael dresses as Jesus in 'Secret Santa'. Plugged In cites 'offensive religious stereotypes'; actress Angela Kinsey had an anti-Christian joke cut. 'Christening' (S7) treats a church crowd sympathetically." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Slapstick: Dwight's staged office fire and a CPR dummy mutilated, Michael hits Meredith with his car, Andy punches a wall, Darryl's ankle injury, scuffles." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant innuendo ('that's what she said'), office affairs and hookups (Angela and Dwight, Michael and Jan, Kelly and Ryan), masturbation and genital references, no explicit sex scenes." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "'Bitch', 'damn', 'ass', 'hell', God's name misused; f-words are bleeped for comic effect; frequent offensive jokes about race, gender and sexuality." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Meredith's drinking problem is a running gag; drunken office parties; Creed's drug use and marijuana; cocaine references (Ryan)." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult content beyond Halloween costumes and holiday folklore (Dwight's Belsnickel)." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Slapstick injuries, pranks and scuffles; not frightening." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mild-to-moderate profanity, bleeped f-words, misuse of God's name, offensive jokes." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Heavy innuendo, affairs and implied sex; occasional comic blurred nudity per Common Sense." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Oscar is an openly gay supporting character with storylines (outing, kiss from Michael, affair with the senator)." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Meredith's alcoholism, office drinking, Creed's drug use, cocaine references." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "No occult; religion appears through Angela's satirized churchgoing, Michael's Jesus costume and a church christening." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Michael's racist, sexist and cruel remarks, workplace pranks, lying, manipulation and adultery are played for cringe comedy and often go unpunished." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Light product placement (Staples, Chili's, Hooters)." }
+  },
+  "age": { "suggested": 14, "min": 13, "max": 16, "note": "TV-14; Common Sense says 14+. Constant sexual innuendo, affairs, drinking and suicide jokes make most evangelical parents wait until mid-teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Jim and Pam's faithful marriage and Michael's heart for his staff are real positives, but casual sex, adultery and crude humor are normalized, homosexuality is affirmed, and the main Christian character is a hypocritical caricature." },
+  "keyFacts": [
+    "Sexual innuendo is constant ('that's what she said'), and several characters have affairs or casual hookups.",
+    "Oscar is an openly gay recurring character; Michael outs and kisses him, and Oscar later has an affair with a married senator.",
+    "Suicide is joked about: Michael's roof stunt in 'Safety Training' and a fake hanging in the 'Koi Pond' Halloween cold open.",
+    "Michael's humor is often racist, sexist or cruel, played as cringe comedy.",
+    "Angela, the main Christian character, is portrayed as judgmental and hypocritical.",
+    "Meredith's alcoholism and office drinking are running gags; drug references appear.",
+    "Language is TV-14: mild profanity with bleeped f-words."
+  ],
+  "worldviewPositives": [
+    "Jim and Pam's marriage is loving and faithful through hardship.",
+    "Coworkers become a kind of family; Michael genuinely cares for his staff.",
+    "Selfish and bigoted behavior is usually shown as embarrassing."
+  ],
+  "worldviewConcerns": [
+    "Adultery and casual sex are treated lightly.",
+    "Christian faith is mostly represented by a hypocritical caricature.",
+    "Suicide and drinking problems are joked about.",
+    "Same-sex relationships are presented approvingly."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Nudity: Common Sense reports occasional comic blurred nudity but I could not confirm specific scenes. Whether the treatment of Angela and religion counts as mocking faith is a judgment call. Some early episodes aired TV-PG.",
+  "sources": [
+    { "title": "Common Sense Media: The Office", "url": "https://www.commonsensemedia.org/tv-reviews/the-office" },
+    { "title": "Plugged In: The Office", "url": "https://www.pluggedin.com/tv-reviews/office/" },
+    { "title": "Wikipedia: Safety Training (The Office)", "url": "https://en.wikipedia.org/wiki/Safety_Training_(The_Office)" },
+    { "title": "AV Club: the controversial Halloween joke The Office scrubbed (Koi Pond)", "url": "https://www.avclub.com/revisit-the-controversial-halloween-joke-the-office-scr-1839444272" },
+    { "title": "Wikipedia: Oscar Martinez (The Office)", "url": "https://en.wikipedia.org/wiki/Oscar_Martinez_(The_Office)" },
+    { "title": "Fox News: Angela Kinsey asked to cut an anti-Christian joke", "url": "https://www.foxnews.com/media/office-actress-angela-kinsey-reveals-she-asked-producer-take-out-anti-christian-joke-show" },
+    { "title": "Wikipedia: Christening (The Office)", "url": "https://en.wikipedia.org/wiki/Christening_(The_Office)" },
+    { "title": "Bark: The Office content review", "url": "https://www.bark.us/content-review/the-office-review/" }
+  ]
+}

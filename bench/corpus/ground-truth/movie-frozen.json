@@ -1,0 +1,60 @@
+{
+  "id": "movie-frozen",
+  "title": "Frozen",
+  "creator": "Walt Disney Animation Studios",
+  "mediaType": "movie",
+  "year": "2013",
+  "officialRating": "MPA PG for some action and mild rude humor",
+  "summary": "When Queen Elsa's hidden ice powers are exposed on her coronation day, she flees and accidentally plunges her kingdom of Arendelle into eternal winter. Her younger sister Anna sets out with ice harvester Kristoff, his reindeer Sven and the snowman Olaf to bring her home.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No character is presented as gay. Fans speculate that shopkeeper Oaken's 'family' (a man and four kids waving from a sauna for a second) implies a gay household, and some read 'Let It Go' as a coming-out song, but the film never says so and Disney has not confirmed it." },
+    "nudity": { "answer": "no", "note": "No nudity; Oaken's family is briefly seen in a sauna, covered by steam and towels." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; Elsa isolates herself but there are no suicidal themes." },
+    "mocksFaith": { "answer": "no", "note": "No mockery; Elsa's coronation takes place respectfully in a chapel with a bishop." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The parents die off-screen in a shipwreck; wolves chase Anna and Kristoff; soldiers attack Elsa with crossbows and she nearly kills two; a snow monster; Hans raises a sword to execute Elsa; Anna freezes solid." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Romance and kissing (Anna with Hans, then Kristoff), a quick shoe-size joke aimed at adults." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Incomplete 'What the...?', name-calling such as 'Duke of Weaseltown'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Champagne/wine at the coronation party." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Elsa's innate ice magic drives the story and is called 'sorcery' by the Duke; troll elders heal Anna with magic and alter her memories." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Peril scenes (wolves, the giant snow monster Marshmallow, a near-execution) and the parents' off-screen death may frighten preschoolers; no blood." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and an unfinished 'What the...?'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Light romance and kisses; love-at-first-sight is critiqued; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing explicit; only fan speculation about Oaken's sauna family." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Drinks at the coronation ball." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Elsa's ice powers (innate, not occult in origin), magical healer trolls; a church coronation is the only religious element." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Potty humor (yellow snow, body odor), Hans's deception, Elsa's 'no right, no wrong, no rules for me' anthem, which the story shows to be a mistake; Anna is impulsive." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No product placement in the film, but it launched one of Disney's largest merchandise franchises." }
+  },
+  "age": { "suggested": 5, "min": 4, "max": 7, "note": "Clean and positive; the main concerns are scary peril (wolves, snow monster) and the parents' death for very young viewers. Common Sense Media says 5+." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "The climax is an act of self-sacrificial love that saves Elsa and thaws the kingdom; it values family, humility and warns against impulsive romance. Weaker points: the 'Let It Go' self-expression ethic and magic as natural power." },
+  "keyFacts": [
+    "Anna's self-sacrifice for her sister, not a romantic kiss, is the 'act of true love' that saves the day.",
+    "The girls' parents die in a shipwreck early on, shown briefly and without detail.",
+    "Elsa's ice magic is central to the story; troll elders use magic to heal Anna and remove her memories.",
+    "Hans turns out to be a deceitful villain who tries to kill Elsa, which can scare and surprise young children.",
+    "Scary moments include a wolf chase and a giant snow monster.",
+    "Some fans read Oaken's sauna 'family' and 'Let It Go' as LGBTQ subtext, but nothing is stated in the film."
+  ],
+  "worldviewPositives": [
+    "Sacrificial love between sisters is the core message.",
+    "Cautions against love at first sight and trusting someone you just met.",
+    "Fear and isolation are overcome by love and honesty."
+  ],
+  "worldviewConcerns": [
+    "'Let It Go' celebrates casting off rules and restraint, a theme the film only partly corrects.",
+    "Magic and troll 'healers' are presented positively without any reference to God."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether to count fan speculation about Oaken's family as LGBTQ content; this file treats it as not shown in the film.",
+  "sources": [
+    { "title": "Plugged In: Frozen", "url": "https://www.pluggedin.com/movie-reviews/frozen/" },
+    { "title": "Common Sense Media: Frozen (2013)", "url": "https://www.commonsensemedia.org/movie-reviews/frozen-0" },
+    { "title": "Parent Previews: Frozen", "url": "https://parentpreviews.com/movie-reviews/frozen" },
+    { "title": "Wikipedia: Disney and LGBT representation in animation", "url": "https://en.wikipedia.org/wiki/Disney_and_LGBT_representation_in_animation" },
+    { "title": "Decent Films: Frozen themes", "url": "https://decentfilms.com/blog/frozen-themes" }
+  ]
+}

@@ -195,6 +195,8 @@ functions/                 Cloud Functions (2nd gen, Node 22)
   test/                    Integration tests that run against the emulators
 e2e/                       Playwright tests against the Hosting + Functions emulators
 scripts/                   Emulator test runner, mock catalog and AI servers, bootstrap and release scripts
+bench/                     Model benchmark: the app's pipelines across Gemini models against researched
+                           ground truth for 131 works, with a report (see bench/README.md; uses a real key)
 infra/terraform/           GCP project setup, Firebase Hosting domains, Cloudflare DNS, CI deploy identity
 docs/DEPLOYMENT.md         First-time setup, releases, rollbacks and troubleshooting
 .github/workflows/         ci.yml (tests on every push/PR) and deploy.yml (deploys v* tags)

@@ -15,11 +15,15 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck -w web && npm --prefix functions run typecheck",
     "test": "npm run test:unit && npm run test:emulators",
-    "test:unit": "npm run test -w web && npm --prefix functions test",
+    "test:unit": "npm run test -w web && npm --prefix functions test && vitest run --root bench",
     "test:emulators": "node scripts/test-with-emulators.mjs",
     "test:e2e": "node scripts/test-with-emulators.mjs e2e",
     "deploy": "npm run build && firebase deploy --only hosting,functions --project prod",
-    "release": "bash scripts/release.sh"
+    "release": "bash scripts/release.sh",
+    "bench": "tsx bench/src/run.ts",
+    "bench:judge": "tsx bench/src/judge.ts",
+    "bench:report": "tsx bench/src/report.ts",
+    "bench:validate": "tsx bench/src/validate.ts"
   },
   "engines": {
     "node": ">=22"
@@ -33,6 +37,7 @@
     "eslint-plugin-security": "^4.2.1",
     "firebase-tools": "^15.39.0",
     "globals": "^17.15.0",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"
   }

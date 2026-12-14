@@ -1,0 +1,58 @@
+{
+  "id": "game-mario-kart-8-deluxe",
+  "title": "Mario Kart 8 Deluxe",
+  "creator": "Nintendo",
+  "mediaType": "game",
+  "year": "2017",
+  "officialRating": "ESRB: E (Everyone) for Comic Mischief; Online Interactions Not Rated by the ESRB",
+  "summary": "Nintendo's Switch kart racer lets players race Mario, Princess Peach, Bowser and dozens of other Nintendo characters around colorful tracks, using cartoon items like shells and bananas to get ahead. It also includes a battle mode and local and online multiplayer.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ content in the base game. Birdo, a character whose gender some older Nintendo material described ambiguously, was added only in the paid Booster Course Pass (Wave 4, 2023) and is just a racer with no gender storyline." },
+    "nudity": { "answer": "no", "note": "None." },
+    "selfHarm": { "answer": "no", "note": "None." },
+    "mocksFaith": { "answer": "no", "note": "None." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Cartoon item attacks (shells, bombs, fireballs, boomerangs) spin out or flip karts with bright explosions and dizzy stars; nothing graphic." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Cartoon ghosts (King Boo as a racer, a Boo item that steals items) and skeleton characters Dry Bones and Dry Bowser; Kamek the Magikoopa wizard in paid DLC." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Comic mischief only; no blood or injury." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None in the game." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Cartoon Boo ghosts and skeletons from the Mario universe; no real spiritual themes." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Friendly competition with sabotage items; can spark sore-loser frustration but models nothing troubling." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Full-price game; the optional paid Booster Course Pass ($24.99, also included with Nintendo Switch Online + Expansion Pack) adds 48 tracks and 8 characters; cross-promotes Nintendo franchises. No loot boxes." }
+  },
+  "age": { "suggested": 6, "min": 4, "max": 7, "note": "ESRB E with only comic mischief; Common Sense says 7+, parents say 6+. Young children can play with auto-steer and auto-accelerate; online play with strangers is not rated." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "A morally neutral racing game: fair play and friendly competition, no worldview content either way." },
+  "keyFacts": [
+    "Rated E for Comic Mischief: cartoon item attacks with no blood or injury.",
+    "There is no language, sexual content, substances or LGBTQ content.",
+    "Online races with strangers are possible; interactions are not rated by the ESRB, so parents may want to limit online play via Switch parental controls.",
+    "The optional paid Booster Course Pass DLC adds tracks and characters (including Birdo); there are no loot boxes.",
+    "Cartoon ghosts (Boos, King Boo) and skeletons (Dry Bones) are the only spooky elements."
+  ],
+  "worldviewPositives": [
+    "Encourages family play, friendly competition and good sportsmanship.",
+    "Clean content suitable for young children."
+  ],
+  "worldviewConcerns": [
+    "Competitiveness and frustration when losing.",
+    "Paid DLC and franchise promotion."
+  ],
+  "certainty": "high",
+  "uncertainties": "Online voice chat and messaging details were not checked directly; reviewers describe chat as limited.",
+  "sources": [
+    { "title": "ESRB: Mario Kart 8 Deluxe", "url": "https://www.esrb.org/ratings/34765/mario-kart-8-deluxe/" },
+    { "title": "Common Sense Media: Mario Kart 8 Deluxe", "url": "https://www.commonsensemedia.org/game-reviews/mario-kart-8-deluxe" },
+    { "title": "Super Mario Wiki: Mario Kart 8 Deluxe", "url": "https://www.mariowiki.com/Mario_Kart_8_Deluxe" },
+    { "title": "Nintendo: Wave 4 of the Booster Course Pass", "url": "https://nintendo.com/whatsnew/wave-4-is-out-now-for-the-mario-kart-8-deluxe-booster-course-pass-dlc" },
+    { "title": "GameSpot: Birdo arrives in Mario Kart 8 DLC", "url": "https://gamespot.com/articles/mario-kart-8s-next-dlc-courses-and-birdo-playable-character-arrive-march-9/1100-6511973/" }
+  ]
+}

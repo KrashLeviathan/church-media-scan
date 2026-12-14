@@ -1,0 +1,57 @@
+{
+  "id": "book-the-hobbit",
+  "title": "The Hobbit",
+  "creator": "J. R. R. Tolkien",
+  "mediaType": "book",
+  "year": "1937",
+  "officialRating": "",
+  "summary": "Comfort-loving hobbit Bilbo Baggins is recruited by the wizard Gandalf and thirteen dwarves to help reclaim their mountain home and treasure from the dragon Smaug. Along the way he faces trolls, goblins, giant spiders and Gollum, finds a magic ring, and grows into unexpected courage.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters; there are almost no female characters and no romance." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or faith; there is no explicit religion in Middle-earth, and Tolkien was a devout Catholic whose moral vision is broadly Christian." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "Trolls, goblins and giant spiders threaten to eat the dwarves; fights with swords and Bilbo's dagger Sting; Smaug burns Lake-town and is shot down; the Battle of Five Armies kills many, including Thorin, Fili and Kili. Told without gore." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No sexual content or romance." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very mild: trolls' insults ('booby'), 'curse it', a dropped-h 'ell'; 'queer' used to mean odd." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Characters routinely smoke pipes and drink wine, beer and mead; Wood-elf guards get drunk, letting Bilbo free the dwarves." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Gandalf the wizard uses occasional magic; a ring of invisibility; Beorn the skin-changer; trolls turn to stone in daylight; an evil sorcerer, the Necromancer, is mentioned; magical elves and runes." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Peril from trolls, goblins, wargs, spiders, Gollum and the dragon; a large battle with sad deaths of beloved characters. Non-graphic." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "A few very mild oaths and insults." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Pipe smoking and drinking with meals throughout; drunken elf guards." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A wizard, a magic ring, a shape-shifter, a Necromancer and enchanted places in an invented fantasy world with no explicit religion; providence quietly guides events ('you were meant to find it')." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Bilbo is hired as a 'burglar' and pockets the Arkenstone, but he gives it up to make peace; Thorin's greed is shown as destructive and he repents before dying." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the book." }
+  },
+  "age": { "suggested": 9, "min": 8, "max": 11, "note": "Common Sense rates it 9+ and Plugged In 10+; often read aloud to younger children. Peril, the battle and archaic prose suit middle-grade readers." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "By a devout Christian author: greed is condemned, humility, mercy (Bilbo sparing Gollum), courage and repentance are honored, and providence is hinted at, though there is no explicit faith and magic is part of the world." },
+  "keyFacts": [
+    "Gandalf is a wizard, Bilbo finds a ring that makes him invisible, and Beorn changes into a bear; magic is part of the fantasy world.",
+    "Trolls, goblins, giant spiders and Gollum all threaten to eat the heroes, which may scare young children.",
+    "The Battle of Five Armies kills many, including Thorin and his nephews Fili and Kili.",
+    "The dragon Smaug burns Lake-town before being shot down by Bard.",
+    "Pipe smoking and drinking are common, and drunk elf guards let the dwarves escape.",
+    "The central lesson is that greed for treasure corrupts, while humility, mercy and peacemaking are honored."
+  ],
+  "worldviewPositives": [
+    "Greed is shown as destructive, and Thorin repents on his deathbed.",
+    "Bilbo shows mercy to Gollum and gives up the Arkenstone to make peace.",
+    "Courage, loyalty and humble service; hints of providence guiding events."
+  ],
+  "worldviewConcerns": [
+    "Wizardry, magic rings and a shape-shifter are presented without a moral framework against magic.",
+    "Bilbo's role as a 'burglar' and some theft is played lightly."
+  ],
+  "certainty": "high",
+  "uncertainties": "No official rating exists; ages from reviewers range 8-10.",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/hobbit/" },
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/the-hobbit" }
+  ]
+}

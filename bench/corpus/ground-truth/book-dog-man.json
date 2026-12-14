@@ -1,0 +1,60 @@
+{
+  "id": "book-dog-man",
+  "title": "Dog Man",
+  "creator": "Dav Pilkey",
+  "mediaType": "book",
+  "year": "2016",
+  "officialRating": "Publisher (Scholastic/Graphix): ages 7-10, grades 2-5",
+  "summary": "After a bomb planted by Petey the evil cat injures police officer Knight and his dog Greg, surgeons sew Greg's head onto Knight's body, creating the crime-fighting Dog Man. Presented as a comic made by George and Harold of Captain Underpants fame, the book strings together short episodes in which Dog Man foils Petey, a scheming mayor's Robo-Chief and an army of living hot dogs.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters and no same-sex romance in this first volume." },
+    "nudity": { "answer": "borderline", "note": "No real nudity, but Common Sense Media notes a cartoon drawing of a bare bottom used as a gag; some reviewers would count that as partial nudity, others would not." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all, positive or negative." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Slapstick cartoon violence: a bomb blast injures the officer and dog, explosions, villain fights, hot dogs being eaten; nothing gory." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No romance or sexual content." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; potty humour (pee, poop) and deliberate misspellings; mild name-calling such as 'dumb'." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "No drugs, alcohol or smoking." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or occult; the fantasy elements are mad-science gadgets (a robot chief, a word-erasing scheme, living hot dogs)." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Cartoon explosions, surgery played for laughs, villain battles and a hot-dog army; played for comedy, not fear." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No swearing; bathroom humour and intentionally misspelled, ungrammatical kid-comic text." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "No romance; a cartoon bare-bottom gag and juvenile body humour." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Not present." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "Not present." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual or occult themes." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Gross-out humour, a yelling boss, a corrupt mayor and the frame of two boys who get in trouble at school; Dog Man himself is loyal, kind and forgiving." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "First book of a huge franchise (many sequels, a 2025 movie, merchandise), but no product placement inside the book." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 8, "note": "Written for early elementary readers (publisher 7-10, Common Sense 7+); the only concerns are slapstick and potty humour, which some parents dislike for younger kids." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "No faith content; themes of loyalty, kindness, forgiveness and doing right are compatible with Christian values but are not framed spiritually." },
+  "keyFacts": [
+    "Heavy potty humour and gross-out jokes (pee, poop, a cartoon bare bottom) are the main reason parents object to the series.",
+    "Cartoon violence includes a bomb that injures the hero and his dog and an operation that sews the dog's head onto the officer's body, played for laughs.",
+    "Text is deliberately misspelled and ungrammatical because it is framed as a comic written by two kids, George and Harold.",
+    "Villains include Petey 'the world's most evilest cat', a corrupt mayor who replaces the police chief with a robot, and an army of living hot dogs.",
+    "No profanity, romance, LGBTQ content, substances or religious content in this volume.",
+    "Includes Flip-O-Rama pages and how-to-draw sections; Pilkey's author note about dyslexia and ADHD encourages struggling readers."
+  ],
+  "worldviewPositives": [
+    "Dog Man is loyal, devoted and repeatedly forgives and helps others.",
+    "Good triumphs over evil, and creativity is used to solve problems.",
+    "Encourages reluctant readers and kids who struggle in school."
+  ],
+  "worldviewConcerns": [
+    "Crude bathroom humour throughout.",
+    "The framing celebrates kids who are frequently in trouble at school, and adults (the mayor, the chief) are sometimes shown as foolish or corrupt."
+  ],
+  "certainty": "high",
+  "uncertainties": "The exact bare-bottom panel could not be located in a scene-level source; it rests on Common Sense Media's note.",
+  "sources": [
+    { "title": "Common Sense Media: Dog Man, Book 1", "url": "https://www.commonsensemedia.org/book-reviews/dog-man-dog-man-book-1" },
+    { "title": "Kirkus Reviews: Dog Man", "url": "https://www.kirkusreviews.com/book-reviews/dav-pilkey/dog-man-pilkey/" },
+    { "title": "SuperSummary: Dog Man summary", "url": "https://supersummary.com/dog-man/summary" },
+    { "title": "SLJ Good Comics for Kids: Review of Dog Man", "url": "https://goodcomicsforkids.slj.com/2016/09/06/review-dog-man/" },
+    { "title": "Christ and Pop Culture: Dog Man, Poop Jokes, and the Power of an Honest Story", "url": "https://christandpopculture.com/dog-man-poop-jokes-and-the-power-of-an-honest-story/" }
+  ]
+}

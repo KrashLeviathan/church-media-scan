@@ -1,0 +1,60 @@
+{
+  "id": "movie-encanto",
+  "title": "Encanto",
+  "creator": "Walt Disney Animation Studios",
+  "mediaType": "movie",
+  "year": "2021",
+  "officialRating": "MPA: PG for some thematic elements and mild peril",
+  "summary": "In the mountains of Colombia, every member of the Madrigal family has been given a magical gift by a miraculous candle except Mirabel. When cracks begin to appear in the family's enchanted house, Mirabel sets out to discover why, uncovering long-hidden family hurts along the way.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance. The only romances are heterosexual (Alma and Pedro, Félix and Pepa, Julieta and Agustín, Dolores and Mariano). Shapeshifter Camilo briefly impersonates female relatives for comedy, which is not a gender-identity theme." },
+    "nudity": { "answer": "no", "note": "No nudity of any kind." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Abuelo Pedro is killed by armed men in a flashback (off-screen), which is a sacrificial death, not suicide; Bruno's self-exile and Mirabel's sense of worthlessness are handled without any self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Faith is treated respectfully: a Catholic church wedding, a priest who crosses himself, a cross, and a candle described as a 'miracle'. A gentle joke about the priest's appearance in Bruno's song is not mockery of faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "A flashback shows armed men on horseback attack fleeing villagers and kill Abuelo Pedro (the death is not shown); the house cracks and collapses; characters dangle over a gorge; slapstick bumps." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "A wedding kiss and affectionate married couples; Isabela is expected to accept Mariano's proposal; Dolores pines for Mariano." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; 'jeez' and sibling insults like 'stupid perfect' and name-calling." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Wine glasses and a toast at a family dinner; Abuela jokes 'so are the drinks'; a child drinks coffee meant for adults." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A miraculous candle gives each family member a magic gift (super-strength, shapeshifting, weather control, healing food); Bruno sees the future in green glowing visions using a sand-and-candle ritual, which resembles divination." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The off-screen killing of Abuelo, Bruno's eerie vision cave with rats and glowing green glass, a perilous climb and the family house crumbling could frighten young children." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; mild name-calling between siblings." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Kisses at a church wedding and between married couples; a planned engagement; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Background wine and a toast; a drinking joke; a child drinks coffee." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Magic gifts from a candle framed as a miracle answering Abuela's prayer; Bruno's prophetic visions through a sand ritual; alongside a Catholic backdrop of church, priest, cross and a church wedding." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Sibling rivalry, family resentment, Abuela's harsh perfectionism and Mirabel defying her grandmother; all are confronted and resolved with forgiveness and reconciliation." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Heavy Disney merchandising (toys, dolls, apparel, instruments), though nothing is advertised in the film." }
+  },
+  "age": { "suggested": 6, "min": 4, "max": 8, "note": "PG with mild peril, an off-screen killing in a flashback and some spooky vision scenes; Common Sense Media says 6+. The magic is the main question for Christian parents, but most would allow it for young school-age children." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strongly pro-family, with forgiveness, humility and the worth of each person apart from their gifts; a Catholic setting with church, priest and prayer, and the candle framed as a miracle. Magic powers and Bruno's divination-like visions temper it." },
+  "keyFacts": [
+    "Every Madrigal has a magical gift from a miraculous candle; magic is central to the story but framed as a blessing given in answer to Abuela's prayer.",
+    "Bruno's prophetic visions (glowing green images formed with sand and candles in a dark cave) resemble fortune-telling and may be spooky for little ones.",
+    "A flashback shows armed men attacking villagers and killing Abuelo Pedro; the death is not shown but his widow's grief is.",
+    "The heart of the film is family pressure, resentment and reconciliation between Mirabel, her sisters and her controlling grandmother.",
+    "There is no profanity, no nudity and no LGBTQ content; romance is limited to married couples and a wedding kiss.",
+    "The songs (notably 'We Don't Talk About Bruno' and 'Surface Pressure') are extremely popular and widely merchandised."
+  ],
+  "worldviewPositives": [
+    "A person's worth does not depend on their gifts or performance.",
+    "Forgiveness, humility and reconciliation restore a broken family.",
+    "Respectful Catholic setting: church wedding, priest, cross and prayer."
+  ],
+  "worldviewConcerns": [
+    "Magic powers and Bruno's divination-like visions are presented positively.",
+    "The 'miracle' is never explicitly attributed to God, leaving its source vague."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Bruno's visions count as occult divination or prophecy is a matter of interpretation (Plugged In calls it fortune-telling; Movieguide frames it as prophecy).",
+  "sources": [
+    { "title": "Plugged In: Encanto", "url": "https://www.pluggedin.com/movie-reviews/encanto-2021/" },
+    { "title": "Common Sense Media: Encanto", "url": "https://www.commonsensemedia.org/movie-reviews/encanto" },
+    { "title": "Movieguide: Encanto", "url": "https://www.movieguide.org/reviews/encanto.html" },
+    { "title": "Kids-in-Mind: Encanto (search snippet)", "url": "https://kids-in-mind.com/e/encanto-parents-guide-movie-review-rating.htm" },
+    { "title": "Parent Previews: Encanto (search snippet)", "url": "https://parentpreviews.com/movie-reviews/encanto" }
+  ]
+}

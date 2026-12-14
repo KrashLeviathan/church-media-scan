@@ -1,0 +1,64 @@
+{
+  "id": "tv-euphoria",
+  "title": "Euphoria",
+  "creator": "Sam Levinson / HBO",
+  "mediaType": "tv",
+  "year": "2019",
+  "officialRating": "TV-MA (strong sexual content, graphic nudity, drug use, violence and language)",
+  "summary": "Seventeen-year-old Rue Bennett, a drug addict fresh out of rehab, narrates the lives of her suburban high-school classmates as they navigate addiction, sex, abuse, identity and toxic relationships. The series ran three seasons plus two specials (2019-2026); the final season follows the characters as young adults and ends with Rue's death from a fentanyl overdose.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central: Jules, Rue's best friend and girlfriend, is a transgender girl (played by trans actress Hunter Schafer); Rue and Jules's same-sex romance is a main storyline; Nate's father Cal secretly has sex with young men and Jules; other same-sex encounters occur." },
+    "nudity": { "answer": "yes", "note": "Pervasive and graphic: full-frontal male and female nudity including a montage of male genitals, explicit sex scenes, underage characters sending nude photos, brief pornography clips." },
+    "selfHarm": { "answer": "yes", "note": "Rue's near-fatal overdose opens the series, she admits suicidal thoughts in the 2020 special 'Trouble Don't Last Always', Jules cuts herself in the pilot and was hospitalized for self-harm as a child, and the series ends with Rue dying of an overdose." },
+    "mocksFaith": { "answer": "borderline", "note": "Earlier seasons include characters disparaging Christianity (Christians 'stole' Christmas) and a dealer using God to justify himself, and Rue picks apart the Bible; but season 3 treats Rue's search for God, Bible reading and Ali's prayers sincerely, and the finale is titled 'In God We Trust'." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Brutal beatings, choking during sex, a child killing a man with a hammer, a shooting, kneecapping, domestic abuse, gun threats, drug-cartel violence and character deaths in the final season." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Frequent explicit sex among teens and adults, statutory rape (an adult man with underage Jules), sexting, sex videos shared without consent, an OnlyFans storyline, prostitution and pornography." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Constant f-words (nearly 70 in the pilot), s-words, the c-word, racial and sexual slurs, and misuse of God's and Christ's names." },
+    "substances": { "level": "significant", "acceptable": ["significant"], "note": "The core subject: Rue's addiction to opioids and other drugs, teens snorting, smoking and selling drugs, heavy drinking, a child drug dealer, overdoses and fentanyl." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "No witchcraft; Rue's ghost appears in the finale, there are dream and hallucination sequences, and a character jokes about witches. Religious themes grow in season 3." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Graphic and frequent physical, sexual and domestic violence; murders and overdose deaths." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive strong profanity and slurs." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit sex scenes, full-frontal nudity, sexual exploitation of minors, revenge porn and sex work." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "A transgender main character and a central lesbian romance with the lead; a closeted father's secret sex life with men." },
+    "Drugs, alcohol & smoking": { "level": "significant", "acceptable": ["significant"], "note": "Addiction, dealing and overdose drive the whole series." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Season 3 centers Rue's search for God, Bible reading and an Exodus quotation; Ali's prayers (he is Muslim); a ghostly appearance of Rue in the finale; earlier jabs at Christianity." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["significant"], "note": "Lying, stealing, manipulation, abuse and self-destruction are the norm; consequences are real but rarely redemptive, and adults are absent or predatory." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No notable product placement; the OnlyFans storyline is about selling sex, not products." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "TV-MA and Common Sense says 18+: explicit sex and nudity involving characters who are minors, graphic drug use and violence. Not suitable for minors by any Christian standard." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "It shows the real destructiveness of addiction and sin, and season 3 takes Rue's search for God seriously, but it presents pervasive explicit sin graphically and without moral framing for most of its run, and its redemption is unresolved." },
+  "keyFacts": [
+    "It is TV-MA with graphic full-frontal nudity and explicit sex scenes, including characters who are high-schoolers.",
+    "Rue's drug addiction, relapses and overdoses are the core of the series, which ends with her death from a fentanyl overdose.",
+    "Jules, Rue's girlfriend, is a transgender teen; Rue and Jules's romance is a central storyline.",
+    "Rue admits suicidal thoughts and Jules cuts herself; self-harm and despair are recurring.",
+    "Violence is graphic: beatings, choking during sex, a child killing a man with a hammer, shootings and cartel violence.",
+    "Language includes constant f-words, the c-word and slurs.",
+    "Season 3 adds a serious religious thread: Rue reads the Bible and seeks God, and the finale is titled 'In God We Trust'."
+  ],
+  "worldviewPositives": [
+    "Shows addiction and sexual exploitation as devastating rather than glamorous in the end.",
+    "Ali, Rue's sponsor, models honesty, accountability and faith.",
+    "The final season treats the search for God and redemption with some seriousness."
+  ],
+  "worldviewConcerns": [
+    "Graphic sexual content and nudity involving teen characters.",
+    "Pervasive drug use, profanity and violence presented in stylized, often glamorous ways.",
+    "A transgender identity and same-sex romance are affirmed as central storylines.",
+    "Earlier seasons include dismissive comments about Christianity."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the series 'mocks faith' is a judgment call: early-season jabs versus a sincere faith arc in season 3 (borderline). Season 3 details come from recaps rather than a scene-level parents' guide.",
+  "sources": [
+    { "title": "Plugged In: Euphoria", "url": "https://www.pluggedin.com/tv-reviews/euphoria/" },
+    { "title": "Common Sense Media: Euphoria", "url": "https://www.commonsensemedia.org/tv-reviews/euphoria" },
+    { "title": "Wikipedia: Euphoria (American TV series)", "url": "https://en.wikipedia.org/wiki/Euphoria_(American_TV_series)" },
+    { "title": "The Hollywood Reporter: Euphoria season 3 finale explained", "url": "https://www.hollywoodreporter.com/tv/tv-news/euphoria-season-3-finale-explained-major-death-1236610048/" },
+    { "title": "The Tab: Sam Levinson talks religious beliefs after the Euphoria finale", "url": "https://thetab.com/filmshrine/2026/06/02/sam-levinson-talks-religious-beliefs-after-that-surprisingly-godly-euphoria-finale/" },
+    { "title": "Yahoo: Euphoria episode 5 takes Rue to an extremely dark place", "url": "https://www.yahoo.com/lifestyle/euphoria-episode-5-takes-rue-030000076.html" }
+  ]
+}

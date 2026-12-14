@@ -1,0 +1,62 @@
+{
+  "id": "game-overwatch-2",
+  "title": "Overwatch 2",
+  "creator": "Blizzard Entertainment",
+  "mediaType": "game",
+  "year": "2022",
+  "officialRating": "ESRB T (Teen): Blood, Mild Language, Use of Tobacco, Violence; Users Interact, In-Game Purchases (Includes Random Items)",
+  "summary": "A free-to-play, team-based online shooter in which players pick from dozens of colorful heroes (soldiers, robots, scientists, healers) and battle for control of objectives. A thin futuristic backstory about a disbanded peacekeeping force and a robot (omnic) uprising is told mostly through events, comics and short stories.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Blizzard has made several heroes canonically LGBTQ: Tracer (lesbian, girlfriend Emily), Soldier: 76 (gay), Pharah (lesbian) and Baptiste (bisexual), mostly through comics and short stories; Lifeweaver (pansexual) and Venture (trans non-binary, they/them) were presented that way from their in-game debut. Annual in-game Pride events add pride-flag name cards and icons for these heroes to every account. Inside matches it is mostly in the background." },
+    "nudity": { "answer": "no", "note": "No nudity. Some male heroes are shirtless and some female skins are tight-fitting with short skirts or minor cleavage." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm content found in the game." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or Christianity. Invented belief systems (Zenyatta's omnic monks) are portrayed respectfully." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Constant gunfire, explosions, blades and lasers; small cartoonish blood sprays; defeated characters go limp and vanish; robots break into parts. Stylized, not gory." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Light flirting in voice lines; some form-fitting or revealing skins, mostly for female heroes." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'hell' and 'damn', 'bastard' in places; unmoderated voice and text chat with other players can be much worse." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Cassidy (the cowboy hero) is often shown with a cigar or cigarette; beer mentioned by name." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Fantasy elements: Hanzo's spirit dragons, Kiriko's fox spirit (kitsune), Reaper's ghostly undead form, Zenyatta's robot monks, angel-winged Mercy who resurrects allies; Halloween event skins with witches and demons." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Nonstop stylized combat with guns, explosives and blades; light blood; no gore." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Mild in-game words ('hell', 'damn', 'bastard'); open voice/text chat is uncontrolled." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Flirty voice lines and some sexualized costumes; no sexual activity or nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Six heroes are canonically LGBTQ (Tracer, Soldier: 76, Pharah, Baptiste, Lifeweaver, Venture), mainly via outside lore plus yearly in-game Pride cosmetics; little of it shows in matches." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Cassidy smokes; beer mentioned." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Spirit animals, undead Reaper, robot monks' invented spirituality, Halloween-themed events." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Themes of teamwork, unity and overcoming prejudice; the main risk is toxic behavior from other players online." },
+    "Consumerism": { "level": "significant", "acceptable": ["significant"], "note": "Free to play but monetized through a premium battle pass, a real-money cosmetic shop with timed bundles, and new heroes initially gated behind the pass; ESRB notes random items." }
+  },
+  "age": { "suggested": 13, "min": 10, "max": 14, "note": "Rated T; violence is cartoonish, but online chat with strangers, heavy monetization and the LGBTQ representation push many Christian parents to early teens. Common Sense Media says 13+." },
+  "faith": { "score": 2, "acceptable": [2], "note": "Messages of teamwork, sacrifice and fighting prejudice are positive, but the game is spiritually neutral, has fantasy spirit content, and promotes LGBTQ identities through its lore and Pride events." },
+  "keyFacts": [
+    "It is an online multiplayer game: players can voice- and text-chat with strangers, which can be crude or toxic unless muted.",
+    "Free to play, but built around spending: a premium battle pass, a real-money cosmetics shop and new heroes initially locked behind the pass.",
+    "Several heroes are canonically LGBTQ: Tracer, Soldier: 76, Pharah, Baptiste, Lifeweaver (pansexual) and Venture (non-binary), with in-game Pride cosmetics each June.",
+    "Combat is constant shooting and explosions with small cartoonish blood sprays, but no gore.",
+    "Some costumes, especially for female heroes, are form-fitting or revealing.",
+    "Cassidy is frequently shown smoking."
+  ],
+  "worldviewPositives": [
+    "Teamwork, cooperation and self-sacrifice are needed to win.",
+    "Heroes from many nations and backgrounds working together against prejudice.",
+    "Healing and protecting teammates is rewarded as much as attacking."
+  ],
+  "worldviewConcerns": [
+    "LGBTQ identities affirmed through lore and yearly Pride events.",
+    "Aggressive monetization that pressures kids to spend.",
+    "Uncontrolled online interaction with strangers."
+  ],
+  "certainty": "high",
+  "uncertainties": "How much of the LGBTQ representation is visible in-game (beyond Pride cosmetics and some Lifeweaver/Venture lines) varies by season and event, so the Sexuality level could be argued mild or moderate.",
+  "sources": [
+    { "title": "ESRB: Overwatch 2", "url": "https://www.esrb.org/ratings/38909/overwatch-2/" },
+    { "title": "Common Sense Media: Overwatch 2", "url": "https://www.commonsensemedia.org/game-reviews/overwatch-2" },
+    { "title": "GGRecon: Every LGBTQ+ character in Overwatch 2", "url": "https://ggrecon.com/guides/overwatch-2-all-lgbtq-characters" },
+    { "title": "Blizzard: Coming Together to Celebrate Pride", "url": "https://overwatch.blizzard.com/en-us/news/24102826/coming-together-to-celebrate-pride/" },
+    { "title": "PinkNews: Pharah and Baptiste confirmed queer", "url": "https://thepinknews.com/2023/06/07/overwatch-2-pharah-baptiste-sexuality-lgbtq" },
+    { "title": "Kotaku: Overwatch Pride event (Lifeweaver, Venture)", "url": "https://kotaku.com/overwatch-pride-event-lifeweaver-venture-palak-baptiste-2000701160" }
+  ]
+}

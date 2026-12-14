@@ -1,0 +1,59 @@
+{
+  "id": "book-girl-who-drank-the-moon",
+  "title": "The Girl Who Drank the Moon",
+  "creator": "Kelly Barnhill",
+  "mediaType": "book",
+  "year": "2016",
+  "officialRating": "Publisher: ages 10+ (Algonquin Young Readers; some listings 9-14)",
+  "summary": "Every year the town of the Protectorate leaves a baby in the forest as an offering to a witch, but the kindly witch Xan secretly rescues the babies and carries them to families in other towns, until she accidentally feeds one, Luna, moonlight and fills her with magic. As Luna's powers wake on her thirteenth birthday, a young man from the Protectorate sets out to kill the witch and the town's real oppressors are exposed.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi, trans or nonbinary characters; the only romance is between Antain and Ethyne, a man and a woman, who marry." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm. A mother is driven mad by grief and imprisonment in a tower, and characters suffer deep sorrow, but no one harms themselves." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion is named or ridiculed. The villains are the town's Elders and the Sisters of the Star, an order that uses lies and fear to control people, which some readers take as a critique of manipulative religious authority, but faith itself is not mocked." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Babies are left in the woods as a 'sacrifice' each year; a grieving mother is locked in a tower and goes mad; a torture chamber is mentioned; paper birds slash Antain; a volcano threatens the region; Xan dies of old age at the climax." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "No sexual content; a gentle romance between Antain and Ethyne, who marry." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "God's name used in vain a time or two and 'damned' once." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "No drugs, alcohol or smoking of note." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "The heroes are a witch and a girl with magic; spells, enchantment, shape-shifting, a sorrow-eating sorceress (Sister Ignatia), and a made-up creation faith centred on 'the Bog' ('Bog be praised') into which Glerk leads the dying Xan." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The yearly abandonment of babies, a mother's imprisonment and madness, a torture chamber in the tower, a violent attack by paper birds, a menacing volcano and the death of Xan; little is graphic." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "God's name used in vain once or twice; 'damned' once." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "A chaste romance and marriage between Antain and Ethyne; no sexual content or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None of note." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft and magic are central and presented as good when used lovingly; an invented cosmology in which the Bog created the world and Glerk is part of it; the Sisters of the Star guard forbidden knowledge; Sister Ignatia feeds on human sorrow." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Authorities (the Grand Elder and the Sisters) lie and rule by fear; Xan and others keep secrets and lie to Luna; Antain's mother values status over his happiness. These are shown as wrong and the story resolves through truth and love." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 11, "min": 10, "max": 12, "note": "Mainstream reviewers say 10+; the mature themes of child sacrifice, grief and madness plus the positive portrayal of witchcraft lead many Christian parents to wait a year or so or read it together." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong themes of sacrificial love, truth over lies and the power of hope, but witchcraft is portrayed as good, the cosmology is a made-up nature faith (the Bog as creator), and religious-coded authorities are the villains." },
+  "keyFacts": [
+    "The heroine is raised by a good witch, Xan, and becomes a witch herself; magic is presented positively throughout.",
+    "The story opens with a town that leaves a baby in the forest every year as an offering, and a mother who fights back is locked in a tower and goes mad.",
+    "The villain, Sister Ignatia of the Sisters of the Star, secretly feeds on people's sorrow and keeps the town in fear.",
+    "A made-up creation faith centres on 'the Bog'; the swamp monster Glerk says he is the Bog and guides the dying Xan into it.",
+    "Xan dies at the climax, so the ending includes grief.",
+    "Language is very mild (God's name in vain a time or two, 'damned' once), with no sexual content or LGBTQ content."
+  ],
+  "worldviewPositives": [
+    "Love, sacrifice and adoption are shown as powerful and good.",
+    "Truth overcomes lies and fear-based control.",
+    "Hope and forgiveness are preferred to revenge."
+  ],
+  "worldviewConcerns": [
+    "Witchcraft and magic are celebrated, with a witch as the loving parent figure.",
+    "An invented pagan-style cosmology (the Bog) replaces any Creator.",
+    "Religious-coded authorities (the Sisters, the Elders) are the deceivers, which can colour how children see religious leaders."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the corrupt Sisters of the Star count as mocking faith is a judgment call; I treated it as a critique of corrupt power rather than of faith.",
+  "sources": [
+    { "title": "Common Sense Media book review: The Girl Who Drank the Moon", "url": "https://www.commonsensemedia.org/book-reviews/the-girl-who-drank-the-moon" },
+    { "title": "Plugged In book review: The Girl Who Drank the Moon", "url": "https://www.pluggedin.com/book-reviews/girl-who-drank-the-moon/" },
+    { "title": "Wikipedia: The Girl Who Drank the Moon", "url": "https://en.wikipedia.org/wiki/The_Girl_Who_Drank_the_Moon" }
+  ]
+}

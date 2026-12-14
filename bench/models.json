@@ -1,0 +1,128 @@
+{
+  "$comment": "Models under test and their list prices (USD per 1M tokens; searches per query or per grounded prompt), from https://aistudio.google.com/docs/pricing as read on 2026-12-13. Free allowances (5,000 searches a month on Gemini 3+) are ignored so costs are what a busy site pays. gemini-4-argon is left out: it is deprecated and routes to gemini-4-carbon from 2026-12-15. The Gemini 2.5 models are left out: Google returns \"no longer available to new users\" for them (checked 2026-12-13).",
+  "identifyModel": "gemini-3.5-flash-lite",
+  "decisionModel": "gemini-decision-1",
+  "models": [
+    {
+      "id": "gemini-3-flash-preview",
+      "label": "3 Flash (preview)",
+      "family": "3",
+      "modes": [
+        "full",
+        "quick-search",
+        "quick-decisions"
+      ],
+      "price": { "input": 0.5, "output": 3, "cachedInput": 0.05, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "label": "3.1 Flash-Lite",
+      "family": "3.1",
+      "modes": [
+        "full",
+        "quick-search",
+        "quick-decisions"
+      ],
+      "price": { "input": 0.25, "output": 1.5, "cachedInput": 0.025, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "label": "3.1 Pro (preview)",
+      "family": "3.1",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 2, "output": 12, "cachedInput": 0.2, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "label": "3.5 Flash-Lite",
+      "family": "3.5",
+      "modes": [
+        "full",
+        "quick-search",
+        "quick-decisions"
+      ],
+      "price": { "input": 0.3, "output": 2.5, "cachedInput": 0.03, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "label": "3.5 Flash",
+      "family": "3.5",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 1.5, "output": 9, "perSearch": 0.014 },
+      "priceNote": "Not on the current price page; the app's own price table."
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "label": "3.6 Flash",
+      "family": "3.6",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 1.5, "output": 7.5, "cachedInput": 0.15, "perSearch": 0.014 },
+      "priceNote": "Price from 2027-01-01; half this until 2026-12-31."
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "label": "3.7 Flash",
+      "family": "3.7",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 1.5, "output": 7.5, "cachedInput": 0.15, "perSearch": 0.014 },
+      "priceNote": "Not on the price page; assumed equal to 3.6 and 3.8 Flash."
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "label": "3.8 Flash",
+      "family": "3.8",
+      "modes": [
+        "full",
+        "quick-search",
+        "quick-decisions"
+      ],
+      "price": { "input": 1.5, "output": 7.5, "cachedInput": 0.15, "perSearch": 0.014 },
+      "priceNote": "Price from 2027-01-01; half this until 2026-12-31."
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "label": "4 Hydrogen",
+      "family": "4",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 1.5, "output": 7.5, "cachedInput": 0.075, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-4-neon",
+      "label": "4 Neon",
+      "family": "4",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 3, "output": 15, "cachedInput": 0.15, "perSearch": 0.014 }
+    },
+    {
+      "id": "gemini-4-carbon",
+      "label": "4 Carbon",
+      "family": "4",
+      "modes": [
+        "full",
+        "quick-search"
+      ],
+      "price": { "input": 4, "output": 20, "cachedInput": 0.2, "perSearch": 0.014 }
+    }
+  ],
+  "helperPrices": {
+    "gemini-decision-1": { "input": 0.1, "output": 0 }
+  }
+}

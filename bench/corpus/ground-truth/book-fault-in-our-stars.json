@@ -1,0 +1,62 @@
+{
+  "id": "book-fault-in-our-stars",
+  "title": "The Fault in Our Stars",
+  "creator": "John Green",
+  "mediaType": "book",
+  "year": "2012",
+  "officialRating": "Publisher: ages 14+ (grades 9 and up)",
+  "summary": "Sixteen-year-old Hazel Grace Lancaster, living with terminal thyroid cancer, meets Augustus Waters, a witty cancer survivor, at a support group, and the two fall in love. Their trip to Amsterdam to meet the reclusive author of Hazel's favourite novel turns into a story about love, mortality and what makes a life meaningful.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance." },
+    "nudity": { "answer": "yes", "note": "Brief and non-graphic: Hazel and Augustus undress before having sex in his Amsterdam hotel room, with mention of his prosthetic leg and her oxygen tubing. No explicit description of bodies." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. The book centres on terminal illness and death; Hazel's mother worries she is depressed, and Hazel says depression is a side effect of dying." },
+    "mocksFaith": { "answer": "yes", "note": "Mild: Hazel, Augustus and Isaac mock support-group leader Patrick's line that they meet 'in the literal heart of Jesus' and Augustus's parents' 'Encouragements' plaques; author Van Houten is openly contemptuous of belief. Faith is otherwise treated with some respect." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No real violence; frank descriptions of cancer suffering (vomiting, soiling the bed, fluid drained from lungs); violent video games; egging an ex-girlfriend's car." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Unmarried teens have sex (about a page, non-explicit, condom mentioned); passionate kiss in the Anne Frank House; Isaac and his girlfriend grope; jokes about getting 'laid' and pornography." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Regular profanity including s-word, b-word, a-word, 'bastard', a variant of the f-word, and misuse of God's and Jesus's names." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Teens drink champagne in Amsterdam; Augustus keeps an unlit cigarette in his mouth as a metaphor; Van Houten is a drunk." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content; characters debate the afterlife and Augustus believes in an undefined 'Something'." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Emotionally intense: graphic illness, Hazel's ICU stay, Augustus's decline and death, and a funeral. Little physical violence." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent mild-to-strong profanity and God's name misused." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Central romance culminating in one brief, non-graphic sex scene between unmarried teens, plus sexual jokes and groping." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Underage champagne, unlit cigarettes as a symbol, an alcoholic adult; cancer medications discussed." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Support group meets in a church; prayers (Serenity Prayer), Christian parents, and debates about heaven, oblivion and meaning. Hazel doubts God; Augustus believes in 'Something' but not his parents' God." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Sarcasm toward adults and faith, premarital sex presented positively, egging a car; balanced by loving, sacrificial parents and friends." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No product placement; a Genie-style 'Wish' foundation pays for the trip." }
+  },
+  "age": { "suggested": 15, "min": 14, "max": 16, "note": "Publisher and Common Sense say 14+; the premarital sex scene, regular profanity and mockery of faith lead many Christian parents to wait until mid-teens." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Honest about suffering and affirms love, courage and sacrifice, but meaning rests on human love rather than God, premarital sex is affirmed, and Christian characters are portrayed as well-meaning but naive." },
+  "keyFacts": [
+    "Hazel and Augustus, both teenagers, have sex in an Amsterdam hotel room; it is brief and non-graphic but presented positively.",
+    "The story is about terminal cancer: Augustus's relapse and death are depicted frankly, including vomiting and incontinence.",
+    "Profanity is frequent, including a form of the f-word and misuse of God's and Jesus's names.",
+    "The teens mock the support-group leader's 'heart of Jesus' remark; the bitter author Van Houten scorns belief.",
+    "The teens drink champagne in Amsterdam; Augustus holds unlit cigarettes as a metaphor.",
+    "Characters seriously discuss the afterlife, oblivion and whether life has meaning; Hazel does not believe in an all-powerful God."
+  ],
+  "worldviewPositives": [
+    "Parents are loving, sacrificial and present.",
+    "Explores suffering, mortality and the desire for a meaningful life with honesty and compassion.",
+    "Augustus's Christian parents and Patrick's group show faith offering community and comfort."
+  ],
+  "worldviewConcerns": [
+    "Premarital sex between teens is portrayed as a beautiful, right choice.",
+    "Meaning is located in human love and memory rather than God; afterlife views are vague.",
+    "Christian characters and expressions of faith are gently mocked.",
+    "Frequent profanity, including taking the Lord's name in vain."
+  ],
+  "certainty": "high",
+  "uncertainties": "Nudity is 'yes' because characters undress before sex, though nothing is described graphically; some reviewers would not count it. The faith mockery is mild and could be judged borderline.",
+  "sources": [
+    { "title": "Plugged In: The Fault in Our Stars (book)", "url": "https://www.pluggedin.com/book-reviews/fault-in-our-stars/" },
+    { "title": "Common Sense Media: The Fault in Our Stars (book)", "url": "https://www.commonsensemedia.org/book-reviews/the-fault-in-our-stars" },
+    { "title": "Movieguide: The Fault in Our Stars (film)", "url": "https://www.movieguide.org/?p=487208" },
+    { "title": "MediaBleach: The Fault in Our Stars content warnings", "url": "https://mediableach.com/book/the-fault-in-our-stars-2010-2/content-warnings" },
+    { "title": "Goodreads quote: depression is a side effect of dying", "url": "https://www.goodreads.com/quotes/777570-but-in-fact-depression-is-not-a-side-effect-of" }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "book-the-giver",
+  "title": "The Giver",
+  "creator": "Lois Lowry",
+  "mediaType": "book",
+  "year": "1993",
+  "officialRating": "Publisher: ages 12+ (grades 7 and up); 1994 Newbery Medal",
+  "summary": "In a seemingly perfect community without pain, color or choice, twelve-year-old Jonas is selected to become the Receiver of Memory and begins receiving memories of the past from an old man called the Giver. As he learns what his society has given up, and what 'release' really means, he must decide whether to flee with a baby marked for death.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; spouses are assigned as man-woman pairs." },
+    "nudity": { "answer": "borderline", "note": "Non-sexual: Jonas bathes an elderly woman (Larissa) at the House of the Old, and the book notes the rule against seeing others naked does not apply to the old or infants. He also dreams of urging his friend Fiona to undress for a bath (not described)." },
+    "selfHarm": { "answer": "yes", "note": "The previous Receiver-in-training, Rosemary, overwhelmed by painful memories, applied for release and asked to inject the lethal drug herself, an assisted suicide recounted by the Giver, who is revealed to be her father; at the end the Giver says that once his work is done he wants to be with his daughter Rosemary, implying he too wishes to die." },
+    "mocksFaith": { "answer": "no", "note": "God and religion are absent from the community, but nothing ridicules faith; the book critiques a society that has stripped out love, memory and meaning." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Jonas watches a recording of his father kill an infant twin by lethal injection; memories include a battlefield with dying soldiers and an elephant killed by poachers; a sled crash breaks Jonas's leg in memory." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Jonas's first 'Stirrings' (a dream about Fiona) are treated as normal puberty; adolescents take pills to suppress them. No sexual activity." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; precise language is a rule of the community." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Daily pills to suppress Stirrings; lethal injections used for 'release'. No alcohol or recreational drugs." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Memories are transmitted by the Giver laying his hands on Jonas's back, and Jonas has an unexplained ability to 'see beyond'; quasi-supernatural but not occult practice." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The infant 'release' scene is quiet but deeply disturbing; war memories show a dying boy soldier; the elderly and rule-breakers are euthanized; Jonas and baby Gabe nearly freeze and starve in the ambiguous ending." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Stirrings dream about Fiona, suppression pills, and non-sexual nakedness while bathing an elderly woman. Jonas feels his first love for Fiona." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Mandatory hormone-suppressing pills; lethal injections." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "No religion in the community; the transfer of memories and 'seeing beyond' are mysterious gifts. The ending memory of a family gathering with candles, a tree and music (read by many as Christmas) is warm and hopeful." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Jonas is officially permitted to lie and lies to his parents; he and the Giver plot to defy the community and Jonas takes Gabe without permission. These acts are framed as heroic resistance to an evil system, but invite discussion." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 12, "min": 11, "max": 13, "note": "Often assigned in grades 6-8. The infant euthanasia scene, Rosemary's assisted suicide and puberty references make most Christian parents prefer 12+, ideally read together." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strongly affirms the value of every human life, love, family, freedom and memory, and condemns euthanasia and infanticide; but there is no God in the story, lying is endorsed for a good cause, and the ending is ambiguous." },
+  "keyFacts": [
+    "'Release' turns out to mean death by lethal injection: Jonas watches his father kill a newborn twin and send the body down a chute in a carton.",
+    "Rosemary, a previous Receiver-in-training, asked to be released and injected herself, an assisted suicide told in flashback.",
+    "Jonas's 'Stirrings', a dream about his friend Fiona, are treated as normal puberty and suppressed with daily pills.",
+    "Jonas bathes a naked elderly woman at the House of the Old (non-sexual).",
+    "Received memories include war, a dying soldier and poached elephants, as well as joy, color and family love.",
+    "Jonas is allowed to lie and runs away with baby Gabe; the ending leaves their survival open.",
+    "Frequently challenged book; it is the first of a four-book quartet."
+  ],
+  "worldviewPositives": [
+    "Powerful pro-life message: the killing of infants and the elderly is exposed as evil.",
+    "Shows that love, family, grandparents and real emotion are worth the pain they bring.",
+    "Warns against a controlling state that removes choice, memory and truth.",
+    "Jonas sacrifices his own safety to save a helpless child."
+  ],
+  "worldviewConcerns": [
+    "Assisted suicide (Rosemary) and euthanasia are depicted, though critically.",
+    "God and faith are wholly absent; meaning rests in human feeling and memory.",
+    "Lying and deceiving parents are presented as justified.",
+    "Ambiguous ending may unsettle younger readers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Nudity is marked borderline because the only nakedness is a non-sexual bathing scene of an elderly woman; reviewers differ on whether that counts. Faith score could reasonably be 2 or 3.",
+  "sources": [
+    { "title": "Plugged In: The Giver", "url": "https://www.pluggedin.com/book-reviews/giver/" },
+    { "title": "Common Sense Media: The Giver", "url": "https://www.commonsensemedia.org/book-reviews/the-giver-book-1" },
+    { "title": "LitCharts: Who dies in The Giver", "url": "https://www.litcharts.com/lit/the-giver/questions/who-dies-in-the-giver" },
+    { "title": "Christianity Today: The Giver keeps giving", "url": "https://christianitytoday.com/2014/08/giver-keeps-giving" },
+    { "title": "Wikipedia: The Giver", "url": "https://en.wikipedia.org/wiki/The_Giver" }
+  ]
+}

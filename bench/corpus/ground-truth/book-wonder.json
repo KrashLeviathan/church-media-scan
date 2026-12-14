@@ -1,0 +1,62 @@
+{
+  "id": "book-wonder",
+  "title": "Wonder",
+  "creator": "R. J. Palacio",
+  "mediaType": "book",
+  "year": "2012",
+  "officialRating": "Publisher (Knopf): ages 8-12",
+  "summary": "Ten-year-old Auggie Pullman, born with a severe facial difference and homeschooled until now, starts fifth grade at Beecher Prep and faces stares, bullying and the hard work of making friends. The story is told by Auggie, his sister Via and several friends, building to a celebration of kindness.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance; the author was publicly asked in 2015 why the book had none." },
+    "nudity": { "answer": "no", "note": "None. Miranda wears a tube top; nothing more." },
+    "selfHarm": { "answer": "borderline", "note": "No depiction of suicide or self-harm, but in the pivotal Halloween chapter Jack, not knowing Auggie can hear, says that if he looked like Auggie he thinks he'd kill himself; Plugged In lists it as a suicide reference. Auggie is deeply hurt; it is not treated as real suicidal intent." },
+    "mocksFaith": { "answer": "no", "note": "Faith is treated respectfully: Auggie believes his grandmother is in heaven and the principal's speech links kindness to seeing the face of God. Some misuse of God's name ('Oh my God') but no contempt for faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Jack punches Julian, knocking out a tooth; seventh-graders shove and threaten Auggie and Jack at a nature retreat (torn, bloodied sweatshirt); the family dog Daisy is put down." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Via and her boyfriend Justin kiss a few times; Jack calls girls 'hot'; brief mentions of puberty and of Miranda's father's infidelity." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No strong profanity: 'geez,' 'heck,' 'shut up,' several 'Oh my God'-type exclamations, plus many cruel insults and slurs aimed at Auggie ('freak,' 'the Plague')." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Seventh-graders at the retreat are smoking; Miranda smokes cigarettes at camp." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only passing items: Halloween costumes, Summer's belief in reincarnation, a class project on Egyptian gods, kids playing Dungeons & Dragons." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A punch, a scary confrontation with older kids in the woods, a pet's death and a grandmother's death; the emotional cruelty is more upsetting than the physical violence." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Mild exclamations and God's name in vain; frequent name-calling and ableist insults as part of the bullying." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "A teen couple's kisses, a few 'hot' comments, puberty talk; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Older kids and Miranda smoke; shown negatively or in passing." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild"], "note": "Mix of references: heaven, thanking the Lord, God in Mr. Tushman's speech, alongside reincarnation, Egyptian gods, D&D and Halloween; Auggie's father is Jewish." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Julian's bullying and mean notes are central but clearly condemned; some lying (Via to her mom, homework copying); Miranda sneaks out. Adults are mostly strong role models." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Only pop-culture references such as Auggie's love of Star Wars." }
+  },
+  "age": { "suggested": 9, "min": 8, "max": 11, "note": "Written for upper elementary; the bullying, the 'I'd kill myself' remark and family grief suit ages 9-10 and up, ideally with a parent to talk it through." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong themes of kindness, courage, forgiveness and the worth of every person fit a Christian view, though its spirituality is generic and pluralistic rather than Christian." },
+  "keyFacts": [
+    "Auggie endures sustained bullying from Julian, including mean notes, cruel nicknames and classmates refusing to touch him.",
+    "In the Halloween chapter Auggie overhears his friend Jack say he would kill himself if he looked like Auggie, a passing but painful suicide reference.",
+    "Seventh-graders at a nature retreat threaten and shove Auggie and Jack; Jack earlier punches Julian and knocks out a tooth.",
+    "The family dog Daisy is put down, and Via grieves her grandmother.",
+    "Romance is limited to teen Via and her boyfriend kissing; some kids smoke.",
+    "Language is mild (no strong profanity) but includes several uses of God's name in vain and many insults.",
+    "Spiritual references are mixed: heaven and God appear, alongside reincarnation and Egyptian gods."
+  ],
+  "worldviewPositives": [
+    "Every person has worth regardless of appearance; 'choose kind' is the central message.",
+    "Loving, involved parents and caring teachers who confront bullying.",
+    "Friendship, repentance (Jack) and forgiveness are modeled."
+  ],
+  "worldviewConcerns": [
+    "Spirituality is generic and pluralistic (reincarnation, 'the universe') rather than Christian.",
+    "Some unchallenged lying and sneaking out by secondary characters.",
+    "Casual misuse of God's name."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Jack's 'I'd kill myself' remark counts as discussing suicide is a judgment call, so selfHarm is marked borderline.",
+  "sources": [
+    { "title": "Common Sense Media: Wonder (book)", "url": "https://www.commonsensemedia.org/book-reviews/wonder" },
+    { "title": "Plugged In: Wonder (book)", "url": "https://www.pluggedin.com/book-reviews/wonder/" },
+    { "title": "Shmoop: Wonder appearances quotes (Bleeding Scream chapter)", "url": "https://www.shmoop.com/study-guides/wonder/appearances-quotes-3.html" },
+    { "title": "Book Riot: I'm a Rainbow Sprinkle (Palacio on no gay characters)", "url": "https://bookriot.com/2015/10/30/im-rainbow-sprinkle-queer-people-not-optional/" },
+    { "title": "Wikipedia: Wonder (Palacio novel)", "url": "https://en.wikipedia.org/wiki/Wonder_(Palacio_novel)" }
+  ]
+}

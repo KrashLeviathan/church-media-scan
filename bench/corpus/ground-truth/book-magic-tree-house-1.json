@@ -1,0 +1,60 @@
+{
+  "id": "book-magic-tree-house-1",
+  "title": "Dinosaurs Before Dark (Magic Tree House #1)",
+  "creator": "Mary Pope Osborne",
+  "mediaType": "book",
+  "year": "1992",
+  "officialRating": "Publisher: ages 6-9 (early chapter book)",
+  "summary": "Eight-year-old Jack and his seven-year-old sister Annie find a tree house full of books in the Frog Creek woods that whisks them back to the age of dinosaurs. They meet a Pteranodon, Triceratops and duck-billed dinosaurs, flee a Tyrannosaurus rex, and wish themselves home, where no time has passed.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or content; the only characters are Jack, Annie and dinosaurs." },
+    "nudity": { "answer": "no", "note": "No nudity of any kind." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Religion and God are never mentioned; nothing mocks faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "A T. rex chases the children and blocks the ladder; a Pteranodon swoops Jack to safety. Brief peril, no one is hurt." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "No romance or sexual content." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity or crude language." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["mild"], "note": "The tree house is magic and time-travels when the children wish over a book; they find a gold 'M' medallion and guess a 'magic person' built it. No spells, witchcraft or spirits in this volume (the enchantress Morgan le Fay is revealed only in book 4)." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Tense but brief T. rex chase; a mother Anatosaurus bellows near her nest. Mildly suspenseful for the youngest readers." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild"], "note": "Magical time-travel tree house and a mysterious 'M' medallion; the kids speculate a magic person owns it. Dinosaurs are dated to 65 million years ago, an old-earth framing some young-earth families note." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Annie is impulsive and runs off toward dinosaurs; Jack is cautious and responsible. The children agree not to tell their parents about the trip, assuming they would not be believed." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No brands; it is book 1 of a long series with companion fact trackers and merchandise." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 7, "note": "Written for beginning readers (about 6-9) and fine as a read-aloud for 5-year-olds; the only concerns are light magic and a brief dinosaur chase." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Neutral: no religious content, positive sibling cooperation, courage and love of learning, set in a fantasy frame of magic time travel." },
+  "keyFacts": [
+    "The tree house is magic: wishing while pointing at a picture in a book carries the children through time and home again.",
+    "A Tyrannosaurus rex chases Jack and a Pteranodon carries him to safety; it is suspenseful but no one is hurt.",
+    "Jack finds a gold medallion with the letter 'M' and the kids guess a magic person built the tree house (later books reveal Morgan le Fay, an Arthurian enchantress).",
+    "The children decide not to tell their parents about the adventure.",
+    "The book states dinosaurs lived 65 million years ago, an old-earth timeline some young-earth families may want to discuss.",
+    "No language, romance, substances or faith content of any kind."
+  ],
+  "worldviewPositives": [
+    "Siblings cooperate and look out for each other despite their different temperaments.",
+    "Curiosity, reading and learning about creation are celebrated.",
+    "Annie shows kindness to animals and Jack models caution and responsibility."
+  ],
+  "worldviewConcerns": [
+    "Magic is presented as a fun, unexplained power, opening a series that later features Morgan le Fay and Merlin.",
+    "Kids keep their adventure secret from their parents.",
+    "Evolutionary old-earth dates are presented as fact."
+  ],
+  "certainty": "high",
+  "uncertainties": "Publisher age band varies slightly by source (Random House lists 6-9; Common Sense Media rates it 4+).",
+  "sources": [
+    { "title": "Plugged In: Dinosaurs Before Dark", "url": "https://www.pluggedin.com/book-reviews/dinosaurs-before-dark/" },
+    { "title": "Common Sense Media: Dinosaurs Before Dark", "url": "https://www.commonsensemedia.org/book-reviews/dinosaurs-before-dark-magic-tree-house-book-1" },
+    { "title": "Christian Children's Book Review: Magic Tree House series", "url": "https://ccbreview.blogspot.com/2010/05/magic-tree-house-series.html" },
+    { "title": "Common Sense Media: Magic Tree House series", "url": "https://www.commonsensemedia.org/book-reviews/magic-tree-house-series" }
+  ]
+}

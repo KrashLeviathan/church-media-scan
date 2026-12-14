@@ -1,0 +1,63 @@
+{
+  "id": "tv-gravity-falls",
+  "title": "Gravity Falls",
+  "creator": "Alex Hirsch",
+  "mediaType": "tv",
+  "year": "2012",
+  "officialRating": "TV-Y7",
+  "summary": "Twins Dipper and Mabel Pines spend the summer with their con-man great-uncle Stan in Gravity Falls, Oregon, a town full of monsters, secret societies and mysteries. Over two seasons the comic monster-of-the-week adventures build into a serialized battle with the dream demon Bill Cipher.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Minor recurring characters Sheriff Blubs and Deputy Durland are hinted throughout to be a couple, and in the series finale (Weirdmageddon 3) they openly declare they are 'mad with power... and love'; Alex Hirsch has confirmed they are a gay couple. Background, comic and brief." },
+    "nudity": { "answer": "borderline", "note": "No real nudity. Common Sense notes a character's sagging pants briefly showing the top of his rear; Plugged In notes Stan undressing on TV for a 'cash shower' with a podium hiding everything below the waist. Characters often appear in underwear (Stan in boxers and undershirt)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm found in parent guides or episode coverage; characters face peril, possession and memory erasure, not self-harm." },
+    "mocksFaith": { "answer": "no", "note": "Real-world faith is essentially absent and not ridiculed. Lil' Gideon is a fraudulent child psychic, not a religious figure, and the show's supernatural content is occult rather than anti-Christian." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Cartoon peril and slapstick with monsters, zombies, a lake monster and gnomes; Season 2 gets darker, with Bill Cipher possessing Dipper and the apocalyptic Weirdmageddon finale turning townsfolk to stone, plus some creepy imagery." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Mabel's boy-crazy crushes and flirting, Dipper's crush on teenage Wendy, a 'Love God' with a love potion, light innuendo aimed at adults." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Strongest words are 'butt', 'heck', 'stupid', 'shut up'; bleeped or implied swearing jokes." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Little to none; occasional background references to alcohol." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Central: Gideon summons the triangle demon Bill Cipher with an incantation and makes a deal; Bill possesses Dipper and later others, enters dreams and seeks to rule reality; also ghosts, zombies raised from a journal, spells, a zodiac ritual circle and a cult-like secret society." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mostly comic monster peril; Season 2 and the Weirdmageddon finale are intense and creepy for young kids (possession, body-horror flashes, townspeople petrified)." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Butt', 'heck', mild insults." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Tween crushes and flirting, a love-potion episode; underwear and a brief butt-crack gag, no real nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Sheriff Blubs and Deputy Durland, background comic characters, are shown as a couple in the finale; confirmed gay by the creator." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Little to none." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A demon summoned by incantation, deals with the demon, possession, dream invasion, ghosts, spells and a ritual zodiac circle are core to the overarching plot; Christian reviewers (Christian Research Journal) say it normalizes the occult." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Grunkle Stan lies, cons tourists and even teaches the kids to counterfeit money, though he loves them; sibling squabbles resolve in loyalty." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No product placement within the show." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "TV-Y7 and Common Sense 8+, but the demon Bill Cipher, possession and the darker Season 2 lead many evangelical parents to wait until 10 or later, or to watch with kids." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong family loyalty, sacrifice and honesty between siblings are real positives, but the story treats demon summoning, possession and occult lore as playful adventure, and the spiritual world is entirely occult." },
+  "keyFacts": [
+    "The overarching villain is Bill Cipher, a demon who is summoned by incantation, makes deals and possesses Dipper and other characters.",
+    "Occult elements (spells, ghosts, zombies raised from a journal, a ritual zodiac circle, secret societies) are woven through the whole series.",
+    "Season 2 and the three-part Weirdmageddon finale are much darker and scarier than the early episodes.",
+    "Sheriff Blubs and Deputy Durland, minor comic police officers, are revealed as a couple in the finale; Alex Hirsch confirmed they are gay.",
+    "Grunkle Stan is a lovable con man who lies to and cheats tourists, though the show shows his love and sacrifice for the twins.",
+    "Language and romance are very mild: tween crushes, 'butt' and 'heck'."
+  ],
+  "worldviewPositives": [
+    "Dipper and Mabel's sibling loyalty and forgiveness are central.",
+    "Stan's and Ford's reconciliation and Stan's self-sacrifice in the finale.",
+    "Curiosity, courage and friendship are rewarded."
+  ],
+  "worldviewConcerns": [
+    "Demon summoning, deals with a demon and possession are treated as fun mystery.",
+    "Stan's dishonesty is often played for laughs.",
+    "A same-sex couple is presented approvingly in the finale."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Nudity is borderline (underwear, a butt-crack gag and Stan's obscured undressing). I found no suicide or self-harm content but could not read IMDb's full scene list. The Blubs/Durland moment is brief; some reviewers would call it implied rather than shown.",
+  "sources": [
+    { "title": "Common Sense Media: Gravity Falls", "url": "https://www.commonsensemedia.org/tv-reviews/gravity-falls" },
+    { "title": "Plugged In: Gravity Falls", "url": "https://www.pluggedin.com/?p=7886" },
+    { "title": "Christian Research Journal (Equip): Gravity Falls and The Book of Bill", "url": "https://www.equip.org/articles/gravity-falls-and-the-book-of-bill-when-entertainment-is-a-portal-to-the-occult/" },
+    { "title": "PinkNews: Disney cartoon Gravity Falls confirms gay romance", "url": "https://thepinknews.com/2016/02/18/disney-cartoon-gravity-falls-confirms-gay-romance/" },
+    { "title": "Paste: Gravity Falls creator on Disney censorship", "url": "https://www.pastemagazine.com/tv/gravity-falls/gravity-falls-creator-outs-homophobic-policy-at-di" },
+    { "title": "IMDb Parents Guide: Gravity Falls (search snippets)", "url": "https://www.imdb.com/title/tt1865718/parentalguide" },
+    { "title": "Age Rating Juju: Gravity Falls parents guide", "url": "https://www.ageratingjuju.com/gravity-falls-parents-guide-series-2012-2016/" }
+  ]
+}

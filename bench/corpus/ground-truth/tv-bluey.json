@@ -1,0 +1,64 @@
+{
+  "id": "tv-bluey",
+  "title": "Bluey",
+  "creator": "Joe Brumm / Ludo Studio",
+  "mediaType": "tv",
+  "year": "2018",
+  "officialRating": "TV-Y (Disney Junior / Disney+); G in Australia (ABC Kids)",
+  "summary": "Six-year-old Blue Heeler pup Bluey, her little sister Bingo and their parents Bandit and Chilli turn everyday family life in Brisbane into imaginative games. Short, warm episodes model playful, engaged parenting and kids working through feelings, sharing and growing up.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "In the Season 3 finale special 'The Sign' (2024), recurring classmate Pretzel mentions his 'mums' in one line; the mothers are never shown. This is the show's only LGBTQ reference and is very minor." },
+    "nudity": { "answer": "no", "note": "No nudity; the characters are cartoon dogs. Movieguide and Common Sense Media list none." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Mature themes are limited to Aunt Brandy's infertility ('Onesies'), a hospital stay and a possible house move." },
+    "mocksFaith": { "answer": "no", "note": "Faith is never mocked. Religion is mostly absent; 'The Sign' includes a church-style wedding and a godmother, and the teacher reads a Taoist parable ('maybe') about accepting what happens." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Slapstick falls, pretend fights and play-attacks (lions 'biting' a neighbor), Aunt Frisky kicking a gnome in anger; no one is hurt." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Parents kiss on the lips ('Smoochy Kiss'); Rad and Frisky's wedding and kiss; 'Dad Baby' has Bandit pretend to give birth (withheld from US Disney+)." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "No profanity; toilet words ('fluffies', 'bum', 'dunny') and mild name-calling ('ding-dong', 'fuss pot'); 'ooga booga' was edited out of 'Teasing'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Adults drink at the wedding in 'The Sign' and several appear tipsy; Uncle Stripe wakes in a bush the next morning. Adults occasionally have a drink elsewhere." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Pretend magic: a 'magic xylophone' that freezes Dad, a 'featherwand', fairies and a pretend ghost ('Ghostbasket'); a Taoist fable in 'The Sign'. All clearly make-believe." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Slapstick and pretend peril; some emotionally heavy episodes (infertility, a possible move, a hospital stay) may sadden kids." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "No swearing; frequent mild toilet humor words and gentle name-calling." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Married parents kiss; a wedding; a pretend-birth episode; no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "One line in 'The Sign' where Pretzel mentions his two mums; never shown." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Adults get tipsy at a wedding in 'The Sign'; no smoking or drugs." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Make-believe magic, fairies and a pretend ghost; a Taoist parable; a godmother and wedding are the only church-adjacent elements." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Kids sometimes talk back, sulk or leave others out and parents sometimes give in, but lessons and apologies usually follow; plenty of fart and bum humor ('Family Meeting')." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No ads in episodes, but a huge merchandise franchise (toys, books, clothing, games, a live show and a planned film)." }
+  },
+  "age": { "suggested": 3, "min": 2, "max": 5, "note": "TV-Y, Common Sense 4+, Movieguide 'all ages'. Made for preschoolers but enjoyed by the whole family; a few emotionally mature episodes and the 'mums' line are the main things some parents preview." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "Strongly pro-family: married, present parents who sacrifice for their kids, kindness to the elderly, apology and forgiveness (The Gospel Coalition praises its 'beautiful conservatism'). Not Christian content, with a Taoist parable and one same-sex parenting mention." },
+  "keyFacts": [
+    "Bluey is warm, gentle preschool TV centered on a married mum and dad who play imaginatively with their two daughters.",
+    "In the 2024 special 'The Sign', classmate Pretzel briefly mentions his 'mums', the show's only same-sex reference; they are never seen.",
+    "Some adults drink too much at Rad and Frisky's wedding in 'The Sign', and one wakes up in a bush.",
+    "Toilet humor is frequent (an entire episode about farting, 'Family Meeting'); 'Dad Baby', where Bandit pretends to give birth, is not on US Disney+ but is on YouTube.",
+    "Some episodes tackle heavy themes gently: Aunt Brandy's infertility ('Onesies'), a possible family move ('The Sign'), and parents' body-image talk ('Exercise', later edited).",
+    "'The Sign' uses a Taoist fable ('maybe') to teach accepting what happens; other episodes feature pretend magic, fairies and ghosts."
+  ],
+  "worldviewPositives": [
+    "Married, loving, engaged parents who play with their children and model patience and self-sacrifice.",
+    "Teaches sharing, apology, kindness to grandparents and the elderly, and handling disappointment.",
+    "Bandit chooses family and community over a better-paying job in 'The Sign'."
+  ],
+  "worldviewConcerns": [
+    "A same-sex parenting reference in 'The Sign'.",
+    "Life lessons drawn from Taoist and generic 'it will work out' wisdom rather than trust in God.",
+    "Crude toilet humor and kids occasionally talking back without correction."
+  ],
+  "certainty": "high",
+  "uncertainties": "LGBTQ is 'yes' only because of one line; some reviewers might call it borderline since Ludo Studio never confirmed it and the mums are never shown.",
+  "sources": [
+    { "title": "Plugged In: Bluey", "url": "https://www.pluggedin.com/tv-reviews/bluey/" },
+    { "title": "Common Sense Media: Bluey", "url": "https://www.commonsensemedia.org/tv-reviews/bluey" },
+    { "title": "Movieguide: Bluey 'Ghostbasket' and 'The Sign'", "url": "https://www.movieguide.org/?p=581552" },
+    { "title": "Mombian: Bluey episode shows first character with LGBTQ parents", "url": "https://mombian.com/2024/04/16/bluey-episode-shows-first-character-with-lgbtq-parents/" },
+    { "title": "Wikipedia: The Sign (Bluey)", "url": "https://www.wikipedia.org/wiki/The_Sign_(Bluey)" },
+    { "title": "TVLine: Every banned or censored Bluey episode", "url": "https://tvline.com/2040648/bluey-banned-episodes-explained/" },
+    { "title": "The Conversation: Bluey and being childless not by choice ('Onesies')", "url": "https://theconversation.com/bluey-casts-a-tender-light-on-being-childless-not-by-choice-heres-what-women-told-me-about-living-with-involuntary-childlessness-186912" },
+    { "title": "The Gospel Coalition: Bluey's beautiful conservatism", "url": "https://www.thegospelcoalition.org/article/blueys-beautiful-conservatism/" }
+  ]
+}

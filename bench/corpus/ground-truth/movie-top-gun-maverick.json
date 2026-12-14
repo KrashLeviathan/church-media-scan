@@ -1,0 +1,61 @@
+{
+  "id": "movie-top-gun-maverick",
+  "title": "Top Gun: Maverick",
+  "creator": "Paramount Pictures",
+  "mediaType": "movie",
+  "year": "2022",
+  "officialRating": "PG-13 for sequences of intense action, and some strong language",
+  "summary": "Thirty years after the original, Navy test pilot Pete 'Maverick' Mitchell is called back to Top Gun to train elite young aviators for a near-impossible strike on an enemy uranium plant. Among them is Rooster, the son of Maverick's late friend Goose, who still blames him for his father's death.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance." },
+    "nudity": { "answer": "borderline", "note": "Male shirtless only: an extended shirtless beach-football scene with lingering shots of the pilots' torsos, and Maverick shirtless in bed and on a treadmill. No female nudity; Penny stays clothed (robe/kimono)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Grief over Goose's death and Iceman's terminal illness are themes." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith; a pilot jokingly calls himself the team's 'savior', and God's and Jesus' names are misused a few times as exclamations." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Constant aerial peril, jets and helicopters shot down in fireballs, enemy pilots killed impersonally, a crash after a bird strike, a pilot blacking out, flashback of Goose bloodied in the water; little blood or gore." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Maverick and Penny kiss on her bed and the camera cuts away, implying sex; afterward he is shirtless and she is in a robe, and he sneaks out a window. Not shown." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "One f-word, about 20 s-words, plus 'b--ch', 'h---', 'a--', 'd--khead', one misuse of Jesus' name and two of God's, and a crude gesture." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Pilots and locals drink beer at Penny's bar on several occasions; no drunkenness or drugs." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Intense, realistic dogfights and missile strikes with deaths of enemy combatants, crashes and ejections; the destruction of the target plant; mostly bloodless." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "One f-word, around 20 s-words, other crude words and a few misuses of God's and Jesus' names." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Implied sexual encounter between unmarried Maverick and Penny (kissing, cut away, aftermath in bed); lengthy shirtless male beach-football scene." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Social beer drinking at a bar." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual content beyond a joking 'savior' line." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Maverick repeatedly defies orders and authority, though to protect his pilots and with success; brash, cocky banter among the aviators." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Some visible brands (Ray-Ban, Kawasaki motorcycle, Navy recruiting appeal) and franchise merchandise." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 15, "note": "PG-13; the implied sex scene, ~20 s-words and an f-word, and intense combat put it at early teens for most Christian parents." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong themes of sacrificial courage, loyalty, mentoring, forgiveness and reconciliation (Maverick and Rooster), and valuing every life over the mission; offset by casual premarital sex and profanity." },
+  "keyFacts": [
+    "Maverick and Penny, who are not married, have an implied sexual encounter: they kiss on her bed, the scene cuts, and he is later shirtless while she wears a robe.",
+    "An extended shirtless beach-football scene lingers on the male pilots' bodies; there is no female nudity.",
+    "Language includes one f-word, about 20 s-words, and a few misuses of God's and Jesus' names.",
+    "Intense, realistic aerial combat with planes shot down and enemy pilots killed, but little blood.",
+    "A flashback shows Goose's death, and Iceman's terminal illness and funeral bring emotional weight.",
+    "Characters drink beer at a bar; no drugs.",
+    "Strong themes of mentoring, self-sacrifice and reconciliation between Maverick and Rooster."
+  ],
+  "worldviewPositives": [
+    "Maverick lays down his own safety for his pilots and values every life over the mission.",
+    "Forgiveness and reconciliation heal a long-standing rift between Maverick and Rooster.",
+    "Teamwork, humility and mentoring the next generation."
+  ],
+  "worldviewConcerns": [
+    "Premarital sex is implied and treated casually.",
+    "Frequent profanity, including misuse of God's and Jesus' names.",
+    "Repeated defiance of authority is rewarded."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether shirtless male scenes count as nudity is a judgment call, hence 'borderline'.",
+  "sources": [
+    { "title": "Plugged In: Top Gun: Maverick", "url": "https://www.pluggedin.com/movie-reviews/top-gun-maverick-2022/" },
+    { "title": "IMDb Parents Guide: Top Gun: Maverick", "url": "https://www.imdb.com/title/tt1745960/parentalguide" },
+    { "title": "Movieguide: Top Gun: Maverick", "url": "https://www.movieguide.org/reviews/top-gun-maverick.html" },
+    { "title": "Romper: Is Top Gun: Maverick appropriate for kids", "url": "https://www.romper.com/entertainment/is-top-gun-maverick-appropriate-for-kids" }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "movie-lightyear",
+  "title": "Lightyear",
+  "creator": "Pixar",
+  "mediaType": "movie",
+  "year": "2022",
+  "officialRating": "MPA: PG for action/peril",
+  "summary": "Space Ranger Buzz Lightyear strands his crew on a hostile planet and, while test-flying a hyperspeed fuel, keeps jumping decades into the future as everyone he knows ages. Eventually he must team up with a band of rookie recruits to stop Emperor Zurg's robot army.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Buzz's best friend and commanding officer Alisha Hawthorne is a lesbian; she gets engaged to Kiko, they kiss at their anniversary, have a son, and her granddaughter Izzy mentions her two grandmothers. A supporting but recurring thread in the first act." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Alisha dies of old age off screen while Buzz is away, which is sad but not self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No religious content of any kind." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent sci-fi action: Zurg's robots chase and shoot at the crew, robots are blasted apart, ships crash, and sentient vines drag people underground; no blood. Zurg's red face may scare small children." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "A brief same-sex kiss between Alisha and her wife Kiko at an anniversary; no other romance." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very little: 'shoot' and some fake space swearing, plus a 'pull my finger' joke and space-sickness gags." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "No drugs, alcohol or smoking. Sox the robot cat knocks Buzz out with a sleep dart, played for comedy." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Laser shootouts, explosions, crashes and robots torn apart, creeping vines that swallow crew members, and a menacing Zurg; bloodless." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Shoot', mock swearing and mild bathroom humour." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Alisha announces her engagement to Kiko and the two share a quick kiss at their 40th anniversary; Alisha is later shown pregnant." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A same-sex marriage between supporting character Alisha Hawthorne and Kiko is shown affirmingly through a montage (engagement, kiss, child, grandchild Izzy who speaks of 'two grandmas')." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Buzz is proud and insists on doing everything alone, and he steals a ship against orders, but he learns humility and teamwork." },
+    "Consumerism": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Nothing advertised on screen, but it is a Toy Story spin-off framed as the movie that inspired Andy's toy, with heavy Buzz and Sox merchandising." }
+  },
+  "age": { "suggested": 8, "min": 6, "max": 10, "note": "Mainstream guides say 6+ for the action; many evangelical families wait for an age at which they can discuss the same-sex marriage, and some skip it." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Good themes of humility, teamwork and accepting help, but it presents a same-sex marriage as fully normal, which conflicts with biblical teaching on marriage." },
+  "keyFacts": [
+    "Buzz's commanding officer and best friend, Alisha Hawthorne, is married to a woman named Kiko; they kiss at their anniversary and raise a family.",
+    "Alisha's granddaughter Izzy, one of the main heroes, refers to her two grandmothers.",
+    "There is frequent PG sci-fi action with laser shootouts, explosions and robots being destroyed, and Zurg may frighten young children.",
+    "Alisha ages and dies of old age while Buzz is on time-jumping test flights, so the film deals with loss.",
+    "Language is very mild ('shoot') and there is no alcohol, drugs or nudity.",
+    "The film teaches humility, asking for help and valuing teammates."
+  ],
+  "worldviewPositives": [
+    "Pride and self-reliance are shown as flaws; Buzz learns to depend on others.",
+    "Courage, loyalty and self-sacrifice among the rookie crew.",
+    "Making peace with mistakes and finding good in what you have."
+  ],
+  "worldviewConcerns": [
+    "Normalises same-sex marriage in a children's film.",
+    "Buzz disobeys and deceives authority to pursue his mission."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Plugged In movie review: Lightyear", "url": "https://www.pluggedin.com/movie-reviews/lightyear-2022/" },
+    { "title": "Common Sense Media movie review: Lightyear", "url": "https://www.commonsensemedia.org/movie-reviews/lightyear" },
+    { "title": "Parent Previews: Lightyear", "url": "https://parentpreviews.com/movie-reviews/lightyear" },
+    { "title": "Movieguide: Lightyear", "url": "https://www.movieguide.org/reviews/movies/lightyear.html" }
+  ]
+}

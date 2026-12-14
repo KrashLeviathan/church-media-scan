@@ -1,0 +1,65 @@
+{
+  "id": "tv-squid-game",
+  "title": "Squid Game",
+  "creator": "Hwang Dong-hyuk",
+  "mediaType": "tv",
+  "year": "2021",
+  "officialRating": "TV-MA (Netflix advisories: violence, suicide, sex, language)",
+  "summary": "Hundreds of debt-ridden South Koreans compete in deadly versions of children's games for a huge cash prize, with losers shot dead. Across three seasons (2021-2025) gambler Gi-hun wins, then re-enters the games to try to bring them down.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Season 2-3 player Cho Hyun-ju (120) is a transgender woman, a sympathetic supporting character saving for gender-affirming surgery; season 3 also has a man propositioning another man for a one-night stand." },
+    "nudity": { "answer": "yes", "note": "Season 1: a sex scene between Deok-su and Mi-nyeo (episode 4) and nude women body-painted as furniture at the VIP lounge (episode 8); season 2 shows a man's bare backside in a bathroom." },
+    "selfHarm": { "answer": "yes", "note": "Netflix lists suicide as an advisory. Season 1: Mi-nyeo pulls Deok-su off the glass bridge with her (murder-suicide), player 069 kills himself after his wife dies, Sang-woo slits his own throat in the finale, and his earlier attempt is alluded to. Season 3: Geum-ja hangs herself after her son's death, and Gi-hun ends the series by jumping to his death to save the baby." },
+    "mocksFaith": { "answer": "yes", "note": "Christians are shown as hypocrites: Player 244, a pastor, prays manically while acting selfishly; Ji-yeong's pastor father raped her and killed her mother while praying for forgiveness; season 2's Thanos hides drugs in a cross necklace. Korean churches and Christian critics objected, and scholars read it as a critique of Korean Christianity." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Mass shootings of players, stabbings, falls, hangings, organ harvesting, beatings and torture; hundreds of bodies across all three seasons." },
+    "sex": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A sex scene in a bathroom stall, nude body-painted women used by VIPs, sexual propositions and threats of sexual violence; sexual abuse in Ji-yeong's backstory." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent f-words and s-words in the subtitles/dub, a c-word, and God's and Jesus' names misused." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Gi-hun smokes constantly, hard drinking, and in season 2 the rapper Thanos takes designer drugs with deadly results; gambling drives the plot." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Season 3 has a shaman-like player who leads a pagan prayer to the gods and claims vengeful souls control events." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Relentless, bloody, intense death games, executions, organ harvesting and a baby endangered in season 3." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Heavy f-word and s-word use plus blasphemy." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A sex scene, nude painted women at the VIP party, a man's bare rear, propositions and sexual-abuse backstory." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A transgender woman (Hyun-ju) is a sympathetic supporting character in seasons 2-3." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Smoking, drinking and a drug-abusing player whose high turns deadly." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A pastor-player's frantic prayers, Gi-hun's Buddhist family, and a season-3 shaman leading pagan prayers." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["significant"], "note": "Greed, betrayal and murder to survive; Gi-hun neglects his mother and daughter; the system is cruel, though sacrifice and loyalty appear." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Gambling, debt, greed and cryptocurrency are central themes (critiqued); little product placement." }
+  },
+  "age": { "suggested": 18, "min": 16, "max": 18, "note": "TV-MA, Common Sense 16+. Graphic mass violence, several suicides, a sex scene and nudity, heavy profanity and contemptuous portrayals of Christians make it adult viewing for most evangelical parents." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "It condemns greed and shows self-sacrificial love, but its Christians are hypocrites and abusers, its world is bleak and nihilistic, and suicide and killing are pervasive." },
+  "keyFacts": [
+    "Losers in every game are killed on screen, usually shot; hundreds die each season with lots of blood.",
+    "Several characters die by suicide or murder-suicide, including Sang-woo in the season 1 finale and Geum-ja by hanging in season 3; Netflix flags suicide.",
+    "Season 1 has a sex scene and nude, body-painted women at the VIP lounge.",
+    "Christians are portrayed as hypocrites: a manic, selfish pastor-player and a pastor father who abused his daughter and killed her mother.",
+    "Hyun-ju, a transgender woman, is a sympathetic supporting player in seasons 2-3.",
+    "Frequent f-words and blasphemy; constant smoking and drinking; a player's drug use turns deadly.",
+    "The show is a TV-MA adult drama, though the children's-game imagery and memes drew in many young kids."
+  ],
+  "worldviewPositives": [
+    "Exposes greed, debt and the cruelty of treating people as disposable.",
+    "Acts of loyalty, kindness and self-sacrifice, culminating in Gi-hun giving his life for a baby.",
+    "Shows the emptiness of wealth and the wickedness of rich spectators."
+  ],
+  "worldviewConcerns": [
+    "Christianity is depicted through hypocritical, unstable or abusive believers.",
+    "Pervasive suicide and murder within a largely hopeless worldview.",
+    "Graphic violence, sex and nudity, and heavy profanity."
+  ],
+  "certainty": "high",
+  "uncertainties": "Exact episode numbers for some scenes and whether Gi-hun's final jump counts as suicide or sacrifice; the suicide flag stands regardless because of Sang-woo and Geum-ja.",
+  "sources": [
+    { "title": "Plugged In: Squid Game", "url": "https://www.pluggedin.com/tv-reviews/squid-game/" },
+    { "title": "Common Sense Media: Squid Game", "url": "https://www.commonsensemedia.org/tv-reviews/squid-game" },
+    { "title": "Protect Young Eyes: Should my kid watch Squid Game?", "url": "https://protectyoungeyes.com/should-my-kid-watch-squid-game" },
+    { "title": "Movieguide: Medical experts agree Squid Game is not for children", "url": "https://www.movieguide.org/?p=557621" },
+    { "title": "Religion Unplugged: How Squid Game critiques Korean Christianity", "url": "https://religionunplugged.com/news/2021/11/1/how-the-bloody-netflix-sensation-squid-game-critiques-korean-christianity" },
+    { "title": "Mike Frost: Can we talk about the Korean pastor in Squid Game?", "url": "https://mikefrost.net/can-we-talk-about-the-korean-pastor-in-squid-game/" },
+    { "title": "Christianity Today: Squid Game season three", "url": "https://www.christianitytoday.com/2025/07/squid-game-season-three/" },
+    { "title": "TheWrap: Who dies in Squid Game season 3", "url": "https://www.thewrap.com/squid-game-season-3-deaths" }
+  ]
+}

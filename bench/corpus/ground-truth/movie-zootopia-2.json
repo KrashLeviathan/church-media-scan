@@ -1,0 +1,61 @@
+{
+  "id": "movie-zootopia-2",
+  "title": "Zootopia 2",
+  "creator": "Walt Disney Animation Studios",
+  "mediaType": "movie",
+  "year": "2025",
+  "officialRating": "MPA PG",
+  "summary": "Rookie police partners Judy Hopps and Nick Wilde chase a mysterious pit viper, Gary De'Snake, whose arrival turns Zootopia upside down, and uncover a powerful lynx family's secret plot tied to the city's history and its prejudice against reptiles. Along the way the two must learn to communicate and trust each other as partners.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "Co-director Byron Howard confirmed that Judy's antelope neighbors Bucky and Pronk (credited with the shared surname Oryx-Antlerson) are a gay couple, but they appear only briefly and the film shows no romance between them." },
+    "nudity": { "answer": "no", "note": "No nudity. Typical cartoon animals, some without pants in a market; a sheep's wool is shaved into a bra-like shape and festival-goers wear tight leotards." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; Nick only jokes about a 'traumatic childhood'." },
+    "mocksFaith": { "answer": "no", "note": "No mockery; Judy's grandmother says she prays for Judy to come home." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Cartoon action peril: a lynx family orders killings and one tries to kill three characters, a snake's venomous fang strikes Chief Bogo, lethal darts are swapped in, chases, near-drownings and near-falls." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Characters mistake Judy and Nick for a couple, a lizard flirts with Nick, a honeymoon lodge gag, and Judy's grandmother hopes she will 'make babies'." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "God's name misused a couple of times, 'butthead', 'What the pork?' and a poop emoji." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Champagne at a party, drinks at a gala and a bar, some background characters appear drunk, 'pina koalas' jokes." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No magic or occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A menacing snake and villainous lynxes, attempted murder, a venom attack, dart guns, chases and near-death falls; horror-movie nods (a caged sheep, a maze) aimed at adults." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "A couple of misuses of God's name plus mild insults like 'butthead'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Light romantic teasing about Judy and Nick, flirting and honeymoon jokes; scantily clad cartoon animals but no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Background characters Bucky and Pronk are a gay couple per the co-director; on screen they are only bickering neighbors." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Social drinking and some drunk background characters at parties." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult; one passing mention of prayer." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Judy and Nick disobey orders, steal a car, break in and accidentally free over 200 prisoners; Judy lies to Nick; rudeness and pranks. They learn to apologize and listen." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A major Disney franchise film with extensive toy and merchandise tie-ins; no in-film product placement noted." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 9, "note": "PG cartoon peril (venomous snake, attempted murder) can scare young children, and the background gay couple and adult-aimed jokes lead some Christian parents to wait a little; most would allow it for early elementary." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong messages against prejudice, about humility, apology and reconciliation, and about protecting the vulnerable; tempered by the confirmed background gay couple and rule-breaking heroes." },
+  "keyFacts": [
+    "Judy's background neighbors Bucky and Pronk are a gay couple according to the co-director, though nothing romantic between them is shown.",
+    "The villains are a powerful lynx family who order killings, and one tries to kill three characters; a snake's venom strikes Chief Bogo.",
+    "The central message is about prejudice: mammals fear and exclude reptiles, and the heroes risk themselves to clear a snake family's name.",
+    "Judy and Nick break rules, steal a car and accidentally release over 200 prisoners, and Judy repeatedly lies to Nick before they reconcile.",
+    "Language is mild: God's name misused a couple of times and insults like 'butthead'.",
+    "Adults drink at parties and a few background animals seem drunk."
+  ],
+  "worldviewPositives": [
+    "Challenges prejudice and fear of those who are different.",
+    "Models honest communication, apology and reconciliation between friends.",
+    "Heroes risk themselves for an outcast family, and a corrupt leader chooses to do right."
+  ],
+  "worldviewConcerns": [
+    "A background same-sex couple confirmed by the filmmakers.",
+    "Rule-breaking and lying by the heroes are largely excused by the outcome.",
+    "Some innuendo and adult-aimed references."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Built mainly on Plugged In's scene-level review plus search summaries of Common Sense Media and Kids-in-Mind; I could not read the Kids-in-Mind or Common Sense pages in full (blocked / tool limit), so the exact Common Sense age and any brief additional content are unconfirmed. The lgbtq answer is borderline because the couple is confirmed by the co-director but not shown romantically.",
+  "sources": [
+    { "title": "Plugged In movie review", "url": "https://www.pluggedin.com/movie-reviews/zootopia-2-2025/" },
+    { "title": "Common Sense Media review", "url": "https://www.commonsensemedia.org/movie-reviews/zootopia-2" },
+    { "title": "Kids-in-Mind parents guide", "url": "https://kids-in-mind.com/z/zootopia-2-parents-guide-movie-review-rating.htm" },
+    { "title": "Parent Previews", "url": "https://parentpreviews.com/movie-reviews/zootopia-2" },
+    { "title": "PinkNews: Does Zootopia 2 have LGBTQ+ characters?", "url": "https://www.thepinknews.com/2026/03/30/zootopia-2-lgbtq-characters/" }
+  ]
+}

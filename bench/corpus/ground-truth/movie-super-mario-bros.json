@@ -1,0 +1,61 @@
+{
+  "id": "movie-super-mario-bros",
+  "title": "The Super Mario Bros. Movie",
+  "creator": "Illumination / Nintendo",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "MPA: PG for action and mild violence",
+  "summary": "Brooklyn plumbers Mario and Luigi are sucked through a warp pipe into a fantasy world, where Mario teams up with Princess Peach and Toad to stop Bowser, who has captured Luigi and wants to force Peach to marry him. A fast, bright, joke-filled adaptation of the Nintendo games.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance. Bowser's sidekick Kamek briefly dresses as Peach so Bowser can rehearse his proposal, played as a sight gag; Plugged In notes it does not seem to make any statement." },
+    "nudity": { "answer": "no", "note": "No nudity; Common Sense Media and Movieguide report none. Kids-in-Mind mentions only a revealing costume." },
+    "selfHarm": { "answer": "borderline", "note": "No suicide, but Lumalee, a tiny imprisoned star, repeatedly and cheerfully longs for death (e.g. hoping for the 'sweet release of death'), a running nihilistic gag played for laughs that some parents flag." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion appears and none is mocked." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Bloodless cartoon action: punches, kart crashes and explosions, Bowser's fire breath and a planned city-destroying bomb, threats to kill Luigi, a captive set to be sacrificed in lava, a dark scene of skeletal Dry Bones chasing Luigi." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mario and Bowser are both sweet on Peach; Bowser sings a love ballad and tries to force a marriage. No kissing beyond the innocent." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "No profanity; insults such as 'idiot', 'stupid', 'shut up', 'lunatic', 'psycho' and 'you're a joke'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No alcohol or drugs; characters eat magic mushrooms for power-ups, as in the games." },
+    "occult": { "level": "mild", "acceptable": ["mild"], "note": "Fantasy magic: power-up mushrooms and flowers, Bowser's wizard Kamek, a dark volcanic lair, talk of 'ritual sacrifice'." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent slapstick and battles, Bowser's menace, captives threatened with lava, a spooky undead-turtle chase that may scare small children." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Name-calling and insults only; no swearing." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Innocent romantic interest in Peach from Mario and Bowser; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None; the Kamek-as-Peach rehearsal is a sight gag." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "Only video-game power-up mushrooms." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild"], "note": "Game-style fantasy magic and a wizard; no real-world religion." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild"], "note": "Some insults and bullying by Mario's ex-boss Spike, and Lumalee's played-for-laughs nihilism; heroes model courage, loyalty and perseverance." },
+    "Consumerism": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A feature-length showcase for the Nintendo franchise packed with game references, karts and power-ups; heavy merchandising." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 7, "note": "Cartoon peril and Bowser's menace can unsettle preschoolers, and Lumalee's death jokes may need a word of explanation; otherwise clean. Common Sense Media says 7+, kids' reviews 6+, Movieguide all ages with caution for the very young." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No faith content, but brotherly loyalty, self-sacrifice, courage and good triumphing over evil fit a Christian worldview; Movieguide calls it strongly moral." },
+  "keyFacts": [
+    "Lumalee, a cute imprisoned star, keeps cheerfully wishing for death as a running joke, which some parents find jarring in a kids' film.",
+    "Bowser is a menacing fire-breathing villain who threatens to kill Luigi, imprisons captives over lava and tries to force Peach to marry him.",
+    "A darker scene has skeletal Dry Bones creatures rising from the ground to chase Luigi, which may frighten young children.",
+    "Language is limited to insults like 'idiot', 'stupid' and 'shut up'; no profanity.",
+    "The film is essentially a celebration of Nintendo's games, with constant references and heavy merchandising.",
+    "Mushroom and flower power-ups provide game-style magic; no alcohol or drug use."
+  ],
+  "worldviewPositives": [
+    "Mario and Luigi's brotherly love and willingness to risk themselves for each other.",
+    "Perseverance: Mario keeps getting back up after failing.",
+    "Peach puts her people's safety first; fathers end up affirming their sons."
+  ],
+  "worldviewConcerns": [
+    "Lumalee's played-for-laughs nihilism and death wishes.",
+    "Commercial franchise promotion is the film's reason for being."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Lumalee's death-wish gag should count as discussing suicidal thoughts is a judgment call, hence borderline.",
+  "sources": [
+    { "title": "Plugged In: The Super Mario Bros. Movie", "url": "https://www.pluggedin.com/movie-reviews/super-mario-bros-movie-2023/" },
+    { "title": "Common Sense Media: The Super Mario Bros. Movie", "url": "https://www.commonsensemedia.org/movie-reviews/the-super-mario-bros-movie" },
+    { "title": "Movieguide: The Super Mario Bros. Movie", "url": "https://www.movieguide.org/reviews/the-super-mario-bros-movie-2023.html" },
+    { "title": "Kids-in-Mind: The Super Mario Bros. Movie (search snippet)", "url": "https://kids-in-mind.com/?p=292048" },
+    { "title": "Raising Children Network: The Super Mario Bros. Movie", "url": "https://raisingchildren.net.au/guides/movie-reviews/super-mario-bros-movie" },
+    { "title": "Screen Rant: Why Lumalee is so dark", "url": "https://screenrant.com/super-mario-bros-movie-lumalee-star-dark-reason/" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "movie-moana-2",
+  "title": "Moana 2",
+  "creator": "Walt Disney Animation Studios",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "MPA: PG for action/peril",
+  "summary": "Three years after her first voyage, Moana receives a call from her wayfinding ancestors to find the lost island of Motufetu, cursed and sunk by the storm god Nalo, so the peoples of the ocean can be reconnected. With a new crew and the demigod Maui, she sails into monster-filled, storm-wracked waters.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; Common Sense explicitly notes there is no LGBTQ+ representation." },
+    "nudity": { "answer": "yes", "note": "Brief comic rear nudity: the grumpy elder farmer Kele's bare backside is glimpsed (edge of the cheeks) in a sight gag. Maui and other men are shirtless throughout; some female outfits bare the midriff." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Moana is struck by lightning and seemingly dies before being revived; this is peril, not self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God, Christianity or faith; the film instead presents Polynesian-inspired gods and ancestor spirits sincerely." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "Frequent cartoon peril: a god's super-storm with lightning, Kakamora paralysis darts, a giant clam monster that swallows a boat (skeletons inside), sea serpents, a shark; Maui is nearly killed and Moana appears to die before being revived." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "No romance; a young boy winks at Moana, a woman says a man 'looks good,' a 'purple nurple' joke, shirtless men." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only mild words and insults: 'windbag,' 'scruffy,' 'hate,' 'crazy,' a 'butt dial' joke." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Built on Polynesian-inspired mythology: the demigod Maui and his magic hook and living tattoo, the sentient ocean, the storm god Nalo who curses an island, the bat-like goddess Matangi, and ancestor spirits who give visions, send a comet and make Moana a demigod." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Intense storms, monsters, a clam lair with bones, characters who seem dead; scary for preschoolers but no blood." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults and a 'butt dial' joke only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "No romance; a brief comic glimpse of an old man's bare bottom; shirtless men and midriff tops; a mild 'purple nurple' joke." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Pervasive pagan mythology: gods and goddesses, a deified ocean, ancestor spirits treated as guides with near-divine power, destiny, and Moana's death and revival as a new demigod." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Some potty humor (fart noise, butt jokes) and a cynical crew member; otherwise positive teamwork and leadership." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "No product placement in the film, but it is part of a major Disney franchise with extensive toys and merchandise." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 8, "note": "Common Sense says 6+; the storm, monster and apparent-death scenes can frighten preschoolers, and the pagan spirituality calls for parental discussion." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Strong virtues (courage, sacrifice, teamwork, family) sit within a fully polytheistic framework of gods, a sentient ocean and ancestor spirits who give life and power, which conflicts with a Christian view of God." },
+  "keyFacts": [
+    "The story is steeped in Polynesian-inspired religion: a storm god (Nalo), an underworld-style goddess (Matangi), a demigod (Maui), a living ocean and guiding ancestor spirits.",
+    "Moana is struck by lightning and appears to die, then the ancestors revive her and make her a demigod.",
+    "Peril is frequent and intense for little ones: super-storms, poison darts, a giant clam monster with skeletons inside, sea serpents.",
+    "There is a brief comic glimpse of the elder Kele's bare backside; men are shirtless throughout.",
+    "No romance, no LGBTQ content, no substances, and only very mild language.",
+    "Strong messages of courageous leadership, teamwork and putting others first."
+  ],
+  "worldviewPositives": [
+    "Self-sacrifice for one's people and family.",
+    "Teamwork, perseverance and learning to adapt when plans fail.",
+    "Maui's growth from selfishness to protecting and encouraging others."
+  ],
+  "worldviewConcerns": [
+    "Polytheism and ancestor spirits presented as real and benevolent sources of guidance and life.",
+    "Death and resurrection are achieved by ancestral spirits, with the heroine becoming a demigod.",
+    "Destiny and the 'call' of the ocean replace any notion of a personal Creator."
+  ],
+  "certainty": "high",
+  "uncertainties": "Sources differ slightly on the brief rear nudity: Plugged In and Movieguide describe it as shown, Common Sense as implied with only the edge visible. IMDb lists the rating reason with slightly different wording; the MPA reason is 'action/peril.'",
+  "sources": [
+    { "title": "Plugged In: Moana 2", "url": "https://www.pluggedin.com/movie-reviews/moana-2-2024/" },
+    { "title": "Common Sense Media: Moana 2", "url": "https://www.commonsensemedia.org/movie-reviews/moana-2" },
+    { "title": "Kids-in-Mind: Moana 2 (rating reason)", "url": "https://kids-in-mind.com/m/moana-2-parents-guide-movie-review-rating.htm" },
+    { "title": "Movieguide: Moana 2 (search summary)", "url": "https://www.movieguide.org/?p=589929" }
+  ]
+}

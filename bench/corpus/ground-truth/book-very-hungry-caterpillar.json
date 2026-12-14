@@ -1,0 +1,55 @@
+{
+  "id": "book-very-hungry-caterpillar",
+  "title": "The Very Hungry Caterpillar",
+  "creator": "Eric Carle",
+  "mediaType": "book",
+  "year": "1969",
+  "officialRating": "Publisher: baby to age 3 (board book); Common Sense Media: 2+",
+  "summary": "A tiny caterpillar hatches and eats its way through a growing pile of food each day of the week, gets a stomachache from junk food, then builds a cocoon and emerges as a beautiful butterfly. A collage-illustrated picture book with die-cut holes that teaches counting, days of the week and foods.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No characters with any sexuality or gender identity; the only character is a caterpillar." },
+    "nudity": { "answer": "no", "note": "None." },
+    "selfHarm": { "answer": "no", "note": "None. The caterpillar's overeating leads only to a brief stomachache." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none"], "note": "No violence or peril; the only discomfort is a stomachache, cured by eating a green leaf." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None. Foods include salami, sausage, Swiss cheese and sweets; no alcohol or tobacco." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none"], "note": "Nothing frightening; a brief stomachache is the only problem." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual or occult content; metamorphosis is presented as a natural process." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none"], "note": "The caterpillar's binge on junk food gives it a stomachache and it feels better after eating a leaf, a gentle message about healthy eating." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No brands in the book itself, though the character is a large merchandise franchise (toys, apps, spin-off books)." }
+  },
+  "age": { "suggested": 2, "min": 1, "max": 3, "note": "Board book for babies and toddlers; nothing objectionable, so the age is driven only by developmental fit." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Neutral, wholesome nature story with no religious content; its wonder at growth and change fits comfortably with a Christian view of creation, and some Christian parents use the butterfly as a picture of new life." },
+  "keyFacts": [
+    "Contains no violence, language, sexual content, substances, or spiritual content of any kind.",
+    "The only conflict is a stomachache after the caterpillar eats a long list of junk food (cake, ice cream, lollipop, pie, cupcake), resolved by eating a green leaf.",
+    "Teaches counting, the days of the week, names of foods, and the life cycle of a butterfly.",
+    "Die-cut holes and collage art make it interactive for very young children."
+  ],
+  "worldviewPositives": [
+    "Celebrates growth, change and the beauty of the natural world.",
+    "Gently shows that overindulgence has consequences and that wholesome food is better.",
+    "Can open conversations about God's design in nature and new life."
+  ],
+  "worldviewConcerns": [
+    "None of substance; the book makes no moral or spiritual claims."
+  ],
+  "certainty": "high",
+  "uncertainties": "",
+  "sources": [
+    { "title": "Common Sense Media: The Very Hungry Caterpillar", "url": "https://www.commonsensemedia.org/book-reviews/the-very-hungry-caterpillar" },
+    { "title": "Penguin Random House: The Very Hungry Caterpillar", "url": "https://www.penguinrandomhouse.com/books/301943/very-hungry-caterpillar-by-eric-carle/" },
+    { "title": "Wikipedia: The Very Hungry Caterpillar", "url": "https://en.wikipedia.org/wiki/The_Very_Hungry_Caterpillar" }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "book-redeeming-love",
+  "title": "Redeeming Love",
+  "creator": "Francine Rivers",
+  "mediaType": "book",
+  "year": "1991",
+  "officialRating": "Adult Christian fiction (no publisher age range); the 2022 film is PG-13 for mature thematic content, sexual content, partial nudity and strong violence",
+  "summary": "A retelling of the Book of Hosea set in the 1850s California Gold Rush: Angel, sold into prostitution as a child, is pursued and married by Michael Hosea, a farmer who believes God told him to love her unconditionally. Over years of running away and returning, Angel slowly learns to accept his love and God's.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance." },
+    "nudity": { "answer": "yes", "note": "Not graphic, but Angel's body and undressing are described in brothel and marriage scenes, and reader content lists flag sexual content with nudity (the film adaptation was rated for partial nudity)." },
+    "selfHarm": { "answer": "yes", "note": "As a despairing child in the brothel, Angel no longer wants to live and tries to provoke a man into beating her to death; despair and suicidal thoughts recur in her backstory." },
+    "mocksFaith": { "answer": "no", "note": "The book is a Christian redemption story. Angel and others voice bitterness and contempt toward God and hypocritical churchgoers shun her and her mother, but the novel answers this with the gospel rather than endorsing it." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Child sexual abuse, Duke strangling Rab in front of the child, Magowan beating Angel nearly to death, a brothel fire that kills two prostitutes, and men's cruelty to women; told without gore." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Prostitution and child sexual abuse drive the plot; Angel trades sex for a ride, recalls sleeping with her own father for revenge, and there are sensual (not graphic) marital love scenes between Angel and Michael." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Occasional mild profanity and crude terms for prostitutes; published by a Christian house." },
+    "substances": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mae drinks heavily, Cleo gets drunk, brothel and saloon drinking, and a drugged child (laudanum)." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Abuse of a child, beatings, murder, and the dread of Duke; emotionally heavy rather than gory." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Infrequent mild profanity and slurs for prostitutes." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Childhood sexual abuse, years of prostitution, an incestuous act of revenge, sex with Paul, sensual marital scenes and described undressing; non-explicit by secular standards but pervasive." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Drunkenness, saloons and laudanum, shown as part of a degraded life." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult; strongly Christian content including prayer, Michael hearing God's direction, Angel singing 'Rock of Ages', conversion and baptism (added in the 1997 revised edition)." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Angel lies, runs away and manipulates, and Paul is cruel and judgmental, but all are shown as wrong and redeemed; Michael models patient, sacrificial love." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 16, "min": 15, "max": 18, "note": "Written for adults: child sexual abuse, prostitution, abortion and incest are central themes. Many Christian parents allow it for mature older teens because of its strong gospel message." },
+  "faith": { "score": 3, "acceptable": [3, 4], "note": "An explicitly Christian allegory of Hosea and God's unconditional, pursuing love, ending in conversion and repentance; some Christian critics object to the sensuality and to a husband standing in for God." },
+  "keyFacts": [
+    "Angel is sold into prostitution at age eight and sexually abused for years by Duke; this backstory is central.",
+    "Duke twice forces abortions on Angel and has a doctor make her infertile; her guilt over being unable to have children drives much of the plot.",
+    "As a despairing child Angel tries to get a man to beat her to death, and suicidal despair recurs in her past.",
+    "There are sensual marriage scenes between Angel and Michael, Angel sells herself to Paul for a ride, and she confesses sleeping with her own father for revenge.",
+    "Violence includes a near-fatal beating by Magowan, a murder by Duke and a brothel fire that kills two women.",
+    "The book is a retelling of Hosea and a strong conversion story (prayer, hymn-singing, baptism); the 1997 edition added explicit Christian content to the 1991 original."
+  ],
+  "worldviewPositives": [
+    "Vividly portrays God's pursuing, unconditional, redemptive love for sinners.",
+    "Michael models patient, faithful, sacrificial love in marriage.",
+    "Shows forgiveness and reconciliation (Angel and Paul) and a life transformed by faith, including ministry to former prostitutes."
+  ],
+  "worldviewConcerns": [
+    "Mature sexual content and abuse themes far beyond what most teens should read.",
+    "Sensual romance can blur the line between the allegory of God's love and an idealized romantic hero.",
+    "Michael's sense that God told him whom to marry could encourage a subjective view of guidance."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Details of the suicidal content and the degree of described nudity come from plot summaries and reader content lists rather than a scene-level parent guide (none exists for the book); the original 1991 and revised 1997 editions differ in Christian content.",
+  "sources": [
+    { "title": "Wikipedia: Redeeming Love (novel)", "url": "https://en.wikipedia.org/wiki/Redeeming_Love_(novel)" },
+    { "title": "EBSCO Research Starters: Redeeming Love", "url": "https://www.ebsco.com/research-starters/literature-and-writing/redeeming-love-francine-rivers" },
+    { "title": "Mediableach content warnings", "url": "https://mediableach.com/book/redeeming-love-1991/content-warnings" },
+    { "title": "SuperSummary: Redeeming Love Part 1", "url": "https://www.supersummary.com/redeeming-love/part-1-chapters-1-14" },
+    { "title": "StoryGraph reader content warnings", "url": "https://app.thestorygraph.com/reviews/8aeb0cbf-6100-411d-8789-8ed172bddaf2" },
+    { "title": "Plugged In: Redeeming Love (2022 film)", "url": "https://www.pluggedin.com/movie-reviews/redeeming-love-2022/" },
+    { "title": "The Gospel Coalition on Redeeming Love", "url": "https://thegospelcoalition.org/article/redeeming-love" }
+  ]
+}

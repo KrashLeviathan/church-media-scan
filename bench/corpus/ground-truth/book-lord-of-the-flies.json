@@ -1,0 +1,62 @@
+{
+  "id": "book-lord-of-the-flies",
+  "title": "Lord of the Flies",
+  "creator": "William Golding",
+  "mediaType": "book",
+  "year": "1954",
+  "officialRating": "Publisher: ages 13+ (readability, not content)",
+  "summary": "A group of British schoolboys stranded on an uninhabited island during a war try to govern themselves under Ralph, but the hunter Jack draws most of them into fear of a 'beast' and tribal savagery. The novel is an allegory of human evil that ends in murder before a naval officer arrives to rescue them.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or romance of any kind in the novel (some readers claimed the 2026 Netflix adaptation implies Simon is gay, but that is not in the book)." },
+    "nudity": { "answer": "yes", "note": "Non-sexual: in chapter 1 Ralph strips and swims naked in the lagoon (Piggy too), several boys are naked when they first gather, and later the hunters go about painted and largely unclothed." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; deaths come from murder and an accidental fire." },
+    "mocksFaith": { "answer": "no", "note": "No ridicule of God or Christianity; the hunters began as a cathedral choir, which shows civilized trappings failing rather than mocking faith. The book draws on biblical themes (the Fall, Simon as a Christ figure, Beelzebub)." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Brutal pig hunts and a sow killed with a spear driven into her rear; Simon beaten to death by a frenzied mob; Piggy killed by a boulder; Samneric tortured; a manhunt for Ralph with the island set ablaze; a littlun likely dies in the first fire." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "No romance or sexual content; critics note sexual undertones in the description of the sow's killing." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "British 'bloody' often, 'sucks to your ass-mar', 'damn', God's name in vain; original Faber editions include a racial slur (painted n-word) in one line from Piggy, changed in many later/American editions." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The boys fear a 'beast', leave a pig's head on a stick as an offering to it, perform ritual chants and dances, and in a hallucinatory scene the fly-covered head ('Lord of the Flies', i.e. Beelzebub) seems to speak to Simon." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Escalating cruelty and two on-page murders of children (Simon, Piggy), torture, a hunt to kill Ralph, bloody pig slaughter and a dead parachutist mistaken for the beast." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "'Bloody', 'damn', 'ass-mar', God's name in vain; a racial slur in original editions." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "No romance or sex; non-sexual nudity as the boys swim and go unclothed; undertones in the sow-killing scene." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Nothing." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Fear of the beast becomes a primitive religion with an offering and rituals; the Beelzebub-like pig's head 'speaks' to Simon. Strong biblical allegory: the Fall, original sin, Simon as a Christ figure who is killed by the mob." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Relentless bullying of overweight, asthmatic Piggy, sadism (Roger), mob violence and rejection of authority; the novel clearly portrays this as evil, not something to imitate." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 14, "min": 13, "max": 16, "note": "Commonly taught in 9th grade; Common Sense says 12+ but its own user reviews skew 13 to 15+. Little crude content, but the murders of children and its bleak view of human nature need a mature reader." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Golding's thesis that evil lies within the human heart echoes the doctrine of original sin, and Simon is a Christ figure; but the book offers no redemption or grace, only a bleak picture of humanity." },
+  "keyFacts": [
+    "Children murder children: Simon is beaten to death by a frenzied mob and Piggy is killed by a boulder pushed by Roger.",
+    "Bloody pig hunts, including a sow speared in a disturbing scene with sexual undertones, and the boys' chant 'Kill the pig'.",
+    "The boys leave a pig's head on a stick as an offering to the 'beast'; in a hallucination it speaks to Simon as the Lord of the Flies (Beelzebub).",
+    "Piggy is relentlessly bullied for his weight, glasses and asthma.",
+    "Non-sexual nudity: Ralph and others swim naked, and the hunters later go painted and unclothed.",
+    "Language is mostly British 'bloody' and 'damn', but original editions contain a racial slur.",
+    "Theme: without restraint, human nature descends into savagery, an allegory of original sin."
+  ],
+  "worldviewPositives": [
+    "A sober, biblical-sounding view that evil comes from within the human heart.",
+    "Simon's compassion and Ralph's and Piggy's commitment to order and rescue are shown as good.",
+    "Rich material for discussing sin, conscience and the need for law and grace."
+  ],
+  "worldviewConcerns": [
+    "Unrelieved bleakness with no hope of redemption beyond rescue by a world at war.",
+    "Intense violence by children, including on-page murders.",
+    "Pagan offering and a demonic 'Lord of the Flies' figure, plus a racial slur in some editions."
+  ],
+  "certainty": "high",
+  "uncertainties": "Language level depends on edition (the racial slur appears in original Faber editions only). Nudity is brief and non-sexual, but clearly present in chapter 1.",
+  "sources": [
+    { "title": "Plugged In book review: Lord of the Flies", "url": "https://www.pluggedin.com/book-reviews/lord-of-the-flies/" },
+    { "title": "Common Sense Media: Lord of the Flies", "url": "https://www.commonsensemedia.org/book-reviews/lord-of-the-flies" },
+    { "title": "SparkNotes: Lord of the Flies chapter 1", "url": "https://www.sparknotes.com/lit/flies/section1/" },
+    { "title": "SuperSummary: Lord of the Flies chapters 1-2", "url": "https://supersummary.com/lord-of-the-flies/chapters-1-2" },
+    { "title": "History.com: Lord of the Flies WWII themes (original slur)", "url": "https://www.history.com/articles/lord-of-the-flies-wwii-themes" }
+  ]
+}

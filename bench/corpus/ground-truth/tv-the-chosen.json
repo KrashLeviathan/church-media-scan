@@ -1,0 +1,65 @@
+{
+  "id": "tv-the-chosen",
+  "title": "The Chosen",
+  "creator": "Dallas Jenkins",
+  "mediaType": "tv",
+  "year": "2019",
+  "officialRating": "TV-PG (some later episodes TV-14); Season 6 Episode 6 called 'R-level' by the creator",
+  "summary": "A multi-season drama about the life of Jesus seen through the eyes of the people who met him: fishermen, a tax collector, Mary Magdalene, Pharisees and Romans. Seasons 1-5 cover his ministry up to the Last Supper; Season 6 (Nov-Dec 2026) covers his arrest, trials, Judas's betrayal and scourging, with the crucifixion finale due in theaters in 2027.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in any season; Plugged In, Common Sense Media and Movieguide mention none (a eunuch is referenced)." },
+    "nudity": { "answer": "no", "note": "No nudity reported (Movieguide: 'No nudity'; Dove nudity 0). Season 6's scourging shows Jesus' torn, bloodied back in a non-sexual context." },
+    "selfHarm": { "answer": "yes", "note": "Season 1 Episode 1: Mary Magdalene (as 'Lilith'), tormented by demons, is pushed to the verge of suicide before Jesus frees her. Season 6 Episode 4: Judas hangs himself; he puts the rope around his neck, then the taut cord and his body hanging from a distance are shown." },
+    "mocksFaith": { "answer": "no", "note": "The show reverently presents Jesus as the Messiah. Romans and some religious leaders scorn Jesus and the Jewish faith in-story, but the series itself never mocks faith." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Early seasons: Roman brutality, beatings, a stoning threat, crucifixions seen, a sword killing and a stabbing, John the Baptist's beheading (ax falling). Season 6: Jesus slapped, beaten and graphically scourged with a bone-tipped whip (creator says 'would be rated R'), plus Judas's hanging." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Mary Magdalene's past implies prostitution and suggests assault; Herod leers drunkenly at Salome's dance; a soldier's crude circumcision joke; Pilate asks to join his wife's bath; adultery and a child out of wedlock mentioned." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No modern profanity; invented oaths like 'Hades and Styx', a Roman calls Capernaum a 'h--l hole', occasional 'd--n'." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Wine at meals and the Cana wedding (water into wine); Herod and Romans drink and get drunk; Mary Magdalene drinks in despair in Season 1; a Roman drinks from a flask." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Demon possession and exorcisms (Mary Magdalene and others), Roman pagan statues and an augury ritual cutting open a bird, accusations of sorcery against Jesus, angels as warriors. Presented from a biblical viewpoint, with evil shown as evil." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Mostly moderate in Seasons 1-5, but Season 6's Passion episodes are graphic and harrowing (scourging, beatings, Judas's suicide)." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Period oaths ('Hades and Styx'), one 'h--l hole', occasional 'd--n'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Implied past prostitution and assault, Herod's lust, a crude joke, marital affection between Simon and Eden; no sex scenes or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Period wine drinking, drunken Romans and Herod's court, Mary Magdalene drinking to numb pain." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Christ-centered throughout, with Scripture quoted and miracles shown; demon possession and deliverance, Roman paganism and sorcery accusations appear as opposition. Much dialogue and backstory is invented (extra-biblical)." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Disciples bicker, doubt and sin, and Matthew is a despised collaborator, but repentance, forgiveness and growth are central." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Crowdfunded with frequent appeals to 'pay it forward', theatrical releases, a large merchandise store, ChosenCon and spin-offs." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 13, "note": "Common Sense Media 9+, Dove 12+, Screenwise 13+ for Season 6. Seasons 1-5 suit most preteens with a parent, but Season 6's graphic scourging and Judas's on-screen suicide call for previewing (the creator advised parents to watch Episode 6 first)." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "Presents Jesus as the Son of God who calls, heals, forgives and goes to the cross, with Scripture woven through. Some evangelicals note invented dialogue and backstory, an ambiguous line ('I am the Law of Moses'), and the creator's ecumenical partnerships (Catholic and LDS involvement)." },
+  "keyFacts": [
+    "The Chosen is a reverent, Christ-centered drama, but much of the dialogue and many character backstories are invented beyond the Gospel text.",
+    "Season 1 opens with a demon-possessed Mary Magdalene on the verge of suicide before Jesus delivers her.",
+    "Season 6 Episode 4 shows Judas hanging himself (rope around the neck, then his body seen from a distance).",
+    "Season 6 Episode 6 depicts Jesus' scourging so graphically that creator Dallas Jenkins said it would be R-rated as a film and urged parents to preview it.",
+    "Demon possession, exorcisms and Roman pagan rituals appear as part of the biblical setting.",
+    "Mary Magdalene's past (implied prostitution and abuse), Herod's lust for Salome and occasional crude jokes are handled without explicit content.",
+    "There is no profanity beyond period oaths like 'Hades and Styx', no nudity and no LGBTQ content."
+  ],
+  "worldviewPositives": [
+    "Jesus is portrayed as divine, compassionate, authoritative and worthy of worship.",
+    "Repentance, grace, forgiveness and the calling of ordinary sinners are central themes.",
+    "Sin, Roman cruelty and religious hypocrisy are shown honestly, and Christ's suffering is presented as sacrificial."
+  ],
+  "worldviewConcerns": [
+    "Extensive extra-biblical invention can blur what Scripture actually says.",
+    "Some theological lines and the producers' interfaith partnerships have drawn criticism from evangelical reviewers.",
+    "Graphic Passion violence and Judas's suicide in Season 6 are hard for young or sensitive viewers."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Season 6 aired Nov 15-Dec 6, 2026 and detailed guides for it are still thin; whether the scourging shows more than Jesus' back is unconfirmed. The crucifixion finale (theatrical, 2027) is not yet released and is excluded. TV-PG vs TV-14 varies by episode/platform.",
+  "sources": [
+    { "title": "Plugged In: The Chosen (episode reviews, Seasons 1-6)", "url": "https://www.pluggedin.com/tv-reviews/the-chosen/" },
+    { "title": "Common Sense Media: The Chosen", "url": "https://www.commonsensemedia.org/tv-reviews/the-chosen" },
+    { "title": "Movieguide: The Chosen Season 4 Episodes 4-6", "url": "https://www.movieguide.org/reviews/the-chosen-season-4-episodes-4-6.html" },
+    { "title": "Dove: The Chosen", "url": "https://dove.org/review/20529-the-chosen/" },
+    { "title": "ChurchLeaders: Dallas Jenkins warns Season 6 Episode 6 would be rated R", "url": "https://churchleaders.com/news/2226512-dallas-jenkins-warns-the-chosen-season-6-rated-r.html" },
+    { "title": "TV Insider: Luke Dimyan on filming Judas' final moments", "url": "https://www.tvinsider.com/1304868/the-chosen-season-6-episode-4-interview-luke-dimyan-judas-fate-exclusive/" },
+    { "title": "Screenwise: The Chosen Season 6", "url": "https://screenwiseapp.com/guides/the-chosen-season-6" },
+    { "title": "Deseret News: The Chosen Season 6 release dates", "url": "https://www.deseret.com/entertainment/2026/04/03/the-chosen-season-6-release-dates/" }
+  ]
+}

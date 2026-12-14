@@ -1,0 +1,60 @@
+{
+  "id": "book-holes",
+  "title": "Holes",
+  "creator": "Louis Sachar",
+  "mediaType": "book",
+  "year": "1998",
+  "officialRating": "Publisher: grades 5-8 (about ages 10-14); Newbery Medal winner",
+  "summary": "Wrongly convicted of stealing a pair of sneakers, Stanley Yelnats is sent to Camp Green Lake, a desert juvenile camp where boys dig holes all day for reasons the Warden won't explain. Interwoven flashbacks about his family's curse and the outlaw Kissin' Kate Barlow slowly reveal what the Warden is really looking for.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance." },
+    "nudity": { "answer": "no", "note": "None. Kate is marched from bed in her pajamas; Stanley briefly imagines an adult in a swimsuit; nothing described." },
+    "selfHarm": { "answer": "borderline", "note": "No one attempts or discusses suicide outright, but Kate Barlow, held at gunpoint, tells Trout Walker to go ahead and kill her and then dies laughing from a lizard bite after refusing to reveal her loot; Common Sense Media reads this as an implied suicide attempt, while most summaries treat it simply as defiance." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith. Townspeople call the century-long drought God's punishment for Sam's murder, and flashback characters credit God with healing." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Racist murder of Sam (shot in a flashback), Kate killing the sheriff and later robbing and killing men, a donkey shot, guards pointing guns at boys, the Warden scratching Mr. Sir with venom-laced nail polish, Zero hitting a counselor with a shovel, lizard bites; none described graphically." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Kate and Sam kiss in a flashback romance; a drunk sheriff demands a kiss from Kate; Kate's lipstick-kiss calling card." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very sparse: a 'What the h—' and one use of God's name in vain per Plugged In; insults like 'stupid' and bullying nicknames ('Caveman', 'Zero')." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "The sheriff drinks whiskey and jokes about drinking before hangings; Mr. Sir is trying to quit smoking and chews sunflower seeds; an adult smokes." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The plot hinges on a family curse laid by Madame Zeroni, a one-footed fortune-teller-like woman, when Stanley's great-great-grandfather breaks a promise; the curse seems lifted when Stanley carries her descendant Zero up the mountain. Sam's onion tonics are treated as near-magical cures." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Lynching-style racist murder of Sam in flashback, gunpoint threats, fights among the boys, a schoolhouse burned, venomous yellow-spotted lizards and rattlesnakes, Kate's death by lizard bite, a near-fatal thirst ordeal for Stanley and Zero." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Almost none: one minced 'hell', one misuse of God's name, insults and mocking nicknames." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Interracial romance between teacher Kate Barlow and onion seller Sam with a kiss; the sheriff's unwanted demand for a kiss; no nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Sheriff drinks whiskey; an adult smokes; Mr. Sir chews sunflower seeds after quitting cigarettes." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A fortune-teller's curse drives the plot and is treated half-seriously by the Yelnats family; the town sees the drought as God's punishment; healing is credited to God." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Adults at the camp are cruel and corrupt (withholding water, abusing power) but are exposed and punished; Stanley lies in letters to spare his mother worry; bullying among the boys; racism is clearly condemned." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Only passing mentions (Sesame Street, a BMW, Clyde Livingston's sneakers)." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Publisher and Common Sense Media say 10+, Plugged In 8-12; the racist murder, gun threats and the Kate Barlow storyline suit upper elementary and up." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Strong themes of justice, friendship, keeping promises, generational consequences and redemption, with racism condemned and wrongdoing punished; tempered by a fortune-teller's curse as the engine of the plot." },
+  "keyFacts": [
+    "A flashback shows Black onion seller Sam shot dead by townspeople for kissing white schoolteacher Kate Barlow, a clear depiction of racist violence.",
+    "After Sam's murder Kate becomes the outlaw 'Kissin' Kate', killing the sheriff and others; held at gunpoint years later, she dares her captor to kill her and dies laughing from a lizard bite, which some reviewers read as an implied suicide.",
+    "The plot turns on a family curse laid by Madame Zeroni, a fortune-teller-like woman, after Stanley's ancestor breaks a promise to her.",
+    "Camp Green Lake's adults are abusive: guns are pointed at boys, water is withheld, and the Warden scratches Mr. Sir's face with rattlesnake-venom nail polish.",
+    "Language is very mild (a minced 'hell', one misuse of God's name, insults like 'stupid').",
+    "Strong positive themes of loyal friendship between Stanley and Zero, perseverance, and justice for the wrongly accused."
+  ],
+  "worldviewPositives": [
+    "Loyal, sacrificial friendship: Stanley carries Zero up the mountain and teaches him to read.",
+    "Keeping promises matters, and wrongs (racism, abuse of power) are exposed and justly punished.",
+    "Perseverance and honesty are rewarded; the story has an almost providential sense of things working together for good."
+  ],
+  "worldviewConcerns": [
+    "A fortune-teller's curse and its lifting drive the plot.",
+    "Kate Barlow's turn to outlaw killing is presented sympathetically as a response to injustice.",
+    "Corrupt, cruel adults may need discussion with younger readers."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Kate Barlow's death counts as implied suicide is a matter of interpretation; Common Sense Media says yes, the text does not state it.",
+  "sources": [
+    { "title": "Common Sense Media: Holes (book)", "url": "https://www.commonsensemedia.org/book-reviews/holes" },
+    { "title": "Plugged In: Holes (book review)", "url": "https://www.pluggedin.com/book-reviews/holes/" },
+    { "title": "LitCharts: Holes Part 1 Chapter 28", "url": "https://www.litcharts.com/lit/holes/part-1-chapter-28" },
+    { "title": "Wikipedia: Holes (novel)", "url": "https://en.wikipedia.org/wiki/Holes_(novel)" }
+  ]
+}

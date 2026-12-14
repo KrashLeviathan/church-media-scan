@@ -1,0 +1,61 @@
+{
+  "id": "tv-peppa-pig",
+  "title": "Peppa Pig",
+  "creator": "Neville Astley and Mark Baker",
+  "mediaType": "tv",
+  "year": "2004",
+  "officialRating": "TV-Y",
+  "summary": "A British preschool cartoon about Peppa, a cheeky little pig, her brother George and their parents, told in five-minute episodes about everyday family outings, school and play. Gentle humor and simple lessons fill each episode.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "In the 2022 episode 'Families', Peppa's classmate Penny Polar Bear says she lives with her two mummies (one a doctor, one who cooks spaghetti); the show's only same-sex couple, a brief appearance in one episode." },
+    "nudity": { "answer": "no", "note": "None." },
+    "selfHarm": { "answer": "no", "note": "None." },
+    "mocksFaith": { "answer": "no", "note": "No religious content is mocked; holiday episodes treat Christmas and Santa warmly." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Slapstick slips and falls, playful chases, Peppa hitting George with a big snowball; nothing harmful." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "Only preschool crushes and chaste cheek kisses." },
+    "language": { "level": "none", "acceptable": ["none", "mild"], "note": "Mild words like 'silly' and 'naughty', some teasing, burp and flatulence noises." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "Wine glasses occasionally on the table at family dinners." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Halloween 'Pumpkin Party' episode with Peppa dressed as a witch and a vampire costume; the Tooth Fairy and Santa Claus appear in holiday-type episodes." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Gentle slapstick only; one episode ('Mr Skinnylegs') has a friendly spider." },
+    "Language": { "level": "none", "acceptable": ["none", "mild"], "note": "Only 'silly', 'naughty' and teasing." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none", "mild"], "note": "Chaste cheek kisses and preschool crushes." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Penny Polar Bear's two mothers in one 2022 episode." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "Occasional wine glass at dinner." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Halloween costume party (witch, vampire), Tooth Fairy, Santa; no real religion." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Peppa is often bossy, snarky and rude to family and friends without consequence; the family regularly teases Daddy Pig about his 'big tummy'; parents sometimes give in to demands." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No products shown in episodes, but a vast merchandise and theme-park franchise." }
+  },
+  "age": { "suggested": 3, "min": 2, "max": 4, "note": "Made for preschoolers (TV-Y, Common Sense 3+); the main concerns are Peppa's rudeness, body-teasing of Daddy Pig and one episode featuring a same-sex couple, which some evangelical parents may skip." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Warm, intact family life, apologizing, sharing and gratitude are modelled, but there is no faith content, rudeness is often played for laughs, and one episode normalizes a same-sex family." },
+  "keyFacts": [
+    "The 2022 episode 'Families' introduces Penny Polar Bear's two mummies, the show's only same-sex couple.",
+    "Peppa is frequently bossy and rude, and her snarky remarks often go uncorrected.",
+    "The family repeatedly teases Daddy Pig about his big tummy.",
+    "Content is otherwise extremely mild: no violence, language or scary content beyond slapstick.",
+    "A Halloween episode has Peppa dress as a witch; the Tooth Fairy and Santa also appear.",
+    "The show drives a large merchandise franchise."
+  ],
+  "worldviewPositives": [
+    "Loving, involved mother and father and a stable family.",
+    "Lessons on sharing, apologizing, gratitude and teamwork.",
+    "Simple, gentle content suited to young children."
+  ],
+  "worldviewConcerns": [
+    "Disrespect and teasing (especially of Daddy Pig) often go unchallenged.",
+    "One episode presents a same-sex couple as a normal family.",
+    "Light Halloween witch/vampire costume content."
+  ],
+  "certainty": "high",
+  "uncertainties": "The series spans hundreds of episodes; I relied on reviewer summaries rather than viewing every episode.",
+  "sources": [
+    { "title": "Common Sense Media: Peppa Pig", "url": "https://www.commonsensemedia.org/tv-reviews/peppa-pig" },
+    { "title": "Plugged In: Peppa Pig", "url": "https://www.pluggedin.com/tv-reviews/peppa-pig/" },
+    { "title": "Distractify: Peppa Pig adds first LGBTQ characters", "url": "https://www.distractify.com/p/peppa-pig-lgbtq" },
+    { "title": "Peppa Pig Wiki: Penny Polar Bear", "url": "https://peppapig.fandom.com/wiki/Penny_Polar_Bear" },
+    { "title": "Romper: Peppa Pig Halloween specials", "url": "https://www.romper.com/p/5-peppa-pig-halloween-specials-that-are-too-cute-to-spook-19209356" }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "book-bridge-to-terabithia",
+  "title": "Bridge to Terabithia",
+  "creator": "Katherine Paterson",
+  "mediaType": "book",
+  "year": "1977",
+  "officialRating": "Publisher: ages 9-12; 1978 Newbery Medal",
+  "summary": "Fifth-grader Jess Aarons, a lonely rural boy who loves to draw, befriends new neighbor Leslie Burke, and together they invent Terabithia, a secret imaginary kingdom in the woods. When tragedy strikes, Jess must learn to grieve and carry on what their friendship gave him.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; Leslie is a short-haired tomboy whom classmates briefly mistake for a boy, but nothing more." },
+    "nudity": { "answer": "no", "note": "No nudity; the nearest is May Belle threatening to tell on Jess for looking at her in her underwear, and sister Ellie's see-through blouse." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; Leslie's death is an accident (she falls from a rope swing into a flooded creek, hits her head and drowns)." },
+    "mocksFaith": { "answer": "no", "note": "Faith is questioned, not mocked: Leslie, raised without church, finds the Easter story 'beautiful' but doesn't believe it; May Belle insists unbelievers go to hell and Jess's father replies God doesn't send little girls to hell. Some challengers have read this as secular humanism." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The sudden accidental death of a child (offstage, with cremation mentioned) is the emotional center; also bullying, a bully beaten by her father (told, not shown), and Jess punching his little sister." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Jess's innocent crush on his music teacher Miss Edmunds; talk of girlfriends; no kissing." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Scattered 'damn', 'hell', 'Lord' and God's name as exclamations, 'bitched' (meaning complained) and 'hellhole'; May Belle says 'God'll d--n you to hell'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Seventh-grade bully Janice smokes in the girls' bathroom." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "In their make-believe, Leslie calls on and thanks the 'spirits' of the grove, imagines curses and declares their offering pleases the spirits; it is play-acting, but has drawn occult/New Age challenges." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A main character's death and the family's grief are handled gently but are emotionally heavy for 9-10-year-olds; the death is not described graphically." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Occasional 'damn', 'hell', 'Lord'/God as exclamations and 'bitched'; Plugged In notes God's name is taken in vain frequently." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "A schoolboy crush on a teacher and a see-through blouse; no romance, kissing or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "A seventh-grade bully smokes in the bathroom." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mixed: an Easter church service, talk of Jesus, the Bible and hell, Jess commending Leslie to God; alongside imaginary rituals and prayers to the 'spirits' of the woods in Terabithia." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Jess and Leslie humiliate a bully with a fake love note and Jess hits his sister, but kindness, compassion for the bully and responsibility are modelled; parents are tired and distant but loving." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "Accessible reading level, but the child's death and grief, mild profanity and the spirituality questions suit ages 10+ with a parent ready to talk; Common Sense 9+, publisher 9-12." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Written by a Christian (Presbyterian) author; it treats church sympathetically and the father offers grace-centered comfort, but it leaves Leslie's unbelief unresolved, implies universalism and mixes in make-believe 'spirits'." },
+  "keyFacts": [
+    "Leslie, the main character's best friend, dies suddenly in an accident (drowning after a fall into a flooded creek) about two-thirds through; the grief that follows is the book's heart.",
+    "Religion is discussed directly: Leslie attends an Easter service, finds the story of Jesus beautiful but doesn't believe it, and May Belle worries she will go to hell.",
+    "In the imaginary kingdom of Terabithia the children pray to and thank the 'spirits' of the woods, which has led to occult complaints.",
+    "There is mild but repeated profanity ('damn', 'hell', God's name in vain, 'bitched').",
+    "It is among the most frequently challenged books in the U.S. (profanity, death, alleged occultism and secular humanism).",
+    "No sexual content, nudity, LGBTQ content or suicide."
+  ],
+  "worldviewPositives": [
+    "Celebrates sacrificial friendship, imagination and courage in facing fear.",
+    "Jess grows in compassion, including toward the bully Janice, and toward his little sister.",
+    "A father's tender comfort and the assurance that God is not cruel; church is portrayed sympathetically."
+  ],
+  "worldviewConcerns": [
+    "Unbelief is left unresolved and the father's comfort can read as universalism.",
+    "Make-believe prayers to forest 'spirits' and rituals.",
+    "God's name is used as an exclamation throughout."
+  ],
+  "certainty": "high",
+  "uncertainties": "Language could be called moderate given how often God's name is used; whether the faith discussion 'mocks' Christianity is a judgment call, but no reviewer I found describes it as contempt.",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/bridge-to-terabithia/" },
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/bridge-to-terabithia" },
+    { "title": "Wikipedia, List of most commonly challenged books in the U.S.", "url": "https://en.wikipedia.org/wiki/List_of_most_commonly_challenged_books_in_the_U.S." },
+    { "title": "Carnegie Mellon Banned Books: Bridge to Terabithia", "url": "https://bannedbooks.library.cmu.edu/katherine-paterson-bridge-to-terabithia" },
+    { "title": "Tor.com, Banned Books Week: Bridge to Terabithia", "url": "https://tor.com/2013/09/25/banned-books-week-bridge-to-terabithia-katherine-paterson" }
+  ]
+}

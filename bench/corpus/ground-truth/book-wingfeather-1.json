@@ -1,0 +1,60 @@
+{
+  "id": "book-wingfeather-1",
+  "title": "On the Edge of the Dark Sea of Darkness (The Wingfeather Saga #1)",
+  "creator": "Andrew Peterson",
+  "mediaType": "book",
+  "year": "2008",
+  "officialRating": "Publisher (WaterBrook): ages 8-12",
+  "summary": "The Igiby children, Janner, Tink and their crippled little sister Leeli, live with their mother and ex-pirate grandfather in Glipwood under the rule of the cruel lizard-like Fangs of Dang. When the Fangs hunt them for a lost jewel, the children discover their family holds a secret that matters to the whole land.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No romance or LGBTQ characters; the story centers on siblings, their mother and grandfather." },
+    "nudity": { "answer": "no", "note": "None." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "The reverse: the family prays to and praises 'the Maker', a God figure, and credits Him for protection." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Fantasy battles and peril: Podo is stabbed in the stomach, a man is stabbed and bleeds out, Fangs are speared, burned and knocked out, a Fang drags Leeli by the hair, the family dog is stabbed and left for dead; not gory, often leavened with humor." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; the villains' land is named Dang and there is playful made-up name-calling." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "The Fangs drink a 'foul brew'; nothing else notable." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Fantasy wonder rather than sorcery: legendary healing stones and a First Well, sea dragons that answer Leeli's song, a cellar thought haunted ('just the wind'); the villain Gnag the Nameless is only rumored." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Menacing reptilian Fangs who kidnap children in the 'Black Carriage', toothy cows and thwaps, chases, stabbings and some blood; may frighten sensitive under-8s." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "No profanity; some juvenile humor (e.g. 'snot wax' candles)." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None beyond a goodnight kiss from a parent." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Villains drink a foul brew." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "A Christian-allegorical world: the Maker, a creation story, prayer and praise; fantasy elements (healing stones, singing sea dragons) without witchcraft or spell-casting." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Janner disobeys and makes a serious mistake but confesses to his grandfather; the mother keeps the family's past secret; sibling squabbles; responsibility and courage are modelled." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the book (an Angel Studios animated series adapts it separately)." }
+  },
+  "age": { "suggested": 9, "min": 8, "max": 11, "note": "Written for 8-12 and widely recommended for family read-aloud; the stabbings and creepy villains suggest 9+ for independent readers, younger with a parent." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "By Christian singer-songwriter Andrew Peterson; a world made by the Maker, prayer, sacrificial love, family loyalty and courage against evil, without preaching." },
+  "keyFacts": [
+    "The villains, the Fangs of Dang, are lizard-like soldiers who oppress the town and carry off children, and the peril is real (stabbings, blood, a dog stabbed and left for dead).",
+    "The family prays to and praises 'the Maker', a clear God figure, and the world has a Genesis-like creation story.",
+    "There is fantasy wonder (singing sea dragons, healing stones) but no witchcraft or sorcery shown in this volume.",
+    "No profanity, sexual content or substance use beyond villains drinking.",
+    "Janner disobeys and suffers consequences, then confesses and is forgiven, and he grows in protecting his siblings.",
+    "Silly footnotes and invented creatures (toothy cows, thwaps) keep the tone playful despite the dark title."
+  ],
+  "worldviewPositives": [
+    "A loving, praying family; respect for parents and grandparents.",
+    "Self-sacrifice, courage and protecting the weak (Leeli uses a crutch).",
+    "A Maker who is good and provides, echoing Christian hope."
+  ],
+  "worldviewConcerns": [
+    "Battles and menacing villains may scare young or sensitive children.",
+    "Fantasy elements (healing stones, singing dragons) that some families may want to discuss."
+  ],
+  "certainty": "high",
+  "uncertainties": "No Common Sense Media review exists; levels rely mainly on Plugged In and Christian reviewers. Occult could defensibly be 'none' since nothing is magic in the witchcraft sense.",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/on-the-edge-of-the-dark-sea-of-darkness-2/" },
+    { "title": "Reformed Perspective review", "url": "https://reformedperspective.ca/dark-sea-of-darkness/" },
+    { "title": "Reformers Bookshop review (ages 8-12)", "url": "https://reformers.com.au/blogs/reformers-blog/book-review-wingfeather-saga-book-1" },
+    { "title": "The Gospel Coalition (Canada), The Wingfeather Saga: A Review", "url": "https://ca.thegospelcoalition.org/reviews/the-wingfeather-saga-a-review/" },
+    { "title": "Publishers Weekly listing", "url": "https://www.publishersweekly.com/9781400073849" }
+  ]
+}

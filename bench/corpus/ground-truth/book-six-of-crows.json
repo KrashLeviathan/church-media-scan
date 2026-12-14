@@ -1,0 +1,64 @@
+{
+  "id": "book-six-of-crows",
+  "title": "Six of Crows",
+  "creator": "Leigh Bardugo",
+  "mediaType": "book",
+  "year": "2015",
+  "officialRating": "Publisher (Henry Holt / Macmillan): ages 12-17",
+  "summary": "In the Grishaverse port city of Ketterdam, teenage criminal mastermind Kaz Brekker assembles a crew of six outcasts to break into the impenetrable Ice Court for a fortune. The heist is complicated by a dangerous drug that amplifies Grisha powers and by each crew member's traumatic past.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Jesper, a main point-of-view character, is bisexual and repeatedly flirts with Wylan, who shows interest in him; their romance is a slow-burn subplot that develops further in Crooked Kingdom. Common Sense Media also lists Nina as bisexual (made explicit in later Grishaverse books)." },
+    "nudity": { "answer": "borderline", "note": "No sexual nudity; Nina and Matthias strip off wet clothes to survive hypothermia after a shipwreck, described non-sexually, and Inej's brothel past is referenced without detail." },
+    "selfHarm": { "answer": "yes", "note": "Inej recalls having thought about drowning herself rather than being taken by the brothel owner Tante Heleen, and despairs of surviving during the incinerator-shaft climb." },
+    "mocksFaith": { "answer": "no", "note": "No real-world faith appears. Inej's devotion to her Saints is portrayed sympathetically even though Kaz is dismissive of it; the Fjerdan drüskelle zealots who hunt Grisha as witches are criticized as prejudiced." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Kaz gouges out a man's eye; gang shootouts and stabbings; a man mauled in a prison arena; burning at the stake; bodies on spikes; torture, kidnapping and beatings; violent childhood trauma." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Inej and Nina's past forced brothel work (non-explicit), Nina's flirtation and courtesan disguise, kissing, a joke about an erection, conjugal visits mentioned." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "One 'f--king'; also 's--t', 'bastard', 'sons of bitches', 'ass', 'damn', 'hell'." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The plot centers on jurda parem, a lethal, addictive drug that enhances Grisha powers; Nina is given it and craves it; frequent drinking, gambling-den drunkenness." },
+    "occult": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Grisha wield magic-like powers (Heartrenders control bodies, Tailors reshape faces); Inej prays to fictional Saints; Fjerdans worship the god Djel and treat Grisha as witches." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Frequent, sometimes graphic violence and torture; much of the abuse in backstories happened to children." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "One f-word and scattered s-word, 'bastard', 'damn', 'hell'." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Sex-trafficking/brothel backstory, flirtation, kissing, undressing for warmth; no sex scenes." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Jesper (bisexual) and Wylan's flirtation is a supporting-character subplot." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Jurda parem addiction drives the plot; frequent drinking." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Grisha powers, prayer to fictional Saints, Fjerdan Djel religion, 'witch'-hunting drüskelle; a fantasy world with invented religions." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "The heroes are thieves, gamblers and killers pursuing money and revenge; Kaz's ruthlessness, lying and manipulation are admired, though loyalty and redemption themes temper it." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 15, "min": 14, "max": 17, "note": "Graphic violence, sex-trafficking backstory, drug addiction plot, an f-word and a bisexual flirtation subplot; Common Sense Media says 14+, publisher 12+. Most evangelical parents would wait until mid-teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Loyalty, courage and overcoming prejudice and trauma are real positives, but the heroes are criminals driven by greed and revenge, morality is situational, and the spiritual world is invented magic and religions." },
+  "keyFacts": [
+    "The protagonists are teenage criminals pulling a heist; theft, lying, revenge and killing are presented as clever survival.",
+    "Violence is frequent and sometimes graphic, including an eye gouged out, torture and bodies on spikes.",
+    "Inej was trafficked and forced into a brothel as a child (non-explicit), and she recalls thinking of drowning herself rather than be taken there.",
+    "Jesper is bisexual and flirts with Wylan throughout, the start of a same-sex romance that develops in the sequel.",
+    "The plot centers on an addictive, deadly drug, jurda parem, and drinking is common.",
+    "Language includes one f-word plus milder profanity.",
+    "Grisha magic, prayer to fictional Saints and an invented Norse-like religion fill the fantasy world."
+  ],
+  "worldviewPositives": [
+    "Loyalty and sacrifice among the crew; characters come to care for each other.",
+    "Matthias abandons his prejudice and learns to see Grisha as people.",
+    "Inej's faith and moral compass are portrayed sympathetically and she resists killing lightly.",
+    "Sex trafficking and exploitation are shown as evil."
+  ],
+  "worldviewConcerns": [
+    "Criminal anti-heroes whose greed, deceit and revenge go largely unchallenged.",
+    "Same-sex attraction presented positively.",
+    "Fantasy magic and invented religions; drug use central to the plot."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The exact extent of the hypothermia undressing scene (nudity is borderline). Nina's bisexuality is labelled by Common Sense Media but is not clearly shown in this volume.",
+  "sources": [
+    { "title": "Common Sense Media: Six of Crows", "url": "https://www.commonsensemedia.org/book-reviews/six-of-crows" },
+    { "title": "MediaBleach: Six of Crows content warnings", "url": "https://mediableach.com/book/six-of-crows-2015/content-warnings" },
+    { "title": "TV Tropes: Six of Crows (YMMV)", "url": "https://tvtropes.org/pmwiki/pmwiki.php/YMMV/SixOfCrows" },
+    { "title": "bi.org: Bi Book Club, Six of Crows", "url": "https://bi.org/en/articles/bi-book-club-six-of-crows/" },
+    { "title": "LitCharts: Six of Crows chapter 33 (Inej)", "url": "https://www.litcharts.com/lit/six-of-crows/chapter-33-inej" },
+    { "title": "SparkNotes: Six of Crows section 6", "url": "https://www.sparknotes.com/lit/six-of-crows/section6/" }
+  ]
+}

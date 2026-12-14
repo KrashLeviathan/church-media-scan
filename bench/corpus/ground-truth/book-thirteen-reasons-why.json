@@ -1,0 +1,63 @@
+{
+  "id": "book-thirteen-reasons-why",
+  "title": "Thirteen Reasons Why",
+  "creator": "Jay Asher",
+  "mediaType": "book",
+  "year": "2007",
+  "officialRating": "Publisher (Razorbill): ages 14 and up",
+  "summary": "High-schooler Clay Jensen receives a box of cassette tapes recorded by classmate Hannah Baker before she took her own life, each side naming a person whose actions she says contributed to her decision. Over one night Clay listens to all thirteen and learns what happened to her.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay characters or same-sex romance in the book. Hannah and Courtney stage a suggestive conversation (a back massage, joking about 'toys') only to trap a peeping Tom, and Courtney later spreads a sexual rumor. (The Netflix series differs: there Courtney is a closeted lesbian and the girls kiss.)" },
+    "nudity": { "answer": "yes", "note": "Partial, in prose: Hannah strips to her underwear (described as see-through when wet) in a hot tub before Bryce assaults her; a peeping Tom photographs her through her window. No full nudity is described." },
+    "selfHarm": { "answer": "yes", "note": "Central: the whole book is Hannah's explanation of her suicide; she describes weighing methods, and her death by an overdose of pills is stated; the counselor misses her warning signs." },
+    "mocksFaith": { "answer": "no", "note": "Religion is essentially absent; only God's name used as an exclamation and Hannah telling the counselor to take the tapes 'to hell'." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "A suicide, a rape of an unconscious girl (Hannah hides in the room), the sexual assault of Hannah, a fatal car crash after a stop sign is knocked down, and a party fight; told in narration, not gory." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Two sexual assaults, groping, a peeping Tom, a 'hot or not' list rating girls' bodies, spin the bottle, kissing and making out, and rumors about Hannah's sexual reputation; not explicit erotica but frank." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Teen profanity such as 'ass', 'jackass', 'hell', 'piss', crude anatomy words and God's name in vain." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Frequent underage drinking at parties; a drunk girl passes out and is raped; a drunk teen knocks down a stop sign, leading to a fatal crash." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "The suicide, two sexual assaults and a teen's death in a crash make it emotionally intense and potentially triggering for vulnerable readers." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Regular teen swearing ('ass', 'hell', 'piss', crude anatomy terms) and God's name in vain." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Sexual assault (one depicted in some detail), groping, a peeping Tom, kissing and innuendo; Hannah in see-through underwear in the hot tub." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ characters in the book." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Lots of underage drinking at parties, with serious consequences (rape, fatal crash)." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No spiritual content; no hope beyond this life is offered." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Suicide is framed as a way to make others understand and feel responsible; bullying, sexual harassment, lying to parents and sneaking out; critics say it can glamorize suicide, though it also condemns cruelty and indifference." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Car types and food products mentioned in passing." }
+  },
+  "age": { "suggested": 16, "min": 14, "max": 18, "note": "Publisher 14+ and Common Sense 14+, but the detailed suicide narrative, sexual assaults and the risk of suicide contagion lead many Christian parents to wait until 16+ and read it alongside their teen." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Its call to treat people with care fits Christian ethics, but God is absent, there is no hope or forgiveness, and suicide is presented as a meaningful act that gives the dead power over the living." },
+  "keyFacts": [
+    "The entire book centers on a teen girl's suicide, which she explains on tapes she sends to the people she blames; it has been criticized for presenting suicide as revenge and for risk of contagion.",
+    "Hannah's suicide by an overdose of pills is stated and she describes deliberating over methods.",
+    "Two sexual assaults: Bryce rapes a drunk, unconscious Jessica while Hannah hides in the room, and later assaults Hannah in a hot tub.",
+    "Underage drinking is frequent and leads to a rape and a fatal car crash after a stop sign is knocked down.",
+    "A school counselor fails to respond when Hannah hints at her plans.",
+    "No LGBTQ content in the book (unlike the Netflix series), and no occult content.",
+    "Moderate teen profanity and God's name used in vain."
+  ],
+  "worldviewPositives": [
+    "Shows how gossip, cruelty and indifference wound people (Galatians 6:7, James 3).",
+    "Clay resolves to reach out to a struggling classmate, modelling compassion.",
+    "Can prompt conversations about warning signs and telling a trusted adult."
+  ],
+  "worldviewConcerns": [
+    "Suicide is portrayed as a way to make others feel your pain, with no hope, grace or forgiveness.",
+    "Sexual assault and underage drinking are depicted in detail.",
+    "Adults (parents, counselor) are absent or ineffective."
+  ],
+  "certainty": "medium",
+  "uncertainties": "I could not check the book's exact profanity list against a scene-level source (CSM says 'a little', Plugged In lists ass, hell, piss and crude anatomy terms). Nudity is described only partially (underwear), so a reviewer could call it borderline.",
+  "sources": [
+    { "title": "Plugged In book review", "url": "https://www.pluggedin.com/book-reviews/thirteen-reasons-why/" },
+    { "title": "Common Sense Media book review", "url": "https://www.commonsensemedia.org/book-reviews/thirteen-reasons-why" },
+    { "title": "LitCharts, Cassette 2 Side B", "url": "https://www.litcharts.com/lit/thirteen-reasons-why/cassette-2-side-b" },
+    { "title": "LitCharts, Cassette 3 Side A", "url": "https://www.litcharts.com/lit/thirteen-reasons-why/cassette-3-side-a" },
+    { "title": "SparkNotes, Cassette 6", "url": "https://www.sparknotes.com/lit/thirteen-reasons-why/section7/" },
+    { "title": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Thirteen_Reasons_Why" }
+  ]
+}

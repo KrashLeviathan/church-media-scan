@@ -1,0 +1,171 @@
+{
+  "id": "movie-best-christmas-pageant",
+  "title": "The Best Christmas Pageant Ever",
+  "creator": "Lionsgate / Kingdom Story Company",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "MPA: PG for thematic material and brief underage smoking",
+  "summary": "When Grace Bradley reluctantly takes over her small-town church's Christmas pageant, the six Herdman children, the town's worst bullies, show up for the free snacks and grab every lead role. Hearing the Nativity story for the first time, their raw reactions end up showing the whole congregation what Christmas really means.",
+  "flags": {
+    "lgbtq": {
+      "answer": "no",
+      "note": "No gay, lesbian, bi, trans or nonbinary characters or same-sex romance."
+    },
+    "nudity": {
+      "answer": "no",
+      "note": "No nudity."
+    },
+    "selfHarm": {
+      "answer": "no",
+      "note": "No suicide or self-harm."
+    },
+    "mocksFaith": {
+      "answer": "no",
+      "note": "The film is a sincere Christian story from Kingdom Story Company (directed by The Chosen's Dallas Jenkins). Church members who judge the Herdmans are gently satirised, but the Gospel itself is honoured; the Herdmans' irreverent questions come from ignorance and lead to understanding."
+    }
+  },
+  "levels": {
+    "violence": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Slapstick bullying: the Herdmans hit, kick and threaten classmates for their lunches, a feral cat runs wild in a classroom, a shed catches fire, and the kids joke about 'hanging' Herod."
+    },
+    "sex": {
+      "level": "none",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "No sexual content; Mary's pregnancy and the birth are discussed in Nativity terms."
+    },
+    "language": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Mild insults ('jerks', 'stupid', 'shut up'), kids mouthing curse words at a teacher, and a few light exclamations such as 'My God!' that are rebuked."
+    },
+    "substances": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "The Herdman children are seen smoking a cigar, which is why the film is rated PG; no alcohol or drugs."
+    },
+    "occult": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "No occult content; the spiritual content is the biblical Christmas story."
+    }
+  },
+  "categories": {
+    "Violence & scariness": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Comic bullying, shoves and snowball pelting, a rampaging cat, and a shed fire; nothing frightening."
+    },
+    "Language": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Mild insults, mouthed curses and a few exclamations of 'My God', each rebuked."
+    },
+    "Sex, romance & nudity": {
+      "level": "none",
+      "acceptable": [
+        "none",
+        "mild"
+      ],
+      "note": "None beyond discussing Mary's pregnancy and Jesus' birth; a married couple's affection."
+    },
+    "Sexuality & gender identity": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    },
+    "Drugs, alcohol & smoking": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "Underage cigar smoking by the Herdmans, shown as bad behaviour."
+    },
+    "Spiritual & occult content": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "No occult content. Strongly Christian: the Nativity story is told, Scripture is read, and the film is set in a church community; the Herdmans' fresh look at Jesus' birth leads others to faith and grace."
+    },
+    "Attitudes & behavior": {
+      "level": "mild",
+      "acceptable": [
+        "mild"
+      ],
+      "note": "The Herdmans lie, steal, bully and smoke, and some church members are judgmental, but all of it is challenged and redeemed by the end."
+    },
+    "Consumerism": {
+      "level": "none",
+      "acceptable": [
+        "none"
+      ],
+      "note": "None."
+    }
+  },
+  "age": {
+    "suggested": 6,
+    "min": 5,
+    "max": 8,
+    "note": "Family-friendly with only comic bullying and a brief cigar; mainstream guides say 7 or 8+ mainly for comprehension, while Christian reviewers recommend it for the whole family."
+  },
+  "faith": {
+    "score": 4,
+    "acceptable": [
+      3,
+      4
+    ],
+    "note": "Made by a Christian studio, it presents the Incarnation sincerely and teaches grace toward outsiders and that Christmas is about Jesus."
+  },
+  "keyFacts": [
+    "This is an openly Christian film from Kingdom Story Company, directed by Dallas Jenkins of The Chosen, built around the Nativity story.",
+    "The Herdman children bully, steal, lie and smoke a cigar early on, the reason for the PG rating; all of it is shown as wrong and they are changed by the story.",
+    "Judgmental church members are gently satirised, which points to grace rather than mocking faith.",
+    "Language is limited to mild insults and a few rebuked 'My God' exclamations.",
+    "There is no sexual content, nudity, LGBTQ content or occult content.",
+    "It is based on Barbara Robinson's 1972 children's book and is narrated by the grown-up Beth (Lauren Graham)."
+  ],
+  "worldviewPositives": [
+    "The Gospel of Christ's birth is told plainly and reverently.",
+    "Grace is extended to the outcasts, and the self-righteous learn humility.",
+    "Shows that encountering Jesus' story can change hard hearts."
+  ],
+  "worldviewConcerns": [
+    "Children's misbehaviour (bullying, theft, smoking) is played for laughs before it is corrected.",
+    "Some may find the church people portrayed as overly petty."
+  ],
+  "certainty": "high",
+  "uncertainties": "The exact count of light profanities varies by guide.",
+  "sources": [
+    {
+      "title": "Common Sense Media movie review: The Best Christmas Pageant Ever",
+      "url": "https://www.commonsensemedia.org/movie-reviews/the-best-christmas-pageant-ever"
+    },
+    {
+      "title": "Movieguide: The Best Christmas Pageant Ever (2024)",
+      "url": "https://www.movieguide.org/?p=588710"
+    },
+    {
+      "title": "Parent Previews: The Best Christmas Pageant Ever",
+      "url": "https://parentpreviews.com/movie-reviews/the-best-christmas-pageant-ever"
+    }
+  ]
+}

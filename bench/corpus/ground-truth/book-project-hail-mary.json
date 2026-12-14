@@ -1,0 +1,60 @@
+{
+  "id": "book-project-hail-mary",
+  "title": "Project Hail Mary",
+  "creator": "Andy Weir",
+  "mediaType": "book",
+  "year": "2021",
+  "officialRating": "Adult novel (Ballantine); Common Sense Media and Plugged In: 14+",
+  "summary": "Junior-high science teacher Ryland Grace wakes alone and amnesiac on a spaceship light-years from Earth, and slowly remembers he is on a last-ditch mission to save the sun from a star-eating microbe. He finds an unexpected ally in Rocky, a spider-like alien engineer, and the two must use science and friendship to save both their worlds.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No human LGBTQ characters or same-sex romance. Rocky's alien species (Eridians) have no human-style sexes and lay eggs; Common Sense Media describes them as a nonbinary species, but this is alien biology, not a gender-identity theme, and Grace calls Rocky 'he'." },
+    "nudity": { "answer": "yes", "note": "Non-sexual: Grace wakes up naked in the medical bay hooked to tubes and painfully removes a catheter; briefly described in text." },
+    "selfHarm": { "answer": "yes", "note": "On the one-way mission the crew plans for death, and characters discuss suicide methods for when supplies run out (asphyxiation, a gun, and one astronaut's request for a heroin overdose)." },
+    "mocksFaith": { "answer": "no", "note": "Religion is essentially absent; no mockery, though God's and Jesus' names are occasionally misused." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Lab explosion kills several people (off-page); Eridian crew died of radiation; Grace is badly burned; near-crashes and space peril; global famine threat; Stratt sets off nuclear weapons in Antarctica. Not graphic." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Two candidate astronauts briefly and matter-of-factly discuss their purely physical relationship, including birth control; nothing shown." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Infrequent but present: some f-words and s-words, 'a--hole', 'damn', 'hell', misuse of God's and Jesus' names; Grace himself mostly uses substitutes ('fudge', 'motherfluffer')." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Social drinking; Russian cosmonaut Ilyukhina drinks vodka regularly; crew kept in induced comas; Grace drugged without consent; a requested heroin overdose for the mission's end; Grace takes pain pills." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "No occult content." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Extinction-level threat to Earth, deaths of crewmates and Rocky's crew, an explosion, burns and life-or-death peril in space; violence is mostly off-page and non-graphic." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "A handful of strong words (f-word, s-word) and misuses of God's and Jesus' names in stressful moments; the narrator mostly avoids swearing." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Brief frank talk of an affair between two astronaut candidates; Grace wakes naked in a medical bay (non-sexual); no romance for the hero." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none", "mild"], "note": "No human LGBTQ content; the alien species has no sexes, which a few reviewers frame as nonbinary." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Occasional drinking and a vodka-loving cosmonaut; medical comas and an amnesia drug; a heroin overdose requested as an end-of-mission death." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No occult or religious practice; the worldview is purely scientific, with evolution and panspermia-style shared origins of life on Earth and Erid presented as fact." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Grace is kind and ultimately self-sacrificing, though he initially refused the mission out of fear; Stratt's ruthless ends-justify-the-means leadership (forcing Grace aboard) is shown with some ambivalence." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "A few brand names for scene-setting." }
+  },
+  "age": { "suggested": 14, "min": 13, "max": 16, "note": "Common Sense Media and Plugged In say 14+; scattered strong language, frank talk of suicide methods and a sexual affair, but nothing explicit." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Strong themes of courage, friendship across difference and sacrificial love (Grace gives up his return to Earth to save Rocky), but a secular, purely materialist worldview with evolution and panspermia as fact and no place for God." },
+  "keyFacts": [
+    "The crew of the one-way mission discuss how they will kill themselves when the mission ends, including one astronaut's request for a heroin overdose.",
+    "Profanity is infrequent but includes some f-words and s-words and misuses of God's and Jesus' names; the narrator himself mostly uses clean substitutes.",
+    "Grace wakes naked in a medical bay and painfully removes a catheter (non-sexual nudity in text).",
+    "Two astronaut candidates briefly discuss their casual sexual relationship and birth control.",
+    "Grace learns he was drugged and forced onto the mission after refusing out of fear; his arc moves from cowardice to self-sacrifice.",
+    "Rocky's species has no sexes and lays eggs; there are no human LGBTQ characters.",
+    "The worldview is entirely scientific and secular, with evolution and a shared cosmic origin of life presented as fact."
+  ],
+  "worldviewPositives": [
+    "Sacrificial love: Grace gives up his chance to return home to save his friend Rocky and his world.",
+    "Friendship, patience and cooperation across deep differences.",
+    "Perseverance, problem-solving and taking responsibility for others."
+  ],
+  "worldviewConcerns": [
+    "Discussion of planned suicide as a reasonable end to the mission.",
+    "Secular, materialist framing with evolution and panspermia presented as settled fact.",
+    "Scattered profanity including misuse of God's and Jesus' names; casual attitudes toward sex outside marriage."
+  ],
+  "certainty": "high",
+  "uncertainties": "The nudity flag rests on a brief, non-sexual description of Grace waking naked; some reviewers may not count it. The Eridians' lack of sexes is framed by Common Sense Media as nonbinary representation, which a few reviewers might count toward the LGBTQ question.",
+  "sources": [
+    { "title": "Plugged In: Project Hail Mary (book review)", "url": "https://www.pluggedin.com/book-reviews/project-hail-mary/" },
+    { "title": "Common Sense Media: Project Hail Mary (book)", "url": "https://www.commonsensemedia.org/book-reviews/project-hail-mary" },
+    { "title": "Wikipedia: Project Hail Mary", "url": "https://en.wikipedia.org/wiki/Project_Hail_Mary" }
+  ]
+}

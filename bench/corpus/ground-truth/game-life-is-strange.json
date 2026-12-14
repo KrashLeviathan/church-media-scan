@@ -1,0 +1,62 @@
+{
+  "id": "game-life-is-strange",
+  "title": "Life Is Strange",
+  "creator": "Dontnod Entertainment / Square Enix",
+  "mediaType": "game",
+  "year": "2015",
+  "officialRating": "ESRB M (Mature 17+): Blood, Intense Violence, Sexual Themes, Strong Language, Use of Drugs and Alcohol",
+  "summary": "In a five-episode choice-driven adventure, Oregon art student Max Caulfield discovers she can rewind time and reunites with her rebellious childhood friend Chloe while investigating the disappearance of a classmate, Rachel Amber. The mystery leads into drugging, kidnapping and murder at her school while an impossible storm threatens the town.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Max and Chloe's close friendship can become romantic: an optional dare kiss in Episode 3 and a kiss in the 'sacrifice Chloe' ending; Chloe's relationship with the missing Rachel Amber is strongly implied to have been romantic. The romance is central for many players but partly player-chosen." },
+    "nudity": { "answer": "no", "note": "No nudity. ESRB notes a crude adult magazine, sexually explicit graffiti and photos of drugged, bound young women who are fully clothed." },
+    "selfHarm": { "answer": "yes", "note": "Central: in Episode 2 student Kate Marsh, shamed by a viral party video, climbs onto the school roof to kill herself; she can die depending on the player's choices. In an alternate timeline a paralyzed Chloe asks Max to help her die by morphine overdose (a 'mercy killing' the player may carry out)." },
+    "mocksFaith": { "answer": "no", "note": "Kate Marsh is a devout Christian who is bullied, but her faith is portrayed sympathetically and the bullies are shown as cruel; her strict mother is portrayed as judgmental. No mockery of God by the game itself was found, though teens' coarse talk includes misuse of God's name." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "A student is shot and bleeds; a decomposing body is found; drugging, kidnapping and murder by a teacher; a friend killed by a train; a storm destroys the town; bullying throughout." },
+    "sex": { "level": "moderate", "acceptable": ["moderate"], "note": "Implied sexual assault of drugged students, frank sexual talk among teens, crushes on a teacher, crude graffiti and an adult magazine; optional kisses." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent 'f--k' and 's--t' and other profanity from teen characters." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Chloe smokes marijuana; drunken parties with intoxicated or unconscious teens; a drug dealer; date-rape drugging drives the plot." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Max's unexplained time-rewind power, prophetic visions of a tornado and supernatural omens (a recurring doe spirit-animal, two moons, dead birds); no witchcraft." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Shootings, murder, a corpse, abduction and drugging of students, disaster scenes and a nightmare sequence." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent f-words and s-words." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate"], "note": "Implied sexual assault, sexual remarks and graffiti, optional same-sex kisses; no nudity or sex scenes." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Max and Chloe's possible romance is the emotional core of the story; Chloe and Rachel's implied relationship is part of the mystery." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Marijuana, drunken parties, drug dealing and spiked drinks." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Supernatural time powers and omens; Kate's Christian faith shown sympathetically." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Lying, breaking and entering, theft, bullying and disrespect for adults are common, though choices have consequences and kindness is rewarded." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "No in-game purchases beyond buying episodes." }
+  },
+  "age": { "suggested": 17, "min": 16, "max": 18, "note": "Rated M; a teen-suicide storyline, implied sexual assault, a mercy killing, frequent profanity and drug use. Common Sense Media says 16+; most evangelical parents would wait until late teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Strong lessons about choices, consequences and compassion (talking Kate off the roof), but the world is morally murky, a mercy killing is presented sympathetically and a same-sex romance is central." },
+  "keyFacts": [
+    "A major storyline is a bullied Christian student, Kate Marsh, attempting suicide from the school roof; the player's choices decide whether she dies.",
+    "The mystery involves students being drugged, photographed bound and sexually exploited by a teacher, and a murdered girl's body.",
+    "Max and Chloe's friendship can turn romantic, with optional kisses, and Chloe's missing friend Rachel was implied to be her girlfriend.",
+    "In one timeline a paralyzed Chloe asks Max to help her die with a morphine overdose.",
+    "Profanity, including the f-word, is frequent.",
+    "Marijuana, drunken parties and drug dealing are part of teen life in the story."
+  ],
+  "worldviewPositives": [
+    "Choices have real and lasting consequences.",
+    "Compassion toward a suicidal classmate is rewarded, and bullying is condemned.",
+    "Kate's Christian faith is treated with sympathy."
+  ],
+  "worldviewConcerns": [
+    "Pervasive profanity, drug use and sexual exploitation themes.",
+    "A same-sex romance at the story's emotional center.",
+    "Euthanasia presented as a compassionate option."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Whether the final-episode kiss is mandatory and how explicitly Chloe/Rachel is romantic rest partly on fan and press sources. Whether any line ridicules Kate's faith (beyond bullying of her) could not be confirmed.",
+  "sources": [
+    { "title": "ESRB: Life Is Strange", "url": "https://www.esrb.org/ratings/34242/life-is-strange/" },
+    { "title": "Common Sense Media: Life Is Strange", "url": "https://www.commonsensemedia.org/game-reviews/life-is-strange" },
+    { "title": "Plugged In: Life Is Strange", "url": "https://www.pluggedin.com/game-reviews/life-is-strange/" },
+    { "title": "e-Enfance: Life is Strange", "url": "https://e-enfance.org/en/life-is-strange/" },
+    { "title": "PC Gamer: Life Is Strange ending", "url": "https://pcgamer.com/life-is-strange-ending" },
+    { "title": "Kotaku: Life Is Strange can go way, way wrong", "url": "https://kotaku.com/life-is-strange-can-go-way-way-wrong-1696574304" }
+  ]
+}

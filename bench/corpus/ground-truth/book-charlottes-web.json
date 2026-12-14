@@ -1,0 +1,61 @@
+{
+  "id": "book-charlottes-web",
+  "title": "Charlotte's Web",
+  "creator": "E. B. White",
+  "mediaType": "book",
+  "year": "1952",
+  "officialRating": "Publisher (HarperCollins): ages 8-12",
+  "summary": "Wilbur, a runt pig saved from slaughter by a girl named Fern, is sold to her uncle's farm, where he learns he is destined to become ham. A wise barn spider, Charlotte, saves him by weaving words praising him into her web, before she dies at the end of her natural life.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance; the only romance is a light hint that Fern grows interested in a boy, Henry Fussy." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm; Wilbur fears being killed and Charlotte dies of natural causes (old age at the end of her season)." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of faith. Mr. Zuckerman consults the minister about the 'miracle' in the web, treated respectfully; Dr. Dorian notes the web itself is a wonder." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Mr. Arable nearly kills newborn Wilbur with an axe; Wilbur learns he will be slaughtered; Charlotte traps and drinks the blood of insects; Charlotte dies alone; a rotten goose egg breaks." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "No sexual content; Fern's growing interest in Henry Fussy at the fair is a faint, innocent crush." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; some name-calling among animals." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "An adult smokes a pipe; otherwise none." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "Talking animals only; no magic. The words in the web are the spider's work, not supernatural." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The threat of slaughter drives the plot, Charlotte describes killing flies, and Charlotte's death is sad, especially for young readers; nothing graphic." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "No profanity." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none", "mild"], "note": "Only Fern's innocent interest in riding the Ferris wheel with Henry Fussy." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "Absent." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "An adult smokes a pipe." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No occult; a minister is consulted about the 'miracle' and the book presents nature and the cycle of life with wonder but without explicit faith or afterlife." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Templeton the rat is greedy and selfish and only helps for food, but his attitude is shown as unappealing; Avery is rough and tries to knock Charlotte down with a stick." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Passing mentions of brands (cereal, cars); no promotion." }
+  },
+  "age": { "suggested": 6, "min": 5, "max": 8, "note": "Gentle and clean; widely read aloud to young children. The main caution is Charlotte's death and the threat of slaughter, which can upset sensitive young readers. Common Sense Media rates it 7+ for independent reading." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "Celebrates self-sacrificial friendship, loyalty, kindness and the wonder of creation; it is not a Christian book and presents death as natural with life continuing through Charlotte's children rather than any afterlife." },
+  "keyFacts": [
+    "Charlotte, the beloved spider, dies near the end; the death is peaceful but sad and is the main thing to prepare young readers for.",
+    "The plot begins with Fern stopping her father from killing the runt piglet Wilbur, and Wilbur later learns he is being fattened for slaughter.",
+    "Charlotte explains plainly that she traps insects and drinks their blood, which some young children find unsettling.",
+    "Templeton the rat is greedy and selfish, helping only in exchange for food, which can prompt a discussion of motives.",
+    "There is no profanity, sexual content or occult content; an adult smoking a pipe is the only substance use.",
+    "The 'miracle' words in the web are respectfully discussed by a minister and a doctor, with no mockery of faith."
+  ],
+  "worldviewPositives": [
+    "Charlotte's self-giving friendship models sacrificial love and loyalty.",
+    "Fern's defense of the weak runt pig affirms the worth of the small and vulnerable.",
+    "Wonder at creation is encouraged: Dr. Dorian calls the ordinary web itself a miracle.",
+    "Wilbur learns humility and gratitude and repays Charlotte by caring for her children."
+  ],
+  "worldviewConcerns": [
+    "Death is presented as purely natural cycle, with no reference to God or eternal hope.",
+    "Templeton's self-interest is tolerated and even rewarded with food."
+  ],
+  "certainty": "high",
+  "uncertainties": "Publisher age range varies by edition (8-12 on HarperCollins listings, 7-11 on Scholastic). The pipe-smoking detail is from Common Sense Media.",
+  "sources": [
+    { "title": "Common Sense Media: Charlotte's Web (book)", "url": "https://www.commonsensemedia.org/book-reviews/charlottes-web" },
+    { "title": "Wikipedia: Charlotte's Web", "url": "https://en.wikipedia.org/wiki/Charlotte%27s_Web" },
+    { "title": "Christianity Today: Spinning a Tale", "url": "https://www.christianitytoday.com/?p=91963" },
+    { "title": "HarperCollins Canada: Charlotte's Web Read-Aloud Edition (ages 8-12)", "url": "https://www.harpercollins.ca/9780060882617/charlottes-web-read-aloud-edition" },
+    { "title": "LitCharts: Charlotte's Web summary", "url": "https://www.litcharts.com/lit/charlotte-s-web/summary" }
+  ]
+}

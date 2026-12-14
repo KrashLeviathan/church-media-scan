@@ -1,0 +1,62 @@
+{
+  "id": "game-zelda-totk",
+  "title": "The Legend of Zelda: Tears of the Kingdom",
+  "creator": "Nintendo",
+  "mediaType": "game",
+  "year": "2023",
+  "officialRating": "ESRB E10+ (Fantasy Violence, Mild Suggestive Themes)",
+  "summary": "After the awakened Demon King Ganondorf shatters the Master Sword and Zelda vanishes into the distant past, Link explores sky islands, the surface of Hyrule and the dark Depths to rally the sages and defeat him. Link uses new building and fusing powers to craft vehicles and weapons as he uncovers what happened to Zelda.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No character is openly LGBTQ and all romances are heterosexual. The researcher Calip's diary in Kakariko is widely read as hinting he has a crush on a man, but it is subtle; Link can optionally wear the Gerudo women's outfit, though men are now allowed in Gerudo Town." },
+    "nudity": { "answer": "no", "note": "No nudity. Link can be stripped to boxer-briefs, and the Great Fairies wear revealing leaf outfits with cleavage (the reason for ESRB's Mild Suggestive Themes)." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Zelda swallows her secret stone to become the immortal Light Dragon, losing her mortal form to restore the Master Sword; it is presented as heroic self-sacrifice, as is King Rauru's death sealing Ganondorf." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of real faith; the game's fictional goddess worship is treated respectfully." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Constant combat with swords, bows, bombs and fire against Bokoblins, Moblins, skeletons and demons; no blood. Link's arm is destroyed in the opening, Ganondorf kills Queen Sonia, and the final boss is a monstrous demon king." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Great Fairies' revealing outfits and exaggerated figures, Link in underwear, and the romantic devotion between Link and Zelda; no sexual content." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "None shown beyond cooking elixirs from monster parts." },
+    "occult": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Prayer at Goddess statues, god-like Zonai, magical secret stones that grant powers and turn the holder into a dragon, Great Fairies' blessings, sage spirits, ghostly Poes, the Yiga Clan cult that worships the Demon King, and Gloom corruption." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Bloodless but constant weapon combat; frightening Gloom hands, the pitch-dark Depths and the Demon King's transformation can unsettle younger players." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Revealing Great Fairy outfits, Link stripped to underwear, chaste Link-Zelda devotion." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Only subtle hints (Calip's diary) and optional cross-dressing in Gerudo clothes; nothing explicit." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Goddess-statue prayer, god-like ancestors from the heavens, magic stones, fairies, spirits of sages and a demonic villain; Plugged In says 'spirituality abounds' and is something Christian parents may balk at." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Courage, loyalty, self-sacrifice, teamwork and creative problem-solving are modelled." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No in-game purchases or online interaction; optional amiibo figures unlock items." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 12, "note": "ESRB E10+ and Common Sense Media 10+. Violence is bloodless, but the dark Depths, demon king and heavy fantasy spirituality suit tweens rather than young children." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Clear good-versus-evil and strong self-sacrifice themes (Zelda, Rauru), light conquering darkness; set within an invented polytheistic-flavoured world of goddess worship, magic and spirits." },
+  "keyFacts": [
+    "Combat is constant but bloodless, using swords, bows, bombs and fire against monsters and a demonic final boss.",
+    "Fantasy spirituality is everywhere: praying at Goddess statues, god-like Zonai, magical secret stones, Great Fairies and sage spirits.",
+    "The villain Ganondorf is a 'Demon King' worshipped by the Yiga Clan, and dark Gloom and the Depths can frighten younger players.",
+    "Zelda sacrifices her mortal form by swallowing a secret stone and becoming a dragon, an emotional but non-suicidal self-sacrifice.",
+    "Great Fairies wear revealing leaf outfits and Link can be stripped to his underwear, the reason for the 'Mild Suggestive Themes' descriptor.",
+    "No in-game purchases or online play; no language or substance content."
+  ],
+  "worldviewPositives": [
+    "Heroic self-sacrifice for others (Zelda, Rauru) and loyalty between friends.",
+    "Light and blessing overcome a corrupting evil; good and evil are clearly distinguished.",
+    "Creativity, perseverance and teamwork with the sages."
+  ],
+  "worldviewConcerns": [
+    "Pervasive fantasy religion: goddess worship and prayer, fairies and magic.",
+    "A demonic villain and a cult devoted to him.",
+    "Mildly revealing character designs."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Calip is meant as gay is a fan reading of a diary; LGBTQ answer is borderline for that reason.",
+  "sources": [
+    { "title": "ESRB: The Legend of Zelda: Tears of the Kingdom", "url": "https://www.esrb.org/ratings/38987/the-legend-of-zelda-tears-of-the-kingdom" },
+    { "title": "Common Sense Media: The Legend of Zelda: Tears of the Kingdom", "url": "https://www.commonsensemedia.org/game-reviews/the-legend-of-zelda-tears-of-the-kingdom" },
+    { "title": "Plugged In: The Legend of Zelda: Tears of the Kingdom", "url": "https://www.pluggedin.com/game-reviews/the-legend-of-zelda-tears-of-the-kingdom/" },
+    { "title": "SVG: Tears of the Kingdom might have introduced Zelda's first gay character", "url": "https://svg.com/1287382/tears-of-the-kingdom-might-have-introduced-zeldas-first-gay-character" },
+    { "title": "Gaymingmag: Can you be gay in Tears of the Kingdom?", "url": "https://gaymingmag.com/2023/05/can-you-be-gay-in-the-legend-of-zelda-tears-of-the-kingdom/" },
+    { "title": "GamesRadar: Tears of the Kingdom rating includes suggestive themes", "url": "https://www.gamesradar.com/latest-the-legend-of-zelda-tears-of-the-kingdom-rating-includes-fantasy-violence-and-suggestive-themes" }
+  ]
+}

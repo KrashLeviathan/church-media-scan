@@ -1,0 +1,62 @@
+{
+  "id": "game-stardew-valley",
+  "title": "Stardew Valley",
+  "creator": "ConcernedApe (Eric Barone)",
+  "mediaType": "game",
+  "year": "2016",
+  "officialRating": "ESRB E10+ (Fantasy Violence, Mild Blood, Mild Language, Simulated Gambling, Use of Alcohol and Tobacco); originally rated T",
+  "summary": "Burned out by a corporate job, the player inherits their grandfather's overgrown farm in Pelican Town and builds a new life growing crops, raising animals, mining, fishing and befriending the villagers. Players can restore the town's Community Center with the help of forest spirits, or side with the JojaMart corporation, and can date, marry and raise children.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "All twelve marriage candidates (six men, six women) can be dated and married regardless of the player's gender, so same-sex romance and marriage are a player choice; the shadow creature Krobus can also become a live-in companion." },
+    "nudity": { "answer": "no", "note": "No nudity; men are occasionally shirtless and women wear two-piece swimsuits at the bathhouse and beach." },
+    "selfHarm": { "answer": "yes", "note": "Shane, a depressed and alcoholic villager, is found drunk at a cliff edge in his 6-heart event, says he is miserable and asks why he shouldn't just roll off the cliff; later events show him getting help through a support group and recovering." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or Christianity; there is no real-world religion in the game." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Bloodless sword, dagger and slingshot fights against slimes, bats, shadow brutes and other monsters in the mines; ESRB notes mild blood." },
+    "sex": { "level": "mild", "acceptable": ["mild"], "note": "Dating, gift-giving, kissing, marriage and having children; sex and infidelity are implied but never shown." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Rare mild words such as 'damn', plus put-downs like 'idiot'." },
+    "substances": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Saloon drinking, Shane's and Pam's alcohol abuse, the player can brew and drink beer and wine, some tobacco use, and the Wizard's brew causes a hallucinatory vision." },
+    "occult": { "level": "moderate", "acceptable": ["moderate"], "note": "A spell-casting Wizard, a Witch and her hut with dark shrines (one turns the player's children into doves, another erases memories of a past spouse), Junimo forest spirits, shadow people and ghosts." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bloodless combat with monsters in dark mines; a cursed doll and ghosts are mildly spooky." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'damn' and mild insults." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Dating, kissing, marriage and babies; implied sex; swimsuits and shirtless men; no nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Same-sex dating and marriage are available with any candidate but entirely optional; no character is written as gay." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Drinking is common and two villagers' alcoholism is a theme; brewing alcohol is a money-making mechanic." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate"], "note": "Wizard and witch magic, dark shrines, forest spirits (Junimos) at the heart of the main quest, shadow creatures and ghosts." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Rewards hard work, kindness, community and choosing small-town life over corporate greed; some villagers make biased remarks, and the Casino offers simulated gambling with in-game coins." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "One-time purchase with no in-game purchases or ads; the story critiques consumerist corporations (JojaMart)." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 13, "note": "ESRB E10+ and Common Sense Media 10+. Gentle overall, but same-sex marriage options, drinking, Shane's suicidal moment and witch and wizard magic lead many Christian parents to wait until about 10 and talk through those choices." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Celebrates diligence, stewardship of land, generosity and community, and treats addiction and depression compassionately, but includes optional same-sex marriage, alcohol as a commodity and pervasive fantasy magic and spirits." },
+  "keyFacts": [
+    "Any of the twelve bachelors and bachelorettes can be married regardless of the player's gender, so same-sex marriage is an option.",
+    "Shane, a depressed alcoholic, is found drunk at a cliff edge contemplating rolling off it in his 6-heart event, then later gets help and recovers.",
+    "Magic runs through the game: a Wizard, a Witch, forest spirits (Junimos) and dark shrines, one of which turns the player's children into doves for a Prismatic Shard.",
+    "Drinking is common at the saloon, the player can brew and sell alcohol, and the Wizard's potion causes a hallucinatory vision.",
+    "A Casino lets players gamble in-game coins on slots and card games (ESRB: Simulated Gambling).",
+    "Combat in the mines is mild and bloodless; there are no in-game purchases."
+  ],
+  "worldviewPositives": [
+    "Hard work, patience and good stewardship of land and animals are rewarded.",
+    "Community, generosity and caring for neighbours; marriage and family are honoured.",
+    "Addiction and depression are treated with compassion and hope of recovery; corporate greed is critiqued."
+  ],
+  "worldviewConcerns": [
+    "Optional same-sex romance and marriage.",
+    "Witchcraft, wizardry and spirit beings are central to the main quest.",
+    "Alcohol and gambling presented as normal parts of town life."
+  ],
+  "certainty": "high",
+  "uncertainties": "The game was first rated T by the ESRB and later E10+; listings differ by platform and date.",
+  "sources": [
+    { "title": "ESRB: Stardew Valley", "url": "https://www.esrb.org/ratings/34835/stardew-valley/" },
+    { "title": "Common Sense Media: Stardew Valley", "url": "https://www.commonsensemedia.org/game-reviews/stardew-valley" },
+    { "title": "Plugged In: Stardew Valley", "url": "https://www.pluggedin.com/game-reviews/stardew-valley/" },
+    { "title": "CBR: Stardew Valley Shane heart events", "url": "https://www.cbr.com/stardew-valley-shane-heart-event/" },
+    { "title": "Stardew Valley Wiki: Dark Shrine of Selfishness", "url": "https://www.stardewvalleywiki.com/Dark_Shrine_of_Selfishness" },
+    { "title": "Destructoid: The Witch's Hut in Stardew Valley", "url": "https://www.destructoid.com/how-to-unlock-the-witchs-swamp-in-stardew-valley/" }
+  ]
+}

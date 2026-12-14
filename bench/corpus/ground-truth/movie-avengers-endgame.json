@@ -1,0 +1,64 @@
+{
+  "id": "movie-avengers-endgame",
+  "title": "Avengers: Endgame",
+  "creator": "Marvel Studios",
+  "mediaType": "movie",
+  "year": "2019",
+  "officialRating": "MPA: PG-13 for sequences of sci-fi violence and action, and some language",
+  "summary": "Five years after Thanos wiped out half of all life, the surviving Avengers attempt a time-travel heist to recover the Infinity Stones and undo the loss. The three-hour finale of Marvel's Infinity Saga ends in a massive battle and costly sacrifices.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "A very minor unnamed man (played by co-director Joe Russo) in Steve Rogers' grief support group says he recently went on a date with another man; one brief scene, otherwise absent." },
+    "nudity": { "answer": "no", "note": "No nudity; Thor and other men are shirtless at times, some cleavage and form-fitting costumes." },
+    "selfHarm": { "answer": "borderline", "note": "On Vormir, Natasha (Black Widow) and Clint each try to sacrifice themselves to get the Soul Stone; Natasha deliberately lets go and falls to her death. The film frames it as heroic self-sacrifice, but some reviewers (Raising Children Network lists 'suicide'; Tor.com calls it a 'willing suicide') treat it as a suicide theme. Thor is also depressed and drinking heavily after his failure." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or Christianity, though God's and Jesus' names are used as exclamations; light afterlife references." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Thanos is beheaded with some blood at the neck and an arm is cut off; frequent large-scale battles with stabbings, impalements, shootings and disintegration; torture; beloved heroes die." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brief kisses and embraces between established couples, a crude remark about Captain America's rear end, shirtless men, cleavage." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "About eight s-words, possibly one indistinct f-word, 'son of a bitch', 'dickhead', 'ass', 'pissed', 'damn', 'hell'; God's name misused about eight times (incl. 'goddamn') and Jesus' name once." },
+    "substances": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Thor spends much of the film drunk, drinking beer to cope with grief and failure; bottles and barrels of beer, wine and liquor shown." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Doctor Strange and the Ancient One use sorcery with glowing runic shields; the Soul Stone demands a human sacrifice; Asgardian 'gods', limited foresight, afterlife talk; Movieguide notes witchcraft references." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Intense, frequent comic-book battles with decapitation and dismemberment, torture, and emotionally hard deaths of major heroes." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Roughly eight s-words plus milder profanity; frequent misuse of God's name and one of Jesus'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Brief kisses between couples, a butt joke, shirtless men; no sexual content or nudity." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "One minor support-group character mentions dating a man." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Thor's heavy drinking is a running, partly comic thread." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Sorcery from Doctor Strange and the Ancient One, the Soul Stone's sacrifice requirement, Norse 'gods'; some faint providential and afterlife references." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Crude jokes (including about Thor's weight and depression), some flippant attitudes; heroes are brave, self-sacrificing and loyal." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Audi cars and Ben & Jerry's appear; the film anchors an enormous Marvel merchandising franchise." }
+  },
+  "age": { "suggested": 12, "min": 10, "max": 13, "note": "PG-13 superhero violence including a beheading, about eight s-words and frequent misuse of God's name, heavy drinking and emotionally intense deaths; Common Sense says 13+, Movieguide cautions against it for young teens. Many evangelical families allow it from about 12 with Marvel experience." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Strong themes of self-sacrifice, redemption, perseverance and family resonate with Christian ideals, but the film includes blasphemy, sorcery and a pantheon of 'gods', and some moral issues are left unresolved." },
+  "keyFacts": [
+    "Violence is frequent and intense for PG-13, including Thanos being beheaded, an arm cut off and major heroes dying.",
+    "Black Widow deliberately falls to her death on Vormir as a sacrifice to obtain the Soul Stone, which some parents may read as a suicide theme.",
+    "A minor man in a grief support group mentions going on a date with another man.",
+    "Thor drinks heavily throughout to cope with depression, played partly for laughs.",
+    "Language includes about eight s-words and repeated misuse of God's name, plus Jesus' name once.",
+    "Doctor Strange-style sorcery and a sacrifice-demanding Infinity Stone feature in the plot."
+  ],
+  "worldviewPositives": [
+    "Self-sacrifice for others is portrayed as the highest heroism.",
+    "Redemption and second chances (Black Widow, Nebula) are central themes.",
+    "Grief, perseverance and the value of family are treated seriously."
+  ],
+  "worldviewConcerns": [
+    "Misuse of God's and Jesus' names.",
+    "Sorcery, Norse 'gods' and a stone that requires human sacrifice.",
+    "Heavy drinking and depression played partly for comedy."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Black Widow's sacrifice counts as suicide content is genuinely disputed, hence borderline. Exact profanity counts vary by reviewer (Movieguide counts about 30 obscenities and 15 profanities).",
+  "sources": [
+    { "title": "Plugged In: Avengers: Endgame", "url": "https://www.pluggedin.com/movie-reviews/avengers-endgame/" },
+    { "title": "Common Sense Media: Avengers: Endgame", "url": "https://www.commonsensemedia.org/movie-reviews/avengers-endgame" },
+    { "title": "Movieguide: Avengers: Endgame", "url": "https://www.movieguide.org/reviews/avengers-endgame.html" },
+    { "title": "Kids-in-Mind: Avengers: Endgame", "url": "https://www.kids-in-mind.com/a/avengers-end-game-parents-guide-movie-review-rating.htm" },
+    { "title": "IMDb Parents Guide: Avengers: Endgame", "url": "https://www.imdb.com/title/tt4154796/parentalguide" },
+    { "title": "Raising Children Network: Avengers: Endgame", "url": "https://raisingchildren.net.au/guides/movie-reviews/avengers-endgame" },
+    { "title": "Tor.com: Avengers: Endgame shows us a universe that still can't do right by women", "url": "https://tor.com/2019/04/29/avengers-endgame-shows-us-a-universe-that-still-cant-do-right-by-women" },
+    { "title": "Syfy Wire: Russo Brothers on the Black Widow moment", "url": "https://www.syfy.com/syfy-wire/avengers-endgame-directors-justify-black-widow-decision" }
+  ]
+}

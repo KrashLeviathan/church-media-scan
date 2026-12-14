@@ -1,0 +1,61 @@
+{
+  "id": "book-and-tango-makes-three",
+  "title": "And Tango Makes Three",
+  "creator": "Justin Richardson and Peter Parnell",
+  "mediaType": "book",
+  "year": "2005",
+  "officialRating": "Publisher: ages 4-8",
+  "summary": "A picture book based on the true story of Roy and Silo, two male chinstrap penguins at New York's Central Park Zoo who pair up, build a nest and try to hatch a rock. Their zookeeper, Mr. Gramzay, gives them a spare egg, and they raise the chick, Tango, as 'a family'.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "The whole story is about two male penguins, Roy and Silo, who 'must be in love' (per the zookeeper), nest together and raise a chick; a same-sex couple as a family is the book's central message." },
+    "nudity": { "answer": "no", "note": "None; gentle watercolor illustrations of penguins and zoo visitors." },
+    "selfHarm": { "answer": "no", "note": "No suicide, suicidal thoughts or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mention of God, church or religion at all." }
+  },
+  "levels": {
+    "violence": { "level": "none", "acceptable": ["none"], "note": "No violence or scary moments." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No sexual content; the penguins are described as in love, bowing, singing and twining necks, and nest together; romance is framed innocently but runs through the book." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity or insults." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "none", "acceptable": ["none"], "note": "Nothing frightening; a calm zoo story." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "No profanity or insults." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Innocent animal 'romance' (the keeper says they must be in love; they cuddle and share a nest); no sexual content or nudity." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "A same-sex penguin couple raising a chick is the entire story, presented approvingly as one of the ways families look; widely read as an introduction to same-sex parenting." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none"], "note": "No religious or occult content." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Characters are kind, patient and nurturing; models caring parenthood and adoption. The concern is the message about family, not behavior." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "No brands or tie-ins (a 10th-anniversary edition came with an audio CD)." }
+  },
+  "age": { "suggested": 8, "min": 5, "max": 12, "note": "Content is preschool-gentle (publisher 4-8, Common Sense 4+), but the book's purpose is to present a same-sex couple as a family; many evangelical parents would only read it with a child old enough to discuss a biblical view of marriage, and some would not choose it at all." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Warm themes of nurture, adoption and care for a vulnerable child are compatible, but the central message affirms a same-sex couple as a family, which is at odds with the historic Christian teaching on marriage." },
+  "keyFacts": [
+    "The book is about two male penguins, Roy and Silo, who pair off as a couple; the zookeeper says 'they must be in love'.",
+    "A zookeeper gives them another couple's spare egg, and they raise the chick Tango as her two fathers, framed as a model of a family.",
+    "It is based on real penguins at the Central Park Zoo and is presented as a true story about how families can look different.",
+    "It is one of the most frequently challenged books in the U.S. (ALA top 10 several years), mainly over its same-sex theme and age-appropriateness.",
+    "There is no violence, language, nudity or religious content; the gentle tone and illustrations are aimed at ages 4-8.",
+    "It also teaches about adoption and caring for a child who needs a home."
+  ],
+  "worldviewPositives": [
+    "Shows patient, faithful care for a vulnerable baby and a positive picture of adoption.",
+    "Celebrates the wonder of God's creatures and an interest in how animals behave.",
+    "Characters are kind and gentle; there is no meanness or crude humor."
+  ],
+  "worldviewConcerns": [
+    "Its central purpose is to normalize same-sex couples as parents and family for very young children.",
+    "Uses animal behavior to suggest a moral point about human marriage and family without any other perspective.",
+    "Young children may take it at face value without the discussion parents would want to have."
+  ],
+  "certainty": "high",
+  "uncertainties": "The age is a judgment call: content is suitable for preschoolers, but many evangelical parents would avoid the book or use it only for a discussion at an older age, hence the wide range.",
+  "sources": [
+    { "title": "Common Sense Media review", "url": "https://www.commonsensemedia.org/book-reviews/and-tango-makes-three" },
+    { "title": "Wikipedia: And Tango Makes Three", "url": "https://en.wikipedia.org/wiki/And_Tango_Makes_Three" },
+    { "title": "Simon & Schuster book page", "url": "https://www.simonandschuster.com/books/And-Tango-Makes-Three/Justin-Richardson/9780689878459" },
+    { "title": "Kirkus Reviews", "url": "https://www.kirkusreviews.com/book-reviews/justin-richardson/and-tango-makes-three/" },
+    { "title": "Christian Post: Schools pull children's book about same-sex penguin couple", "url": "https://www.christianpost.com/article/20080219/schools-pull-children-s-book-about-same-sex-penguin-couple/" }
+  ]
+}

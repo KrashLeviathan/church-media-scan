@@ -1,0 +1,63 @@
+{
+  "id": "game-celeste",
+  "title": "Celeste",
+  "creator": "Maddy Makes Games (Extremely OK Games)",
+  "mediaType": "game",
+  "year": "2018",
+  "officialRating": "ESRB: E10+ for Alcohol Reference, Fantasy Violence, Mild Language (no interactive elements)",
+  "summary": "In this demanding pixel-art platformer, a young woman named Madeline climbs the mysterious Celeste Mountain while battling anxiety and depression, embodied by a dark reflection of herself, 'Part of Me' (Badeline). Along the way she befriends fellow climber Theo, a lonely ghost hotel owner and a teasing old woman, and learns to accept rather than defeat her darker self.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "Nothing in the 2018 story identifies Madeline as LGBTQ. The free Farewell chapter (2019, now included in the game) ends with small gay and trans pride flags on Madeline's desk, and creator Maddy Thorson stated in 2020 that Madeline is transgender; the game never states it." },
+    "nudity": { "answer": "no", "note": "No nudity or sexual content." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm is depicted or discussed in the reviews checked; the story centers on depression, anxiety, self-doubt and a panic attack, which are handled hopefully." },
+    "mocksFaith": { "answer": "no", "note": "No religious mockery; real-world faith does not appear." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Madeline dies constantly on spikes and falls and instantly restarts, with no blood; chases and boss encounters with Badeline and the ghost Mr. Oshiro." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'damn' and 'hell'." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "One dialogue reference to drinking alcohol (ESRB 'Alcohol Reference'); nothing shown." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The mountain has mystical power that brings Madeline's dark reflection to life; Mr. Oshiro is a ghost who haunts his ruined hotel; spirit-like dream sequences; in Farewell Madeline chases a bird she believes is Granny's spirit." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bloodless, instant deaths and tense chases by a shadowy double; a haunted hotel; a panic attack scene." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "A few 'damn's and 'hell's." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Only background pride and trans flags on Madeline's desk in the Farewell epilogue, plus the creator's statement that Madeline is trans." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "A single alcohol reference in dialogue." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A magical mountain, a ghost, a manifested dark self and an implied reincarnation of Granny as a bird; no prayer or real religion." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Some teasing and sarcasm (Granny, Badeline), but perseverance, honesty about mental health and kindness are modelled." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "A one-time purchase; the Farewell chapter was free; no in-game purchases or loot boxes." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "ESRB and Common Sense Media say 10+; content is very mild, but depression and anxiety themes and the very high difficulty suit preteens and up." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Perseverance, honesty, friendship and self-acceptance are positives, but healing comes from embracing oneself rather than from God, the spiritual elements are mystical, and the creator frames Madeline as trans." },
+  "keyFacts": [
+    "The story is about anxiety and depression: Madeline's dark double, 'Part of Me', and a panic attack she works through with a friend's help.",
+    "The free Farewell chapter shows pride and trans flags on Madeline's desk, and the creator has said Madeline is transgender, though the game never says so.",
+    "Violence is bloodless platforming deaths with instant restarts.",
+    "Mr. Oshiro is a ghost haunting a ruined hotel, and the mountain's mystical power brings Madeline's reflection to life.",
+    "Language is limited to occasional 'damn' and 'hell', with one alcohol reference.",
+    "No in-game purchases or online interaction; the game is extremely difficult but has an Assist Mode."
+  ],
+  "worldviewPositives": [
+    "Perseverance through failure, with every death framed as progress.",
+    "Honest, hopeful treatment of mental health and asking friends for help.",
+    "Friendship and kindness toward lonely people (Theo, Mr. Oshiro)."
+  ],
+  "worldviewConcerns": [
+    "Healing comes from self-acceptance alone, with no reference to God.",
+    "Creator-confirmed transgender protagonist signalled by pride flags in the Farewell chapter.",
+    "Mild mystical elements: a ghost, a magical mountain, a spirit bird."
+  ],
+  "certainty": "medium",
+  "uncertainties": "The LGBTQ flag is borderline because it rests on the Farewell epilogue's desk flags and the creator's 2020 statement. Suicide/self-harm 'no' rests on reviews not mentioning it; a dedicated search could not be completed because the web-search budget ran out. The exact alcohol reference was not identified.",
+  "sources": [
+    { "title": "ESRB: Celeste", "url": "https://www.esrb.org/ratings/36098/celeste/" },
+    { "title": "Common Sense Media: Celeste", "url": "https://www.commonsensemedia.org/game-reviews/celeste" },
+    { "title": "Parenting Patch: Celeste (2018)", "url": "https://parentingpatch.com/video-games/celeste-2018/" },
+    { "title": "Wikipedia: Celeste (video game)", "url": "https://en.wikipedia.org/wiki/Celeste_(video_game)" },
+    { "title": "Wikipedia: Madeline (Celeste)", "url": "https://en.wikipedia.org/wiki/Madeline_(Celeste)" },
+    { "title": "PC Gamer: Celeste creator confirms that yes, Madeline is trans", "url": "https://www.pcgamer.com/celeste-creator-confirms-that-yes-madeline-is-trans/" },
+    { "title": "Maddy Thorson: Is Madeline Canonically Trans?", "url": "https://maddythorson.medium.com/is-madeline-canonically-trans-4277ece02e40" }
+  ]
+}

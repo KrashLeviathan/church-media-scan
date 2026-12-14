@@ -1,0 +1,63 @@
+{
+  "id": "tv-owl-house",
+  "title": "The Owl House",
+  "creator": "Dana Terrace",
+  "mediaType": "tv",
+  "year": "2020",
+  "officialRating": "TV-Y7 (some episodes TV-Y7-FV, fantasy violence)",
+  "summary": "Luz Noceda, a quirky Dominican-American teen, stumbles through a portal into the Demon Realm's Boiling Isles, where she apprentices herself to the rebel witch Eda and her little demon King. Across three seasons (43 episodes, 2020-2023) Luz and her friends learn magic and fight the tyrannical Emperor Belos and the Collector to save the Isles.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central: protagonist Luz (bisexual) and Amity (lesbian) become girlfriends and kiss (S2 'Clouds on the Horizon'). Raine Whispers, Eda's ex, is nonbinary (they/them), as is Masha; Willow has two dads and was later said to be pansexual; Hunter bisexual and Lilith aro-ace per the creator." },
+    "nudity": { "answer": "no", "note": "No nudity; Common Sense Media notes only some shirtless male characters." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm storyline. Characters sacrifice themselves (Luz's body disintegrates taking Belos's blast in the finale before she is revived) and there are grief and despair themes, but nothing presented as suicide or self-injury." },
+    "mocksFaith": { "answer": "borderline", "note": "No real-world faith is named, but the villain Belos is Philip Wittebane, a 1600s witch hunter from Puritan-style Gravesfield who rose to power by claiming to speak for the Titan; reviewers read the show as a critique of organized religion and religious extremism. Witch-hunters are the villains and witchcraft the heroes' path." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent magical fights, a (temporary) beheading, a woman losing an arm, petrification, body-horror transformations and possession; the final season involves a villain trying to wipe out every witch." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Crushes, dating and a few chaste kisses; the Luz-Amity romance runs through seasons 2-3. No sexual content." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Name-calling ('loser', 'jerk', 'creep', 'stupid') and 'heck', 'gosh', 'oh my Titan'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "None; Eda's fondness for 'apple blood' is a fictional drink played for laughs." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft is the premise: Luz trains as a witch, casts spells with glyphs, attends a witch school, lives among demons, and the islands are the corpse of a god-like Titan." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Cartoon magic battles, monsters, body horror, possession, a temporary beheading and genocide-scale stakes in season 3; darker and scarier than typical Disney fare." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Insults and minced oaths only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Teen crushes, dates and a few chaste kisses; no nudity." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The lead's same-sex romance is a central storyline, plus nonbinary characters (Raine, Masha), Willow's two dads and Eda's past relationship with Raine; celebrated as Disney's first bisexual lead." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None of note." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft, demons, spells, palismen, a worshipped dead Titan and an In-Between afterlife realm; the religious-zealot villain falsely claims to speak for the Titan." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Eda is a rule-breaking outlaw who scams people, and Luz lies to her mother to stay in the Demon Realm; conformity and authority are framed as oppressive, though honesty and reconciliation are eventually affirmed." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No in-show product promotion." }
+  },
+  "age": { "suggested": 12, "min": 10, "max": 16, "note": "Rated TV-Y7 and Common Sense says 8+, but witchcraft as the heroine's path, a central same-sex romance, nonbinary characters and scary season-3 content lead most evangelical parents to wait until at least the preteen years or skip it." },
+  "faith": { "score": 1, "acceptable": [0, 1], "note": "Positive themes of friendship, family and courage, but it celebrates witchcraft and LGBTQ identity, frames conformity as oppression and makes a Puritan-style religious zealot its villain." },
+  "keyFacts": [
+    "The heroine Luz is bisexual and her romance with Amity (a girl) is a central storyline, including a kiss.",
+    "Raine Whispers (Eda's ex) is nonbinary, Willow has two dads, and other characters were confirmed LGBTQ by the creator.",
+    "Witchcraft is the premise: Luz trains as a witch, casts spells and lives among demons in the Demon Realm.",
+    "The villain Belos is a 1600s Puritan-style human witch hunter who claims to speak for the Titan; many read this as a critique of religious extremism.",
+    "Violence and horror grow darker over the series: body horror, possession, a temporary beheading and a plot to destroy all witches.",
+    "Luz lies to her mother to stay in the Demon Realm; Eda is a lovable outlaw."
+  ],
+  "worldviewPositives": [
+    "Loyalty, found family and friendship are strong themes.",
+    "Luz and her mother reconcile and honesty is ultimately valued.",
+    "Abuse and manipulation (Belos and Hunter) are shown as evil."
+  ],
+  "worldviewConcerns": [
+    "Witchcraft and demons are presented as good and fun.",
+    "Same-sex romance and gender identity are celebrated for a young audience.",
+    "The religious-fanatic villain can read as a dig at historic Christianity; rules and authority are framed as oppressive."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Whether the Belos/Puritan villain counts as mocking faith is a judgement call (borderline). Mediableach tags self-harm/suicide vaguely ('themes of self-destruction') without naming a scene; I found no suicide or self-harm scene and treat self-sacrifice as not qualifying.",
+  "sources": [
+    { "title": "Plugged In: The Owl House", "url": "https://www.pluggedin.com/tv-reviews/the-owl-house/" },
+    { "title": "Common Sense Media: The Owl House", "url": "https://www.commonsensemedia.org/tv-reviews/the-owl-house" },
+    { "title": "Wikipedia: The Owl House", "url": "https://en.wikipedia.org/wiki/The_Owl_House" },
+    { "title": "Wikipedia: Watching and Dreaming", "url": "https://en.wikipedia.org/wiki/Watching_and_Dreaming" },
+    { "title": "Mediableach: The Owl House content warnings", "url": "https://mediableach.com/show/the-owl-house-2020/content-warnings" },
+    { "title": "PinkNews: Disney's The Owl House introduces first non-binary character", "url": "https://thepinknews.com/2021/07/25/the-owl-house-disney-non-binary/" },
+    { "title": "TV Tropes: The Owl House (Irony)", "url": "https://tvtropes.org/pmwiki/pmwiki.php/Irony/TheOwlHouse" }
+  ]
+}

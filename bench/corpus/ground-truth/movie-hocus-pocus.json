@@ -1,0 +1,62 @@
+{
+  "id": "movie-hocus-pocus",
+  "title": "Hocus Pocus",
+  "creator": "Walt Disney Pictures",
+  "mediaType": "movie",
+  "year": "1993",
+  "officialRating": "MPA: PG for some scary sequences and for language",
+  "summary": "On Halloween night in Salem, teenager Max lights a black-flame candle and accidentally resurrects the Sanderson sisters, three 17th-century witches who must steal children's life force before sunrise to stay young. Max, his little sister Dani, their friend Allison and a talking cat race to stop them.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance; the romantic material is Max and Allison's crush and Sarah's man-chasing." },
+    "nudity": { "answer": "no", "note": "No nudity. Kids-in-Mind notes some cleavage; Plugged In mentions gallery statues with bare backsides glimpsed in the background and Max's mother's revealing costume." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Deaths are murders and executions: the witches drain young Emily's life, Billy Butcherson is poisoned, and the sisters are hanged by villagers." },
+    "mocksFaith": { "answer": "no", "note": "Christianity itself is not ridiculed: crosses ward off the witches and they cannot enter hallowed ground. But the witches' devotion to Satan (a party-goer dressed as the devil they call 'Master') and their devil-given spellbook are played for laughs, which Christian reviewers say trivializes the occult." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "The witches drain a little girl's life force (she slumps dead), threaten to eat children, choke and electrocute Max; a zombie's head is kicked off; the sisters are hanged (cut away) and later burned in a kiln and turn to dust; a cat is run over." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The plot turns on Max being a virgin, mentioned repeatedly as a joke; Sarah's double entendres about wanting to 'play' with boys; a bus driver's innuendo; slang for breasts; bullies talk of watching girls undress; Max and Allison nearly kiss." },
+    "language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "About six 'damn', several 'hell' (including 'go to hell'), about five misuses of God's name, plus 'jerk', 'moron', 'wench', 'idiot'." },
+    "substances": { "level": "mild", "acceptable": ["mild"], "note": "Bullies ask Max for something to smoke and mention hash; Max doodles a marijuana leaf; adults drink at a party; a woman smokes at home." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "The heroes fight witches who cast spells and potions from a spellbook given by the devil, pledge themselves to Satan, raise the dead, fly on broomsticks and turn a boy into a cat; salt circles and folk charms are used against them." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Children are kidnapped, threatened, entranced and one is killed; a zombie with a sewn-shut mouth; a book bound in human skin; scary chases through a cemetery, mostly played as comedy." },
+    "Language": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "'Damn', 'hell' and God's name used as an exclamation several times; insults throughout." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Running virginity jokes, innuendo from Sarah and a bus driver, cleavage, a teen crush; no sex or nudity." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild"], "note": "Teen bullies reference hash and smokes; adults drink and smoke." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Witchcraft is the whole premise: spells, potions, a devil-given spellbook, a parody of Satan worship, resurrection of the dead, a cursed immortal cat and a freed soul; Christian symbols (crosses, hallowed ground) appear as protection." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Teen bullies rob kids; Max is snarky and tells his sister to get out of his life; trespassing; adults are oblivious. Max later sacrifices for Dani, and the bullies get their comeuppance." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Extensive Halloween merchandise and a 2022 sequel, but nothing advertised in the film." }
+  },
+  "age": { "suggested": 12, "min": 10, "max": 14, "note": "PG but scarier and cruder than many PG films: a child is killed, constant child peril, virginity jokes and mild profanity. Common Sense Media says 10+. Many evangelical parents also object to its playful treatment of witchcraft and Satan, so they would wait until a child can discern it." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "The witches are clearly villains and are defeated, and crosses and hallowed ground protect against them, but the film treats witchcraft and devil worship as fun Halloween comedy and celebrates the witches as campy icons." },
+  "keyFacts": [
+    "Witchcraft is the entire premise: the Sanderson sisters cast spells from a spellbook said to come from the devil and comically pledge themselves to a man dressed as Satan.",
+    "The witches kill a little girl by draining her life force in the opening and spend the film hunting children.",
+    "The plot hinges on a virgin lighting the candle, and Max's virginity is a running joke along with other sexual innuendo.",
+    "Language includes 'damn', 'hell' and several uses of God's name in vain.",
+    "A zombie (Billy Butcherson) has his mouth sewn shut and his head knocked off; some scenes may frighten young children.",
+    "Teen bullies steal from kids and mention hash and smoking.",
+    "There is no nudity and no LGBTQ content."
+  ],
+  "worldviewPositives": [
+    "Max and Thackery risk their lives to protect their younger sisters.",
+    "Evil is defeated; crosses and hallowed ground are shown as protection from the witches.",
+    "Bullying and selfishness are punished."
+  ],
+  "worldviewConcerns": [
+    "Witchcraft and Satan worship are played as lighthearted fun, and the villains are celebrated as beloved icons.",
+    "Running virginity jokes and sexual innuendo in a film marketed to families.",
+    "Casual profanity, including misuse of God's name."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the comic Satan-worship counts as mocking faith is a judgment call; I answered no because Christian symbols are shown as genuinely powerful rather than ridiculed.",
+  "sources": [
+    { "title": "Plugged In: Hocus Pocus (1993)", "url": "https://www.pluggedin.com/movie-reviews/hocus-pocus-1993/" },
+    { "title": "Common Sense Media: Hocus Pocus", "url": "https://www.commonsensemedia.org/movie-reviews/hocus-pocus" },
+    { "title": "Kids-in-Mind: Hocus Pocus (search snippet)", "url": "https://kids-in-mind.com/h/hocus_pocus_1993__251.htm" },
+    { "title": "Parent Previews: Hocus Pocus (search snippet)", "url": "https://parentpreviews.com/movie-reviews/hocus-pocus" },
+    { "title": "BBFC: Hocus Pocus", "url": "https://www.bbfc.co.uk/release/hocus-pocus-q29sbgvjdglvbjpwwc00otg3nza" }
+  ]
+}

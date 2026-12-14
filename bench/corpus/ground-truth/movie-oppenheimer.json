@@ -1,0 +1,62 @@
+{
+  "id": "movie-oppenheimer",
+  "title": "Oppenheimer",
+  "creator": "Universal Pictures / Christopher Nolan",
+  "mediaType": "movie",
+  "year": "2023",
+  "officialRating": "MPA: R for some sexuality, nudity and language",
+  "summary": "Christopher Nolan's biopic follows physicist J. Robert Oppenheimer from his student years through leading the Manhattan Project to build the atomic bomb, and the 1954 security hearing that stripped him of his clearance. It weighs scientific achievement against the moral cost of weapons of mass destruction.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bi or trans characters or same-sex romance on screen. The real Jean Tatlock reportedly questioned her sexuality, but the film does not depict this." },
+    "nudity": { "answer": "yes", "note": "Several sex and post-sex scenes between Oppenheimer (Cillian Murphy) and Jean Tatlock (Florence Pugh) show her bare breasts at length and both fully nude with private parts obscured; a symbolic scene shows the two nude in the hearing room while officials question him." },
+    "selfHarm": { "answer": "yes", "note": "Jean Tatlock dies by apparent suicide: she is shown taking pills and found with her head submerged in a bathtub (the film briefly hints it might have been murder)." },
+    "mocksFaith": { "answer": "borderline", "note": "Christianity is not mocked. But Tatlock has Oppenheimer read the Bhagavad Gita's 'Now I am become Death' line during sex, which Hindu groups and an Indian government official condemned as disrespectful to their scripture; the filmmakers did not intend mockery. God's and Jesus' names are also misused." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Little on-screen combat, but the Trinity bomb test, discussion of Hiroshima, Nagasaki and the Tokyo firebombing, Oppenheimer's hallucination of a woman's skin peeling off and stepping on a charred corpse, a suicide scene, and Oppenheimer poisoning an apple with cyanide." },
+    "sex": { "level": "significant", "acceptable": ["significant"], "note": "Several sex scenes with nudity and movement between Oppenheimer and Tatlock; Oppenheimer's affair with the married Kitty, who becomes pregnant, and a later affair with Tatlock during his marriage; crude jokes." },
+    "language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "About eight f-words and four s-words, 'goddamn' and other misuses of God's name, Jesus' name in vain, 'ass', 'damn', 'hell'." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Oppenheimer smokes cigarettes and a pipe almost constantly; frequent drinking at Los Alamos; Kitty is shown with an alcohol problem." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "No occult practice. Oppenheimer quotes the Hindu Bhagavad Gita (Vishnu's 'destroyer of worlds' line) and has abstract cosmic visions; he is compared to Prometheus." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Disturbing guilt-ridden hallucinations of burn victims, the deafening bomb test, a suicide scene and an attempted poisoning; the bombings themselves are not shown." },
+    "Language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Several f-words and s-words and repeated misuse of God's and Jesus' names." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["significant"], "note": "Explicit sex scenes with Florence Pugh's breasts shown at length, full nudity with genitals obscured, and adultery." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Near-constant smoking and frequent drinking, including Kitty's drinking problem." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "The Bhagavad Gita quotation (read during a sex scene), Einstein's 'God does not play dice', a John Donne poem, and Prometheus imagery; no occult." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Oppenheimer is unfaithful and neglects his children (leaving his baby with friends for months), and he nearly poisons a tutor; the film presents these as flaws and wrestles seriously with his guilt." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None." }
+  },
+  "age": { "suggested": 17, "min": 16, "max": 18, "note": "Rated R mainly for explicit sex and nudity, plus f-words and a suicide; Common Sense Media says 15+. Many evangelical parents would wait until 17 or adulthood, or skip the sex scenes." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "A serious moral reckoning with pride, guilt and the power to destroy, but no Christian framework; adultery and explicit sex are shown, and the spiritual references are Hindu scripture and Greek myth." },
+  "keyFacts": [
+    "Rated R: several sex scenes between Oppenheimer and Jean Tatlock include extended nudity, including bare breasts.",
+    "Jean Tatlock dies by apparent suicide (pills and drowning in a bathtub), shown on screen.",
+    "Oppenheimer has affairs with a married woman and later with his ex while married; his marriage and parenting are shown as troubled.",
+    "Language includes about eight f-words and repeated misuse of God's and Jesus' names.",
+    "There are disturbing hallucinations of burned bodies and peeling skin tied to the atomic bombings.",
+    "The 'Now I am become Death' Bhagavad Gita line is read during a sex scene, which offended many Hindus.",
+    "Smoking and drinking are nearly constant."
+  ],
+  "worldviewPositives": [
+    "Takes seriously the moral weight of creating weapons of mass destruction and the reality of guilt.",
+    "Shows that brilliance and achievement do not make a person good; pride has consequences.",
+    "Values truth and integrity under political pressure."
+  ],
+  "worldviewConcerns": [
+    "Explicit sex and nudity, and adultery presented without much consequence.",
+    "Misuse of God's and Jesus' names.",
+    "Spiritual references come from Hindu scripture rather than any Christian frame; no hope of forgiveness or redemption."
+  ],
+  "certainty": "high",
+  "uncertainties": "The faith flag is borderline because the Gita sex scene offended Hindus but is not aimed at Christianity or meant as mockery. The film leaves slight ambiguity about whether Tatlock's death was suicide or murder, though it is shown as suicide.",
+  "sources": [
+    { "title": "Plugged In: Oppenheimer", "url": "https://www.pluggedin.com/movie-reviews/oppenheimer-2023/" },
+    { "title": "Common Sense Media: Oppenheimer", "url": "https://www.commonsensemedia.org/movie-reviews/oppenheimer" },
+    { "title": "NBC News: Oppenheimer Hindu scripture sex scene sparks outrage in India", "url": "https://www.nbcnews.com/news/asian-america/oppenheimer-hindu-scripture-sex-scene-sparks-outrage-india-rcna95971" },
+    { "title": "CinemaBlend: Florence Pugh's Oppenheimer nude scenes and the R rating", "url": "https://www.cinemablend.com/movies/florence-pughs-oppenheimer-nude-scenes-r-rating-censorship-and-backlash" },
+    { "title": "Daily Dot: The real Jean Tatlock (sexuality not shown in the film)", "url": "https://dailydot.com/unclick/real-jean-tatlock-oppenheimer-movie" }
+  ]
+}

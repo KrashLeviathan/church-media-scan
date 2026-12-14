@@ -1,0 +1,63 @@
+{
+  "id": "tv-paw-patrol",
+  "title": "PAW Patrol",
+  "creator": "Keith Chapman / Spin Master",
+  "mediaType": "tv",
+  "year": "2013",
+  "officialRating": "TV-Y",
+  "summary": "Ten-year-old Ryder leads a team of rescue puppies, each with a job-themed vehicle and gadgets, who answer calls for help around the seaside town of Adventure Bay. Each episode sets up a small emergency, often caused by the scheming Mayor Humdinger or a careless townsperson, and the pups solve it through teamwork.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or same-sex romance in the main PAW Patrol series. The franchise's first nonbinary character, River (they/them), appears in the separate spin-off Rubble & Crew (2023), not in this show." },
+    "nudity": { "answer": "no", "note": "None; the characters are cartoon dogs and fully clothed humans." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No religious content at all, and nothing mocking faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Every episode has cartoon peril (animals stuck, vehicles crashing, storms) but no one is ever hurt; some ghost- or monster-themed Halloween episodes may unsettle very young viewers." },
+    "sex": { "level": "none", "acceptable": ["none", "mild"], "note": "At most very mild hinted crushes between characters, noted by Common Sense Media." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; occasional mild name-calling by the villain." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "A handful of Halloween episodes feature ghosts (\"Pups and the Ghost Pirate\", \"Pups Save a Ghost\" where the ghost is sleepwalking Marshall, \"Pups Save a Lonely Ghost\" in Rubble's dream); usually explained away or played as friendly." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Constant low-stakes peril and rescues; nobody gets hurt; a few spooky Halloween episodes." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none", "mild"], "note": "No nudity; only very faint hinted crushes." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None in this series (the nonbinary character River is in the Rubble & Crew spin-off)." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Occasional friendly or fake ghosts in Halloween episodes; superpowers from a meteor in the Mighty Pups specials; no real religion." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mayor Humdinger and his kittens cheat and steal and are rarely punished; townspeople are often foolish; some teasing. Overall messages of helpfulness, courage and teamwork dominate." },
+    "Consumerism": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "No on-screen ads, but the show was built around a Spin Master toy line; each season adds new vehicles, gear and pups that are sold as toys, and parents widely call it merchandise-driven." }
+  },
+  "age": { "suggested": 2, "min": 2, "max": 4, "note": "A TV-Y preschool show with no objectionable content; Common Sense Media says 3+. The only caveats are mild peril, a few spooky episodes and toy marketing." },
+  "faith": { "score": 3, "acceptable": [2, 3], "note": "No faith content, but consistently models helping neighbours, courage, responsibility and working together; the only weak spots are an unpunished villain and a consumer-driven franchise." },
+  "keyFacts": [
+    "Content is very clean: no language, sex, substances or real violence; each episode is a low-stakes rescue where no one is hurt.",
+    "The show exists to sell toys: every season brings new vehicles, gadgets and pups marketed to preschoolers.",
+    "A few Halloween episodes feature ghosts (often revealed as fake or friendly) that could scare very young children.",
+    "Villain Mayor Humdinger and his Kitten Catastrophe Crew lie, cheat and steal and are seldom disciplined.",
+    "There are no LGBTQ characters in this series; the franchise's nonbinary character River appears only in the spin-off Rubble & Crew.",
+    "The child leader Ryder works with no adult supervision, and adults are often shown as hapless."
+  ],
+  "worldviewPositives": [
+    "Strong emphasis on serving and rescuing neighbours, including animals.",
+    "Teamwork: each pup's different gift is needed and valued.",
+    "Courage and responsibility in emergencies."
+  ],
+  "worldviewConcerns": [
+    "Heavy merchandising aimed at very young children.",
+    "Wrongdoing by the villain is rarely corrected.",
+    "Repetitive, fast-paced formula with little educational depth."
+  ],
+  "certainty": "high",
+  "uncertainties": "With over 10 seasons and specials, minor content in individual episodes may vary; the scariness of a few Halloween and movie-tie-in episodes is subjective.",
+  "sources": [
+    { "title": "Common Sense Media: PAW Patrol", "url": "https://www.commonsensemedia.org/tv-reviews/paw-patrol" },
+    { "title": "IMDb Parents Guide: PAW Patrol", "url": "https://www.imdb.com/title/tt3121722/parentalguide" },
+    { "title": "Plugged In: Paw Patrol: Mission PAW", "url": "https://www.pluggedin.com/tv-reviews/paw-patrol-mission-paw/" },
+    { "title": "Mombian: PAW Patrol universe gets first LGBTQ character (Rubble & Crew)", "url": "https://mombian.com/2023/09/04/paw-patrol-universe-gets-its-first-lgbtq-character-a-nonbinary-skateboarder/" },
+    { "title": "Movieguide: PAW Patrol spin-off introduces non-binary character", "url": "https://www.movieguide.org/news-articles/paw-patrol-spin-off-show-introduces-non-binary-character.html" },
+    { "title": "Romper: PAW Patrol Halloween episodes", "url": "https://www.romper.com/entertainment/paw-patrol-halloween-episodes" },
+    { "title": "CBC: Does Paw Patrol encourage our kids to embrace capitalism?", "url": "https://www.cbc.ca/lite/story/1.5455625" }
+  ]
+}

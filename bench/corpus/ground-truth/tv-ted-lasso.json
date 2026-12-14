@@ -1,0 +1,64 @@
+{
+  "id": "tv-ted-lasso",
+  "title": "Ted Lasso",
+  "creator": "Jason Sudeikis, Bill Lawrence, Brendan Hunt and Joe Kelly",
+  "mediaType": "tv",
+  "year": "2020",
+  "officialRating": "TV-MA (language, some nudity, sexual references)",
+  "summary": "An endlessly optimistic American college-football coach is hired to manage AFC Richmond, an English Premier League soccer club, by an owner who secretly wants him to fail; his kindness slowly wins over the players and staff. Season 4 (2026) brings Ted back from Kansas to coach Richmond's struggling women's team.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Season 3: player Colin Hughes is gay and closeted, and his coming out to the team is a major subplot; journalist Trent Crimm is gay and becomes his mentor; Keeley has a romance with her female boss Jack. Common Sense Media describes Keeley as bisexual in season 4, which also features a bisexual sister and an open relationship." },
+    "nudity": { "answer": "yes", "note": "Brief rear male nudity in locker-room scenes (BBFC: 'sight of natural male buttock nudity'); a topless pinup photo in a locker in the pilot that Ted tapes over; shirtless players and a man shown showering from the shoulders up." },
+    "selfHarm": { "answer": "yes", "note": "Ted's father died by suicide when Ted was a teenager; Ted reveals it in therapy in season 2 ('No Weddings and a Funeral') and still grapples with the loss in season 4. Ted's panic attacks and mental health are a running thread." },
+    "mocksFaith": { "answer": "no", "note": "No sustained mockery of Christianity. There is light irreverence (when Nate asks to pray before a match, Ted asks 'to which god and in which language?' and the team crosses fingers instead) and frequent misuse of God's and Jesus' names, but Dani's prayer and other faith moments are shown sincerely." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Little violence: a mascot dog killed off-screen by a penalty kick, a few shoves and scuffles, animated blood in a dream sequence." },
+    "sex": { "level": "moderate", "acceptable": ["moderate"], "note": "Frequent sexual jokes (masturbation, body parts), kissing and making out, implied sex, infidelity, a 'Zoom sex' scene gone wrong in season 4; no explicit sex scenes." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Constant profanity: often a dozen or more f-words an episode, plus s-word, 'c--k', 'twat', 'wanker', 'prick', and God's and Jesus' names misused." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Heavy social drinking at pubs and galas, sometimes to excess; a couple of episodes with drug use or references (psychedelics, cocaine talk); cigarette jokes." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "None; a passing 'trust the universe' and an Amsterdam episode, but no occult practices." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Verbal jabs, a dog killed off-screen, panic attacks and grief over a parent's suicide." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Very frequent f-words and British slang profanity; God's and Jesus' names taken in vain." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate"], "note": "Crude sexual humour, making out, implied sex, infidelity and divorce; brief locker-room buttock nudity and a topless photo covered with tape." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["moderate"], "note": "Colin's coming-out arc, Trent Crimm as an openly gay mentor and Keeley's relationship with Jack are season 3 subplots, all presented positively; bisexual characters in season 4." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Pub culture and heavy drinking; some drug use and references; smoking jokes." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "Little religious content; a quick joke about praying, a sincere prayer in Spanish, players crossing themselves." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Kindness, forgiveness, humility, teamwork, therapy and honest communication are modelled; characters lie, cheat and act cruelly at times but are shown growing and making amends." },
+    "Consumerism": { "level": "mild", "acceptable": ["mild"], "note": "Apple products appear constantly (Apple TV+ show); football club branding." }
+  },
+  "age": { "suggested": 16, "min": 14, "max": 18, "note": "Common Sense Media says 14+, the show is TV-MA and Bark says 15. The heart of the show is wholesome, but nonstop f-words, crude sexual jokes, brief nudity and a gay coming-out subplot will make most evangelical parents wait until mid-to-late teens." },
+  "faith": { "score": 2, "acceptable": [1, 2], "note": "Forgiveness, grace toward enemies, humility and redemption arcs are strongly portrayed, but the moral framework is therapeutic and secular, with profanity, sexual looseness and same-sex relationships presented approvingly." },
+  "keyFacts": [
+    "Language is the biggest issue: frequent f-words and other strong profanity in nearly every episode, including God's and Jesus' names.",
+    "Season 3 features a gay player, Colin, coming out to his teammates, a gay journalist mentor (Trent Crimm), and Keeley's same-sex romance with her boss Jack.",
+    "Ted's father died by suicide when Ted was a teenager, a revelation that drives his therapy storyline and panic attacks.",
+    "Crude sexual jokes, making out, implied sex and infidelity recur; there is brief rear male nudity in the locker room.",
+    "Drinking is constant and there are some drug references and use.",
+    "Its core messages of kindness, forgiveness, humility and emotionally healthy masculinity are genuinely strong.",
+    "Season 4 (2026) has Ted coaching Richmond's women's team, with similar language and sexual humour and a bisexual Keeley."
+  ],
+  "worldviewPositives": [
+    "Forgiveness and grace extended even to people who betrayed Ted (Rebecca, Nate).",
+    "Humility, encouragement and treating others with dignity.",
+    "Healthy honesty about grief and mental health; fathers who show up for their children."
+  ],
+  "worldviewConcerns": [
+    "Pervasive profanity and taking God's name in vain.",
+    "Casual sex, infidelity and same-sex relationships portrayed approvingly.",
+    "A secular, therapeutic framework for meaning, with faith largely absent."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Season 4 aired August to October 2026 and only its premiere and Common Sense summary were checked; it may add content not captured here. The exact drug-use scenes were not verified at scene level.",
+  "sources": [
+    { "title": "Common Sense Media: Ted Lasso Seasons 1-3", "url": "https://www.commonsensemedia.org/tv-reviews/ted-lasso" },
+    { "title": "Common Sense Media: Ted Lasso Season 4", "url": "https://www.commonsensemedia.org/tv-reviews/ted-lasso-season-4" },
+    { "title": "Plugged In: Ted Lasso", "url": "https://www.pluggedin.com/tv-reviews/ted-lasso/" },
+    { "title": "IMDb Parents Guide: Ted Lasso", "url": "https://m.imdb.com/title/tt11193420/parentalguide" },
+    { "title": "BBFC: Ted Lasso", "url": "https://bbfc.co.uk/release/ted-lasso-q29sbgvjdglvbjpwwc0xmdixndgy" },
+    { "title": "Hollywood Reporter: Billy Harris on Colin's storyline", "url": "https://www.hollywoodreporter.com/tv/tv-features/ted-lasso-billy-harris-colin-gay-storyline-season-3-1235391941/" },
+    { "title": "Apple TV press: Ted Lasso season 4 premiere date", "url": "https://www.apple.com/tv-pr/news/2026/04/apple-tvs-emmy-award-winning-global-smash-hit-series-ted-lasso-returns-for-season-four-on-wednesday-august-5/" }
+  ]
+}

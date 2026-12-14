@@ -1,0 +1,62 @@
+{
+  "id": "movie-king-of-kings-2025",
+  "title": "The King of Kings",
+  "creator": "Angel Studios / Mofac",
+  "mediaType": "movie",
+  "year": "2025",
+  "officialRating": "MPA: PG for thematic material, violent content and some scary moments",
+  "summary": "Charles Dickens tells his restless son Walter the story of Jesus, and Walter imagines himself and his cat walking alongside Jesus and the disciples from the Nativity through the miracles, the Passion and the Resurrection. The animated film is loosely based on Dickens's children's book The Life of Our Lord.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No LGBTQ characters or themes; the only families shown are the Dickens household and the Holy Family." },
+    "nudity": { "answer": "yes", "note": "Brief, discreet nudity: when Dickens explains original sin, Adam and Eve are shown naked in sketch-style images with their private parts hidden by shading or foliage (Common Sense Media, Plugged In, ChristianAnswers). Nothing else." },
+    "selfHarm": { "answer": "no", "note": "Judas betrays Jesus and is shown repenting, but his biblical suicide is left out (TV Tropes 'Spared by the Adaptation'); no content review lists suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "A reverent retelling of the Gospels that quotes Scripture throughout; only Herod, Caiaphas and the crowds oppose Jesus, as in the Bible." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Jesus is flogged (red scratch marks, no blood), crowned with thorns and crucified with the nailing kept off screen; Herod's soldiers hunt the babies of Bethlehem and try to break down the Holy Family's door; Peter cuts off a servant's ear; a man is whipped in an Exodus flashback." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "The woman caught in adultery is brought to Jesus (no detail); Judas's betraying kiss on the cheek; no romance." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity; at most a 'gosh'." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "Only the wine of the Last Supper; Jesus is not even shown turning water into wine." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Biblical spiritual conflict only: Satan (voiced by Oscar Isaac) tempts Jesus in the desert and stirs dust storms, and Jesus delivers a demon-possessed man in a scene reviewers call scary." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The Passion (flogging, crown of thorns, crucifixion) is shown without gore; Herod's massacre is implied; the possessed man, Satan's storms and Jesus's death can frighten young children." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild"], "note": "Discreet, shaded images of a naked Adam and Eve and the story of the woman caught in adultery; nothing sexual." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "Wine at the Last Supper only." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "The whole film is Christian content: Scripture quotations, miracles, angels shown as lights, the Crucifixion and Resurrection, and Jesus telling Walter that faith in him saves. Satan's temptation and a demon-possessed man are the only dark spiritual elements." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["none", "mild"], "note": "Walter's rambunctious antics interrupt his father's show and Dickens loses his temper, but both are corrected and Walter learns humility and faith." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "None in the film." }
+  },
+  "age": { "suggested": 7, "min": 6, "max": 9, "note": "A reverent PG Gospel retelling; Movieguide says 6+, Common Sense Media 8+, Raising Children Network 10+ with guidance for 7-9. The crucifixion, Herod's soldiers and the possessed man may upset the youngest viewers." },
+  "faith": { "score": 4, "acceptable": [3, 4], "note": "Follows the Gospels closely, presents the Crucifixion as atonement for sin and the Resurrection as real, and calls the viewer to faith in Christ. Some Christian reviewers fault softened wording (e.g. 'ransom' dropped from Mark 10:45) and an emphasis on personal faith over Christ's divinity." },
+  "keyFacts": [
+    "The Crucifixion is shown: Jesus is flogged, crowned with thorns and raised on the cross, with no blood and the nailing off screen.",
+    "Herod orders the killing of Bethlehem's baby boys; soldiers are shown hunting the Holy Family but the killings are not shown.",
+    "Adam and Eve appear briefly naked in sketch-style images, with shading or foliage covering them.",
+    "Satan tempts Jesus in the desert, and Jesus casts a demon out of a frightening possessed man.",
+    "Judas's betrayal and repentance are shown, but his suicide is left out.",
+    "The story is framed by Charles Dickens telling it to his son, who imagines himself among the disciples; this framing is invented, the Gospel events are not."
+  ],
+  "worldviewPositives": [
+    "Clear presentation of Jesus's life, death for sin and bodily Resurrection, with Scripture quoted directly.",
+    "A father passing on faith to his children, and a child moving from boredom to belief.",
+    "Forgiveness, sacrifice and humility modelled by Jesus and learned by Walter."
+  ],
+  "worldviewConcerns": [
+    "Some paraphrases soften Scripture's meaning, and the framing story adds non-biblical material.",
+    "Some evangelical reviewers (e.g. ChristianAnswers) question the gospel presentation and note the distributor Angel Studios's ties to the Latter-day Saints."
+  ],
+  "certainty": "high",
+  "uncertainties": "Judas's suicide being omitted rests on TV Tropes plus the silence of four scene-level reviews. Movieguide lists no nudity, so a reviewer could call the shaded Adam and Eve images too discreet to count.",
+  "sources": [
+    { "title": "Plugged In: The King of Kings (2025)", "url": "https://www.pluggedin.com/movie-reviews/king-of-kings-2025/" },
+    { "title": "Common Sense Media: The King of Kings", "url": "https://www.commonsensemedia.org/movie-reviews/the-king-of-kings" },
+    { "title": "Movieguide: The King of Kings (2025)", "url": "https://www.movieguide.org/reviews/the-king-of-kings-2025.html" },
+    { "title": "ChristianAnswers Spotlight: The King of Kings (2025)", "url": "https://christiananswers.net/spotlight/movies/2025/kingofkings2025.html" },
+    { "title": "Raising Children Network: The King of Kings (search snippet)", "url": "https://raisingchildren.net.au/guides/movie-reviews/the-king-of-kings" },
+    { "title": "TV Tropes: The King of Kings (2025) (search snippet)", "url": "https://tvtropes.org/pmwiki/pmwiki.php/Animation/TheKingOfKings2025" },
+    { "title": "Wikipedia: The King of Kings (2025 film)", "url": "https://en.wikipedia.org/wiki/The_King_of_Kings_(2025_film)" }
+  ]
+}

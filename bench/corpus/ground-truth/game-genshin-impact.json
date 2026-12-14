@@ -1,0 +1,65 @@
+{
+  "id": "game-genshin-impact",
+  "title": "Genshin Impact",
+  "creator": "HoYoverse (miHoYo)",
+  "mediaType": "game",
+  "year": "2020",
+  "officialRating": "ESRB: T (Teen) for Fantasy Violence, Mild Language, Mild Suggestive Themes, Use of Alcohol; Users Interact, In-Game Purchases (Includes Random Items)",
+  "summary": "A free-to-play, anime-style open-world action RPG in which the Traveler explores the fantasy land of Teyvat, each nation ruled by an elemental god (Archon), while searching for a lost twin. Players build parties of characters obtained mainly through a randomized 'Wish' gacha system.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No confirmed same-sex couple or openly gay character; HoYoverse keeps it to subtext: NPCs Kumi and Anisa flirt on Watatsumi Island (the Traveler remarks it has turned romantic), Ningguang's female secretaries crush on her, Lisa flirts with the female Traveler, and several characters are androgynous. Common Sense says most characters are presumed straight." },
+    "nudity": { "answer": "no", "note": "No nudity, but many female characters wear revealing outfits with chest-emphasizing camera angles and exaggerated proportions (ESRB)." },
+    "selfHarm": { "answer": "borderline", "note": "In the Sumeru 'Inversion of Genesis' interlude, Scaramouche, broken by despair, tries to erase himself from existence through the world-tree Irminsul (he survives as the Wanderer); many tragic death-filled backstories. No clearly depicted suicide was found, but the huge, ongoing story was not exhaustively checked." },
+    "mocksFaith": { "answer": "no", "note": "No real-world faith appears. The fictional gods (Archons, Celestia) are often flawed or oppressive and Rosaria is an irreverent nun of the fictional Church of Favonius, but Christianity is not mocked." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Constant fast melee and elemental combat against monsters and human enemies who vanish in smoke; little blood; a fratricide side quest and petrified human remains in one quest." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Revealing outfits, breast physics and suggestive camera angles; sexual innuendo in dialogue (e.g., Lisa, Ying'er); no sexual activity." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very little: 'hell' and a couple of mild insults, one crude. Online chat may expose players to more." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Alcohol is common in Teyvat (Mondstadt's wine industry, taverns, Venti's drinking); one drinking game leaves characters drunk and slurring." },
+    "occult": { "level": "significant", "acceptable": ["significant"], "note": "A polytheistic world of worshipped elemental gods (whose original Chinese titles mean 'demon gods', names drawn from Ars Goetia), god-given Visions granting magic, the Abyss Order, ghosts and spirits, a jiangshi (Qiqi) and a funeral director who guides souls (Hu Tao)." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Frequent but bloodless fantasy combat; some dark, tragic story moments." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Very mild in-game; online chat filtered but possible." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Sexualized outfits and camera angles plus innuendo; no nudity or sex." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "Same-sex flirtation and crushes as subtext (Kumi and Anisa, Ningguang's secretaries, Lisa), androgynous designs; nothing explicit." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Frequent alcohol references and a drunken drinking game." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["significant"], "note": "Polytheism and worship of Archons, elemental magic, spirits, undead and a recurring theme of humans vs. the heavens." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Heroes are mostly kind and courageous; some playable villains (Fatui Harbingers) and irreverent drinking characters." },
+    "Consumerism": { "level": "significant", "acceptable": ["significant"], "note": "Gacha 'Wishes' bought with Primogems/Genesis Crystals (real money) give random characters and weapons with very low odds; battle pass and monthly pass; widely compared to gambling and easy to overspend on." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 16, "note": "ESRB T; Common Sense says 10+, but gambling-like gacha spending, sexualized outfits, polytheistic worship and online interaction lead most evangelical parents to wait until at least 13 and set spending limits." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Perseverance, sacrifice and family loyalty are positives, but the world is built on worship of many gods with demonic name origins, magic is everywhere, and the core loop is a gambling-like gacha." },
+  "keyFacts": [
+    "The game is free to play but built around a randomized 'Wish' gacha (ESRB: In-Game Purchases, Includes Random Items) that critics compare to gambling.",
+    "The world is polytheistic: elemental gods (Archons) are worshipped, grant magical Visions and drive the plot.",
+    "Many female characters wear revealing outfits with suggestive camera angles and some innuendo, though there is no nudity.",
+    "Online co-op and chat let kids interact with strangers via UID; ESRB notes Users Interact.",
+    "Same-sex attraction appears only as subtext (e.g., NPCs Kumi and Anisa flirting); no confirmed gay characters.",
+    "Alcohol is common in the setting, including a drunken drinking-game scene.",
+    "Combat is constant but largely bloodless."
+  ],
+  "worldviewPositives": [
+    "Courage, perseverance and self-sacrifice to protect others.",
+    "Story arcs of redemption and forgiveness (e.g., the Wanderer).",
+    "Family love in the Traveler's search for a sibling."
+  ],
+  "worldviewConcerns": [
+    "Polytheism, worship of gods and pervasive magic.",
+    "Gambling-like loot-box monetization that encourages spending.",
+    "Sexualized character designs and alcohol presented casually."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Genshin is a live-service game with years of story content (through Natlan and Nod-Krai), so suicide/self-harm and LGBTQ content could not be checked exhaustively; web search hit a usage limit before a final self-harm check. No Plugged In review was found.",
+  "sources": [
+    { "title": "ESRB: Genshin Impact", "url": "https://www.esrb.org/ratings/37211/genshin-impact/" },
+    { "title": "Common Sense Media: Genshin Impact", "url": "https://www.commonsensemedia.org/app-reviews/genshin-impact" },
+    { "title": "Christ Centered Gamer: Genshin Impact", "url": "https://www.christcenteredgamer.com/reviews/pc-mac/genshin-impact-pc" },
+    { "title": "Bark: Genshin Impact content review", "url": "https://www.bark.us/content-review/genshin-impact-review/" },
+    { "title": "Kotaku: Genshin Impact's latest event reminds us it's always been gay", "url": "https://kotaku.com/genshin-impacts-latest-event-reminds-us-its-always-been-1847794143" },
+    { "title": "Genshin Impact Wiki: Inversion of Genesis", "url": "https://genshin-impact.fandom.com/wiki/Inversion_of_Genesis" },
+    { "title": "TV Tropes: Genshin Impact Archons", "url": "https://www.tvtropes.org/pmwiki/pmwiki.php/Characters/GenshinImpactArchons" },
+    { "title": "ParentZone: What parents need to know about Genshin Impact", "url": "https://parentzone.org.uk/article/genshin-impact" }
+  ]
+}

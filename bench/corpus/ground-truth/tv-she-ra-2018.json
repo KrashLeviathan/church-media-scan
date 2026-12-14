@@ -1,0 +1,63 @@
+{
+  "id": "tv-she-ra-2018",
+  "title": "She-Ra and the Princesses of Power",
+  "creator": "ND Stevenson / DreamWorks Animation",
+  "mediaType": "tv",
+  "year": "2018",
+  "officialRating": "TV-Y7-FV (fantasy violence)",
+  "summary": "Adora, raised as a soldier of the evil Horde, finds a magic sword that turns her into the legendary warrior She-Ra and joins a rebellion of princesses to free the planet Etheria. Across five seasons (2018-2020) she battles Hordak, Shadow Weaver, her former best friend Catra and finally the galactic conqueror Horde Prime.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central and repeated: Adora and Catra's rivalry becomes a romance and they confess love and kiss in the series finale; princesses Netossa and Spinnerella are a married couple who kiss; Bow has two dads, George and Lance; the shapeshifter Double Trouble (season 4 on) is nonbinary and uses they/them; other side couples are same-sex." },
+    "nudity": { "answer": "no", "note": "No nudity; costumes include crop tops and bare midriffs." },
+    "selfHarm": { "answer": "borderline", "note": "No suicide is shown, but in season 4 ('Destiny, Part 2') a broken Catra tells Glimmer to go ahead and kill her, and Catra's self-destructive spiral is a theme; content-warning sites tag it, while Common Sense and Plugged In do not." },
+    "mocksFaith": { "answer": "borderline", "note": "Season 5's villain Horde Prime leads a clone cult with religious trappings (worship of his 'light', a baptism-like 'purification' ritual, 'brothers'); Wikipedia notes elements reminiscent of fundamentalist Christianity, which the creator says target cult leadership rather than religion itself. No real faith is named or mocked." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["moderate"], "note": "Frequent battles with swords, lasers, robots and magic; explosions, implied deaths and sacrifices, a man thrown off a platform, mind control and chipping; no blood." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Crushes, flirting and a few kisses (same-sex and opposite-sex); no sexual content." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "'Stupid', 'idiot', 'shut up', 'heck', 'dang it'; no profanity." },
+    "substances": { "level": "mild", "acceptable": ["none", "mild"], "note": "Characters visit a bar where adults are served drinks; wine goblets at a party." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Magic is the backbone: She-Ra's transformation 'for the honor of Grayskull', princesses powered by Runestones, sorcerers of Mystacor casting spells, Shadow Weaver's dark magic, the ancient First Ones and the Heart of Etheria." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["moderate"], "note": "Constant fantasy combat with implied deaths, a manipulative abusive mother-figure (Shadow Weaver), mind control and a menacing cult leader." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Mild insults only." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Crushes and a few kisses; midriff-baring costumes; no nudity." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The lead's same-sex romance with Catra is the emotional climax; married lesbian princesses, a boy with two dads and a nonbinary character are presented affirmingly." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["none", "mild"], "note": "Background drinking in a bar and at a party." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Pervasive magic and sorcery, mystical sword and ancient powers; Horde Prime's quasi-religious cult with 'purification' and worship language." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Catra is cruel and vengeful for long stretches and Glimmer makes rash choices, but the show consistently models friendship, repentance and forgiveness." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "A reboot of a 1980s Mattel toy line with licensed toys and merchandise." }
+  },
+  "age": { "suggested": 12, "min": 10, "max": 15, "note": "Rated TV-Y7-FV and Common Sense says 8+, but the series builds to a lesbian romance between the heroine and Catra, with other affirmed same-sex couples and a nonbinary character, plus pervasive magic; many evangelical parents would wait until a child can discuss it, and some skip it." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Strong themes of friendship, sacrifice, repentance and forgiveness, but it celebrates same-sex romance and nonbinary identity as central to the story, its spiritual world is magic and ancient powers, and its villain cult borrows religious imagery." },
+  "keyFacts": [
+    "The heroine Adora and her former friend Catra fall in love; they confess and kiss in the series finale, and their love saves the world.",
+    "Princesses Netossa and Spinnerella are a married couple, Bow has two dads, and Double Trouble is a nonbinary character who uses they/them.",
+    "Magic is central: She-Ra's transformation sword, Runestone-powered princesses, sorcerers and Shadow Weaver's dark magic.",
+    "Season 5's villain Horde Prime runs a cult with religious-style worship and a baptism-like 'purification' that some viewers read as a jab at fundamentalist religion.",
+    "Battles are frequent with implied deaths but no blood; Shadow Weaver is an emotionally abusive parent-figure.",
+    "In season 4 a despairing Catra tells Glimmer to kill her, part of her self-destructive arc."
+  ],
+  "worldviewPositives": [
+    "Friendship, loyalty and teamwork are central; characters own their mistakes.",
+    "Repentance and forgiveness: villains such as Catra and Hordak are offered and accept redemption.",
+    "Adora consistently sacrifices herself for others and fights oppression."
+  ],
+  "worldviewConcerns": [
+    "Same-sex romance and nonbinary identity are presented as good and central for a young audience.",
+    "Pervasive magic and sorcery as the source of power and goodness.",
+    "The villain's cult uses religious imagery that can be read as mocking faith."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether Catra's 'go ahead and kill me' moment counts as suicidal ideation, and whether Horde Prime's cult imagery counts as mocking faith, are reasonable judgment calls (both borderline).",
+  "sources": [
+    { "title": "Common Sense Media: She-Ra and the Princesses of Power", "url": "https://www.commonsensemedia.org/tv-reviews/she-ra-and-the-princesses-of-power" },
+    { "title": "Plugged In: She-Ra and the Princesses of Power", "url": "https://www.pluggedin.com/tv-reviews/she-ra-and-the-princesses-of-power/" },
+    { "title": "Wikipedia: She-Ra and the Princesses of Power", "url": "https://en.wikipedia.org/wiki/She-Ra_and_the_Princesses_of_Power" },
+    { "title": "Den of Geek: She-Ra season 5 ending explained", "url": "https://www.denofgeek.com/tv/she-ra-season-5-ending-explained/" },
+    { "title": "TV Tropes recap: Destiny, Part 2", "url": "https://tvtropes.org/pmwiki/pmwiki.php/Recap/SheRaAndThePrincessesOfPowerS4E13DestinyPart2" },
+    { "title": "MediaBleach: She-Ra content warnings", "url": "https://mediableach.com/show/she-ra-and-the-princesses-of-power-2018/content-warnings" },
+    { "title": "Reactor: The subversive queer triumph of She-Ra", "url": "https://reactormag.com/were-gonna-win-in-the-end-the-subversive-queer-triumph-of-she-ra/" }
+  ]
+}

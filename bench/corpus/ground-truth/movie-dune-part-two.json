@@ -1,0 +1,65 @@
+{
+  "id": "movie-dune-part-two",
+  "title": "Dune: Part Two",
+  "creator": "Legendary / Denis Villeneuve",
+  "mediaType": "movie",
+  "year": "2024",
+  "officialRating": "MPA: PG-13 for sequences of strong violence, some suggestive material and brief strong language",
+  "summary": "After the destruction of House Atreides, Paul and his mother Jessica live among the desert Fremen of Arrakis, where Paul falls in love with Chani and wages a guerrilla war against the Harkonnens. Many Fremen hail him as their prophesied messiah, a role planted by the manipulative Bene Gesserit, and Paul gradually embraces it to win revenge and power.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay, lesbian, bisexual or transgender characters and no same-sex romance; no reviewer (Plugged In, Common Sense Media, Movieguide) reports any." },
+    "nudity": { "answer": "yes", "note": "Brief rear male nudity: Baron Harkonnen's bare backside is glimpsed, partly obscured, as he rises from a bath. Otherwise only shirtless men, bare shoulders when Paul and Chani are shown lying together, and some slightly revealing outfits." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm. Paul knowingly drinks the poisonous Water of Life, which nearly kills him, as a dangerous rite to gain visions, not as a suicide attempt." },
+    "mocksFaith": { "answer": "borderline", "note": "Only fictional religions appear, but the film presents the Fremen messiah faith as a myth planted by the Bene Gesserit to control people, plays believers' credulity (Stilgar's fervent 'As it is written') partly for laughs, and gives the skeptic Chani the moral high ground. Christian Research Journal called it a one-sided caricature of believers as brainwashed fundamentalists; Plugged In judged it does not undercut Christian faith." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Constant war violence: stabbings, throat-slitting, shootings, flamethrowers burning bodies, nuclear warheads, a gladiatorial arena where Feyd-Rautha kills captives, Feyd-Rautha cutting two servants' throats to test his blade, neck-snapping, a duel to the death; little gore but intense and frequent." },
+    "sex": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Repeated kissing between Paul and Chani; one shot of them lying together breathing heavily implies they have had sex (unmarried); a Bene Gesserit, Lady Margot, seduces Feyd-Rautha to conceive his child; talk of political marriage." },
+    "language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "About two 's--t', one possibly mumbled f-word in battle, plus 'hell', 'piss', 'moron'; the MPA cites 'brief strong language'." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Spice (melange) is a fictional, addictive, mind-expanding substance that turns users' eyes blue and is the prize everyone fights over; the Water of Life is drunk in a ritual for visions. No alcohol or smoking shown." },
+    "occult": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Paul has prophetic visions and uses the Bene Gesserit 'Voice' mind-control; Jessica drinks the Water of Life in a ritual to become a Reverend Mother and communes telepathically with her unborn daughter; a messianic Fremen religion and prophecy of the Lisan al-Gaib drive the plot." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Frequent battles, executions, arena killings, burning corpses, nuclear blasts, giant sandworm attacks and a knife duel to the death; intense but not very gory." },
+    "Language": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A couple of s-words, one possible f-word, 'hell', 'piss'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Kissing, an implied sex scene shown from the chest up, a seduction for political pregnancy, and the Baron's briefly glimpsed bare backside." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The fictional drug spice is central to the economy and plot; the Water of Life ritual; no alcohol or smoking." },
+    "Spiritual & occult content": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Prophecy, visions, mind-control 'Voice', a Reverend Mother ritual and a manufactured messiah religion; the film treats religious fervour as a tool of manipulation and a path to holy war." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Paul chooses revenge and power, lets himself be worshipped and launches a holy war; Jessica and the Bene Gesserit manipulate people through religion; the film presents this as a tragedy and warning rather than a triumph." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "No product placement in the film; it is part of a large franchise with merchandise." }
+  },
+  "age": { "suggested": 13, "min": 12, "max": 15, "note": "PG-13 and Common Sense Media 13+; Plugged In rates content Heavy for tweens and Medium for teens, and Movieguide says teens and adults. Intense war violence, an implied sex scene and its cynical treatment of religion make most evangelical parents wait until at least 13, some until mid-teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "It rightly warns against charismatic leaders who use religion for power and against holy war, and values courage and love, but its only depictions of faith are manipulation or fanaticism, and its hero becomes a false messiah." },
+  "keyFacts": [
+    "Violence is the main concern: near-constant battles, executions, arena killings, throat-slitting and nuclear explosions, though not very gory.",
+    "The plot is built on a manufactured messiah religion: Paul is hailed as a prophesied saviour and ends by embracing worship and launching a holy war; believers are shown as fanatics or dupes.",
+    "Paul and Chani, who are not married, are shown lying together in an implied sex scene; Lady Margot seduces Feyd-Rautha to conceive a child.",
+    "Brief nudity: Baron Harkonnen's bare backside is glimpsed as he leaves a bath.",
+    "Spiritual elements include prophetic visions, mind-controlling 'Voice', telepathic talk with an unborn child and the poisonous Water of Life ritual.",
+    "Spice is an addictive, mind-altering substance everyone fights over.",
+    "Language is limited: a couple of s-words and one possible f-word."
+  ],
+  "worldviewPositives": [
+    "A clear warning that power, revenge and religious manipulation corrupt, and that following a messianic strongman leads to slaughter.",
+    "Courage and resistance against a cruel, oppressive regime.",
+    "Chani's integrity and refusal to be manipulated.",
+    "Movieguide notes themes of freedom from tyranny and true love."
+  ],
+  "worldviewConcerns": [
+    "Religious faith is portrayed only as fanaticism or a tool of control, with no sincere, thoughtful believer.",
+    "A false messiah and invented prophecy, plus visions and mind powers, fill the spiritual world.",
+    "Unmarried sex is implied and revenge drives the hero."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the film's treatment of religion counts as mocking faith is a judgement call (borderline). The Baron's bath nudity is very brief and partly obscured; some guides (Movieguide, Lola Lambchops) report no nudity beyond bare male chests.",
+  "sources": [
+    { "title": "Plugged In: Dune: Part Two", "url": "https://www.pluggedin.com/movie-reviews/dune-part-two-2024/" },
+    { "title": "Common Sense Media: Dune: Part Two", "url": "https://www.commonsensemedia.org/movie-reviews/dune-part-two" },
+    { "title": "Movieguide: Dune: Part Two", "url": "https://www.movieguide.org/reviews/dune-part-two.html" },
+    { "title": "Kids-in-Mind: Dune: Part Two (search snippet)", "url": "https://kids-in-mind.com/?p=294387" },
+    { "title": "Raising Children Network: Dune: Part Two (search snippet)", "url": "https://raisingchildren.net.au/guides/movie-reviews/dune-part-two" },
+    { "title": "Unanswered.io: Is Dune: Part Two appropriate for kids?", "url": "https://unanswered.io/guide/is-dune-part-two-appropriate-for-kids" },
+    { "title": "Christian Research Journal: Religious Fundamentalism in Dune: Part Two", "url": "https://www.equip.org/?p=219043" }
+  ]
+}

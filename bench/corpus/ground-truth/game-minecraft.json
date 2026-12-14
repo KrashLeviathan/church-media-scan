@@ -1,0 +1,62 @@
+{
+  "id": "game-minecraft",
+  "title": "Minecraft",
+  "creator": "Mojang Studios",
+  "mediaType": "game",
+  "year": "2011",
+  "officialRating": "ESRB E10+ (Fantasy Violence; Users Interact, In-Game Purchases)",
+  "summary": "An open-ended sandbox game in which players mine blocky resources, craft tools and build anything they can imagine, either freely in Creative mode or while surviving monsters at night in Survival mode. Survival players can travel through portals to the fiery Nether and to the End to fight the Ender Dragon.",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "The base game has no story characters, romance or LGBTQ content. Player-made servers and some Marketplace skin packs (for example Pride-themed creator content) can include it, but that is optional user or add-on content." },
+    "nudity": { "answer": "no", "note": "No nudity; blocky characters and default skins are fully clothed." },
+    "selfHarm": { "answer": "no", "note": "No suicide or self-harm content; players can die from falls, lava or drowning as a game mechanic, but this is never framed as self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No mockery of God or Christianity. The Nether is a hell-like realm and the closing End Poem offers a pantheistic message, but neither ridicules faith." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["mild"], "note": "Cartoonish, bloodless combat with swords, bows and TNT against zombies, skeletons, spiders, creepers and the Ender Dragon; defeated mobs vanish in a puff of smoke. Peaceful mode removes hostile mobs." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None (animals can be bred by feeding them, shown only as hearts and a baby animal)." },
+    "language": { "level": "none", "acceptable": ["none"], "note": "No profanity in the game; online chat on public servers may contain it, though chat filters help." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No drugs or alcohol; brewed potions are magical (healing, invisibility) and the wandering trader drinks potions, and 'suspicious stew' gives status effects." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Enchanting tables, potion brewing, witch and evoker mobs that cast spells, totems of undying, the hell-like Nether reached through a portal, and the pantheistic End Poem." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["mild"], "note": "Bloodless fighting of monsters; caves, darkness, the Warden and the Nether can scare young children." },
+    "Language": { "level": "none", "acceptable": ["none"], "note": "None in the game itself; unmoderated chat on public servers is the risk." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "None in the base game." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "None; magical potions only." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "Magic enchanting and potions, spell-casting witches and evokers, a demonic-feeling Nether that Christian reviewers call essentially a hell realm, and the End Poem's 'you are the universe' spirituality after the final boss." },
+    "Attitudes & behavior": { "level": "none", "acceptable": ["none", "mild"], "note": "Encourages creativity, planning, perseverance and cooperation; griefing other players' builds online is a possible issue." },
+    "Consumerism": { "level": "moderate", "acceptable": ["moderate"], "note": "Minecoins (real-money currency) buy Marketplace skins, worlds and texture packs; Realms is a monthly subscription; scams promising free Minecoins target kids. Java Edition has no in-game store." }
+  },
+  "age": { "suggested": 8, "min": 6, "max": 10, "note": "ESRB E10+ and Common Sense Media 8+. Creative or Peaceful mode is fine for younger children; Survival mode's monsters, the Nether and online play with strangers suggest waiting until about 8 and using parental controls." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Largely neutral: it rewards creativity, stewardship of resources and hard work, but includes fantasy magic, a hell-like dimension and a closing poem with a pantheistic view of the universe." },
+  "keyFacts": [
+    "Online play is the main risk: public servers let children chat with strangers, so use Realms, friends-only settings or child-account controls.",
+    "Minecoins and the Marketplace sell skins, worlds and add-ons for real money (Bedrock Edition), and Realms is a monthly subscription.",
+    "Combat with monsters is bloodless and cartoonish, and Peaceful or Creative mode removes it.",
+    "Magic is part of the game: enchanting, potion brewing and spell-casting witch and evoker enemies.",
+    "The Nether is a lava-filled, demonic-feeling dimension that early versions literally called 'Hell'.",
+    "Defeating the Ender Dragon plays the End Poem, which tells the player they are loved by and part of the universe, a pantheistic message.",
+    "No sexual content, nudity, profanity or LGBTQ content in the base game, though user-made servers and Marketplace content vary."
+  ],
+  "worldviewPositives": [
+    "Creativity and building reflect being made in the image of a creative God.",
+    "Rewards planning, diligence, resource stewardship and cooperative play.",
+    "Educational uses in logic, math and coding."
+  ],
+  "worldviewConcerns": [
+    "Fantasy magic, witches and a hell-like realm.",
+    "The End Poem's pantheistic message that the player is the universe.",
+    "Unmoderated online interaction and real-money spending."
+  ],
+  "certainty": "high",
+  "uncertainties": "Pride-themed Marketplace content is optional add-on content and its exact availability varies by year.",
+  "sources": [
+    { "title": "ESRB: Minecraft", "url": "https://www.esrb.org/ratings/34986/minecraft/" },
+    { "title": "Common Sense Media: Minecraft", "url": "https://www.commonsensemedia.org/game-reviews/minecraft" },
+    { "title": "Plugged In: Minecraft", "url": "https://www.pluggedin.com/game-reviews/minecraft/" },
+    { "title": "Christ Centered Gamer: Minecraft", "url": "https://www.christcenteredgamer.com/reviews/pc-mac/minecraft" },
+    { "title": "Minecraft Wiki: End Poem", "url": "https://minecraft.wiki/w/End_Poem" }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "game-among-us",
+  "title": "Among Us",
+  "creator": "Innersloth",
+  "mediaType": "game",
+  "year": "2018",
+  "officialRating": "ESRB: E10+ (Fantasy Violence, Mild Blood; Users Interact, In-Game Purchases)",
+  "summary": "An online social-deduction game in which a crew of cartoon astronauts completes tasks on a spaceship while one or more secret Impostors sabotage and eliminate them. Players hold emergency meetings to discuss, accuse and vote suspected Impostors out of the airlock.",
+  "flags": {
+    "lgbtq": { "answer": "borderline", "note": "No characters, story or romance; crewmates are featureless and genderless. However, the official cosmetic shop sells optional pride-flag nameplates (Inclusive, Lesbian, MLM, Aromantic) for Beans, added in 2022-2023 updates, so reviewers may disagree." },
+    "nudity": { "answer": "no", "note": "None; characters are spacesuited blobs." },
+    "selfHarm": { "answer": "no", "note": "None. Players voted out are ejected into space as a game mechanic, not suicide." },
+    "mocksFaith": { "answer": "no", "note": "No religious content." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Murder is the core mechanic: brief cartoon kill animations show Impostors stabbing, shooting, snapping necks or impaling crewmates, leaving half bodies with cartoon bone and a little blood; no gore." },
+    "sex": { "level": "none", "acceptable": ["none"], "note": "None in the game." },
+    "language": { "level": "mild", "acceptable": ["none", "mild"], "note": "No spoken dialogue; risk comes from open text chat and player names (filters and Quick Chat exist), plus voice chat on outside apps." },
+    "substances": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "occult": { "level": "mild", "acceptable": ["none", "mild"], "note": "Killed crewmates become ghosts who keep doing tasks; Guardian Angel role; nothing else spiritual." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Constant cartoon murder and body discovery, jump-scare kill animations, mild blood." },
+    "Language": { "level": "mild", "acceptable": ["none", "mild"], "note": "Nothing scripted; unmoderated chat can include profanity and slurs." },
+    "Sex, romance & nudity": { "level": "none", "acceptable": ["none"], "note": "None in the game; online strangers are the risk." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["none", "mild"], "note": "No characters or themes; optional pride-flag nameplates are sold in the cosmetics shop." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none"], "note": "None." },
+    "Spiritual & occult content": { "level": "mild", "acceptable": ["none", "mild"], "note": "Dead players continue as ghosts." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Lying, deception and false accusation are the point of the game for Impostors; the community can be toxic, with bullying and harassment in chat." },
+    "Consumerism": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Free on mobile with ads ($1.99 to remove); premium Stars currency ($1.99-$24.99) and earned Beans buy cosmetics, pets and Cosmicubes; frequent brand-collab cosmetics." }
+  },
+  "age": { "suggested": 10, "min": 8, "max": 12, "note": "ESRB E10+ and Common Sense 10+; the cartoon killing and the deception mechanic are mild, but online chat with strangers needs supervision (child accounts default to Quick Chat)." },
+  "faith": { "score": 2, "acceptable": [2], "note": "Neutral party game: teamwork and deductive reasoning versus a core loop of lying and killing as play; no worldview message." },
+  "keyFacts": [
+    "Killing crewmates is the Impostor's goal; brief cartoon kill animations show stabbing, shooting and neck snaps with a little blood.",
+    "Lying and deceiving friends is the central strategy for Impostors.",
+    "Online play with strangers uses open text chat (voice on outside apps), which can expose kids to profanity, bullying and predators; child accounts default to Quick Chat.",
+    "Free on mobile with ads; real-money Stars currency buys cosmetics, pets and Cosmicubes.",
+    "The cosmetics shop includes optional pride-flag nameplates; there are no LGBTQ characters or story.",
+    "No sexual content, drugs or religious content."
+  ],
+  "worldviewPositives": [
+    "Teamwork, observation and reasoning are rewarded.",
+    "Short, social games that can be played with family and friends in private lobbies."
+  ],
+  "worldviewConcerns": [
+    "Deception and murder are the fun for half the roles.",
+    "Unmoderated online contact with strangers.",
+    "In-game purchases and ads."
+  ],
+  "certainty": "high",
+  "uncertainties": "Whether the optional pride-flag nameplates count as LGBTQ content is a judgment call; the 2018 game as first shipped had none. Mobile ad status has changed over time.",
+  "sources": [
+    { "title": "ESRB: Among Us - Crewmate Edition", "url": "https://www.esrb.org/ratings/37959/among-us-crewmate-edition" },
+    { "title": "ESRB: What parents need to know about Among Us", "url": "https://www.esrb.org/blog/what-parents-need-to-know-about-among-us/" },
+    { "title": "Common Sense Media: Among Us", "url": "https://www.commonsensemedia.org/game-reviews/among-us" },
+    { "title": "Plugged In: Among Us", "url": "https://www.pluggedin.com/game-reviews/among-us/" },
+    { "title": "Innersloth patch notes v2023.6.13 (pride-flag nameplate prices)", "url": "https://innersloth.com/among-us-turns-5" },
+    { "title": "Among Us Wiki: Inclusive Pride Flag", "url": "https://among-us.fandom.com/wiki/Inclusive_Pride_Flag" },
+    { "title": "App Store: Among Us! (in-app purchases)", "url": "https://apps.apple.com/gb/app/id1351168404?l=en-gb" }
+  ]
+}

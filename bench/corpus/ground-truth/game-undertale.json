@@ -1,0 +1,62 @@
+{
+  "id": "game-undertale",
+  "title": "Undertale",
+  "creator": "Toby Fox",
+  "mediaType": "game",
+  "year": "2015",
+  "officialRating": "ESRB: E10+ (Fantasy Violence, Mild Blood, Mild Language, Use of Tobacco; some listings add Simulated Gambling)",
+  "summary": "A child falls into an underground world of monsters and must find a way home, meeting characters such as the motherly Toriel, the skeleton brothers Sans and Papyrus, and the warrior Undyne. In its turn-based battles the player can fight or spare every enemy, and the story changes dramatically depending on whether they show mercy or kill.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Undyne and Alphys, two female major characters, become a couple on the True Pacifist route: Alphys has a crush on Undyne, Undyne comforts her, and Undyne kisses Alphys on the cheek in the ending credits. The player character Frisk is deliberately ungendered (they/them)." },
+    "nudity": { "answer": "no", "note": "No nudity." },
+    "selfHarm": { "answer": "yes", "note": "On the True Pacifist route, tapes imply the first fallen human deliberately poisoned themself (with Asriel's reluctant help) as part of a plan; on some Neutral endings (if Undyne or Mettaton is killed) Alphys disappears and it is implied she took her own life." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion appears or is mocked." }
+  },
+  "levels": {
+    "violence": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Pixel-art turn-based fantasy battles with mild blood; the optional 'Genocide' route has the player kill nearly every character; boss fights with a menacing Flowey and horror-style 'Amalgamate' creatures in the True Lab." },
+    "sex": { "level": "mild", "acceptable": ["none", "mild"], "note": "Crushes, a 'date' with Papyrus or Alphys played for comedy, Mettaton's flamboyant TV-star innuendo and a cheek kiss; no sexual content." },
+    "language": { "level": "mild", "acceptable": ["mild"], "note": "Occasional 'hell' and 'damn'." },
+    "substances": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A dog character smokes a 'dog treat' that looks like a joint; Grillby's is a bar where monsters hang out; ESRB lists use of tobacco." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Monsters are made of magic and cast attacks; human SOULs and 'determination' power resurrection-like save/reset mechanics; ghost characters such as Napstablook." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Mostly cartoony combat, but the Genocide route, Flowey's creepy taunts, a horror-style final boss and melting Amalgamates can unsettle younger kids." },
+    "Language": { "level": "mild", "acceptable": ["mild"], "note": "A few uses of 'hell' and 'damn'." },
+    "Sex, romance & nudity": { "level": "mild", "acceptable": ["none", "mild"], "note": "Comic dating scenes and a cheek kiss; no nudity." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Undyne and Alphys's same-sex romance is a supporting-character subplot on the best ending; the protagonist is gender-neutral." },
+    "Drugs, alcohol & smoking": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "A smoking dog and a bar setting." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Magic-based monsters, SOULs and ghosts; time-reset 'determination' powers; no real-world religion." },
+    "Attitudes & behavior": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "The game rewards mercy and friendship and makes killing feel wrong, but lets the player choose a murderous path; dark humor and some sarcasm." },
+    "Consumerism": { "level": "none", "acceptable": ["none"], "note": "A one-time purchase with no in-game purchases or ads." }
+  },
+  "age": { "suggested": 10, "min": 9, "max": 13, "note": "ESRB E10+ and Common Sense 10+; it is text-heavy and the Genocide route and horror moments are dark, and some evangelical parents will want to discuss the Undyne/Alphys romance and the implied suicides." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Its central message of mercy, compassion and the weight of taking life is strongly compatible with Christian ethics, but it is set in a magic-based world, affirms a same-sex couple and touches on suicide without a moral frame." },
+  "keyFacts": [
+    "Players can spare every enemy; the game rewards mercy and makes the optional 'Genocide' route of killing everyone feel deeply wrong.",
+    "Undyne and Alphys, two female characters, become a couple on the True Pacifist route, with a cheek kiss in the credits.",
+    "The backstory implies the first fallen human deliberately poisoned themself, and some Neutral endings imply Alphys took her own life.",
+    "Horror-style moments (Flowey's taunts and boss fight, the melting Amalgamates) can frighten younger players.",
+    "Monsters are made of magic; ghosts and resurrection-like save powers are part of the world.",
+    "A dog character smokes what looks like a joint, and one area is a bar; mild language like 'hell' and 'damn'."
+  ],
+  "worldviewPositives": [
+    "Mercy, compassion and nonviolence are rewarded; killing has real moral weight.",
+    "Friendship, forgiveness and self-sacrifice drive the best ending.",
+    "No in-game purchases and very little crude content."
+  ],
+  "worldviewConcerns": [
+    "A same-sex romance between two main characters is presented positively.",
+    "Implied suicides in backstory and some endings.",
+    "Magic, souls and ghosts form the world's spiritual framework."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Suicide content is implied rather than shown and depends on the route; the Grillby's bar detail is from general knowledge, and further searching was cut short by a search usage limit. ESRB descriptors differ between listings on Simulated Gambling.",
+  "sources": [
+    { "title": "Common Sense Media: Undertale", "url": "https://www.commonsensemedia.org/game-reviews/undertale" },
+    { "title": "ESRB: Undertale", "url": "https://www.esrb.org/ratings/37761/undertale/" },
+    { "title": "Undertale Wiki: Alphys", "url": "https://undertale.wiki/w/Alphys" },
+    { "title": "Undertale Wiki: True Lab", "url": "https://undertale.wiki/w/True_Lab" },
+    { "title": "Wikipedia: Undyne", "url": "https://en.wikipedia.org/wiki/Undyne" },
+    { "title": "Fanlore: Alphys/Undyne", "url": "https://fanlore.org/wiki/Alphys/Undyne" }
+  ]
+}

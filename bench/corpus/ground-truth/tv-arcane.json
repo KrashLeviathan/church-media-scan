@@ -1,0 +1,66 @@
+{
+  "id": "tv-arcane",
+  "title": "Arcane",
+  "creator": "Christian Linke and Alex Yee / Fortiche / Riot Games",
+  "mediaType": "tv",
+  "year": "2021",
+  "officialRating": "TV-14 (Netflix); NZ: violence, offensive language, sexual themes and content that may disturb",
+  "summary": "In the gleaming city of Piltover and its oppressed undercity Zaun, orphaned sisters Vi and Powder (who becomes the volatile Jinx) are torn apart as magic-powered 'hextech' inventions and an addictive drug, shimmer, push the two cities toward war. Two seasons (2021, 2024) of the League of Legends prequel follow their tragic rivalry, class conflict and the cost of power.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Vi, a main character, is a lesbian; her romance with Piltover enforcer Caitlyn builds through Season 1 (flirting in a brothel scene) and becomes explicit in Season 2 with a kiss (S2E3) and an implied sex scene (S2E8). A trans sex worker appears in the background outside the brothel." },
+    "nudity": { "answer": "yes", "note": "Brief partial nudity: a woman's breasts briefly visible from the side in a sexual scene (BBFC: brief partial sexualised breast nudity, S1E8), bare backs and backsides, scantily clad brothel workers." },
+    "selfHarm": { "answer": "yes", "note": "Late in Season 2, Jinx sets the Last Drop bar on fire and detonates a grenade in her hands to kill herself; Ekko rewinds time repeatedly to talk her down. Earlier, Jinx accepts death when Vi pins her down, and the finale has her plunge with a grenade in an apparent self-sacrifice. BBFC also notes discreet suicide references in S1E2 and S1E9." },
+    "mocksFaith": { "answer": "no", "note": "No real-world religion appears. Viktor's 'Glorious Evolution' commune is a quasi-religious cult shown as dangerous, and a ruined temple of the fictional wind spirit Janna appears; neither mocks faith." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Brutal and bloody throughout: children see their parents' corpses, a child is shot dead, an implied decapitation, chainsaw and knife wounds, torture, bombings that kill council members, monster attacks, large battles." },
+    "sex": { "level": "moderate", "acceptable": ["moderate"], "note": "Brothel scenes with sex workers; Jayce and Mel have sex (discreet); Vi and Caitlyn kiss, undress and have implied sex; implied oral sex and adultery references." },
+    "language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Several 'f--k' uses across both seasons, plus 's--t', 'bulls--t', 'bitch', 'ass', 'piss', 'hell' and a middle finger." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Shimmer, a fictional addictive drug, drives the crime plot: addicts drink vials of it, it is smoked in clubs and injected to make super-soldiers. Characters drink in bars and smoke." },
+    "occult": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "The arcane is a magic force harnessed through hextech; Viktor becomes a messianic figure leading a cult-like commune and seeks to 'evolve' humanity; mages of the Black Rose practise sorcery; a temple to a wind spirit." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Frequent bloody violence, child deaths and endangerment, torture, a rat mutated into a monster, Warwick's monstrous transformation, terror bombings." },
+    "Language": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Infrequent f-words and frequent milder profanity." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate"], "note": "Brothel setting, two discreet sex scenes, implied oral sex, brief side breast and rear nudity." },
+    "Sexuality & gender identity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Vi and Caitlyn's same-sex romance is a major supporting storyline, warmly portrayed; a trans sex worker appears in passing." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Fictional drug shimmer and addiction central to the plot; drinking and smoking." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Arcane magic and hextech, Viktor's quasi-religious transhumanist cult, sorcerers of the Black Rose, an alternate timeline, the fictional spirit Janna." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Morally grey characters; Jinx is a sympathetic terrorist and murderer, crime lords raise children, revenge cycles; the show does show the cost of violence and values sisterly love and sacrifice." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "A tie-in to the League of Legends video game, with in-game Arcane skins and merchandise; no in-show advertising." }
+  },
+  "age": { "suggested": 16, "min": 14, "max": 18, "note": "TV-14 and Common Sense 14+, but the bloody violence, f-words, sex scenes, brief nudity, a lesbian romance and Jinx's suicide attempt lead most evangelical parents to wait until 16 or later." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Explores the costs of injustice, revenge and unchecked power, and honours family loyalty and sacrifice, but it celebrates a same-sex romance, treats violence and crime with moral ambiguity, and its spiritual world is magic and a transhumanist cult." },
+  "keyFacts": [
+    "Vi, a main character, is a lesbian whose romance with Caitlyn culminates in Season 2 with a kiss and an implied sex scene.",
+    "Violence is frequent and bloody, including children seeing their parents' bodies, a child being shot and a decapitation.",
+    "Jinx tries to kill herself with a grenade late in Season 2 and is talked down; the finale ends with her apparent self-sacrifice.",
+    "There are brothel scenes, discreet sex scenes and brief partial nudity, including a woman's breasts seen from the side.",
+    "Language includes several f-words and frequent milder profanity.",
+    "A fictional addictive drug, shimmer, fuels the crime plot, with addicts and drug-made super-soldiers.",
+    "Magic (the arcane) is central, and Viktor becomes a messianic leader of a cult-like movement to 'evolve' humanity."
+  ],
+  "worldviewPositives": [
+    "Shows the destructive cycle of revenge and the real cost of violence.",
+    "Exposes injustice and the exploitation of the poor by the powerful.",
+    "Sisterly love, loyalty and self-sacrifice are central.",
+    "Viktor's attempt to perfect humanity by removing free will is shown as a dangerous error."
+  ],
+  "worldviewConcerns": [
+    "A same-sex romance between main characters is celebrated.",
+    "Graphic violence, sexual content and profanity.",
+    "Morally ambiguous heroes; a murderous character is portrayed sympathetically.",
+    "Magic and a quasi-religious cult form the spiritual backdrop."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Which episode contains Jinx's grenade suicide attempt (the fan wiki places it in the S2E9 plot; it may fall in S2E8). Exact count of f-words is not established. The background trans character rests on Plugged In's description.",
+  "sources": [
+    { "title": "Plugged In: Arcane", "url": "https://www.pluggedin.com/tv-reviews/arcane/" },
+    { "title": "Common Sense Media: Arcane", "url": "https://www.commonsensemedia.org/tv-reviews/arcane" },
+    { "title": "BBFC: Arcane (per-episode content advice)", "url": "https://www.bbfc.co.uk/release/arcane-q29sbgvjdglvbjpwwc0xmdawnje2" },
+    { "title": "NZ Classification Office: Arcane Season 2, Episodes 1-6", "url": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/arcane-season-2-episodes-16" },
+    { "title": "NZ Classification Office: Arcane Season 1", "url": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/arcane-season-1/" },
+    { "title": "League of Legends Wiki: Arcane S2E3, Finally Got the Name Right", "url": "https://wiki.leagueoflegends.com/en-us/Universe:Arcane_(TV_Series)/Season_2/Episode_3" },
+    { "title": "League of Legends Wiki: Arcane S2E9, The Dirt Under Your Nails", "url": "https://wiki.leagueoflegends.com/en-us/Universe:Arcane_(TV_Series)/Season_2/Episode_9" }
+  ]
+}

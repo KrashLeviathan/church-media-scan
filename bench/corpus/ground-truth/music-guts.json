@@ -1,0 +1,63 @@
+{
+  "id": "music-guts",
+  "title": "GUTS",
+  "creator": "Olivia Rodrigo",
+  "mediaType": "music",
+  "year": "2023",
+  "officialRating": "Explicit (Parental Advisory) on streaming services",
+  "summary": "Olivia Rodrigo's second album is a pop-punk and piano-ballad record about turning 20: bad exes, social anxiety, fame, beauty standards and regret. It is witty and confessional, with frequent profanity and a sarcastic, vengeful streak.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Passing only: in 'ballad of a homeschooled girl' she jokes that every guy she likes is gay. Fans read 'lacy' (an obsessive song about a beautiful girl) as queer, but the lyrics frame it as envy and Rodrigo has not said so. No same-sex romance." },
+    "nudity": { "answer": "borderline", "note": "No nudity in lyrics. The cover shows Rodrigo reclining in a frilly black dress with a blue-violet bra visible, biting her thumb: suggestive but not nude." },
+    "selfHarm": { "answer": "borderline", "note": "Figurative only: 'ballad of a homeschooled girl' calls going out 'social suicide', and Common Sense Media notes lines about wanting to disappear and to 'crucify myself'. 'pretty isn't pretty' deals with self-esteem and beauty standards. No song is about actual suicide or self-harm." },
+    "mocksFaith": { "answer": "no", "note": "No song targets God or Christianity; 'goddamn' and 'Jesus' appear only as exclamations, and 'crucify myself' is a figure of speech." }
+  },
+  "levels": {
+    "violence": { "level": "mild", "acceptable": ["none", "mild"], "note": "Revenge fantasies played for laughs in 'get him back!' (keying his car, punching his face) and the bloodsucker imagery of 'vampire'." },
+    "sex": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Hooking back up with an ex ('bad idea right?'), references to kissing, sleeping with someone and being 'sexy'; suggestive cover photo. Rodrigo said she toned down originally more explicit lyrics on 'get him back!' and 'all-american bitch'." },
+    "language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Repeated f-words (e.g. 'fame f---er' in 'vampire'), 's--t', 'bitch' (in a track title), 'goddamn', 'damn', 'hell', 'pissed', 'Jesus' as an exclamation." },
+    "substances": { "level": "none", "acceptable": ["none", "mild"], "note": "No real drug or alcohol content noted by reviewers; at most passing party/going-out references." },
+    "occult": { "level": "none", "acceptable": ["none", "mild"], "note": "Only figurative 'vampire' imagery and a passing 'light as a feather, stiff as a board' sleepover-game reference." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "mild", "acceptable": ["none", "mild"], "note": "Joking revenge fantasies; no real violence." },
+    "Language": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Frequent f-words and other profanity across several tracks, including a profane song title." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Songs about exes, hookups and attraction with some sexual references; suggestive bra-visible cover art; no explicit sex." },
+    "Sexuality & gender identity": { "level": "mild", "acceptable": ["mild"], "note": "A one-line joke that the boys she likes are gay; fan queer readings of 'lacy'." },
+    "Drugs, alcohol & smoking": { "level": "none", "acceptable": ["none", "mild"], "note": "Essentially absent." },
+    "Spiritual & occult content": { "level": "none", "acceptable": ["none", "mild"], "note": "No spiritual themes; 'vampire' is a metaphor for a user, and 'crucify myself' is a figure of speech." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Sarcasm, revenge and contempt toward exes ('get him back!', 'vampire'), going back to a bad ex knowingly; balanced by honest self-criticism, regret and critiques of fame and beauty pressure." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "Multiple vinyl variants and a deluxe 'Spilled' edition; songs criticize fame and image culture rather than selling products." }
+  },
+  "age": { "suggested": 15, "min": 13, "max": 17, "note": "Explicit label with frequent f-words, hookup themes and a suggestive cover; the emotional subject matter suits teens. Common Sense Media rates the GUTS tour film 14+; a clean version is available, which many Christian parents would require for younger teens." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Honest about insecurity, regret and the emptiness of fame, but the album models profanity, revenge and returning to unhealthy relationships with no moral or spiritual frame." },
+  "keyFacts": [
+    "The standard album carries an explicit label for frequent profanity, including f-words; one track is titled 'all-american bitch'.",
+    "'vampire' attacks a manipulative older ex with profanity; 'get him back!' is a comic revenge fantasy.",
+    "'bad idea right?' celebrates knowingly hooking back up with an ex, and other songs reference sleeping with someone.",
+    "The cover shows Rodrigo reclining with her bra visible, biting her thumb.",
+    "'ballad of a homeschooled girl' jokes about 'social suicide' and that every guy she likes is gay.",
+    "'pretty isn't pretty' and 'all-american bitch' explore beauty standards and pressure on young women, good discussion starters.",
+    "A clean version exists; Rodrigo said she toned down two songs for her younger fans."
+  ],
+  "worldviewPositives": [
+    "Critiques unrealistic beauty standards and the pressure to look and act perfect.",
+    "Exposes manipulative older men and the emptiness of fame.",
+    "Candid about insecurity, social anxiety and regret, which can prompt honest conversations."
+  ],
+  "worldviewConcerns": [
+    "Frequent profanity, including f-words and a profane title.",
+    "Revenge, spite and returning to an unhealthy ex are treated as fun.",
+    "Casual sexual references and suggestive cover art; identity rooted in self rather than God."
+  ],
+  "certainty": "medium",
+  "uncertainties": "Lyrics sites could not be fetched, and no Plugged In review of GUTS was found, so the exact f-word count and any passing alcohol references are not verified line by line. The lgbtq flag rests on a one-line joke; some reviewers would call it borderline.",
+  "sources": [
+    { "title": "Common Sense Media: Olivia Rodrigo: GUTS World Tour", "url": "https://www.commonsensemedia.org/movie-reviews/olivia-rodrigo-guts-world-tour" },
+    { "title": "Wikipedia: Guts (Olivia Rodrigo album)", "url": "https://en.wikipedia.org/wiki/Guts_(Olivia_Rodrigo_album)" },
+    { "title": "Capital FM: Olivia Rodrigo sings 'every guy I like is gay' in Ballad of a Homeschooled Girl", "url": "https://www.capitalfm.com/artists/olivia-rodrigo/ballad-of-a-homeschooled-girl-lyrics-meaning-gay/" },
+    { "title": "AOL: Why Olivia Rodrigo changed some of her more explicit Guts lyrics", "url": "https://www.aol.com/why-olivia-rodrigo-changed-her-151829545.html" },
+    { "title": "Flood Magazine: Olivia Rodrigo, GUTS", "url": "https://floodmagazine.com/142979/olivia-rodrigo-guts/" },
+    { "title": "Unanswered.io: Olivia Rodrigo age guide", "url": "https://unanswered.io/guide/olivia-rodrigo-appropriate-for-kids-age-guide" }
+  ]
+}

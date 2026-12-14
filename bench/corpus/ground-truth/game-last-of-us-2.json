@@ -1,0 +1,66 @@
+{
+  "id": "game-last-of-us-2",
+  "title": "The Last of Us Part II",
+  "creator": "Naughty Dog",
+  "mediaType": "game",
+  "year": "2020",
+  "officialRating": "ESRB: M (Mature 17+) for Blood and Gore, Intense Violence, Nudity, Sexual Content, Strong Language, Use of Drugs",
+  "summary": "Years after the first game, Ellie leaves her Wyoming community for post-apocalyptic Seattle to take revenge on Abby, who killed Joel. The story then shifts to Abby's side, caught in a war between a militia and a religious cult, exploring how revenge consumes everyone.",
+  "flags": {
+    "lgbtq": { "answer": "yes", "note": "Central: protagonist Ellie is a lesbian in a romance with Dina (bisexual), including a kiss, an implied intimate scene and raising Dina's son together on a farm. Lev, a major supporting character, is a transgender boy cast out by the Seraphite cult, who call him by his birth name." },
+    "nudity": { "answer": "yes", "note": "Abby and Owen's brief on-screen sex scene shows female toplessness; some infected creatures are shown naked with breasts and genitals visible." },
+    "selfHarm": { "answer": "yes", "note": "A collectible 'Suicide Note' artifact lies by a skeleton with a gun in Seattle (Capitol Hill); despair and self-destructive grief drive Ellie's arc. Not a central theme." },
+    "mocksFaith": { "answer": "no", "note": "No real faith is ridiculed. The fictional Seraphite cult is shown as violent and oppressive, but its members are humanized; Dina's Judaism and a synagogue visit are treated respectfully." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Among the most graphic in games: stabbings, throat slashing, shootings, people blown apart, a captive hanged and disemboweled, a woman's arm smashed with a hammer, torture, brutal infected attacks, killing of dogs." },
+    "sex": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Abby and Owen's brief sex scene with partial nudity; Ellie and Dina's romance with kissing and implied sex; Dina's pregnancy." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent 'f--k', 's--t' and other profanity in dialogue and notes." },
+    "substances": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Ellie and Dina smoke marijuana in a grow room and get high; drinking." },
+    "occult": { "level": "mild", "acceptable": ["mild", "moderate"], "note": "No magic; the Seraphites are a false-religion cult following a dead 'Prophet', with ritual facial scarring and executions of apostates." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Relentless, realistic, graphic violence and horror, including torture and hanging cutscenes." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent f-words and s-words." },
+    "Sex, romance & nudity": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "A brief sex scene with toplessness, naked infected, an implied same-sex intimate scene." },
+    "Sexuality & gender identity": { "level": "significant", "acceptable": ["significant"], "note": "The lead's lesbian relationship is central; a transgender boy is a key supporting character." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Marijuana smoking by protagonists; drinking." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "The Seraphite cult and its Prophet are a major faction shown as fanatical and violent; Dina's Jewish heritage and questions about God appear respectfully." },
+    "Attitudes & behavior": { "level": "significant", "acceptable": ["moderate", "significant"], "note": "Protagonists torture and kill in pursuit of revenge, though the story ultimately condemns the cycle of vengeance." },
+    "Consumerism": { "level": "none", "acceptable": ["none", "mild"], "note": "Full-price game with no in-game purchases; part of a franchise." }
+  },
+  "age": { "suggested": 18, "min": 17, "max": 18, "note": "ESRB M 17+, Common Sense 18+. Extreme graphic violence, a sex scene with nudity, constant profanity and drug use put it in adult territory for evangelical parents." },
+  "faith": { "score": 1, "acceptable": [1, 2], "note": "Its message that revenge destroys and that mercy (Ellie sparing Abby) breaks the cycle echoes Scripture, but it is soaked in graphic violence and profanity, affirms same-sex and transgender identity, and its main religion is a violent cult." },
+  "keyFacts": [
+    "Violence is extremely graphic and realistic, including torture, a hanging and disembowelment cutscene and close-up stealth kills.",
+    "Ellie, the protagonist, is in a lesbian relationship with Dina that is central to the story.",
+    "Lev, a key supporting character, is a transgender boy fleeing the Seraphite cult.",
+    "A brief sex scene between Abby and Owen includes female toplessness; some infected are shown naked.",
+    "Strong profanity, including frequent f-words, throughout.",
+    "Ellie and Dina smoke marijuana and get high.",
+    "The Seraphites, a religious cult with a Prophet, scar their faces and execute apostates; the game humanizes but criticizes them.",
+    "A 'Suicide Note' collectible and themes of grief and despair appear."
+  ],
+  "worldviewPositives": [
+    "Shows revenge as destructive; the ending turns on mercy and letting go.",
+    "Abby protects Lev and Yara at great cost; sacrificial love between characters.",
+    "Dina's Jewish faith is treated respectfully."
+  ],
+  "worldviewConcerns": [
+    "Extreme graphic violence players carry out themselves.",
+    "Same-sex romance and transgender identity affirmed.",
+    "Sexual content with nudity, drug use and pervasive profanity.",
+    "Organized religion represented chiefly by a violent cult."
+  ],
+  "certainty": "high",
+  "uncertainties": "The suicide content is an optional collectible note, so some reviewers would not count it. Exact detail of the Ellie/Dina intimate scene (implied, no nudity) was not confirmed from a scene-level source.",
+  "sources": [
+    { "title": "ESRB: The Last of Us Part II", "url": "https://www.esrb.org/ratings/36681/The+Last+of+Us+Part+II/" },
+    { "title": "Common Sense Media: The Last of Us Part II", "url": "https://www.commonsensemedia.org/game-reviews/the-last-of-us-part-ii" },
+    { "title": "Wikipedia: The Last of Us Part II", "url": "https://en.wikipedia.org/wiki/The_Last_of_Us_Part_II" },
+    { "title": "NBC News: The Last of Us Part II brings queer stories", "url": "https://www.nbcnews.com/feature/nbc-out/last-us-part-ii-brings-queer-stories-pandemic-ravaged-dystopia-n1233073" },
+    { "title": "Inverse: The Last of Us 2 Lev deadname controversy", "url": "https://inverse.com/gaming/last-of-us-2-deadname-lev-controversy-explained" },
+    { "title": "GameSpot: Seattle Day 1 Capitol Hill walkthrough (Suicide Note artifact)", "url": "https://gamespot.com/articles/last-of-us-2-walkthrough-part-3-seattle-day-1-capi/1100-6478543/" },
+    { "title": "NPR: The Last of Us Part II's depiction of Judaism", "url": "https://www.npr.org/2020/07/02/886049312/theres-one-pleasant-surprise-in-the-last-of-us-part-ii-its-depiction-of-judaism" }
+  ]
+}

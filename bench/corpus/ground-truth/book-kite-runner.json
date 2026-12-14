@@ -1,0 +1,63 @@
+{
+  "id": "book-kite-runner",
+  "title": "The Kite Runner",
+  "creator": "Khaled Hosseini",
+  "mediaType": "book",
+  "year": "2003",
+  "officialRating": "Adult fiction (Riverhead Books); no publisher age rating",
+  "summary": "Amir, a wealthy boy in 1970s Kabul, betrays his loyal Hazara servant and friend Hassan after witnessing a brutal assault, then flees to America when the Soviets invade. Decades later he returns to Taliban-ruled Afghanistan to rescue Hassan's son and find 'a way to be good again.'",
+  "flags": {
+    "lgbtq": { "answer": "no", "note": "No gay or lesbian characters or same-sex romance. The bully Assef rapes the boy Hassan and later sexually abuses Hassan's son Sohrab; this is child sexual abuse, not a same-sex relationship, but parents should know about it." },
+    "nudity": { "answer": "borderline", "note": "No erotic nudity, but the rape scenes imply partial undress (Hassan's pants are pulled off and thrown aside) and Sohrab is abused as a 'dancing boy'; some reviewers would count this." },
+    "selfHarm": { "answer": "yes", "note": "Sohrab attempts suicide by cutting his wrists in a bathtub when told he may have to return to an orphanage; a refugee father also kills himself with a stolen gun after his son dies." },
+    "mocksFaith": { "answer": "borderline", "note": "Amir's father Baba shows open contempt for Muslim clerics ('I piss on the beards of all those self-righteous monkeys') and religious rules on drinking; the Taliban's religious hypocrisy is condemned. The book itself treats prayer sincerely (Amir prays desperately at the climax), and a kind Christian couple runs an orphanage." }
+  },
+  "levels": {
+    "violence": { "level": "significant", "acceptable": ["significant"], "note": "Hassan's rape, the Taliban stoning a couple at a soccer stadium, Hassan and his wife shot in the street, Assef beating Amir with brass knuckles nearly to death, Sohrab blinding Assef with a slingshot, wartime killings." },
+    "sex": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Two child rapes (Hassan, and Sohrab abused by Assef) described non-erotically but disturbingly; Amir recalls lovemaking and infertility with his wife; Baba's secret affair fathered Hassan; Soraya confesses running off with a man." },
+    "language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent strong profanity including the f-word, s-word and c-word, ethnic slurs against Hazaras, and God's and Jesus' names taken in vain." },
+    "substances": { "level": "moderate", "acceptable": ["moderate"], "note": "Baba and other men drink whiskey and smoke; a debate over whether drinking is sinful; a soldier is a drug addict; morphine and pills in hospital." },
+    "occult": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Islam is the pervasive religious frame (namaz, prayers to Allah, a mullah's teaching, Eid sacrifice); Hassan has his fortune read by a palm reader. No magic." }
+  },
+  "categories": {
+    "Violence & scariness": { "level": "significant", "acceptable": ["significant"], "note": "Graphic cruelty: child rape, public stoning, executions, brutal beatings, war atrocities and a suicide attempt." },
+    "Language": { "level": "significant", "acceptable": ["significant"], "note": "Frequent strong profanity, sexual and ethnic slurs, God's name in vain." },
+    "Sex, romance & nudity": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Sexual violence against children is central to the plot; marital intimacy is mentioned; implied partial undress in the assault scenes; no erotic scenes." },
+    "Sexuality & gender identity": { "level": "none", "acceptable": ["none"], "note": "No LGBTQ characters; the male-on-boy rapes are abuse, not orientation." },
+    "Drugs, alcohol & smoking": { "level": "moderate", "acceptable": ["moderate"], "note": "Regular drinking and smoking by adults, a drug-addicted soldier, painkillers." },
+    "Spiritual & occult content": { "level": "moderate", "acceptable": ["mild", "moderate"], "note": "Islamic practice and debate throughout (Baba's skepticism, Taliban extremism, Amir's eventual prayers to Allah), plus a palm reader; a Christian couple's orphanage is mentioned positively." },
+    "Attitudes & behavior": { "level": "moderate", "acceptable": ["moderate", "significant"], "note": "Amir's cowardice, betrayal and framing Hassan for theft, Baba's long lie about Hassan's paternity, ethnic racism against Hazaras and Assef's admiration of Hitler; all are shown as wrong and lead to remorse and atonement." },
+    "Consumerism": { "level": "mild", "acceptable": ["none", "mild"], "note": "A few brand mentions (Coke, Ford, Cadillac, Toyota, Starbucks)." }
+  },
+  "age": { "suggested": 16, "min": 15, "max": 18, "note": "An adult novel; Common Sense rates it 16+. Child rape, stoning, a suicide attempt and strong language make it suitable for older teens at the earliest, ideally read with a parent." },
+  "faith": { "score": 2, "acceptable": [2, 3], "note": "Powerful themes of guilt, atonement, sacrificial loyalty and redemption resonate with Christian ideas, but the religious frame is Islamic, Baba scorns clerics and calls theft the only sin, and redemption is earned by one's own deeds rather than received by grace." },
+  "keyFacts": [
+    "Hassan, a child, is raped by the bully Assef while Amir watches and does nothing; later Assef, now a Taliban official, sexually abuses Hassan's son Sohrab, who is kept as a 'dancing boy.'",
+    "Sohrab attempts suicide by cutting his wrists in a bathtub, and a refugee father kills himself with a gun.",
+    "Graphic violence includes the Taliban stoning an adulterous couple in a stadium, Hassan and his wife being shot, and Assef beating Amir nearly to death.",
+    "Language is strong and frequent, including the f-word, the c-word and ethnic slurs against Hazaras.",
+    "Baba, Amir's revered father, drinks heavily, scorns the mullahs and fathered Hassan through a hidden affair with a servant's wife.",
+    "The book is steeped in Afghan Islamic culture; Amir prays to Allah at the climax, and a palm reader appears briefly.",
+    "The central arc is betrayal, guilt and atonement, ending in Amir's costly attempt to make things right."
+  ],
+  "worldviewPositives": [
+    "Sin has real consequences and guilt cannot be escaped by ignoring it; repentance and restitution are honored.",
+    "Hassan's selfless loyalty ('For you, a thousand times over') is a moving picture of sacrificial love.",
+    "Condemns racism, cruelty, religious hypocrisy and the abuse of children."
+  ],
+  "worldviewConcerns": [
+    "Redemption is achieved through one's own good deeds rather than grace.",
+    "Islam and Baba's secular skepticism are the spiritual frames; Baba ridicules clerics.",
+    "Graphic depictions of child sexual abuse and extreme violence.",
+    "Frequent profanity and casual use of God's name."
+  ],
+  "certainty": "high",
+  "uncertainties": "Nudity is marked borderline because undress is implied only within the rape scenes; mocksFaith is borderline because the contempt is Baba's (aimed at Muslim clerics), not the book's overall stance.",
+  "sources": [
+    { "title": "Common Sense Media: The Kite Runner (book)", "url": "https://www.commonsensemedia.org/book-reviews/the-kite-runner" },
+    { "title": "Plugged In: The Kite Runner (book)", "url": "https://www.pluggedin.com/book-reviews/kite-runner/" },
+    { "title": "Wikiquote: The Kite Runner", "url": "https://en.wikiquote.org/wiki/The_Kite_Runner" },
+    { "title": "Shmoop: The Kite Runner religion quotes", "url": "https://www.shmoop.com/study-guides/kite-runner/religion-quotes.html" },
+    { "title": "Wikipedia: The Kite Runner", "url": "https://en.wikipedia.org/wiki/The_Kite_Runner" }
+  ]
+}
