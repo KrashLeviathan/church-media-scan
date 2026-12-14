@@ -70,7 +70,8 @@ export function AboutPage() {
           <p>
             AI writes these guides, which means it can miss details, get things wrong, or misjudge obscure titles. Use it
             to sort the pile, then use your own judgment—if a guide flags something questionable, flip through the book
-            or read a trusted review yourself before handing it over.
+            or read a trusted review yourself before giving it the green light. You know your kids best, and shepherding
+            what they take in is ultimately your responsibility.
           </p>
 
           <h2>Privacy and your data</h2>
@@ -92,7 +93,7 @@ export function AboutPage() {
               from History.
             </li>
             <li>
-              <strong>Who sees what:</strong> Your history of media scans are connected to your Google account (or your
+              <strong>Who sees what:</strong> Your media scan history is connected to your Google account (or your
               current browser, if you're not signed in). The linked guide is public, but not publicly discoverable via
               search. Sharing a link lets anyone view that specific guide until it expires, and adds it to their own
               History list.
