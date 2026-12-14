@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildShareUrl, decodeShareFragment, encodeShareFragment, reportToText, type SharePayload } from "./share";
+import { buildShareUrl, decodeShareFragment, encodeShareFragment, reportToText, SharePayload } from "./share";
 import { sampleQuickReport, sampleReport } from "./testFixtures";
 
 const payload: SharePayload = { report: sampleReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "claude-opus-5-5" };
@@ -59,6 +59,22 @@ describe("share links", () => {
     expect(text).toContain(sampleReport.worldview.overview);
     expect(text).toContain(sampleReport.audience.ageNote);
     expect(text).not.toMatch(/\n\n\n/);
+  });
+});
+
+describe("thoroughness (the slider stop a guide was made at)", () => {
+  it("travels in share links and shows in the plain text", async () => {
+    const payload: SharePayload = { report: sampleReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "m", level: 3 };
+    expect(await decodeShareFragment(await encodeShareFragment(payload))).toEqual(payload);
+    expect(reportToText(sampleReport, undefined, { level: 3 })).toContain("Thoroughness: Thorough (3 of 4)");
+    expect(reportToText(sampleQuickReport, undefined, { level: 1 })).toContain("Thoroughness: Quickest (1 of 4)");
+    // Older guides have none, and say nothing about it.
+    expect(reportToText(sampleReport)).not.toContain("Thoroughness");
+  });
+
+  it("refuses anything but a stop from 1 to 4", async () => {
+    const bad = { report: sampleReport, generatedAt: "2026-12-10T00:00:00.000Z", model: "m", level: 7 } as unknown as SharePayload;
+    expect(() => SharePayload.parse(bad)).toThrow();
   });
 });
 

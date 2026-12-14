@@ -318,3 +318,28 @@ test("the menu button keeps its size while a saved sign-in is restored", async (
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
   await expect(page.locator(".menu-button.with-avatar")).toHaveCount(0);
 });
+
+test("signed in, the slider starts where the person last left it, on any device", async ({ browser }) => {
+  const email = `slider-${Date.now()}@example.com`;
+  const phone = await newPage(browser);
+  await phone.goto("/");
+  await signInWithPopup(phone, email, () => phone.getByRole("button", { name: "Sign in with Google" }).click());
+  await expect(phone.getByRole("button", { name: `Menu, signed in as ${email}` })).toBeVisible();
+  const slider = phone.getByRole("slider", { name: "How thorough?" });
+  await expect(slider).toHaveValue("4");
+  const saved = phone.waitForResponse((r) => r.url().endsWith("/api/prefs") && r.request().postDataJSON()?.level === 2);
+  await slider.fill("2");
+  expect((await saved).status()).toBe(200);
+
+  // Another browser, with nothing saved locally: signing in brings the slider to the same stop.
+  const laptop = await newPage(browser);
+  await laptop.goto("/");
+  await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("4");
+  await signInWithPopup(laptop, email, () => laptop.getByRole("button", { name: "Sign in with Google" }).click());
+  await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");
+  // And it stays there on the next visit.
+  await laptop.reload();
+  await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");
+  await phone.context().close();
+  await laptop.context().close();
+});

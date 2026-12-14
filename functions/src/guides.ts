@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { ServerConfig } from "./config.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type VerifyIdToken } from "./http.js";
-import { GUIDE_RETENTION_DAYS, kindField, type Quota, type SavedGuide, type Store } from "./store.js";
+import { GUIDE_RETENTION_DAYS, kindField, levelField, type Quota, type SavedGuide, type Store } from "./store.js";
 
 /**
  * Saved guides: a short share link for every finished guide, and a 30-day history for its owner.
@@ -61,6 +61,8 @@ const Payload = z.looseObject({
   }),
   model: z.string().max(80),
   generatedAt: z.string().max(40),
+  /** The slider stop it was made at; older guides have none. */
+  level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
 });
 
 interface Caller {
@@ -178,6 +180,7 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
     expiresAt: new Date(now.getTime() + GUIDE_RETENTION_DAYS * DAY_MS).toISOString(),
     // Quick checks from fast mode are labelled as such in history lists.
     ...kindField(parsed.data.report.kind),
+    ...levelField(parsed.data.level),
   };
   await deps.store.saveGuide(guide);
   return json(201, { id: guide.id, createdAt: guide.createdAt, expiresAt: guide.expiresAt });
@@ -202,6 +205,7 @@ async function keepGuide(id: string, who: Caller, deps: GuidesDeps, now: Date): 
     addedAt: now.toISOString(),
     expiresAt,
     ...kindField(guide.kind),
+    ...levelField(guide.level),
   });
   return json(200, { added, mine: false });
 }

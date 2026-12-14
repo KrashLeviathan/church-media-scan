@@ -1,4 +1,5 @@
 import { idToken } from "./account";
+import type { Level } from "./routing";
 import type { MediaType } from "./schema";
 import { SharePayload } from "./share";
 
@@ -32,6 +33,8 @@ export interface GuideSummary extends SavedRef {
   shared: boolean;
   /** "quick" for a quick check from fast mode; absent for a full guide. */
   kind?: "quick";
+  /** The scan page's slider stop it was made at (1 to 4); absent for older guides. */
+  level?: Level;
 }
 
 export interface OpenedGuide extends SavedRef {

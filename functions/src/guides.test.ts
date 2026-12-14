@@ -252,6 +252,32 @@ describe("saved guides", () => {
     ]);
   });
 
+  it("records how thorough each guide was (its slider stop) in the owner's history and in histories it's shared into", async () => {
+    const quick = { ...payload("Quick one"), report: { ...payload("Quick one").report, kind: "quick" }, level: 2 };
+    const saved = await call("POST", "/api/guides", { token: ALICE }, { payload: quick });
+    expect(saved.status).toBe(201);
+    now = new Date(START.getTime() + 1000);
+    await call("POST", "/api/guides", { token: ALICE }, { payload: { ...payload("Thorough one"), level: 3 } });
+    now = new Date(START.getTime() + 2000);
+    await save({ token: ALICE }, "Older one"); // saved before levels were recorded
+    const mine = (await call("GET", "/api/guides", { token: ALICE })).body.guides;
+    expect(mine.map((g: { title: string; level?: number }) => [g.title, g.level])).toEqual([
+      ["Older one", undefined],
+      ["Thorough one", 3],
+      ["Quick one", 2],
+    ]);
+    // The whole payload keeps it too, for the guide page.
+    expect((await call("GET", `/api/guides/${saved.body.id}`)).body.payload.level).toBe(2);
+    now = new Date(START.getTime() + 3000);
+    await call("POST", `/api/guides/${saved.body.id}/keep`, { token: BOB });
+    const bobs = (await call("GET", "/api/guides", { token: BOB })).body.guides;
+    expect(bobs.map((g: { title: string; level?: number; shared: boolean }) => [g.title, g.level, g.shared])).toEqual([["Quick one", 2, true]]);
+    // Anything but a stop from 1 to 4 is refused.
+    for (const level of [0, 5, "4", 2.5]) {
+      expect((await call("POST", "/api/guides", { token: BOB }, { payload: { ...payload("Bad"), level } })).status).toBe(400);
+    }
+  });
+
   it("refuses unknown paths and methods", async () => {
     expect((await call("GET", "/api/guides/not-a-key")).status).toBe(404);
     expect((await call("PUT", "/api/guides", { guest: GUEST })).status).toBe(405);

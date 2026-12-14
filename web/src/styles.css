@@ -495,6 +495,23 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 .type-chip svg { color: var(--gold-soft); }
 [data-theme="dark"] .type-chip svg { color: var(--gold); }
 .report-hero h1 { margin-bottom: 6px; }
+.thoroughness {
+  display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; padding: 5px 12px; border-radius: 999px;
+  font-size: 0.82rem; color: var(--ink-soft);
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line));
+}
+.thoroughness strong { color: var(--ink); }
+.thoroughness-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.thoroughness-meter i { width: 4px; border-radius: 1px; background: color-mix(in srgb, var(--brand) 22%, var(--surface)); }
+.thoroughness-meter i:nth-child(1) { height: 4px; }
+.thoroughness-meter i:nth-child(2) { height: 7px; }
+.thoroughness-meter i:nth-child(3) { height: 10px; }
+.thoroughness-meter i:nth-child(4) { height: 12px; }
+.thoroughness-meter i.on { background: var(--brand); }
+.thoroughness.quick { background: color-mix(in srgb, var(--caution) 8%, var(--surface)); border-color: color-mix(in srgb, var(--caution) 24%, var(--line)); }
+.thoroughness.quick .thoroughness-meter i { background: color-mix(in srgb, var(--caution) 22%, var(--surface)); }
+.thoroughness.quick .thoroughness-meter i.on { background: var(--caution); }
+.quick-report .thoroughness { margin-bottom: 0; }
 .byline { color: var(--muted); font-size: 1.02rem; margin: 0 0 18px; font-style: italic; font-family: var(--font-display); }
 .summary { color: var(--ink-soft); font-size: 1.04rem; }
 
@@ -856,6 +873,7 @@ button.google { gap: 10px; }
 .history-actions button.ghost { padding: 9px; width: 38px; height: 38px; justify-content: center; }
 .history-main .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .history-main .tag.quick { color: var(--caution); background: color-mix(in srgb, var(--caution) 12%, var(--surface)); }
+.history-main .tag.full { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
 .history-main .tag {
   align-self: flex-start; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0.02em; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface));

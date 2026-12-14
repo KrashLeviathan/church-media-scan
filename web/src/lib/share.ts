@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LEVEL_INFO, LEVELS, type Level } from "./routing";
 import { AnyReport, isQuick, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
 
 /**
@@ -17,6 +18,8 @@ export const SharePayload = z.object({
   report: AnyReport,
   generatedAt: z.string().max(40),
   model: z.string().max(80),
+  /** The scan page's slider stop it was made at (1 to 4); older guides and links have none. */
+  level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
 });
 export type SharePayload = z.infer<typeof SharePayload>;
 
@@ -84,7 +87,10 @@ const LEVEL_EMOJI = { none: "✅", mild: "🟢", moderate: "🟠", significant: 
 const LEVEL_TEXT = { none: "None", mild: "Mild", moderate: "Moderate", significant: "Significant", unknown: "Not verified" } as const;
 const MEDIA_TEXT = { book: "Book", movie: "Movie", tv: "TV show", game: "Video game", music: "Music", other: "Media" } as const;
 
-type Meta = { model?: string; generatedAt?: string };
+type Meta = { model?: string; generatedAt?: string; level?: Level };
+
+/** "Thoroughness: Best", for the plain-text versions. */
+const thoroughness = (level?: Level) => (level && LEVELS.includes(level) ? `Thoroughness: ${LEVEL_INFO[level].name} (${level} of ${LEVELS.length})` : null);
 
 /** Drops a blank line that follows another. */
 const tidy = (lines: string[]) => lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
@@ -108,6 +114,7 @@ function quickToText(report: QuickReport, url?: string, meta?: Meta): string {
   const lines = [
     `${media.title}${media.creator ? ` — ${media.creator}` : ""}${media.year ? ` (${media.year})` : ""}`,
     `${MEDIA_TEXT[media.mediaType] ?? "Media"} · Quick check (less thorough than a full guide${report.method === "decisions" ? "; likelihoods from the AI's own knowledge, no web search" : ""})`,
+    ...(thoroughness(meta?.level) ? [thoroughness(meta?.level)!] : []),
     "",
     "BOTTOM LINE",
     report.bottomLine,
@@ -146,6 +153,7 @@ function guideToText(report: Report, url?: string, meta?: Meta): string {
   const lines = [
     `${media.title}${media.creator ? ` — ${media.creator}` : ""}${media.year ? ` (${media.year})` : ""}`,
     `${MEDIA_TEXT[media.mediaType] ?? "Media"} · A parent's guide`,
+    ...(thoroughness(meta?.level) ? [thoroughness(meta?.level)!] : []),
     "",
     media.summary,
     "",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
+import { isQuickLevel, LEVEL_INFO, LEVELS } from "../lib/routing";
 import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
 import { SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
@@ -178,9 +179,15 @@ export function HistoryPage() {
                       <a className="history-title" href={`/r/${g.id}`}>
                         {g.title}
                       </a>
-                      {(g.shared || g.kind === "quick") && (
+                      {(g.shared || g.kind === "quick" || g.level) && (
                         <span className="tags">
-                          {g.kind === "quick" && <span className="tag quick">Quick check</span>}
+                          {g.level && LEVELS.includes(g.level) ? (
+                            <span className={`tag ${isQuickLevel(g.level) ? "quick" : "full"}`} data-testid="history-level" title={`Thoroughness: ${LEVEL_INFO[g.level].name}`}>
+                              {LEVEL_INFO[g.level].kind} · {LEVEL_INFO[g.level].name}
+                            </span>
+                          ) : (
+                            g.kind === "quick" && <span className="tag quick">Quick check</span>
+                          )}
                           {g.shared && <span className="tag">Shared with you</span>}
                         </span>
                       )}

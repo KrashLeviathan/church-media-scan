@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Auth, User } from "firebase/auth";
 import type { ProviderId } from "./providers";
-import type { Routing } from "./routing";
+import type { Level, Routing } from "./routing";
 
 /**
  * Optional Google sign-in. Signing in is only needed for the included AI key and the admin page;
@@ -30,6 +30,8 @@ export interface Session {
     dailyRequestLimit: number;
     usedToday: number;
   } | null;
+  /** The scan page's slider stop this person last chose, on any device; null until they first move it. */
+  level?: Level | null;
 }
 
 /**
@@ -165,6 +167,11 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   const body = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
   if (!res.ok || !body) throw new Error(body?.error?.message ?? `Request failed (HTTP ${res.status}).`);
   return body;
+}
+
+/** Remembers the slider stop for the signed-in account, so it follows them to their other devices. */
+export async function saveAccountLevel(level: Level): Promise<void> {
+  await apiFetch("/api/prefs", { method: "PUT", body: { level } });
 }
 
 function subscribe(listener: () => void) {

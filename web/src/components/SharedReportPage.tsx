@@ -121,7 +121,7 @@ export function SharedReportPage({ id }: { id?: string }) {
                 </span>
               </p>
             )}
-            <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} />
+            <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} level={state.payload.level} />
             {state.saved && <ShareBar payload={state.payload} save={{ status: "saved", ref: state.saved }} justMade={false} />}
           </>
         )}

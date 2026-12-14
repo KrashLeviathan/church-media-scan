@@ -1,6 +1,7 @@
+import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { QUICK_LEVELS, QUICK_QUESTIONS, type QuickLevelId, type QuickQuestionId, type QuickReport } from "../lib/schema";
 import { BoltIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
-import { CrossIcon, LevelBadge, MoreReviews, TYPE_LABEL } from "./ReportParts";
+import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
 
 const ANSWER_LABEL = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
 
@@ -9,7 +10,17 @@ const ANSWER_LABEL = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
  * with a one-line note and its source. Rendered as plain text, like a full guide (it may come
  * from a shared link).
  */
-export function QuickReportView({ report, generatedAt, model }: { report: QuickReport; generatedAt?: string; model?: string }) {
+export function QuickReportView({
+  report,
+  generatedAt,
+  model,
+  level,
+}: {
+  report: QuickReport;
+  generatedAt?: string;
+  model?: string;
+  level?: ScanLevel;
+}) {
   const { media } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
 
@@ -26,6 +37,7 @@ export function QuickReportView({ report, generatedAt, model }: { report: QuickR
         </p>
         <h1>{media.title}</h1>
         {media.creator && <p className="byline">by {media.creator}</p>}
+        <ThoroughnessTag level={level} />
         <p className="quick-warning" data-testid="quick-warning">
           <BoltIcon size={18} />
           <span>
@@ -103,7 +115,7 @@ export function QuickReportView({ report, generatedAt, model }: { report: QuickR
       )}
 
       <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this check">
-        AI-generated quick check (confidence: {report.confidence}
+        AI-generated quick check ({level && `thoroughness: ${LEVEL_INFO[level].name}, `}confidence: {report.confidence}
         {model && `, ${model}`}
         {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). A quick check is less thorough than a full guide,
         so please preview the media yourself or read a trusted review before deciding.

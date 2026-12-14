@@ -307,6 +307,8 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByRole("button", { name: "Review it" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
   const shareUrl = await page.getByTestId("share-url").inputValue();
+  // The guide says how thorough it was: the slider's default, the best.
+  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
 
   // And a quick check, for the history's filters.
   await page.getByRole("button", { name: "Scan something else" }).click();
@@ -314,11 +316,14 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByLabel("…or type a title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
+  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Quick");
 
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "History", exact: true }).click();
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("listitem")).toHaveCount(2);
+  // Each says how thorough it was.
+  await expect(list.getByTestId("history-level")).toHaveText(["Quick check · Quick", "Full guide · Best"]);
   // Filter by kind, and search by title or author.
   await page.getByRole("button", { name: "Quick checks (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
@@ -351,6 +356,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await friend.goto(shareUrl);
   await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
   await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
+  await expect(friend.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
   await expect(friend.getByTestId("shared-note")).toBeVisible();
   await friend.getByRole("link", { name: "your History" }).click();
   const friendList = friend.getByTestId("history-list");
