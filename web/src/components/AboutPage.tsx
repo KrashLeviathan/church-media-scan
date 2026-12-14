@@ -11,77 +11,95 @@ export function AboutPage() {
       <Header account={account} />
       <main id="main" tabIndex={-1}>
         <article className="card about">
-          <p className="eyebrow">About Media Scan</p>
-          <h1>A quick first pass, not the final word</h1>
+          <h1>About Media Scan</h1>
           <p>
-            Kids come home from the library with a stack of fifty books, and no parent has time to read them all that
-            week. Media Scan gives you a fast, faith-informed first look at each one, so you can see which ones deserve a
-            closer look before your kids dive in.
+            Your kids come home from the library with a stack of books, and you don't have time to pre-read all of them
+            before bedtime. Media Scan gives you a fast overview of a book, movie, show, game, or album through a
+            "Christian" lens (as much as you can call an AI review that) to help sort out which ones are probably fine
+            and which ones need a closer look.
           </p>
 
-          <h2>What it does</h2>
+          <h2>How it works</h2>
           <ol>
             <li>
-              <strong>Identifies the title.</strong> Take or paste a photo of a cover, box art or title screen, or type a
-              title. The AI you choose works out exactly which book, movie, show, game or album it is, and you confirm it.
+              <strong>Snap or search.</strong> Take a photo of a cover, box art, or title screen, or just type the name.
+              The AI figures out the exact title and asks you to confirm it.
             </li>
             <li>
-              <strong>Gathers facts.</strong> The app looks the title up in public catalogs (Open Library and Google
-              Books), and the AI searches the web for that exact work, one topic at a time, in detailed sources such as
-              the IMDb Parents Guide, Plugged In and Common Sense Media. For TV shows it covers every season.
+              <strong>Gather the facts.</strong> The app checks public catalogs (Open Library and Google Books) and
+              searches detailed review sites like IMDb Parents Guide, Plugged In, and Common Sense Media. For TV shows, it
+              looks at every season.
             </li>
             <li>
-              <strong>Writes a guide.</strong> You get a summary, a suggested age, a rundown of what's in it (violence,
-              language, romance, sexuality and gender identity, substances, spiritual content, attitudes, consumerism), how
-              its message compares with a Protestant Christian worldview, and questions to talk through with your child. Each rating names its source, and the guide lists the pages the AI
-              read. If no source confirms that something is absent, the guide says "Not verified" rather than "None".
+              <strong>Read the guide.</strong> You get a summary, a suggested age, a content breakdown (violence,
+              language, romance, sexuality and gender identity, substances, spiritual themes, attitudes, and
+              consumerism), how it lines up with a Protestant Christian worldview, and discussion questions for your
+              kids. Every rating cites its source. If no source explicitly confirms something is absent, the guide marks
+              it "Not verified" instead of guessing "None."
             </li>
             <li>
-              <strong>Lets you share it.</strong> Send the guide to a spouse or friend as a short link, and find it
-              again later under History.
+              <strong>Share or save.</strong> Send a short link to your spouse or a friend, or pull the guide back up
+              later in your History.
             </li>
           </ol>
-          <p>
-            <strong>In a hurry?</strong> Slide <strong>How thorough?</strong> on the scan page to the left. Its two
-            quick stops skip the confirm step and the full review: one quick step answers the big questions (LGBTQ
-            characters? nudity? how much violence or bad language?) on a single dashboard. The quickest gives the AI's
-            best guess from what it already knows; the next one searches the web briefly and names its sources. Both
-            are less accurate than a full guide and can miss things. You can turn any quick check into a full guide
-            with one tap. The two full-guide stops differ in how strong a model writes the guide.
-          </p>
 
-          <h2>Take it with a grain of salt</h2>
+          <h2>Short on time?</h2>
           <p>
-            Every guide is written by AI. It can miss things, get details wrong or misjudge a book it knows little about.
-            It flags what it can't verify, but it is a tool for sorting the pile, not a substitute for your judgment.{" "}
-            <strong>Parents, not AI, are responsible for reviewing and approving what their kids read and watch.</strong>{" "}
-            When a guide raises a question, preview the work yourself or read a trusted review before deciding.
+            Use the <strong>How thorough?</strong> slider on the scan page to trade depth for speed:
           </p>
-
-          <h2>Your data</h2>
           <ul>
             <li>
-              You can bring your own API key from Google (Gemini), Anthropic (Claude) or OpenAI, with no account. Your
-              photos and key go straight from your browser to that provider, and you pay them directly, usually a few
-              cents per guide.
+              <strong>Quickest (far left):</strong> Skips the confirmation step and gives you a single dashboard
+              answering the big questions (violence, language, nudity, etc.) based on what the AI already knows.
             </li>
             <li>
-              Or, if a site admin has given you access, sign in with Google and use the included AI instead. Your photos
-              then pass through this site on their way to the AI provider, but are never saved or logged.
+              <strong>Quick + Web:</strong> Still skips straight to the dashboard, but runs a brief web search and cites
+              its sources.
             </li>
             <li>
-              Your photos are never kept. Each finished guide is saved for 30 days so you can find it again and share it,
-              then deleted. You can delete one sooner from History.
+              <strong>Full Guides (the two options on the right side of the slider):</strong> Run the complete process
+              above, letting you choose between a standard or stronger AI model.
+            </li>
+          </ul>
+          <p>
+            Both quick modes are less thorough and can miss things, so you can upgrade any quick check into a full guide
+            with one tap.
+          </p>
+
+          <h2>A quick reality check</h2>
+          <p>
+            AI writes these guides, which means it can miss details, get things wrong, or misjudge obscure titles. Use it
+            to sort the pile, then use your own judgment—if a guide flags something questionable, flip through the book
+            or read a trusted review yourself before handing it over.
+          </p>
+
+          <h2>Privacy and your data</h2>
+          <ul>
+            <li>
+              <strong>Bring your own key:</strong> Whether you choose to create an account or not, you can plug in your
+              own API key from Google (Gemini), Anthropic (Claude), or OpenAI. Your photos and key go straight from your
+              browser to that provider, and you pay them directly (usually a few cents per guide, but use at your own
+              risk).
             </li>
             <li>
-              Only you can see your list of guides: your Google account's, if you're signed in, or otherwise this
-              browser's. A guide's link opens that one guide for anyone you send it to, until it expires, and adds it
-              to their own list so they can find it again.
+              <strong>Sign in with Google:</strong> If a site admin has granted you access during the closed beta, you
+              can use the built-in AI instead. Your photos pass through this site to reach the AI provider to identify
+              the content being scanned, but they are never saved.
             </li>
             <li>
-              If you sign in, the site also keeps your Google name, email and profile picture link, when you signed in,
-              whether you have access, and how much of the included AI you've used (number of requests, not their
-              content).
+              <strong>Photos and history:</strong> Your photos are never stored. Finished guides stay saved for 30 days
+              so you can revisit or share them, then they're automatically deleted. You can also delete any guide sooner
+              from History.
+            </li>
+            <li>
+              <strong>Who sees what:</strong> Your history of media scans are connected to your Google account (or your
+              current browser, if you're not signed in). The linked guide is public, but not publicly discoverable via
+              search. Sharing a link lets anyone view that specific guide until it expires, and adds it to their own
+              History list.
+            </li>
+            <li>
+              <strong>Account info:</strong> If you sign in with Google, the site stores your name, email, profile
+              picture link, last sign-in time, access status, and a count of how many AI requests you've made.
             </li>
           </ul>
 
