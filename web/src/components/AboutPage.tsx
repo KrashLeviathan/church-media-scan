@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { Header } from "./Header";
 import { CameraIcon } from "./Icons";
+import { usePageTitle } from "../lib/title";
 
 export function AboutPage() {
+  usePageTitle("About");
   const account = useAccount();
   useEffect(initAccount, []);
   return (

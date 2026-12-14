@@ -2,6 +2,7 @@ import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { QUICK_LEVELS, QUICK_QUESTIONS, type QuickLevelId, type QuickQuestionId, type QuickReport } from "../lib/schema";
 import { BoltIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
 import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
+import { ratingLabel } from "../lib/rating";
 
 const ANSWER_LABEL = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
 
@@ -23,6 +24,7 @@ export function QuickReportView({
 }) {
   const { media } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
+  const rating = ratingLabel(report.officialRating, media.mediaType);
 
   return (
     <article className="report quick-report" data-testid="report">
@@ -33,7 +35,7 @@ export function QuickReportView({
             {TYPE_LABEL[media.mediaType]}
           </span>
           {media.year && <span>{media.year}</span>}
-          {report.officialRating && <span>· {report.officialRating}</span>}
+          {rating && <span>· {rating}</span>}
         </p>
         <h1>{media.title}</h1>
         {media.creator && <p className="byline">by {media.creator}</p>}

@@ -3,6 +3,7 @@ import { isQuick, type AnyReport, type Report } from "../lib/schema";
 import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
 import { QuickReportView } from "./QuickReportView";
 import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
+import { ratingLabel } from "../lib/rating";
 
 /**
  * Renders a report: a full guide, or a quick check from fast mode. Reports may come from a shared
@@ -21,6 +22,7 @@ export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
 function GuideView({ report, generatedAt, model, level }: Props & { report: Report }) {
   const { media, audience, worldview } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
+  const rating = ratingLabel(audience.officialRating, media.mediaType);
 
   return (
     <article className="report" data-testid="report">
@@ -31,7 +33,7 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
             {TYPE_LABEL[media.mediaType]}
           </span>
           {media.year && <span>{media.year}</span>}
-          {audience.officialRating && <span>· {audience.officialRating}</span>}
+          {rating && <span>· {rating}</span>}
         </p>
         <h1>{media.title}</h1>
         {media.creator && <p className="byline">by {media.creator}</p>}

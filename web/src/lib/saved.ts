@@ -90,8 +90,11 @@ async function request<T>(path: string, init: { method?: string; headers?: Recor
 }
 
 export function guideUrl(id: string, origin = window.location.origin): string {
-  return `${origin}${GUIDE_PATH_PREFIX}${id}`;
+  return `${origin}${guidePath(id)}`;
 }
+
+/** A saved guide's path, /r/<key>. */
+export const guidePath = (id: string) => `${GUIDE_PATH_PREFIX}${id}`;
 
 /** The guide key in a /r/<key> path, if there is one. */
 export function guideIdFromPath(path: string): string | null {

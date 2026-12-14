@@ -3,12 +3,14 @@ import { DEFAULT_REVIEW_PROMPT } from "../lib/prompts";
 import { loadReviewPrompt, saveReviewPrompt } from "../lib/settings";
 import { Header } from "./Header";
 import { ArrowLeftIcon } from "./Icons";
+import { usePageTitle } from "../lib/title";
 
 /**
  * Unlinked page (/prompt) for editing the review prompt. Edits are saved in this
  * browser only and are never included in shared links.
  */
 export function PromptPage() {
+  usePageTitle("Prompt customization");
   const id = useId();
   const [prompt, setPrompt] = useState(loadReviewPrompt);
   const [saved, setSaved] = useState(true);

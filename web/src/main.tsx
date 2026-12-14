@@ -4,6 +4,7 @@ import { App } from "./App";
 import { AboutPage } from "./components/AboutPage";
 import { PromptPage } from "./components/PromptPage";
 import { SharedReportPage } from "./components/SharedReportPage";
+import { readNavEntry } from "./lib/flow";
 import { guideIdFromPath } from "./lib/saved";
 import { SHARE_PATH } from "./lib/share";
 import "./styles.css";
@@ -15,10 +16,14 @@ const HistoryPage = lazy(() => import("./components/HistoryPage").then((m) => ({
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
 // /prompt is deliberately unlinked: a page for whoever runs the site to tune the review prompt.
 const guideId = guideIdFromPath(path);
+// A guide made in the scan flow takes its share link as its address: a reload or a Back to it brings
+// back the flow's page (with its history entry), not the page for opening a link.
+const flowPage = readNavEntry(window.history.state)?.page;
+const inFlow = flowPage?.name === "report" && flowPage.save.status === "saved" && flowPage.save.ref.id === guideId;
 const page =
   path === SHARE_PATH ? (
     <SharedReportPage />
-  ) : guideId ? (
+  ) : guideId && !inFlow ? (
     <SharedReportPage id={guideId} />
   ) : path === "/history" ? (
     <Suspense fallback={null}>

@@ -6,7 +6,8 @@ import type { AnyReport, Identification } from "./schema";
 /**
  * The scan page's steps, and how they map onto browser history.
  *
- * The whole flow runs at "/", but each page of it (scan, confirm, the guide or quick check) gets its
+ * The whole flow runs at "/" (except that a saved guide takes its share link, /r/<key>, as its
+ * address, so the address bar can be copied), and each page of it (scan, confirm, the guide or quick check) gets its
  * own history entry, so the browser's Back and Forward buttons move between them. Each entry's
  * `history.state` holds everything needed to show its page again, so the pages also come back after a
  * reload, or on Back from another page of the site (/history, /about), which loads the app afresh.
