@@ -224,6 +224,31 @@ test("typed lookup works without a photo", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
 });
 
+test("a scan error shows right below the button that was clicked, and is announced", async ({ page }) => {
+  // A guest with no key: AI settings are open at the top, and the search is scrolled to further down.
+  await page.goto("/");
+  await expect(page.getByLabel("API key", { exact: true })).toBeVisible();
+  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  const lookUp = page.getByRole("button", { name: "Look up" });
+  await lookUp.click();
+
+  // The message is where the person is looking, not up by the settings.
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText(/Add your AI provider and API key first/);
+  await expect(alert).toBeInViewport();
+  const [button, message] = [await lookUp.boundingBox(), await alert.boundingBox()];
+  expect(message!.y).toBeGreaterThan(button!.y + button!.height);
+
+  // The same with a photo: below the photo button instead.
+  await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(alert).toHaveText(/Add your AI provider and API key first/);
+  const camera = await page.getByText("Take or choose a photo").boundingBox();
+  const divider = await page.getByText("or type a title", { exact: true }).boundingBox();
+  const below = (await alert.boundingBox())!;
+  expect(below.y).toBeGreaterThan(camera!.y);
+  expect(below.y).toBeLessThan(divider!.y);
+});
+
 test("API key is not persisted unless the user opts in", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("API key", { exact: true }).fill("sk-ant-should-not-persist");
