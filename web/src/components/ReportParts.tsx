@@ -33,26 +33,25 @@ export function LevelBadge({ level }: { level: Level }) {
   );
 }
 
-/** Links to independent reviews, the pages the AI read, and the AI disclaimer. */
 /** How thorough a guide is: the scan page's slider stop it was made at, as a small meter and its name. */
 export function ThoroughnessTag({ level }: { level?: ScanLevel }) {
   if (!level || !LEVELS.includes(level)) return null;
   const info = LEVEL_INFO[level];
   return (
-    <p className={`thoroughness${level <= 2 ? " quick" : ""}`} data-testid="thoroughness" title={info.summary}>
+    <p className="thoroughness" data-testid="thoroughness" title={info.summary}>
       <span className="thoroughness-meter" aria-hidden="true">
         {LEVELS.map((l) => (
           <i key={l} className={l <= level ? "on" : undefined} />
         ))}
       </span>
       <span>
-        Thoroughness: <strong>{info.name}</strong>
-        <span className="muted"> · {level} of {LEVELS.length}</span>
+        Thoroughness: <strong>{info.name}</strong> ({level} of {LEVELS.length})
       </span>
     </p>
   );
 }
 
+/** Links to independent reviews, the pages the AI read, and the AI disclaimer. */
 export function MoreReviews({
   title,
   mediaType,

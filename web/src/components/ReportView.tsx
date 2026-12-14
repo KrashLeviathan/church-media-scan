@@ -35,7 +35,6 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
         </p>
         <h1>{media.title}</h1>
         {media.creator && <p className="byline">by {media.creator}</p>}
-        <ThoroughnessTag level={level} />
         <p className="summary">{media.summary}</p>
         <div className="bottom-line">
           <div>
@@ -50,6 +49,7 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
             </div>
           </div>
         </div>
+        <ThoroughnessTag level={level} />
       </section>
 
       <section className="card">

@@ -37,7 +37,6 @@ export function QuickReportView({
         </p>
         <h1>{media.title}</h1>
         {media.creator && <p className="byline">by {media.creator}</p>}
-        <ThoroughnessTag level={level} />
         <p className="quick-warning" data-testid="quick-warning">
           <BoltIcon size={18} />
           <span>
@@ -59,6 +58,7 @@ export function QuickReportView({
             </div>
           </div>
         </div>
+        <ThoroughnessTag level={level} />
       </section>
 
       <section className="card">
