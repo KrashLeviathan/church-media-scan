@@ -261,13 +261,17 @@ test("a scan error shows right below the button that was clicked, and is announc
   // The same with a photo: below the photo button instead.
   await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(alert).toHaveText(/Add your AI provider and API key first/);
-  const place = await alert.evaluate((el) => {
-    const top = el.getBoundingClientRect().top;
-    const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
-    const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
-    return { belowCamera: top > camera, aboveDivider: top < divider };
-  });
-  expect(place).toEqual({ belowCamera: true, aboveDivider: true });
+  // Polled: the text is the same as before, so the message may not have moved yet.
+  await expect
+    .poll(() =>
+      alert.evaluate((el) => {
+        const top = el.getBoundingClientRect().top;
+        const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
+        const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
+        return { belowCamera: top > camera, aboveDivider: top < divider };
+      }),
+    )
+    .toEqual({ belowCamera: true, aboveDivider: true });
 });
 
 test("API key is not persisted unless the user opts in", async ({ page }) => {
