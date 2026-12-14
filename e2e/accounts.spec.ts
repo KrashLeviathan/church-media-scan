@@ -79,6 +79,7 @@ test("a signed-in person without access is told to ask an admin, and can still b
   await allowEmulators(page);
   await page.goto("/");
   const email = `no-access-${Date.now()}@example.com`;
+  await page.getByTestId("get-started").click();
   await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).click());
 
   await expect(page.getByTestId("no-access")).toContainText("Talk to an admin to get access");
@@ -105,6 +106,7 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   // The person signs in first, so they appear in the admin's list.
   const person = await newPage(browser);
   await person.goto("/");
+  await person.getByTestId("get-started").click();
   await signInWithPopup(person, email, () => person.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(person.getByTestId("no-access")).toBeVisible();
 
@@ -214,8 +216,9 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(admin.getByTestId("admin-enabled-unsaved")).toBeVisible();
   await admin.getByRole("button", { name: "Save settings" }).click();
   await expect(admin.getByTestId("admin-enabled-unsaved")).toHaveCount(0);
-  await person.reload();
-  // With no way to run the AI, the settings open by themselves and say why.
+  await person.goto("/");
+  // With no way to run the AI, the scan page leads to the settings, which say why.
+  await person.getByTestId("get-started").click();
   await expect(person.getByText("The included AI isn't available right now.")).toBeVisible();
   await expect(person.getByLabel("API key", { exact: true })).toBeVisible();
   await included.click();
@@ -323,6 +326,7 @@ test("signed in, the slider starts where the person last left it, on any device"
   const email = `slider-${Date.now()}@example.com`;
   const phone = await newPage(browser);
   await phone.goto("/");
+  await phone.getByTestId("get-started").click();
   await signInWithPopup(phone, email, () => phone.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(phone.getByRole("button", { name: `Menu, signed in as ${email}` })).toBeVisible();
   const slider = phone.getByRole("slider", { name: "How thorough?" });
@@ -335,6 +339,7 @@ test("signed in, the slider starts where the person last left it, on any device"
   const laptop = await newPage(browser);
   await laptop.goto("/");
   await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("4");
+  await laptop.getByTestId("get-started").click();
   await signInWithPopup(laptop, email, () => laptop.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");
   // And it stays there on the next visit.

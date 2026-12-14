@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LEVEL_INFO, LEVELS, type Level } from "./routing";
-import { AnyReport, isQuick, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
+import { AnyReport, isQuick, type MediaType, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
+import { ratingLabel } from "./rating";
 
 /**
  * Sharing without a database: the whole report is compressed into the URL
@@ -92,6 +93,12 @@ type Meta = { model?: string; generatedAt?: string; level?: Level };
 /** "Thoroughness: Best", for the plain-text versions. */
 const thoroughness = (level?: Level) => (level && LEVELS.includes(level) ? `Thoroughness: ${LEVEL_INFO[level].name} (${level} of ${LEVELS.length})` : null);
 
+/** " (Rated PG-13)" after the suggested age, for a recognized rating only (see lib/rating.ts). */
+const ratedText = (raw: string, mediaType: MediaType) => {
+  const label = ratingLabel(raw, mediaType);
+  return label ? ` (${label})` : "";
+};
+
 /** Drops a blank line that follows another. */
 const tidy = (lines: string[]) => lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
 
@@ -119,7 +126,7 @@ function quickToText(report: QuickReport, url?: string, meta?: Meta): string {
     "BOTTOM LINE",
     report.bottomLine,
     "",
-    `Suggested age: ${report.suggestedMinimumAge}+${report.officialRating ? ` (rated ${report.officialRating})` : ""}`,
+    `Suggested age: ${report.suggestedMinimumAge}+${ratedText(report.officialRating, media.mediaType)}`,
     "",
     "QUICK ANSWERS",
     ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).flatMap((id) => {
@@ -160,7 +167,7 @@ function guideToText(report: Report, url?: string, meta?: Meta): string {
     "BOTTOM LINE",
     report.bottomLine,
     "",
-    `Suggested age: ${audience.suggestedMinimumAge}+${audience.officialRating ? ` (rated ${audience.officialRating})` : ""}`,
+    `Suggested age: ${audience.suggestedMinimumAge}+${ratedText(audience.officialRating, media.mediaType)}`,
     audience.ageNote,
     "",
     "WHAT'S IN IT",

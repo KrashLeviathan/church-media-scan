@@ -7,6 +7,7 @@ import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
+import { usePageTitle } from "../lib/title";
 
 /* Shapes returned by functions/src/api.ts. */
 interface Member {
@@ -123,6 +124,7 @@ const TABS: { id: Tab; label: string; Icon: typeof UsersIcon }[] = [
 ];
 
 export function AdminPage() {
+  usePageTitle("Admin");
   const account = useAccount();
   const [tab, setTab] = useState<Tab>(() => (TABS.some((t) => `#${t.id}` === window.location.hash) ? (window.location.hash.slice(1) as Tab) : "people"));
 

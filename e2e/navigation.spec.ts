@@ -48,6 +48,7 @@ async function fakeGemini(page: Page) {
 async function start(page: Page, level: "1" | "2" | "3" | "4") {
   await page.goto("/about");
   await page.goto("/");
+  await page.getByTestId("get-started").click();
   await page.getByLabel("API key", { exact: true }).fill(KEY);
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("slider", { name: "How thorough?" }).fill(level);

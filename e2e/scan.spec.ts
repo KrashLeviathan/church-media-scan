@@ -119,7 +119,8 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const security = watchSecurity(page, provider.key);
 
     await page.goto("/");
-    // First visit: settings open because there is no key yet.
+    // First visit: no key yet, so the scan page leads to AI settings.
+    await page.getByTestId("get-started").click();
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
@@ -142,6 +143,25 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const shareUrl = await page.getByTestId("share-url").inputValue();
     expect(shareUrl).toMatch(/^http:\/\/127\.0\.0\.1:5002\/r\/[\w-]{16}$/);
     expect(shareUrl).not.toContain(provider.key);
+    // The address bar shows the share link, and the tab the guide's title.
+    await expect(page).toHaveURL(shareUrl);
+    await expect(page).toHaveTitle(`${sampleReport.media.title}: a parent's guide – Media Scan`);
+    // Back to the confirm page, at the scan page's address; Forward to the guide at its link again.
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
+    await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
+    await expect(page).toHaveTitle("Confirm the title – Media Scan");
+    await page.goForward();
+    await expect(page).toHaveURL(shareUrl);
+    // A reload there keeps the scan flow's page, not the page for opening someone's link.
+    await page.reload();
+    await expect(report.getByText("Substitutionary atonement")).toBeVisible();
+    await expect(page.getByTestId("opened-banner")).toHaveCount(0);
+    // "Scan something else" goes back to the scan page's address.
+    await page.getByRole("button", { name: "Scan something else" }).click();
+    await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
+    await expect(page).toHaveTitle("Media Scan for Parents");
+    await page.goBack();
 
     // The API key must never be sent to our own origin, and the CSP must not block the app.
     expect(security.leaks).toEqual([]);
@@ -168,6 +188,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const security = watchSecurity(page, provider.key);
 
     await page.goto("/");
+    await page.getByTestId("get-started").click();
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
@@ -218,6 +239,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.getByRole("button", { name: "Scan something else" }).click();
     await expect(slider).toHaveValue("1");
     // The key was kept only in memory, so it needs entering again.
+    await page.getByTestId("get-started").click();
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
 
@@ -233,6 +255,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
 test("typed lookup works without a photo", async ({ page }) => {
   await fakeProvider(page, PROVIDERS.openai);
   await page.goto("/");
+  await page.getByTestId("get-started").click();
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
@@ -241,17 +264,49 @@ test("typed lookup works without a photo", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
 });
 
-test("a scan error shows right below the button that was clicked, and is announced", async ({ page }) => {
-  // A guest with no key: AI settings are open at the top, and the search is scrolled to further down.
+test("a first visit opens on the scan page, and its buttons lead to AI settings", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveTitle("Media Scan for Parents");
+  // Settings start closed; the search's button says how to get started instead of "Look up".
+  await expect(page.getByLabel("API key", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Look up" })).toHaveCount(0);
+  const getStarted = page.getByRole("button", { name: "Sign in or add your own AI key to get started" });
+  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await getStarted.click();
+  // Settings open at the top, with focus, and the typed title is still there for afterwards.
+  await expect(page.getByLabel("API key", { exact: true })).toBeInViewport();
+  await expect(page.locator("#ai-settings")).toBeFocused();
+  await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
+  await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(getStarted).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Look up" })).toBeEnabled();
+
+  // The photo button does the same while there's no key.
+  await page.reload();
+  await page.locator(".camera-button").click();
   await expect(page.getByLabel("API key", { exact: true })).toBeVisible();
+});
+
+test("a scan error shows right below the button that was clicked, and is announced", async ({ page }) => {
+  // The provider refuses every request.
+  await page.route(PROVIDERS.openai.pattern, (route) =>
+    route.request().method() === "OPTIONS"
+      ? route.fulfill({ status: 204, headers: CORS })
+      : route.fulfill({ status: 401, headers: CORS, body: JSON.stringify({ error: { message: "bad key" } }) }),
+  );
+  await page.goto("/");
+  await page.getByTestId("get-started").click();
+  await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
+  await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
+  await page.getByRole("button", { name: "Done" }).click();
   await page.getByLabel("…or type a title").fill("lion witch wardrobe");
   const lookUp = page.getByRole("button", { name: "Look up" });
   await lookUp.click();
 
-  // The message is where the person is looking, not up by the settings.
+  // The message is where the person is looking.
   const alert = page.getByRole("alert");
-  await expect(alert).toHaveText(/Add your AI provider and API key first/);
+  await expect(alert).toBeVisible();
   await expect(alert).toBeInViewport();
   // Measured together: the page may still be scrolling the message into view.
   const gap = await alert.evaluate((el) => {
@@ -262,8 +317,7 @@ test("a scan error shows right below the button that was clicked, and is announc
 
   // The same with a photo: below the photo button instead.
   await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
-  await expect(alert).toHaveText(/Add your AI provider and API key first/);
-  // Polled: the title's message has the same text, and is there until the photo's replaces it.
+  // Polled: the title's message is there until the photo's replaces it.
   const place = () =>
     alert.evaluate((el) => {
       const top = el.getBoundingClientRect().top;
@@ -276,11 +330,13 @@ test("a scan error shows right below the button that was clicked, and is announc
 
 test("API key is not persisted unless the user opts in", async ({ page }) => {
   await page.goto("/");
+  await page.getByTestId("get-started").click();
   await page.getByLabel("API key", { exact: true }).fill("sk-ant-should-not-persist");
   await page.getByRole("button", { name: "Done" }).click();
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain("sk-ant-should-not-persist");
   await page.reload();
+  await page.getByTestId("get-started").click();
   await expect(page.getByLabel("API key", { exact: true })).toHaveValue("");
 });
 
@@ -304,6 +360,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await expect(page.getByTestId("guest-history-note")).toBeVisible();
 
   await page.goto("/");
+  await page.getByTestId("get-started").click();
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.gemini.key);
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByLabel("…or type a title").fill("lion witch wardrobe");

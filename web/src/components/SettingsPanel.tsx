@@ -6,6 +6,8 @@ import { EyeIcon, EyeOffIcon, KeyIcon, ShieldIcon, SettingsIcon, SparkIcon } fro
 import { forgetAllKeys, initialKey, modelFor, rememberKey, reviewModelFor, savePrefs, type Prefs } from "../lib/settings";
 
 interface Props {
+  /** The panel's id, so the page can move focus to it when it opens. */
+  id?: string;
   prefs: Prefs;
   apiKey: string;
   account: AccountState;
@@ -14,7 +16,7 @@ interface Props {
   onDone: () => void;
 }
 
-export function SettingsPanel({ prefs, apiKey, account, onPrefsChange, onApiKeyChange, onDone }: Props) {
+export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChange, onApiKeyChange, onDone }: Props) {
   const [showKey, setShowKey] = useState(false);
   const [liveModels, setLiveModels] = useState<{ provider: ProviderId; models: string[] } | null>(null);
   const id = useId();
@@ -65,7 +67,7 @@ export function SettingsPanel({ prefs, apiKey, account, onPrefsChange, onApiKeyC
   }
 
   return (
-    <section className="card settings" aria-labelledby={`${id}-h`}>
+    <section className="card settings" id={panelId} tabIndex={-1} aria-labelledby={`${id}-h`}>
       <div className="card-head">
         <span className="card-icon">
           <SettingsIcon />

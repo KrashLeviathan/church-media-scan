@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
-import { decodeShareFragment, type SharePayload } from "../lib/share";
+import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
 import { Header } from "./Header";
 import { CameraIcon, ClockIcon, HeartIcon, InfoIcon } from "./Icons";
 import { ReportView } from "./ReportView";
 import { ShareBar } from "./ShareBar";
+import { usePageTitle } from "../lib/title";
 
 type State =
   | { kind: "loading" }
@@ -27,6 +28,15 @@ export function SharedReportPage({ id }: { id?: string }) {
   const signedIn = account.status === "signedIn";
   // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
   const viewer = signedIn ? account.email : null;
+  usePageTitle(
+    state.kind === "ok"
+      ? shareTitle(state.payload.report)
+      : state.kind === "loading"
+        ? "Opening a shared guide"
+        : state.kind === "invalid"
+          ? "This link doesn't work"
+          : "Guide not available",
+  );
 
   useEffect(() => {
     if (id) initAccount();

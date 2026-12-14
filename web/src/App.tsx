@@ -12,7 +12,9 @@ import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { ProviderError } from "./lib/providers";
-import { saveGuide, type SaveState } from "./lib/saved";
+import { guidePath, saveGuide, type SaveState } from "./lib/saved";
+import { shareTitle } from "./lib/share";
+import { usePageTitle } from "./lib/title";
 import { isBusy, navEntry, newEntryKey, pageFor, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
 import { byoRouting, isQuickLevel, LEVELS, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
@@ -31,11 +33,12 @@ export function App() {
   const account = useAccount();
   const managed = managedAi(account);
   const usingIncluded = !!managed && prefs.useIncluded;
-  // null until decided: opened automatically when there's no way to run the AI yet, then the person's choice.
-  // "/?settings" (the AI settings link on other pages) opens them.
-  const [settingsChoice, setSettingsChoice] = useState<boolean | null>(() => (new URLSearchParams(window.location.search).has("settings") ? true : null));
+  // Closed at first, so a first visit opens on the scan page itself; "/?settings" (the AI settings
+  // link on other pages) opens them.
+  const [settingsOpen, setSettingsOpen] = useState(() => new URLSearchParams(window.location.search).has("settings"));
   const accountSettled = account.status === "signedOut" || (account.status === "signedIn" && (!!account.session || !!account.error));
-  const settingsOpen = settingsChoice ?? false;
+  // No way to run the AI yet: the scan page's buttons lead to AI settings instead.
+  const needsSetup = accountSettled && !usingIncluded && !apiKey.trim();
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   // The page this history entry holds (see lib/flow.ts): after a reload, or Back from another page of
   // the site, that's where the person was. A photo's preview doesn't outlive the document that made it.
@@ -85,10 +88,14 @@ export function App() {
     if (window.location.search) window.history.replaceState(window.history.state, "", "/");
   }, []);
 
-  // Keeps this history entry up to date with its page (a run's entry keeps the page it started from).
+  // Keeps this history entry up to date with its page (a run's entry keeps the page it started from),
+  // and a saved guide's address with its share link, so the address bar can be copied or reloaded.
   useEffect(() => {
-    if (!isBusy(step)) window.history.replaceState(navEntry(entryKey, step, previewUrl), "");
+    // Not while the page unloads (a reload just as a save finishes): moving the address then loses the entry's state.
+    if (!isBusy(step) && !unloading) window.history.replaceState(navEntry(entryKey, step, previewUrl), "", pageUrl(step));
   }, [step, entryKey, previewUrl]);
+
+  usePageTitle(stepTitle(step));
 
   // Back and Forward: cancel whatever is running and show that entry's page.
   useEffect(() => {
@@ -117,11 +124,12 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the page this entry opened on
   }, []);
 
-  // Once we know whether the included AI is available, open settings if there's no way to run the AI yet.
-  useEffect(() => {
-    if (accountSettled) setSettingsChoice((choice) => choice ?? (!usingIncluded && !apiKey));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- decide once, when the account settles
-  }, [accountSettled]);
+  /** Opens AI settings at the top of the page, with focus on them. */
+  function openSettings() {
+    flushSync(() => setSettingsOpen(true));
+    document.getElementById(SETTINGS_ID)?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   /** The AI settings for one scan; in included-AI mode, a fresh proxy client so errors are its own. */
   function aiSettings(): AiSettings {
@@ -171,7 +179,7 @@ export function App() {
     const key = newEntryKey();
     const busy = isBusy(next);
     const page = busy ? (from ?? (isBusy(step) ? { name: "scan" as const } : step)) : next;
-    window.history.pushState(navEntry(key, page, preview, busy), "");
+    window.history.pushState(navEntry(key, page, preview, busy), "", "/");
     setEntryKey(key);
     setPreviewUrl(preview);
     setStep(next);
@@ -180,7 +188,7 @@ export function App() {
   /** The scan page a run starts from, which Back returns to: with the title that was typed, if any. */
   function scanPage(input: ScanInput): Page {
     const page: Page = input.typedQuery ? { name: "scan", query: input.typedQuery } : { name: "scan" };
-    window.history.replaceState(navEntry(entryKey, page, null), "");
+    window.history.replaceState(navEntry(entryKey, page, null), "", "/");
     return page;
   }
 
@@ -203,8 +211,8 @@ export function App() {
 
   function requireKey(): boolean {
     if (usingIncluded || apiKey.trim()) return true;
-    setSettingsChoice(true);
-    setError("Add your AI provider and API key first. AI settings are open at the top of the page.");
+    openSettings();
+    setError("Sign in or add your own AI key first. AI settings are open at the top of the page.");
     return false;
   }
 
@@ -311,7 +319,7 @@ export function App() {
     const { signal } = newController();
     // Back from the guide (or a failed or cancelled review) shows the confirm page as it was sent, edits included.
     const confirmed: Page = { name: "confirm", identification, catalog: found, level };
-    window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "");
+    window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "", "/");
     go({ name: "analyzing", identification }, previewUrl, confirmed);
     let catalog = matchingRecords(found, identification.title);
     const settings = aiSettings();
@@ -348,16 +356,17 @@ export function App() {
 
   return (
     <div className="app">
-      <Header onSettings={() => setSettingsChoice(!settingsOpen)} settingsOpen={settingsOpen} account={account} />
+      <Header onSettings={() => setSettingsOpen(!settingsOpen)} settingsOpen={settingsOpen} account={account} path="/" />
       <main id="main" tabIndex={-1}>
         {settingsOpen && (
           <SettingsPanel
+            id={SETTINGS_ID}
             prefs={prefs}
             apiKey={apiKey}
             account={account}
             onPrefsChange={setPrefs}
             onApiKeyChange={setApiKey}
-            onDone={() => setSettingsChoice(false)}
+            onDone={() => setSettingsOpen(false)}
           />
         )}
 
@@ -376,7 +385,7 @@ export function App() {
 
         <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
 
-        {step.name === "scan" && <ScanStep key={entryKey} initialQuery={step.query} onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} />}
+        {step.name === "scan" && <ScanStep key={entryKey} initialQuery={step.query} onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} onGetStarted={needsSetup ? openSettings : undefined} />}
 
         {step.name === "checking" && (
           <Busy
@@ -447,6 +456,36 @@ export function App() {
       </footer>
     </div>
   );
+}
+
+const SETTINGS_ID = "ai-settings";
+
+/** Whether the page is unloading (see the history effect in App); false again if it comes back from the back-forward cache. */
+let unloading = false;
+window.addEventListener("beforeunload", () => (unloading = true));
+window.addEventListener("pageshow", () => (unloading = false));
+
+/** The address for a page of the flow: a saved guide's share link, otherwise the scan page's. */
+function pageUrl(step: Page): string {
+  return step.name === "report" && step.save.status === "saved" ? guidePath(step.save.ref.id) : "/";
+}
+
+/** The browser tab's title for each step. */
+function stepTitle(step: Step): string | null {
+  switch (step.name) {
+    case "scan":
+      return null;
+    case "identifying":
+      return step.typed ? "Looking it up" : "Identifying";
+    case "checking":
+      return "Quick check";
+    case "confirm":
+      return "Confirm the title";
+    case "analyzing":
+      return `Reviewing ${step.identification.title}`;
+    case "report":
+      return shareTitle(step.report);
+  }
 }
 
 const STEPS = ["Scan", "Confirm", "Guide"];

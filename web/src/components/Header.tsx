@@ -10,6 +10,8 @@ interface HeaderProps {
   settingsOpen?: boolean;
   /** Omitted on pages that must not load sign-in (e.g. a guide packed into a link's fragment). */
   account?: AccountState;
+  /** The page to mark as current in the nav, when it isn't the address (a guide in the scan flow is at /r/<key>). */
+  path?: string;
 }
 
 const PAGES: { href: string; label: string; Icon: ComponentType<{ size?: number }> }[] = [
@@ -24,8 +26,7 @@ const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
  * The site header. Wide screens show the pages as text links, AI settings, and a menu for the account
  * and the color theme. Narrow screens fold all of it into the one menu.
  */
-export function Header({ onSettings, settingsOpen = false, account }: HeaderProps) {
-  const path = currentPath();
+export function Header({ onSettings, settingsOpen = false, account, path = currentPath() }: HeaderProps) {
   return (
     <>
       <a className="skip-link" href="#main">

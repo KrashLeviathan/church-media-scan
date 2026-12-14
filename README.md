@@ -15,7 +15,8 @@ the guide with a spouse or friend in one tap.
   so. The two full-guide stops write the whole guide, with a lighter or a stronger model. One tap
   turns a quick check into a full guide. Each page of the flow (scan, confirm, the guide or quick
   check) has its own browser history entry, so Back and Forward move between them, Back while the AI
-  works cancels it, and a reload keeps the page (see `web/src/lib/flow.ts`).
+  works cancels it, and a reload keeps the page (see `web/src/lib/flow.ts`). Once a guide is saved, the
+  address bar shows its share link.
 - **Photos are never stored.** Finished guides are saved for 30 days so their owner can find them
   again on `/history` and share them by a short link, then deleted.
 - **Private history, easy sharing:** only the person who made a guide can list or delete it (their

@@ -6,6 +6,7 @@ import { SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, SearchIcon, TrashIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
+import { usePageTitle } from "../lib/title";
 
 type Kind = "all" | "quick" | "full";
 
@@ -17,6 +18,7 @@ type State = { kind: "loading" } | { kind: "ok"; guides: GuideSummary[] } | { ki
  * signed out, the ones saved on this browser.
  */
 export function HistoryPage() {
+  usePageTitle("History");
   const account = useAccount();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [notice, setNotice] = useState<string | null>(null);

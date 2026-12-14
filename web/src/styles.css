@@ -300,8 +300,8 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 /* The heading's word: each new one fades in as the last drops away, in the same grid cell. */
 /* Only the current word takes up room, so the "?" sits right after it; the old one drops away on top. */
 .rotating-word { position: relative; display: inline-block; }
-.rotating-word .word-out { position: absolute; left: 0; top: 0; white-space: nowrap; animation: word-out 0.32s var(--ease) forwards; pointer-events: none; }
-.rotating-word .word-in { animation: word-in 0.32s var(--ease) both; }
+.rotating-word .word-out { position: absolute; left: 0; top: 0; white-space: nowrap; animation: word-out 0.5s var(--ease) forwards; pointer-events: none; }
+.rotating-word .word-in { animation: word-in 0.5s var(--ease) both; }
 @keyframes word-out { to { opacity: 0; transform: translateY(0.35em); } }
 @keyframes word-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -399,6 +399,7 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 .search-field { position: relative; }
 .search-field svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search-field input { padding-left: 42px; }
+.type-form .get-started { width: 100%; margin-top: 12px; white-space: normal; text-align: center; }
 
 .prompt-page h1 { margin: 4px 0 18px; }
 .prompt-page .actions { margin-top: 14px; }
