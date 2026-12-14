@@ -3,12 +3,13 @@ import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { parseRouting, routingModels, TASK_IDS, type Routing } from "./routing.js";
-import { dayOf, emptyDay, newMember, usedToday, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
+import { dayOf, emptyDay, isScanLevel, newMember, usedToday, type ScanLevel, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
 import { DEFAULT_PRICES, isPrice, priceFor, UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
  * Same-origin JSON API behind the Hosting rewrite /api/** (paths may arrive with or without /api):
- *   POST /api/session            record a sign-in; returns access and the included-AI settings
+ *   POST /api/session            record a sign-in; returns access, the included-AI settings and saved preferences
+ *   PUT  /api/prefs              { level } remember the scan page's slider stop for this account
  *   GET  /api/admin/members      everyone who has signed in or been added
  *   POST /api/admin/members      { email, allowed } grant or remove access (adds the email if new)
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
@@ -42,6 +43,8 @@ export interface SessionResponse {
     dailyRequestLimit: number;
     usedToday: number;
   } | null;
+  /** The slider stop this person last chose, on any device; null until they first move it. */
+  level: ScanLevel | null;
 }
 
 export type MemberView = Member & { isAdmin: boolean };
@@ -52,7 +55,7 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   const now = deps.now ?? (() => new Date());
   const path = req.path.replace(/^\/api(?=\/)/, "").replace(/\/+$/, "");
   if (path === "/guides" || path.startsWith("/guides/")) return handleGuides(req, path, { ...deps, now });
-  const known = ["/session", "/admin/members", "/admin/usage", "/admin/settings"];
+  const known = ["/session", "/prefs", "/admin/members", "/admin/usage", "/admin/settings"];
   if (!known.includes(path)) return error(404, "not_found", "Not found.");
 
   const who = await identify(req.headers, deps.verify, deps.config);
@@ -61,6 +64,14 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   if (path === "/session") {
     if (req.method !== "POST") return error(405, "method_not_allowed", "Use POST.");
     return json(200, await session(who, deps, now()));
+  }
+
+  if (path === "/prefs") {
+    if (req.method !== "PUT") return error(405, "method_not_allowed", "Use PUT.");
+    const level = parseBody(req)?.level;
+    if (!isScanLevel(level)) return error(400, "bad_request", "Send { level } with a level from 1 to 4.");
+    await deps.store.setLevel(who.email, level);
+    return json(200, { level });
   }
 
   if (!who.isAdmin) return error(403, "not_admin", "Only admins can see this.");
@@ -117,6 +128,7 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
           usedToday: usedToday(member, now),
         }
       : null,
+    level: member.level ?? null,
   };
 }
 

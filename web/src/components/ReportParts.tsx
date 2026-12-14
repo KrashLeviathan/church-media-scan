@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { reviewLinks } from "../lib/links";
+import { LEVEL_INFO, LEVELS, type Level as ScanLevel } from "../lib/routing";
 import type { MediaType, Source } from "../lib/schema";
 import { LinkIcon } from "./Icons";
 
@@ -29,6 +30,24 @@ export function LevelBadge({ level }: { level: Level }) {
       </span>
       <span className={`level level-${level}`}>{LEVEL_LABEL[level]}</span>
     </span>
+  );
+}
+
+/** How thorough a guide is: the scan page's slider stop it was made at, as a small meter and its name. */
+export function ThoroughnessTag({ level }: { level?: ScanLevel }) {
+  if (!level || !LEVELS.includes(level)) return null;
+  const info = LEVEL_INFO[level];
+  return (
+    <p className="thoroughness" data-testid="thoroughness" title={info.summary}>
+      <span className="thoroughness-meter" aria-hidden="true">
+        {LEVELS.map((l) => (
+          <i key={l} className={l <= level ? "on" : undefined} />
+        ))}
+      </span>
+      <span>
+        Thoroughness: <strong>{info.name}</strong> ({level} of {LEVELS.length})
+      </span>
+    </p>
   );
 }
 

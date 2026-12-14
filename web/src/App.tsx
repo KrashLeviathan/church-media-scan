@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { idToken, initAccount, managedAi, useAccount } from "./lib/account";
+import { idToken, initAccount, managedAi, saveAccountLevel, useAccount } from "./lib/account";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
@@ -14,7 +14,7 @@ import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup
 import { ProviderError } from "./lib/providers";
 import { saveGuide, type SaveState } from "./lib/saved";
 import { isBusy, navEntry, newEntryKey, pageFor, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
-import { byoRouting, isQuickLevel, type Level } from "./lib/routing";
+import { byoRouting, isQuickLevel, LEVELS, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, savePrefs, type Prefs } from "./lib/settings";
@@ -54,8 +54,32 @@ export function App() {
   const setError = (message: string | null) => setErrorState(message === null ? null : { message, id: alertId() });
   const abortRef = useRef<AbortController | null>(null);
   const managedRef = useRef<ManagedClient | null>(null);
+  /** Whether the slider was moved on this visit: then the account's saved stop no longer applies. */
+  const levelTouchedRef = useRef(false);
+  const levelSyncRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const signedIn = account.status === "signedIn";
 
   useEffect(initAccount, []);
+
+  // Signed in, the slider starts where the person last left it on any device. An account that has
+  // never saved one, or that signs in after the slider was moved here, takes this browser's.
+  const accountLevel = account.status === "signedIn" && account.session ? (account.session.level ?? null) : undefined;
+  useEffect(() => {
+    if (accountLevel === undefined) return;
+    if (!levelTouchedRef.current && accountLevel !== null && LEVELS.includes(accountLevel)) {
+      setPrefs((p) => {
+        if (p.level === accountLevel) return p;
+        const next = { ...p, level: accountLevel };
+        savePrefs(next);
+        return next;
+      });
+    } else if (accountLevel !== prefs.level) {
+      void saveAccountLevel(prefs.level).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session load
+  }, [accountLevel]);
+
+  useEffect(() => () => void (levelSyncRef.current && clearTimeout(levelSyncRef.current)), []);
 
   useEffect(() => {
     if (window.location.search) window.history.replaceState(window.history.state, "", "/");
@@ -196,13 +220,18 @@ export function App() {
   }
 
   function setLevel(level: Level) {
+    levelTouchedRef.current = true;
     const next = { ...prefs, level };
     savePrefs(next);
     setPrefs(next);
+    if (!signedIn) return;
+    // Dragging the slider passes through stops: save where it comes to rest.
+    if (levelSyncRef.current) clearTimeout(levelSyncRef.current);
+    levelSyncRef.current = setTimeout(() => void saveAccountLevel(level).catch(() => {}), 600);
   }
 
   /** Shows a finished guide or quick check, then saves it for 30 days (the short share link and the history). */
-  function showReport(payload: { report: AnyReport; model: string; generatedAt: string }) {
+  function showReport(payload: { report: AnyReport; model: string; generatedAt: string; level: Level }) {
     const { generatedAt } = payload;
     setStep({ name: "report", ...payload, save: { status: "saving" } });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -250,7 +279,7 @@ export function App() {
     try {
       const { value: report, model } = await quickCheck(settings, level, { image: input.image, typedQuery: input.typedQuery }, signal);
       if (signal.aborted) return;
-      showReport({ report, model, generatedAt: new Date().toISOString() });
+      showReport({ report, model, generatedAt: new Date().toISOString(), level });
     } catch (e) {
       if (!signal.aborted) runFailed(scanError(e));
     }
@@ -294,7 +323,7 @@ export function App() {
       }
       const { value: report, model } = await analyzeMedia(settings, `full${level}.review`, identification, catalog, loadReviewPrompt(), signal);
       if (signal.aborted) return;
-      showReport({ report, model, generatedAt: new Date().toISOString() });
+      showReport({ report, model, generatedAt: new Date().toISOString(), level });
     } catch (e) {
       if (!signal.aborted) runFailed(scanError(e));
     }
@@ -394,11 +423,11 @@ export function App() {
 
         {step.name === "report" && (
           <Fragment key={entryKey}>
-            <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} />
+            <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} level={step.level} />
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
             )}
-            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt }} save={step.save} />
+            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt, level: step.level }} save={step.save} />
             <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>
                 <CameraIcon size={18} />

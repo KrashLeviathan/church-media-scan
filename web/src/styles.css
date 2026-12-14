@@ -495,6 +495,19 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 .type-chip svg { color: var(--gold-soft); }
 [data-theme="dark"] .type-chip svg { color: var(--gold); }
 .report-hero h1 { margin-bottom: 6px; }
+/* Supplementary: how thorough the guide is, quietly below the bottom line. */
+.thoroughness {
+  display: flex; align-items: center; gap: 7px; margin: 12px 0 0 4px;
+  font-size: 0.78rem; color: var(--muted);
+}
+.thoroughness strong { font-weight: 600; color: var(--ink-soft); }
+.thoroughness-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+.thoroughness-meter i { width: 3px; border-radius: 1px; background: var(--line-strong); }
+.thoroughness-meter i:nth-child(1) { height: 3px; }
+.thoroughness-meter i:nth-child(2) { height: 5px; }
+.thoroughness-meter i:nth-child(3) { height: 8px; }
+.thoroughness-meter i:nth-child(4) { height: 10px; }
+.thoroughness-meter i.on { background: var(--muted); }
 .byline { color: var(--muted); font-size: 1.02rem; margin: 0 0 18px; font-style: italic; font-family: var(--font-display); }
 .summary { color: var(--ink-soft); font-size: 1.04rem; }
 
@@ -880,6 +893,7 @@ button.google { gap: 10px; }
 .history-actions button.ghost { padding: 9px; width: 38px; height: 38px; justify-content: center; }
 .history-main .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .history-main .tag.quick { color: var(--caution); background: color-mix(in srgb, var(--caution) 12%, var(--surface)); }
+.history-main .tag.full { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
 .history-main .tag {
   align-self: flex-start; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0.02em; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface));

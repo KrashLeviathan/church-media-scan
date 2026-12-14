@@ -45,7 +45,7 @@ describe("session", () => {
   it("records every sign-in and starts people without access", async () => {
     const res = await call("POST", "/api/session", ALICE);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null });
+    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null, level: null });
     await call("POST", "/api/session", ALICE);
     expect(await store.getMember("alice@example.com")).toMatchObject({ loginCount: 2, firstLoginAt: NOW.toISOString(), allowed: false });
   });
@@ -60,6 +60,20 @@ describe("session", () => {
     expect(res.body.managed.routing.tasks["quick1.decide"]).toEqual({ model: "gemini-decision-1", fallback: "" });
     expect(res.body.managed.routing.tasks["quick2.check"].model).toBe("gemini-3-flash-preview");
     expect(res.body.managed.routing.tasks["full4.review"].model).toBe("gemini-3.8-flash");
+  });
+
+  it("remembers the slider stop a person last chose, for their other devices", async () => {
+    await call("POST", "/api/session", ALICE);
+    expect((await call("PUT", "/api/prefs", ALICE, { level: 2 })).body).toEqual({ level: 2 });
+    expect((await call("POST", "/api/session", ALICE)).body.level).toBe(2);
+    expect((await call("PUT", "/api/prefs", ALICE, { level: 3 })).status).toBe(200);
+    expect((await call("POST", "/api/session", ALICE)).body.level).toBe(3);
+    // Other people's stay their own; anything but a stop from 1 to 4 is refused.
+    expect((await call("POST", "/api/session", ADMIN)).body.level).toBeNull();
+    for (const level of [0, 5, "2", null]) expect((await call("PUT", "/api/prefs", ALICE, { level })).status).toBe(400);
+    expect((await call("POST", "/api/prefs", ALICE, { level: 1 })).status).toBe(405);
+    expect((await call("PUT", "/api/prefs", undefined, { level: 1 })).status).toBe(401);
+    expect((await store.getMember("alice@example.com"))?.level).toBe(3);
   });
 
   it("rejects missing, bad and unverified tokens", async () => {

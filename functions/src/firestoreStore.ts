@@ -20,6 +20,7 @@ import {
   type Limits,
   type LoginProfile,
   type Member,
+  type ScanLevel,
   type Quota,
   type SavedGuide,
   type Store,
@@ -46,7 +47,7 @@ type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
 
 type RefDoc = Omit<GuideRef, "expiresAt"> & { expiresAt: Timestamp };
 
-const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt", "kind"] as const;
+const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt", "kind", "level"] as const;
 
 const iso = (t: Timestamp) => t.toDate().toISOString();
 
@@ -107,6 +108,10 @@ export class FirestoreStore implements Store {
       tx.set(ref, next);
       return next;
     });
+  }
+
+  async setLevel(email: string, level: ScanLevel): Promise<void> {
+    await this.member(email).set({ email, level }, { merge: true });
   }
 
   async reserveRequest(email: string, opts: Limits) {

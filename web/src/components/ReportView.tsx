@@ -1,21 +1,24 @@
+import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { isQuick, type AnyReport, type Report } from "../lib/schema";
 import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
 import { QuickReportView } from "./QuickReportView";
-import { CrossIcon, LevelBadge, MoreReviews, TYPE_LABEL } from "./ReportParts";
+import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
 
 /**
  * Renders a report: a full guide, or a quick check from fast mode. Reports may come from a shared
  * link (untrusted input), so everything is rendered as plain text through React; no HTML is ever injected.
  */
-export function ReportView({ report, generatedAt, model }: { report: AnyReport; generatedAt?: string; model?: string }) {
+type Props = { generatedAt?: string; model?: string; /** The slider stop it was made at; older guides have none. */ level?: ScanLevel };
+
+export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
   return isQuick(report) ? (
-    <QuickReportView report={report} generatedAt={generatedAt} model={model} />
+    <QuickReportView report={report} {...meta} />
   ) : (
-    <GuideView report={report} generatedAt={generatedAt} model={model} />
+    <GuideView report={report} {...meta} />
   );
 }
 
-function GuideView({ report, generatedAt, model }: { report: Report; generatedAt?: string; model?: string }) {
+function GuideView({ report, generatedAt, model, level }: Props & { report: Report }) {
   const { media, audience, worldview } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
 
@@ -46,6 +49,7 @@ function GuideView({ report, generatedAt, model }: { report: Report; generatedAt
             </div>
           </div>
         </div>
+        <ThoroughnessTag level={level} />
       </section>
 
       <section className="card">
@@ -112,7 +116,7 @@ function GuideView({ report, generatedAt, model }: { report: Report; generatedAt
       )}
 
       <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this guide">
-        AI-generated guide (confidence: {report.confidence}
+        AI-generated guide ({level && `thoroughness: ${LEVEL_INFO[level].name}, `}confidence: {report.confidence}
         {model && `, ${model}`}
         {generatedAt && `, ${new Date(generatedAt).toLocaleDateString()}`}). AI can make mistakes, so please preview the
         media yourself or read a trusted review before deciding.

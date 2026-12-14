@@ -1,5 +1,6 @@
 import type { CatalogRecord } from "./lookup";
 import type { SaveState } from "./saved";
+import type { Level } from "./routing";
 import type { AnyReport, Identification } from "./schema";
 
 /**
@@ -24,7 +25,8 @@ export type Page =
   /** `query`: the title typed into the search, which Back brings back. */
   | { name: "scan"; query?: string }
   | { name: "confirm"; identification: Identification; catalog: CatalogRecord[] | null; level: GuideLevel }
-  | { name: "report"; report: AnyReport; model: string; generatedAt: string; save: SaveState };
+  /** `level`: the slider stop it was made at, shown on the guide and in history (absent in entries from before it was kept). */
+  | { name: "report"; report: AnyReport; model: string; generatedAt: string; level?: Level; save: SaveState };
 
 /** A step that waits for the AI. */
 export type Busy =

@@ -30,7 +30,7 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
   const url = save.status === "saved" ? guideUrl(save.ref.id) : failed ? packedUrl : null;
 
   const title = shareTitle(payload.report);
-  const meta = { model: payload.model, generatedAt: payload.generatedAt };
+  const meta = { model: payload.model, generatedAt: payload.generatedAt, level: payload.level };
   const text = url ? reportToText(payload.report, url, meta) : "";
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 

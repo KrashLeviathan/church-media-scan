@@ -35,6 +35,8 @@ export interface Member {
   spendDayUsd: number;
   spendMonth: string | null;
   spendMonthUsd: number;
+  /** The scan page's slider stop this person last chose (1 to 4), so it follows them to other devices. */
+  level: ScanLevel | null;
 }
 
 export interface AppSettings {
@@ -167,6 +169,8 @@ export interface SavedGuide {
   payload: string;
   /** "quick" for a quick check from fast mode; absent for a full guide. */
   kind?: "quick";
+  /** The slider stop it was made at (1 to 4); absent for guides saved before it was recorded. */
+  level?: ScanLevel;
   createdAt: string;
   expiresAt: string;
 }
@@ -192,6 +196,8 @@ export interface GuideRef {
   expiresAt: string;
   /** "quick" for a quick check from fast mode; absent for a full guide. */
   kind?: "quick";
+  /** The slider stop it was made at (1 to 4); absent for guides saved before it was recorded. */
+  level?: ScanLevel;
 }
 
 /** One line of a history list: everything but the guide itself. */
@@ -209,6 +215,8 @@ export interface GuideSummary {
   shared: boolean;
   /** "quick" for a quick check from fast mode; absent for a full guide. */
   kind?: "quick";
+  /** The slider stop it was made at (1 to 4); absent for guides saved before it was recorded. */
+  level?: ScanLevel;
 }
 
 /** One counter of a rate limit: at most `limit` hits per UTC day for `key`. */
@@ -222,6 +230,8 @@ export interface Store {
   getMember(email: string): Promise<Member | null>;
   listMembers(): Promise<Member[]>;
   setAllowed(email: string, allowed: boolean, by: string, now: Date): Promise<Member>;
+  /** Remembers the slider stop a person last chose. */
+  setLevel(email: string, level: ScanLevel): Promise<void>;
   /** Checks access, the daily limit and the spending limits, and counts the request if it may go ahead. */
   reserveRequest(email: string, opts: Limits): Promise<Reservation>;
   recordUsage(event: UsageEvent): Promise<void>;
@@ -254,14 +264,22 @@ export const GUIDE_RETENTION_DAYS = 30;
 /** `{ kind: "quick" }` for a quick check, else nothing (Firestore refuses undefined fields). */
 export const kindField = (kind: unknown): { kind?: "quick" } => (kind === "quick" ? { kind } : {});
 
+/** The scan page's slider stops: 1 and 2 are quick checks, 3 and 4 full guides (see routing.ts). */
+export const SCAN_LEVELS = [1, 2, 3, 4] as const;
+export type ScanLevel = (typeof SCAN_LEVELS)[number];
+export const isScanLevel = (v: unknown): v is ScanLevel => (SCAN_LEVELS as readonly unknown[]).includes(v);
+
+/** `{ level }` for a valid slider stop, else nothing (Firestore refuses undefined fields). */
+export const levelField = (level: unknown): { level?: ScanLevel } => (isScanLevel(level) ? { level } : {});
+
 export function summarize(g: Omit<SavedGuide, "owner" | "payload">): GuideSummary {
   const { id, title, creator, mediaType, year, createdAt, expiresAt } = g;
-  return { id, title, creator, mediaType, year, createdAt, expiresAt, addedAt: createdAt, shared: false, ...kindField(g.kind) };
+  return { id, title, creator, mediaType, year, createdAt, expiresAt, addedAt: createdAt, shared: false, ...kindField(g.kind), ...levelField(g.level) };
 }
 
 export function summarizeRef(r: GuideRef): GuideSummary {
   const { guideId, title, creator, mediaType, year, createdAt, addedAt, expiresAt } = r;
-  return { id: guideId, title, creator, mediaType, year, createdAt, expiresAt, addedAt, shared: true, ...kindField(r.kind) };
+  return { id: guideId, title, creator, mediaType, year, createdAt, expiresAt, addedAt, shared: true, ...kindField(r.kind), ...levelField(r.level) };
 }
 
 /** A history list: unexpired, one line per guide (own beats shared), newest first. */
@@ -301,6 +319,7 @@ export function newMember(email: string): Member {
     spendDayUsd: 0,
     spendMonth: null,
     spendMonthUsd: 0,
+    level: null,
   };
 }
 
@@ -386,6 +405,10 @@ export class MemoryStore implements Store {
     const next = { ...m, allowed, allowedChangedBy: by, allowedChangedAt: now.toISOString() };
     this.members.set(email, next);
     return next;
+  }
+
+  async setLevel(email: string, level: ScanLevel) {
+    this.members.set(email, { ...(this.members.get(email) ?? newMember(email)), level });
   }
 
   async reserveRequest(email: string, opts: Limits) {
