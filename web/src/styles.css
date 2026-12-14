@@ -259,6 +259,12 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
   padding: 14px 18px; border-radius: var(--radius); animation: rise 0.35s var(--ease) both;
 }
 .alert svg { flex: none; margin-top: 2px; }
+/* An error right below the control that caused it (InlineAlert). */
+.card .alert { margin-top: 14px; }
+.row-alert { flex-basis: 100%; }
+.row-alert .alert { margin-top: 0; }
+.row-alert .hint { margin: 0; }
+.hint.ok { color: var(--good); font-weight: 600; }
 
 /* ─── Step progress ────────────────────────────────────────── */
 .steps {
@@ -600,7 +606,6 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
   margin-top: 14px; font-size: 0.8rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted);
   background: var(--surface-2); text-overflow: ellipsis;
 }
-.share .hint.ok { color: var(--good); font-weight: 600; }
 .share .hint.err { color: var(--danger); font-weight: 600; }
 
 .shared-banner {
@@ -699,7 +704,7 @@ button.google { gap: 10px; }
 .people-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 8px; }
 .people-tools .search-field { flex: 1 1 260px; }
 .people { list-style: none; padding: 0; margin: 0; }
-.people li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.people li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
 .people li:first-child { border-top: none; }
 .person { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .person strong { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -776,7 +781,7 @@ button.google { gap: 10px; }
 .history h1 { font-size: 1.5rem; margin: 0; }
 .history .access-note { margin: 4px 0 14px; }
 .history-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.history-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.history-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .history-list li:first-child { border-top: 0; }
 .history-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .history-title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }

@@ -4,6 +4,7 @@ import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGui
 import { SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, TrashIcon } from "./Icons";
+import { alertId, InlineAlert } from "./InlineAlert";
 
 type State = { kind: "loading" } | { kind: "ok"; guides: GuideSummary[] } | { kind: "error"; message: string };
 
@@ -16,6 +17,8 @@ export function HistoryPage() {
   const account = useAccount();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [notice, setNotice] = useState<string | null>(null);
+  // What a button in a guide's row did (copied, or couldn't copy or delete), shown in that row, next to the button.
+  const [rowNotice, setRowNotice] = useState<{ guideId: string; text: string; announce?: string; ok: boolean; id: number } | null>(null);
   const signedIn = account.status === "signedIn";
   // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
   const viewer = signedIn ? account.email : null;
@@ -44,21 +47,24 @@ export function HistoryPage() {
       ? `Remove “${g.title}” from your list? It stays available to whoever shared it.`
       : `Delete the guide for “${g.title}”? Its share link will stop working, for everyone you sent it to.`;
     if (!window.confirm(question)) return;
+    setNotice(null);
+    setRowNotice(null);
     try {
       await deleteGuide(g.id, signedIn);
       setState((s) => (s.kind === "ok" ? { kind: "ok", guides: s.guides.filter((x) => x.id !== g.id) } : s));
       setNotice(g.shared ? `Removed “${g.title}” from your list.` : `Deleted “${g.title}”.`);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Couldn't delete it. Try again.");
+      setRowNotice({ guideId: g.id, text: e instanceof Error ? e.message : "Couldn't delete it. Try again.", ok: false, id: alertId() });
     }
   }
 
   async function copy(g: GuideSummary) {
+    setNotice(null);
     try {
       await navigator.clipboard.writeText(guideUrl(g.id));
-      setNotice(`Link to “${g.title}” copied.`);
+      setRowNotice({ guideId: g.id, text: "Link copied.", announce: `Link to “${g.title}” copied.`, ok: true, id: alertId() });
     } catch {
-      setNotice("Couldn't copy. Open the guide and copy its link from there.");
+      setRowNotice({ guideId: g.id, text: "Couldn't copy. Open the guide and copy its link from there.", ok: false, id: alertId() });
     }
   }
 
@@ -89,11 +95,10 @@ export function HistoryPage() {
             </div>
           )}
 
-          {notice && (
-            <p className="hint ok" role="status">
-              {notice}
-            </p>
-          )}
+          {/* Always mounted, so screen readers announce what goes in; a row's "Link copied" is only read out from here. */}
+          <p className={notice ? "hint ok" : "visually-hidden"} role="status">
+            {notice ?? (rowNotice?.ok ? rowNotice.announce : "")}
+          </p>
 
           {state.kind === "loading" && <p className="muted">Loading…</p>}
           {state.kind === "error" && (
@@ -142,6 +147,19 @@ export function HistoryPage() {
                         <TrashIcon size={16} />
                       </button>
                     </div>
+                    {rowNotice?.guideId === g.id && (
+                      <div className="row-alert">
+                        {rowNotice.ok ? (
+                          <p className="hint ok" data-testid="history-row-notice">
+                            {rowNotice.text}
+                          </p>
+                        ) : (
+                          <InlineAlert key={rowNotice.id} testId="history-row-notice">
+                            {rowNotice.text}
+                          </InlineAlert>
+                        )}
+                      </div>
+                    )}
                   </li>
                 );
               })}

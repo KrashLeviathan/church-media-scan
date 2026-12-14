@@ -2,6 +2,8 @@ import { useId, useState } from "react";
 import type { CatalogRecord } from "../lib/lookup";
 import { MEDIA_TYPES, type Identification } from "../lib/schema";
 import { ArrowLeftIcon, ArrowRightIcon } from "./Icons";
+import { InlineAlert } from "./InlineAlert";
+import type { StepError } from "./ScanStep";
 
 const TYPE_LABEL: Record<Identification["mediaType"], string> = {
   book: "Book",
@@ -18,9 +20,11 @@ interface Props {
   previewUrl: string | null;
   onAnalyze: (id: Identification, catalog: CatalogRecord[]) => void;
   onStartOver: () => void;
+  /** Why the review didn't happen; shown below the Review it button. */
+  error: StepError | null;
 }
 
-export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, onStartOver }: Props) {
+export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, onStartOver, error }: Props) {
   const id = useId();
   const [draft, setDraft] = useState<Identification>(identification);
   const withCover = catalog?.find((r) => r.coverUrl);
@@ -119,6 +123,11 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
           Start over
         </button>
       </div>
+      {error && (
+        <InlineAlert key={error.id} testId="confirm-error">
+          {error.message}
+        </InlineAlert>
+      )}
     </section>
   );
 }

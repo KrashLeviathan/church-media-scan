@@ -4,6 +4,7 @@ import { PROVIDERS, type ProviderId } from "../lib/providers";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, BoltIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
+import { alertId, InlineAlert } from "./InlineAlert";
 
 /* Shapes returned by functions/src/api.ts. */
 interface Member {
@@ -84,7 +85,7 @@ export function usd(n: number): string {
 
 function ago(iso: string | null): string {
   if (!iso) return "never";
-  const seconds = (Date.parse(iso) - Date.now()) / 1000;
+  const seconds = (Date.parse(iso) - alertId()) / 1000;
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   const units: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31_536_000], ["month", 2_592_000], ["day", 86_400], ["hour", 3600], ["minute", 60]];
   for (const [unit, size] of units) if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
@@ -157,13 +158,7 @@ export function AdminPage() {
 }
 
 function ErrorLine({ error }: { error: string | null }) {
-  if (!error) return null;
-  return (
-    <div className="alert" role="alert">
-      <AlertIcon size={18} />
-      <span>{error}</span>
-    </div>
-  );
+  return error ? <InlineAlert>{error}</InlineAlert> : null;
 }
 
 /* ─── People ─────────────────────────────────────────────── */
@@ -173,6 +168,7 @@ type Filter = "all" | "allowed" | "waiting";
 function PeopleTab({ self }: { self: string }) {
   const [members, setMembers] = useState<Member[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rowError, setRowError] = useState<{ email: string; message: string; id: number } | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [busy, setBusy] = useState<Set<string>>(new Set());
@@ -187,9 +183,11 @@ function PeopleTab({ self }: { self: string }) {
   }, []);
   useEffect(load, [load]);
 
-  async function setAccess(email: string, allowed: boolean) {
+  /** From a switch in the list, its error shows in that person's row; from the form, below the form. */
+  async function setAccess(email: string, allowed: boolean, fromRow = false) {
     setBusy((b) => new Set(b).add(email));
     setError(null);
+    setRowError(null);
     try {
       const { member } = await apiFetch<{ member: Member }>("/api/admin/members", { method: "POST", body: { email, allowed } });
       setMembers((list) => {
@@ -197,7 +195,9 @@ function PeopleTab({ self }: { self: string }) {
         return list?.some((m) => m.email === member.email) ? (list ?? []).map((m) => (m.email === member.email ? member : m)) : [member, ...rest];
       });
     } catch (e) {
-      setError((e as Error).message);
+      const message = (e as Error).message;
+      if (fromRow) setRowError({ email, message, id: alertId() });
+      else setError(message);
     } finally {
       setBusy((b) => {
         const next = new Set(b);
@@ -302,11 +302,16 @@ function PeopleTab({ self }: { self: string }) {
                     role="switch"
                     checked={hasAccess}
                     disabled={m.isAdmin || busy.has(m.email)}
-                    onChange={(e) => void setAccess(m.email, e.target.checked)}
+                    onChange={(e) => void setAccess(m.email, e.target.checked, true)}
                     aria-label={`Included AI access for ${m.email}`}
                   />
                   <span>{hasAccess ? "Access" : "No access"}</span>
                 </label>
+                {rowError?.email === m.email && (
+                  <div className="row-alert">
+                    <InlineAlert key={rowError.id}>{rowError.message}</InlineAlert>
+                  </div>
+                )}
               </li>
             );
           })}

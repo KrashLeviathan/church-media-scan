@@ -3,9 +3,10 @@ import { idToken, initAccount, managedAi, useAccount } from "./lib/account";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
-import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
+import { alertId } from "./components/InlineAlert";
+import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
 import { ReportView } from "./components/ReportView";
-import { ScanStep, type ScanInput } from "./components/ScanStep";
+import { ScanStep, type ScanInput, type StepError } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
@@ -44,7 +45,9 @@ export function App() {
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [step, setStep] = useState<Step>({ name: "scan" });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Shown below the button that led to it (ScanStep, ConfirmStep); `id` tells a repeat of the same message apart.
+  const [error, setErrorState] = useState<StepError | null>(null);
+  const setError = (message: string | null) => setErrorState(message === null ? null : { message, id: alertId() });
   const abortRef = useRef<AbortController | null>(null);
   const managedRef = useRef<ManagedClient | null>(null);
 
@@ -101,7 +104,7 @@ export function App() {
   function requireKey(): boolean {
     if (usingIncluded || apiKey.trim()) return true;
     setSettingsChoice(true);
-    setError("Add your AI provider and API key first.");
+    setError("Add your AI provider and API key first. AI settings are open at the top of the page.");
     return false;
   }
 
@@ -266,14 +269,9 @@ export function App() {
 
         <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
 
-        {error && (
-          <div className="alert" role="alert">
-            <AlertIcon size={18} />
-            <span>{error}</span>
-          </div>
+        {step.name === "scan" && (
+          <ScanStep onSubmit={handleScan} fast={prefs.fastMode} onFastChange={setFastMode} error={error} />
         )}
-
-        {step.name === "scan" && <ScanStep onSubmit={handleScan} fast={prefs.fastMode} onFastChange={setFastMode} />}
 
         {step.name === "checking" && (
           <Busy
@@ -300,6 +298,7 @@ export function App() {
             previewUrl={previewUrl}
             onAnalyze={handleAnalyze}
             onStartOver={startOver}
+            error={error}
           />
         )}
 

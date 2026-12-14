@@ -1,6 +1,7 @@
 import { useId, useState, type ClipboardEvent, type FormEvent } from "react";
 import { prepareImage } from "../lib/image";
 import type { AiImage } from "../lib/providers";
+import { alertId, InlineAlert } from "./InlineAlert";
 import { AlertIcon, BoltIcon, BookIcon, CameraIcon, FilmIcon, GameIcon, MusicIcon, SearchIcon, TvIcon } from "./Icons";
 
 const CHIPS = [
@@ -17,28 +18,43 @@ export interface ScanInput {
   typedQuery?: string;
 }
 
+/** An error from the last scan (no API key, the AI failed, ...); `id` changes with every new one. */
+export interface StepError {
+  message: string;
+  id: number;
+}
+
 interface Props {
   onSubmit: (input: ScanInput) => void;
+  /** Shown below whichever control started the scan: the photo button or the title search. */
+  error: StepError | null;
   /** Fast mode: a quick check in one step instead of a confirm step and a full guide. */
   fast: boolean;
   onFastChange: (fast: boolean) => void;
 }
 
-export function ScanStep({ onSubmit, fast, onFastChange }: Props) {
+export function ScanStep({ onSubmit, error, fast, onFastChange }: Props) {
   const id = useId();
   const [query, setQuery] = useState("");
-  const [imageError, setImageError] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<StepError | null>(null);
+  // Which control the last scan came from, so its error shows up right below it.
+  const [source, setSource] = useState<"photo" | "title">(() => lastSource);
+  const pick = (s: typeof source) => setSource((lastSource = s));
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     setImageError(null);
+    pick("photo");
     try {
       const { image, previewUrl } = await prepareImage(file);
       onSubmit({ image, previewUrl });
     } catch (e) {
-      setImageError(e instanceof Error ? e.message : "Couldn't read that image.");
+      setImageError({ message: e instanceof Error ? e.message : "Couldn't read that image.", id: alertId() });
     }
   }
+
+  const photoError = imageError ?? (source === "photo" ? error : null);
+  const titleError = source === "title" ? error : null;
 
   // Pasting an image (e.g. a cover copied from a library website) works like choosing a photo.
   function onPaste(e: ClipboardEvent) {
@@ -50,7 +66,10 @@ export function ScanStep({ onSubmit, fast, onFastChange }: Props) {
 
   function onType(e: FormEvent) {
     e.preventDefault();
-    if (query.trim()) onSubmit({ typedQuery: query.trim() });
+    if (!query.trim()) return;
+    setImageError(null);
+    pick("title");
+    onSubmit({ typedQuery: query.trim() });
   }
 
   return (
@@ -125,7 +144,11 @@ export function ScanStep({ onSubmit, fast, onFastChange }: Props) {
           e.target.value = "";
         }}
       />
-      {imageError && <p className="field-error">{imageError}</p>}
+      {photoError && (
+        <InlineAlert key={photoError.id} testId="scan-error">
+          {photoError.message}
+        </InlineAlert>
+      )}
 
       <div className="divider" aria-hidden="true">
         or type a title
@@ -151,7 +174,15 @@ export function ScanStep({ onSubmit, fast, onFastChange }: Props) {
           </button>
         </div>
       </form>
+      {titleError && (
+        <InlineAlert key={titleError.id} testId="scan-error">
+          {titleError.message}
+        </InlineAlert>
+      )}
 
     </section>
   );
 }
+
+/** The control the last scan came from; module-level so it outlives the busy screen that unmounts ScanStep. */
+let lastSource: "photo" | "title" = "title";
