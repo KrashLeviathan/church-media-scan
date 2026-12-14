@@ -262,3 +262,47 @@ test("guides saved before signing in move into the account", async ({ page }) =>
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByTestId("history-empty")).toBeVisible();
 });
+
+test("the menu button keeps its size while a saved sign-in is restored", async ({ page }) => {
+  await allowEmulators(page);
+  await page.goto("/about");
+  const email = `steady-${Date.now()}@example.com`;
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await signInWithPopup(page, email, () => page.getByRole("button", { name: "Sign in with Google" }).click());
+  const button = page.getByRole("button", { name: `Menu, signed in as ${email}` });
+  await expect(button).toBeVisible();
+
+  // Record every size the button takes from its first frame (this also catches the web font swapping
+  // in under its text), and slow the Auth emulator so restoring the sign-in takes a while.
+  await page.addInitScript(() => {
+    const w = window as unknown as { menuWidths: number[] };
+    w.menuWidths = [];
+    new MutationObserver((_, observer) => {
+      const el = document.querySelector(".menu-button");
+      if (!el) return;
+      observer.disconnect();
+      new ResizeObserver(([entry]) => w.menuWidths.push(Math.round(entry!.borderBoxSize[0]!.inlineSize))).observe(el);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.route(`${AUTH_EMULATOR}/**`, async (route) => {
+    await new Promise((r) => setTimeout(r, 600));
+    await route.fallback();
+  });
+
+  for (const path of ["/history", "/about"]) {
+    await page.goto(path);
+    await expect(button).toBeVisible();
+    // Visible from the start: the avatar, not "Menu" followed by the avatar.
+    const widths = await page.evaluate(() => (window as unknown as { menuWidths: number[] }).menuWidths);
+    expect(widths.length).toBeGreaterThan(0);
+    expect(new Set(widths).size).toBe(1);
+  }
+
+  // After signing out, a reload shows plain "Menu" again.
+  await button.click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+  await expect(page.locator(".menu-button.with-avatar")).toHaveCount(0);
+});
