@@ -177,6 +177,11 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await spousePage.goto(shareUrl);
     await expect(spousePage.getByText(/This link works until/)).toBeVisible();
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+    // Whoever opens it can say whether it helped.
+    const feedback = spousePage.getByTestId("feedback");
+    await feedback.getByRole("button", { name: "Yes" }).click();
+    await expect(feedback.getByTestId("feedback-status")).toContainText("Thanks!");
+    await expect(feedback.getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true");
     expect(aiRequests.filter((u) => !u.startsWith("https://covers.openlibrary.org"))).toEqual([]);
     await other.close();
   });
@@ -232,6 +237,10 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.getByRole("button", { name: "Review it" }).click();
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
     expect(calls).toEqual([...fast, "research", "report"]);
+    // Saved, so the address is its share link. (A reload in the moment the save lands and the address
+    // changes can lose the page's history entry in Chromium; a guide still saving is reloaded as one.)
+    await expect(page.getByTestId("share-status")).toContainText("Saved until");
+    await expect(page).toHaveURL(await page.getByTestId("share-url").inputValue());
 
     // A reload keeps the guide; the slider stays where it was for next time.
     await page.reload();
@@ -317,13 +326,16 @@ test("a scan error shows right below the button that was clicked, and is announc
 
   // The same with a photo: below the photo button instead.
   await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
-  // Polled: the title's message is there until the photo's replaces it.
+  // Polled: the title's message is there until the photo's replaces it, and the scan page makes way
+  // for "Identifying" in between. Read in one go, so the page can't change halfway.
   const place = () =>
-    alert.evaluate((el) => {
-      const top = el.getBoundingClientRect().top;
-      const camera = document.querySelector(".camera-button")!.getBoundingClientRect().top;
-      const divider = document.querySelector(".divider")!.getBoundingClientRect().top;
-      return { belowCamera: top > camera, aboveDivider: top < divider };
+    page.evaluate(() => {
+      const alert = document.querySelector("[role=alert]");
+      const camera = document.querySelector(".camera-button");
+      const divider = document.querySelector(".divider");
+      if (!alert || !camera || !divider) return null;
+      const top = alert.getBoundingClientRect().top;
+      return { belowCamera: top > camera.getBoundingClientRect().top, aboveDivider: top < divider.getBoundingClientRect().top };
     });
   await expect.poll(place).toEqual({ belowCamera: true, aboveDivider: true });
 });

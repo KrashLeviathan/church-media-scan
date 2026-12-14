@@ -76,6 +76,18 @@ resource "google_firestore_field" "quotas_ttl" {
   index_config {}
 }
 
+# Feedback on guides (functions/src/guides.ts) is kept 180 days. Unlike the others, the admin page
+# lists it by updatedAt, which keeps its automatic index; expiresAt is only for the TTL policy.
+resource "google_firestore_field" "feedback_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "feedback"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
+}
+
 # Only the functions (through the Admin SDK, which ignores rules) read or write Firestore.
 resource "google_firebaserules_ruleset" "firestore" {
   provider = google-beta

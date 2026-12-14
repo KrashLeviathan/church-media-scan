@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
+import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
+import { FeedbackCard } from "./FeedbackCard";
 import { Header } from "./Header";
 import { CameraIcon, ClockIcon, HeartIcon, InfoIcon } from "./Icons";
 import { ReportView } from "./ReportView";
@@ -133,6 +135,7 @@ export function SharedReportPage({ id }: { id?: string }) {
             )}
             <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} level={state.payload.level} />
             {state.saved && <ShareBar payload={state.payload} save={{ status: "saved", ref: state.saved }} justMade={false} />}
+            {state.saved && <FeedbackCard guideId={state.saved.id} quick={isQuick(state.payload.report)} signedIn={signedIn} />}
           </>
         )}
         <div className="actions center">

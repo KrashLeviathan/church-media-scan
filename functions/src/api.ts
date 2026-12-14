@@ -1,6 +1,7 @@
 import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, MAX_BODY_BYTES, defaultSettings } from "./aiProxy.js";
 import type { ServerConfig } from "./config.js";
 import { handleGuides } from "./guides.js";
+import { handleMetrics, metricsReport } from "./metrics.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { parseRouting, routingModels, TASK_IDS, type Routing } from "./routing.js";
 import { dayOf, emptyDay, isScanLevel, newMember, usedToday, type ScanLevel, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
@@ -13,10 +14,12 @@ import { DEFAULT_PRICES, isPrice, priceFor, UNPRICED_REQUEST_USD, type Price } f
  *   GET  /api/admin/members      everyone who has signed in or been added
  *   POST /api/admin/members      { email, allowed } grant or remove access (adds the email if new)
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
+ *   GET  /api/admin/metrics?days=N  how long scans and AI requests took, and feedback on guides
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
  *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB,
  *                                  dailySpendLimitUsd, monthlySpendLimitUsd, includedAiEnabled, routing }
  *   /api/guides/**               saved guides and history (see guides.ts)
+ *   POST /api/metrics/scan       how long part of a scan took (see metrics.ts)
  */
 
 export interface ApiDeps {
@@ -55,7 +58,8 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   const now = deps.now ?? (() => new Date());
   const path = req.path.replace(/^\/api(?=\/)/, "").replace(/\/+$/, "");
   if (path === "/guides" || path.startsWith("/guides/")) return handleGuides(req, path, { ...deps, now });
-  const known = ["/session", "/prefs", "/admin/members", "/admin/usage", "/admin/settings"];
+  if (path.startsWith("/metrics/")) return handleMetrics(req, path, { ...deps, now });
+  const known = ["/session", "/prefs", "/admin/members", "/admin/usage", "/admin/metrics", "/admin/settings"];
   if (!known.includes(path)) return error(404, "not_found", "Not found.");
 
   const who = await identify(req.headers, deps.verify, deps.config);
@@ -88,10 +92,10 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
     return error(405, "method_not_allowed", "Use GET or POST.");
   }
 
-  if (path === "/admin/usage") {
+  if (path === "/admin/usage" || path === "/admin/metrics") {
     if (req.method !== "GET") return error(405, "method_not_allowed", "Use GET.");
     const days = Math.min(Math.max(Number.parseInt(new URLSearchParams(req.query).get("days") ?? "30", 10) || 30, 1), 366);
-    return json(200, await usage(deps, days, now()));
+    return json(200, path === "/admin/usage" ? await usage(deps, days, now()) : await metricsReport(deps, days, now()));
   }
 
   // /admin/settings

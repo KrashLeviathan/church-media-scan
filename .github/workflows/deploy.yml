@@ -96,11 +96,19 @@ jobs:
           host="https://us-central1-${PROJECT_ID}.cloudfunctions.net"
           grep -q "$host" firebase.json || { echo "::error::firebase.json's connect-src must include $host"; exit 1; }
 
+      # Google Analytics, only if this deployment uses it (docs/DEPLOYMENT.md, "Google Analytics"):
+      # the page's CSP must then allow Google's hosts. Without it the strict policy stays as it is.
+      - name: Allow Google Analytics in the CSP
+        if: vars.GA_MEASUREMENT_ID != ''
+        run: node scripts/analytics-csp.mjs firebase.json
+
       - run: npm run build
         env:
           # A guide can take longer than the 60 s Hosting allows a rewrite, so the browser calls
           # the function itself.
           VITE_AI_PROXY_URL: https://us-central1-${{ vars.GCP_PROJECT_ID }}.cloudfunctions.net/ai
+          # Optional; empty means no analytics.
+          VITE_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
 
       # The bundle that is about to ship: no API key may have slipped into it.
       - run: npm run check:bundle

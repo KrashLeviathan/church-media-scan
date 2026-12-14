@@ -273,6 +273,63 @@ the Usage tab) is the real bill.
 **Rotate the key:** add a new version as above, redeploy the functions, then disable the old version:
 `gcloud secrets versions disable <old-version> --secret MANAGED_AI_API_KEY --project <project-id>`.
 
+### 11. Google Analytics (optional)
+
+The site works without it, and it is off unless you turn it on. The admin page's **Performance** tab
+already shows scan times and feedback from the site's own records; Google Analytics adds visitors,
+pages and how people move through the app.
+
+1. In [Google Analytics](https://analytics.google.com/), create a GA4 property and a **Web** data
+   stream for `https://churchmediascan.com`. Copy its measurement ID (`G-…`).
+2. In the data stream's **Enhanced measurement** settings, turn off **Page changes based on browser
+   history events** (the app sends its own page views, with guide keys taken out of the address) and
+   **Form interactions**. Under Admin → Data collection, leave **Google signals** off.
+3. Set the variable and cut a release (or run the Deploy workflow with `hosting`):
+
+   ```bash
+   gh variable set GA_MEASUREMENT_ID --body "G-XXXXXXXXXX"
+   ```
+
+   The deploy then adds Google's hosts to the page's CSP (`scripts/analytics-csp.mjs`) and builds the
+   app with the ID. The About page tells visitors the site uses Google Analytics.
+
+What it sends (`web/src/lib/analytics.ts`): page views named for the page ("Scan", "Guide", "History"),
+with addresses that have guide keys, queries and fragments removed (`/r/<key>` becomes `/r/:guide`);
+and the events `scan_start` (stop, included AI or own key, photo or typed), `scan_step` (stop, phase,
+outcome, seconds), `share` (method), `guide_feedback` (thumbs up or down) and `full_guide_from_quick`.
+Never a title, a comment, a key or an email. Advertising features are off, and browsers that send
+Do Not Track or Global Privacy Control are not counted. GA sets its usual first-party cookies; if
+you need a consent banner where you operate, add one before turning this on.
+
+To turn it off: `gh variable delete GA_MEASUREMENT_ID` and deploy `hosting`.
+
+---
+
+## Monitoring
+
+The admin page (`/admin`) covers the app's own records:
+
+- **Usage & costs:** included-AI requests, tokens, estimated cost, and models that keep failing.
+- **Performance:** how long scans take in people's browsers (every scan, own key or included AI, per
+  stop and phase, median and 90th percentile), the included AI's response time per step and model,
+  and the thumbs up or down people give guides, with reasons, comments and a link to each guide.
+  The tab ends with links to everything below.
+
+Elsewhere (the Performance tab links each one for this project):
+
+| Where | What to look at |
+|---|---|
+| [Google Analytics](https://analytics.google.com/) | Visitors, pages and the app's events, if you turned it on (step 11). |
+| Google Cloud console → **Cloud Run** | Each function (`ai`, `api`, `lookup`) → Metrics: request count, latency, 4xx/5xx, instance count, memory and CPU. The `ai` function's latency is what the included AI's guides wait on. |
+| Google Cloud console → **Logging** → Logs Explorer | Warnings and errors, e.g. `resource.labels.service_name="ai" AND textPayload:"upstream error"` for what the provider said. |
+| Google Cloud console → **Error Reporting** | Crashes in the functions, grouped. |
+| Google Cloud console → **Monitoring** → Alerting | Not set up by Terraform. Worth adding: an alert on the `ai` service's 5xx rate or p95 latency, and an uptime check on `https://churchmediascan.com/`. |
+| Firebase console → **Hosting** and **Firestore** → Usage | Traffic and bandwidth; database reads, writes and storage against the free tier. |
+| Google Cloud console → **Billing** | Real costs and the budget alert (`infra/terraform/budget.tf`). |
+| The AI provider's console | The site key's usage, errors, rate limits and bill: [Google AI Studio](https://aistudio.google.com/usage), [Claude Console](https://platform.claude.com/usage) or [OpenAI](https://platform.openai.com/usage). |
+| [PageSpeed Insights](https://pagespeed.web.dev/) | Page load speed and Core Web Vitals from real Chrome users, once there are enough. |
+| GitHub → **Actions** | CI and deploy runs, including the post-deploy smoke test. |
+
 ---
 
 ## Releasing new versions
@@ -384,7 +441,8 @@ Settings that live outside this repository. Check them once after the first depl
 - Cloud Functions: `lookup` and `api` run with `maxInstances: 5` and 256 MiB; Hosting's CDN caches
   lookup results for a day. `ai` runs with up to 10 instances of 512 MiB for up to 5 minutes per
   request, since guides take a minute or two. Free tier covers 2M invocations/month.
-- Firestore: each included-AI request writes four documents and each signed-in visit one; each
+- Firestore: each scan writes one or two documents for its timings (a daily counter, plus the
+  rate-limit counter), and each piece of feedback two. Each included-AI request writes four documents and each signed-in visit one; each
   saved guide writes two or three (the guide and its daily save counters), and so does each shared
   guide someone opens for the first time (a small entry in their history). The free tier covers
   20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).

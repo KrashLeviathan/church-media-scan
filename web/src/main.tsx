@@ -4,6 +4,7 @@ import { App } from "./App";
 import { AboutPage } from "./components/AboutPage";
 import { PromptPage } from "./components/PromptPage";
 import { SharedReportPage } from "./components/SharedReportPage";
+import { pageView } from "./lib/analytics";
 import { readNavEntry } from "./lib/flow";
 import { guideIdFromPath } from "./lib/saved";
 import { SHARE_PATH } from "./lib/share";
@@ -40,5 +41,10 @@ const page =
   ) : (
     <App />
   );
+
+// Analytics, when it's on (lib/analytics.ts). The scan flow names its own pages as they change.
+const pageName =
+  path === SHARE_PATH || (guideId && !inFlow) ? "Shared guide" : { "/history": "History", "/about": "About", "/prompt": "Prompt", "/admin": "Admin" }[path];
+if (pageName) pageView(pageName);
 
 createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);

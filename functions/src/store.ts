@@ -1,3 +1,4 @@
+import { addTime, emptyLatency, type Latency } from "./latency.js";
 import type { Routing, TaskId } from "./routing.js";
 import { UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
@@ -115,7 +116,81 @@ export interface DailyUsage {
   byUser: Record<string, { requests: number; costUsd: number }>;
   /** Per task, per model: requests and failures (see ModelHealth). */
   byTask?: Record<string, Record<string, ModelHealth>>;
+  /** Per task, per model: how long its successful requests took (recorded from v0.6 on). */
+  latency?: Record<string, Record<string, Latency>>;
 }
+
+/** Whether a request's time counts toward its model's response times: it succeeded and the app said what it was for. */
+export const timesRequest = (e: Pick<UsageEvent, "status" | "task">): boolean => e.status < 400 && !!e.task;
+
+/**
+ * Parts of a scan the web app times, from its own point of view (so they include the network and,
+ * for the included AI, the proxy): reading the cover or typed title ("identify", full guides), the
+ * research and writing after the confirm step ("guide"), and a whole quick check ("quick").
+ */
+export const SCAN_PHASES = ["identify", "guide", "quick"] as const;
+export type ScanPhase = (typeof SCAN_PHASES)[number];
+export const SCAN_OUTCOMES = ["ok", "error", "cancelled"] as const;
+export type ScanOutcome = (typeof SCAN_OUTCOMES)[number];
+/** Whose AI did the work: the site's (included AI) or the person's own key. */
+export type ScanVia = "included" | "own";
+
+/** One timed part of a scan. Nothing about the person or what they scanned. */
+export interface ScanTiming {
+  at: string;
+  phase: ScanPhase;
+  level: ScanLevel;
+  via: ScanVia;
+  provider: "anthropic" | "openai" | "gemini";
+  outcome: ScanOutcome;
+  durationMs: number;
+}
+
+/** Key of a ScanDaily entry. */
+export const scanKey = (t: Pick<ScanTiming, "phase" | "level" | "via" | "provider">) => `${t.phase}|${t.level}|${t.via}|${t.provider}`;
+
+export interface ScanStats {
+  ok: number;
+  error: number;
+  cancelled: number;
+  /** Times of the parts that finished ("ok"). */
+  latency: Latency;
+}
+
+/** A day's scan timings, by scanKey. */
+export interface ScanDaily {
+  day: string;
+  phases: Record<string, ScanStats>;
+}
+
+export const FEEDBACK_REASONS = ["wrong_title", "missed", "inaccurate", "slow", "other"] as const;
+export type FeedbackReason = (typeof FEEDBACK_REASONS)[number];
+
+/**
+ * Someone's thumbs up or down on a guide, with optional reasons and a comment. One per person per
+ * guide (sending again changes it). Anonymous: it records whether they were signed in and whether the
+ * guide was their own, not who they are. Kept FEEDBACK_RETENTION_DAYS, then deleted by a TTL policy.
+ */
+export interface Feedback {
+  guideId: string;
+  rating: "up" | "down";
+  reasons: FeedbackReason[];
+  comment: string;
+  /** Copied from the guide, so the feedback still makes sense after the guide expires. */
+  title: string;
+  mediaType: string;
+  kind?: "quick";
+  level?: ScanLevel;
+  model: string;
+  signedIn: boolean;
+  /** The person made the guide (else they opened someone's link). */
+  own: boolean;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+}
+
+export const FEEDBACK_RETENTION_DAYS = 180;
 
 /** What a request adds to the per-task model health: its own request, and a failure for a model the app gave up on. */
 export function healthUpdates(e: UsageEvent): { task: string; model: string; role: Attempt | null; requests: number; failure: string | null }[] {
@@ -257,6 +332,16 @@ export interface Store {
   deleteGuide(id: string, owner: string): Promise<boolean>;
   /** Moves a whole history from one owner to another (a guest's, into the account they sign in to). */
   moveGuides(from: string, to: string): Promise<number>;
+
+  /** Adds one timed part of a scan to its day's totals. */
+  recordScan(t: ScanTiming): Promise<void>;
+  /** Daily scan timings from `sinceDay` (YYYY-MM-DD) onward, oldest first. */
+  scanReport(sinceDay: string): Promise<ScanDaily[]>;
+  /** One person's feedback on one guide, by a key made from both (see feedback in guides.ts). */
+  getFeedback(key: string): Promise<Feedback | null>;
+  saveFeedback(key: string, f: Feedback): Promise<void>;
+  /** Feedback given or changed since `since` (ISO time), newest first. */
+  listFeedback(since: string, limit: number): Promise<Feedback[]>;
 }
 
 export const GUIDE_RETENTION_DAYS = 30;
@@ -383,6 +468,8 @@ export class MemoryStore implements Store {
   /** Keyed by `${owner}|${guideId}`. */
   refs = new Map<string, GuideRef>();
   quotas = new Map<string, number>();
+  scanDays = new Map<string, ScanDaily>();
+  feedback = new Map<string, Feedback>();
 
   async recordLogin(p: LoginProfile, now: Date): Promise<Member> {
     const m = this.members.get(p.email) ?? newMember(p.email);
@@ -452,6 +539,10 @@ export class MemoryStore implements Store {
         lastError: h.failure ?? prev.lastError,
         lastFailureAt: h.failure ? e.at : prev.lastFailureAt,
       };
+    }
+    if (timesRequest(e)) {
+      const models = ((day.latency ??= {})[e.task!] ??= {});
+      models[e.model] = addTime(models[e.model] ?? emptyLatency(), e.durationMs);
     }
     const user = day.byUser[e.email] ?? { requests: 0, costUsd: 0 };
     day.byUser[e.email] = { requests: user.requests + 1, costUsd: user.costUsd + (e.costUsd ?? 0) };
@@ -539,5 +630,30 @@ export class MemoryStore implements Store {
       n++;
     }
     return n;
+  }
+
+  async recordScan(t: ScanTiming) {
+    const day = t.at.slice(0, 10);
+    const d = this.scanDays.get(day) ?? { day, phases: {} };
+    const k = scanKey(t);
+    const prev = d.phases[k] ?? { ok: 0, error: 0, cancelled: 0, latency: emptyLatency() };
+    d.phases[k] = { ...prev, [t.outcome]: prev[t.outcome] + 1, latency: t.outcome === "ok" ? addTime(prev.latency, t.durationMs) : prev.latency };
+    this.scanDays.set(day, d);
+  }
+
+  async scanReport(sinceDay: string) {
+    return [...this.scanDays.values()].filter((d) => d.day >= sinceDay).sort((a, b) => a.day.localeCompare(b.day));
+  }
+
+  async getFeedback(key: string) {
+    return this.feedback.get(key) ?? null;
+  }
+
+  async saveFeedback(key: string, f: Feedback) {
+    this.feedback.set(key, f);
+  }
+
+  async listFeedback(since: string, limit: number) {
+    return [...this.feedback.values()].filter((f) => f.updatedAt >= since).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, limit);
   }
 }

@@ -88,6 +88,41 @@ describe("accounts and the included AI (emulated)", () => {
     expect((await aiCall(user)).status).toBe(403);
   });
 
+  it("records scan times, the included AI's response times and feedback, and shows them to admins", async () => {
+    const admin = await googleToken(ADMIN);
+    const guest = { "X-Guest-Key": `metrics-${Date.now()}-${"k".repeat(30)}`, "Content-Type": "application/json" };
+    const post = (path: string, body: unknown, method = "POST") => fetch(`${HOSTING}${path}`, { method, headers: guest, body: JSON.stringify(body) });
+
+    const before = (await api("/api/admin/metrics?days=1", admin)).body;
+    const okBefore = before.scans.find((r: { phase: string; level: number; via: string }) => r.phase === "quick" && r.level === 2 && r.via === "own")?.ok ?? 0;
+
+    expect((await post("/api/metrics/scan", { phase: "quick", level: 2, via: "own", provider: "openai", outcome: "ok", durationMs: 8000 })).status).toBe(200);
+    // A tagged request through the proxy (admins always have access) is timed per step and model.
+    const ai = await fetch(`${HOSTING}/api/ai/gemini/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${admin}`, "Content-Type": "application/json", "x-cms-task": "full3.identify", "x-cms-attempt": "primary" },
+      body: JSON.stringify(geminiRequest("You identify media")),
+    });
+    expect(ai.status).toBe(200);
+
+    const saved = await post("/api/guides", {
+      payload: { report: { media: { title: "Holes", creator: "Louis Sachar", mediaType: "book", year: "1998" } }, model: "gemini-3.8-flash", generatedAt: new Date().toISOString(), level: 4 },
+    });
+    const { id } = (await saved.json()) as { id: string };
+    const fb = await post(`/api/guides/${id}/feedback`, { rating: "down", reasons: ["missed"], comment: `emulator ${id}` }, "PUT");
+    expect(fb.status).toBe(200);
+
+    const after = await api("/api/admin/metrics?days=1", admin);
+    expect(after.status).toBe(200);
+    const row = after.body.scans.find((r: { phase: string; level: number; via: string; provider: string }) => r.phase === "quick" && r.level === 2 && r.via === "own" && r.provider === "openai");
+    expect(row.ok).toBeGreaterThan(okBefore);
+    expect(row.time.count).toBeGreaterThanOrEqual(1);
+    expect(after.body.requests).toEqual(expect.arrayContaining([expect.objectContaining({ task: "full3.identify", model: "gemini-3.5-flash-lite" })]));
+    expect(after.body.feedback.recent).toEqual(
+      expect.arrayContaining([expect.objectContaining({ guideId: id, rating: "down", reasons: ["missed"], title: "Holes", level: 4, own: true, signedIn: false })]),
+    );
+  });
+
   it("allows the app's origin to call the AI function directly (CORS), and no other", async () => {
     const preflight = await fetch(`${AI_FUNCTION}/gemini/v1beta/models/gemini-3.8-flash:generateContent`, {
       method: "OPTIONS",
