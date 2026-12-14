@@ -206,7 +206,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const report = page.getByTestId("report");
     await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleQuickDraft.media.title);
     await expect(report.getByTestId("quick-warning")).toContainText("less accurate");
-    await expect(report.getByTestId("quick-answers")).toContainText("LGBTQ characters or relationships");
+    await expect(report.getByTestId("quick-answers")).toContainText("Same-sex relationships or gender identity themes");
     await expect(report.getByTestId("quick-levels").getByRole("listitem").filter({ hasText: "Violence & gore" })).toContainText("Moderate");
     // Gemini reads the cover, then asks its Decisions API; the others search and answer in one request.
     const fast: Kind[] = id === "gemini" ? ["identification", "decisions"] : ["quick"];

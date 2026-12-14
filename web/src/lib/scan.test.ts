@@ -83,7 +83,7 @@ describe("quick check evidence rules", () => {
     expect(r.levels.language.level).toBe("unknown");
     expect(r.levels.language.note).toContain("Clean.");
     expect(r.questions.lgbtq.source).toBe("");
-    expect(r.caveats).toBe("Not confirmed by any source: LGBTQ characters or relationships, Bad language.");
+    expect(r.caveats).toBe("Not confirmed by any source: Same-sex relationships or gender identity themes, Bad language.");
   });
 
   it("leaves 'yes' answers alone, sourced or not", () => {
@@ -138,7 +138,7 @@ describe("quick check from Gemini's Decisions API", () => {
     expect(r.questions.nudity.answer).toBe("yes");
     expect(r.levels.language).toEqual({ level: "unknown", note: "Probably none (70%), but it could be mild (30%).", source: "" });
     expect(r.bottomLine).toBe("Likely: nudity and moderate violence & gore. Suggested for ages 8+.");
-    expect(r.caveats).toBe(`${DECISIONS_CAVEAT} Not sure about: LGBTQ characters or relationships, Bad language.`);
+    expect(r.caveats).toBe(`${DECISIONS_CAVEAT} Not sure about: Same-sex relationships or gender identity themes, Bad language.`);
   });
 
   it("suggests adults only when the probability sits at the top, and says when nothing is flagged", () => {

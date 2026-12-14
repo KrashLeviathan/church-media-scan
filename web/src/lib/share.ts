@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { LEVEL_INFO, LEVELS, type Level } from "./routing";
-import { AnyReport, isQuick, type MediaType, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
+import { AnyReport, categoryLabel, isQuick, type MediaType, QUICK_LEVELS, QUICK_QUESTIONS, type QuickReport, type Report } from "./schema";
 import { ratingLabel } from "./rating";
 
 /**
@@ -172,7 +172,7 @@ function guideToText(report: Report, url?: string, meta?: Meta): string {
     "",
     "WHAT'S IN IT",
     ...report.contentAreas.flatMap((c) => [
-      `${LEVEL_EMOJI[c.level]} ${c.category}: ${LEVEL_TEXT[c.level]}`,
+      `${LEVEL_EMOJI[c.level]} ${categoryLabel(c.category)}: ${LEVEL_TEXT[c.level]}`,
       `  ${c.details}`,
       ...(c.evidence ? [`  Source: ${c.evidence}`] : []),
     ]),
@@ -181,7 +181,7 @@ function guideToText(report: Report, url?: string, meta?: Meta): string {
     worldview.overview,
   ];
   if (worldview.positives.length) lines.push("", "Worth celebrating:", ...points(worldview.positives, "+"));
-  if (worldview.concerns.length) lines.push("", "Worth discussing:", ...points(worldview.concerns, "!"));
+  lines.push("", "Worth discussing:", ...(worldview.concerns.length ? points(worldview.concerns, "!") : ["Nothing here stood out as a concern."]));
   if (report.discussionQuestions.length) {
     lines.push("", "TALK ABOUT IT", ...report.discussionQuestions.map((q, i) => `${i + 1}. ${q}`));
   }
