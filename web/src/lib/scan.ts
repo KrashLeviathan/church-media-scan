@@ -18,6 +18,7 @@ import {
 import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type GroundedResult, type ProviderId, type ResearchResult } from "./providers";
 import {
   CONTENT_CATEGORIES,
+  categoryLabel,
   Identification,
   QUICK_LEVELS,
   QUICK_QUESTIONS,
@@ -162,7 +163,7 @@ export function applyEvidenceRules(
   });
   const unverified = contentAreas
     .filter((a) => NEEDS_EVIDENCE.has(a.category) && (a.level === "unknown" || unsupported(a.evidence)))
-    .map((a) => a.category);
+    .map((a) => categoryLabel(a.category));
 
   let confidence = draft.confidence;
   const caveats = [draft.caveats];
@@ -474,11 +475,13 @@ export function decisionsToQuickReport(id: Identification, answers: DecisionAnsw
   }
 
   const faith = FAITH_LEVELS[Math.min(FAITH_LEVELS.length - 1, Math.max(0, Math.round(answers.faith.score)))]!;
+  // Lower-case only the first letter, so "Mocks God or faith" keeps its capital G.
+  const lower = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
   const flagged = [
-    ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).filter((k) => questions[k].answer === "yes").map((k) => QUICK_QUESTIONS[k].toLowerCase()),
+    ...(Object.keys(QUICK_QUESTIONS) as (keyof typeof QUICK_QUESTIONS)[]).filter((k) => questions[k].answer === "yes").map((k) => lower(QUICK_QUESTIONS[k])),
     ...(Object.keys(QUICK_LEVELS) as (keyof typeof QUICK_LEVELS)[])
       .filter((k) => levels[k].level === "moderate" || levels[k].level === "significant")
-      .map((k) => `${levels[k].level} ${QUICK_LEVELS[k].toLowerCase()}`),
+      .map((k) => `${levels[k].level} ${lower(QUICK_LEVELS[k])}`),
   ];
   const age = suggestedMinimumAge >= 18 ? "Adults only." : `Suggested for ages ${suggestedMinimumAge}+.`;
 

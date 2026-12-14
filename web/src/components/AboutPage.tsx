@@ -34,7 +34,7 @@ export function AboutPage() {
             </li>
             <li>
               <strong>Read the guide.</strong> You get a summary, a suggested age, a content breakdown (violence,
-              language, romance, sexuality and gender identity, substances, spiritual themes, attitudes, and
+              language, romance, sexuality and gender identity, substances, magic and spiritual themes, attitudes, and
               consumerism), how it lines up with a Protestant Christian worldview, and discussion questions for your
               kids. Every rating cites its source. If no source explicitly confirms something is absent, the guide marks
               it "Not verified" instead of guessing "None."
@@ -44,6 +44,15 @@ export function AboutPage() {
               later in your History.
             </li>
           </ol>
+
+          <h2>How the guides are written</h2>
+          <p>
+            The guides aim to inform rather than alarm. They describe what's in a work in plain, respectful terms and
+            compare its message with historic Christian teaching, then leave the decision to you. They comment on the
+            work, not on the people who made it or the people it portrays. Storybook fantasy, like Narnia or a fairy
+            tale, isn't flagged just for having magic, and when nothing in a title stands out as a concern, the guide
+            says so.
+          </p>
 
           <h2>Short on time?</h2>
           <p>
@@ -74,6 +83,11 @@ export function AboutPage() {
             to sort the pile, then use your own judgment—if a guide flags something questionable, flip through the book
             or read a trusted review yourself before giving it the green light. You know your kids best, and shepherding
             what they take in is ultimately your responsibility.
+          </p>
+          <p>
+            Media Scan isn't affiliated with or endorsed by the review sites, catalogs or AI providers it uses or links
+            to. A guide summarizes what those sources say and may get it wrong, so follow the links to read them
+            directly.
           </p>
 
           <h2>Privacy and your data</h2>

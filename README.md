@@ -78,6 +78,13 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
    rules: in the sensitive categories, "none" without a named source becomes "Not verified";
    confidence is capped at "medium" while any of those is unverified, and is "low" when no web search
    happened. The guide lists the pages the AI read.
+   The default instructions ask for proportionate, neutral guides: plain, respectful descriptions
+   that comment on the work rather than the people behind it, concerns only where something
+   genuinely conflicts (an empty list is fine), and a scale for magic that keeps storybook fantasy at
+   "mild" and reserves the higher levels for real-world occult practice, witchcraft at the heart of
+   the story or demonic content (`MAGIC_SCALE` and `NEUTRAL_WORDING` in `web/src/lib/prompts.ts`,
+   shared with the quick check). The "Spiritual & occult content" category is shown to parents as
+   "Magic & spiritual themes"; stored guides keep the original name.
    The review instructions can be edited on the unlinked `/prompt` page and are saved in
    `localStorage`. The app always appends its fixed instructions (the categories, the evidence rules
    and the prompt-injection guard).
@@ -108,9 +115,9 @@ guide, the guide model does stop 2's check and writes stop 4's guide, and with G
 `gemini-decision-1`.
 
 **Quick checks** (stops 1 and 2) answer fixed questions instead of writing a guide: four yes/no
-questions (LGBTQ characters or relationships, nudity, suicide or self-harm, mocking God or faith) and
-five how-much questions (violence and gore, sex and romance, language, drugs and alcohol, occult and
-magic), plus a suggested age, a one-line Christian-lens note and a bottom line.
+questions (same-sex relationships or gender identity themes, nudity, suicide or self-harm, mocking God
+or faith) and five how-much questions (violence and gore, sex and romance, language, drugs and alcohol,
+magic and spiritual themes), plus a suggested age, a one-line Christian-lens note and a bottom line.
 
 - **The search check** (stop 2, and stop 1 with Anthropic or OpenAI, which have no Decisions API) is
   one request. The model gets the photo or typed title, the provider's web search (at most 3

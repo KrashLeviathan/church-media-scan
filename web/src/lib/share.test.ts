@@ -58,6 +58,9 @@ describe("share links", () => {
     expect(text).toContain(sampleReport.media.summary);
     expect(text).toContain(sampleReport.worldview.overview);
     expect(text).toContain(sampleReport.audience.ageNote);
+    // Categories go by their display labels.
+    expect(text).toContain("🟢 Magic & spiritual themes: Mild");
+    expect(text).not.toContain("Spiritual & occult content");
     expect(text).not.toMatch(/\n\n\n/);
   });
 });
@@ -85,10 +88,15 @@ describe("quick checks (fast mode)", () => {
     expect(await decodeShareFragment(`#${await encodeShareFragment(quick)}`)).toEqual(quick);
   });
 
+  it("says so when a guide has nothing worth discussing", () => {
+    const report = { ...sampleReport, worldview: { ...sampleReport.worldview, concerns: [] } };
+    expect(reportToText(report)).toContain("Worth discussing:\nNothing here stood out as a concern.");
+  });
+
   it("copy as text: answers, levels and the fast-mode warning", () => {
     const text = reportToText(sampleQuickReport, "https://example.app/r/abc");
     expect(text).toContain("Quick check (less thorough than a full guide)");
-    expect(text).toContain("✅ LGBTQ characters or relationships? No");
+    expect(text).toContain("✅ Same-sex relationships or gender identity themes? No");
     expect(text).toContain("🟠 Violence & gore: Moderate");
     expect(text).toContain("  Source: Plugged In");
     expect(text).toContain("Quick check: https://example.app/r/abc");

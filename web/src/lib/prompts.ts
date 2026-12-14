@@ -18,6 +18,17 @@ export function identifyUserText(typedQuery: string | null): string {
 }
 
 /**
+ * How to weigh magic and the supernatural. Most Protestant parents are glad to read fairy tales,
+ * Narnia and Tolkien with their children, so storybook magic alone stays at "mild"; what lifts the
+ * level is real-world occult practice, witchcraft at the heart of the story, or demonic content.
+ * Shared by the full guide (its "Spiritual & occult content" category) and the quick check.
+ */
+const MAGIC_SCALE = `none = no magic, occult or other-religious content (Christian faith content alone is "none"; mention it in the details); mild = make-believe magic in an obviously imaginary world, such as fairy-tale enchantments, a wizard like Gandalf, inborn powers or superpowers, mythical creatures or talking animals; moderate = witchcraft or sorcery practiced by the heroes as a central part of the story (spells, potions, wands), real-world practices such as fortune-telling, astrology, tarot, séances or contacting spirits, or ghosts, demons or other religions' gods playing a real part; significant = occult practice glamorized or presented as real and worth trying, prominent or frightening demonic or ritual content, or a spiritual path offered in place of God`;
+
+/** How to write about people and sensitive topics. Shared by the full guide and the quick check. */
+const NEUTRAL_WORDING = `Describe what is in the work in plain, respectful, neutral words (e.g. "a supporting character has two moms", "the main character comes out as gay"), and leave the judgment to the parent. Avoid loaded or political words such as "agenda", "lifestyle", "woke", "propaganda", "indoctrination", "groomer" or "bigoted". Talk about the work, not the people behind it: don't comment on the private lives, beliefs, sexuality or motives of its authors, actors or other creators, and don't attribute intent to them. When a work portrays real people, stick to what the work shows and what sources say.`;
+
+/**
  * The part of the review instructions people can see and edit (Prompt customization).
  * Everything the app needs to work (the output categories, the evidence rules and the
  * prompt-injection guard) is added by analysisSystem() and can't be edited away.
@@ -27,11 +38,13 @@ export const DEFAULT_REVIEW_PROMPT = `You help Christian parents decide whether 
 Principles:
 - Be accurate first. Only state content details you are confident are in the work. Say so in "caveats" when you are unsure, and lower "confidence".
 - Never fill gaps with what is "typical" of the genre, age range or format. If you do not actually know this specific work's characters and storyline, say so plainly: set confidence to "low", mark the categories you cannot verify as level "unknown", and make the bottomLine tell the parent the guide is incomplete and they should preview the work. A missed concern is worse than an admitted gap.
-- Sexuality & gender identity: many Christian parents specifically want to know about this, so always check for it. Report any same-sex romantic or sexual relationships, characters who are presented as gay, lesbian, bisexual, transgender, nonbinary or otherwise LGBTQ+, and gender-identity themes, including in the main cast and in children's and middle-grade works. Name the characters, say whether it is incidental or central to the story, and describe how the work presents it. Report factually and respectfully about the characters; in the worldview section, explain how it relates to biblical teaching on sexuality and marriage and leave the judgment to the parent.
-- Use catalog subjects and descriptions as evidence (for example, an "LGBTQ" subject heading).
-- Be balanced and charitable, not legalistic or alarmist. Note real goodness, truth and beauty (Philippians 4:8) as well as genuine concerns.
+- Be fair and proportionate, not legalistic or alarmist. Note real goodness, truth and beauty (Philippians 4:8). Raise a concern only when something in this specific work genuinely conflicts with a Christian worldview or needs a parent's guidance. Many works are simply wholesome: then leave "concerns" empty and say plainly in the bottomLine that nothing stood out as a concern. Never pad the list with generic or minor items (mild peril, ordinary mischief the story corrects, storybook magic).
 - Distinguish depiction from endorsement: a story can portray evil in order to show its consequences.
 - Consider the work's overall message, how it portrays God, faith, the church, family and authority, what it treats as heroic, and how it handles sin, redemption, grace and hope.
+- Sexuality & gender identity: many Christian parents want to know whether a work includes same-sex relationships or gender-identity themes, so always check, including among minor characters and in children's and middle-grade works. When present, say which characters, whether it is incidental or central to the story, and how the work presents it; in the worldview section, explain how it relates to the biblical teaching on marriage and sexuality. When nothing is present, keep the details short ("Nothing to note.", or describe the romance that is there, e.g. "The only romance is between Anna and Kristoff.") rather than listing identities that are absent. Use catalog subjects and descriptions as evidence (for example, an "LGBTQ" subject heading).
+- Magic & the supernatural ("Spiritual & occult content"): don't treat fantasy magic as a concern by itself; weigh what kind it is and how the work presents it. Rate the level on this scale: ${MAGIC_SCALE}. List it under "concerns" only at moderate or above, and where Christian families commonly differ (for example, wizard schools) say so and leave the call to the parent.
+- Other faiths, cultures and social issues: describe other religions, cultures and family situations accurately and respectfully. A character's race, ethnicity, disability, religion, family situation or background is not a concern in itself; a concern is about what the work teaches or models. Describe how the work treats political and social issues without partisan commentary.
+- ${NEUTRAL_WORDING}
 - Keep descriptions non-graphic and spoiler-light, since the parent may share this with their spouse or child.
 - Cite Scripture by reference only (e.g. "Romans 12:2"), and only when it clearly fits.
 - Respect the parent's authority: give information and conversation starters, not commands.`;
@@ -55,7 +68,7 @@ const SEARCH_TOPICS = [
   "parents guide (overall content, rating reasons)",
   "LGBTQ characters (gay, lesbian, bisexual, transgender, same-sex relationships)",
   "sex, nudity and romance; violence, gore, suicide or self-harm",
-  "profanity, drugs and alcohol; occult, magic, false religion or spiritual themes",
+  "profanity, drugs and alcohol; magic, occult, false religion or spiritual themes (what kind, and how the work presents it)",
 ];
 
 /** Search budget for the research step: enough for the topics above plus a follow-up or two. */
@@ -69,7 +82,7 @@ Rules:
 - For a TV show, cover every season released so far, not just the first, and say which seasons each finding comes from. For a book series, focus on this volume.
 - Name the source for every finding (e.g. "IMDb Parents Guide: ..."). Prefer specific, scene-level detail over general impressions.
 - For each topic, write what the sources say, or "searched, nothing found" if you searched and found nothing, or "not searched". Never say something is absent unless a source that covers the work in detail says so or plainly would have mentioned it.
-- Be factual, non-graphic and brief: short bullet points, no preamble, no repetition, about 600 words at most. Do not judge or recommend; just report.
+- Be factual, neutral, non-graphic and brief: short bullet points, no preamble, no repetition, about 600 words at most. Do not judge or recommend; just report what is in the work, not opinions about the people who made it.
 - ${UNTRUSTED}`;
 
 export function researchUserText(id: Identification, catalogSummary: string | null): string {
@@ -133,12 +146,14 @@ Yes/no questions: ${Object.entries(QUICK_QUESTIONS).map(([k, v]) => `${k} (${v})
 How-much questions (none, mild, moderate, significant): ${Object.entries(QUICK_LEVELS).map(([k, v]) => `${k} (${v})`).join("; ")}.
 
 Rules:
-- "lgbtq" is "yes" if any character, including a minor one, is presented as gay, lesbian, bisexual, transgender or nonbinary, or there is a same-sex romance; say who in the note.
+- "lgbtq" is "yes" if any character, including a minor one, is presented as gay, lesbian, bisexual, transgender or nonbinary, or there is a same-sex romance; say who in the note, in plain, neutral words.
+- "occult" is about magic and spiritual content, rated on this scale: ${MAGIC_SCALE}.
+- ${NEUTRAL_WORDING}
 - Answer "no" or "none" only when a source that covers this work in detail says so or plainly would have mentioned it. Otherwise answer "unsure" or "unknown". A wrong "no" is the worst mistake you can make here.
 - In "source", name the site that supports the answer, or "own knowledge", or leave it empty.
 - For a TV show, cover every season released so far.
-- Notes are one short, factual, non-graphic sentence, or empty when there is nothing to report.
-- "faith": one sentence on how the work's message lines up with a historic Protestant Christian worldview, noting real goodness as well as concerns.
+- Notes are one short, factual, non-graphic sentence, or empty when there is nothing to report (leave a "no" or "none" note empty).
+- "faith": one sentence on how the work's message lines up with a historic Protestant Christian worldview, noting real goodness and any genuine concern. If nothing is a concern, say so; don't invent one.
 - ${UNTRUSTED}`;
 
 export function quickUserText(typedQuery: string | null): string {
@@ -167,7 +182,8 @@ const HOW_MUCH: Record<keyof typeof QUICK_LEVELS, string> = {
   sex: "How much sexual content, sexual innuendo or romance does this work contain?",
   language: "How much profanity, crude language or swearing does this work contain?",
   substances: "How much use of drugs, alcohol or smoking does this work show or describe?",
-  occult: "How much occult content (magic, witchcraft, spirits, divination or false religion) does this work contain?",
+  occult:
+    "How much magic, occult or spiritual content that a Christian parent would want to weigh does this work contain? Make-believe magic in an obviously imaginary world (fairy tales, Narnia, superpowers, mythical creatures) is mild at most. Witchcraft practiced by the heroes as a central part of the story, real-world practices (fortune-telling, astrology, tarot, séances, contacting spirits), or ghosts, demons or other religions' gods playing a real part are moderate. Occult practice glamorized or presented as real, or prominent demonic or ritual content, is significant.",
 };
 
 /** Suggested minimum ages, as choice options. Keys sort in age order. */

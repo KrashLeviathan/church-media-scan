@@ -29,6 +29,19 @@ export const CONTENT_CATEGORIES = [
   "Attitudes & behavior",
   "Consumerism",
 ] as const;
+export type ContentCategory = (typeof CONTENT_CATEGORIES)[number];
+
+/**
+ * How a category is shown to parents, where that differs from its stored name. The stored names
+ * stay as they are so saved guides, shared links and the benchmark's ground truth keep working.
+ */
+const CATEGORY_LABELS: Partial<Record<ContentCategory, string>> = {
+  "Spiritual & occult content": "Magic & spiritual themes",
+};
+
+export function categoryLabel(category: ContentCategory): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
 
 /** A level of content, from none to significant; "unknown" when it couldn't be verified. */
 export const CONTENT_LEVELS = ["none", "mild", "moderate", "significant", "unknown"] as const;
@@ -73,10 +86,12 @@ export const ReportDraft = z.object({
   worldview: z.object({
     overview: z.string().describe("How the work's big story and values compare with a Christian worldview"),
     positives: z.array(Point).describe("Things that align with a Christian worldview (truth, goodness, beauty, virtue)"),
-    concerns: z.array(Point).describe("Things that conflict with a Christian worldview or need a parent's guidance"),
+    concerns: z
+      .array(Point)
+      .describe("Things in this work that genuinely conflict with a Christian worldview or need a parent's guidance; empty when there are none"),
   }),
   discussionQuestions: z.array(z.string()).describe("3-5 questions a parent could ask their child"),
-  bottomLine: z.string().describe("2-3 sentence takeaway for a busy parent"),
+  bottomLine: z.string().describe("2-3 sentence takeaway for a busy parent; say so plainly when nothing in the work is a concern"),
   confidence: Confidence.describe(
     "high = specific sources in the research notes cover every content category for this exact work (every season, for TV); medium = sources cover the main storyline but some categories rest on your own knowledge or are unverified; low = little or no research found, or you know little beyond the title and premise",
   ),
@@ -104,7 +119,7 @@ export type Report = z.infer<typeof Report>;
  * how-much questions are fixed, so the dashboard always has the same tiles.
  */
 export const QUICK_QUESTIONS = {
-  lgbtq: "LGBTQ characters or relationships",
+  lgbtq: "Same-sex relationships or gender identity themes",
   nudity: "Nudity",
   selfHarm: "Suicide or self-harm",
   mocksFaith: "Mocks God or faith",
@@ -116,7 +131,7 @@ export const QUICK_LEVELS = {
   sex: "Sex & romance",
   language: "Bad language",
   substances: "Drugs & alcohol",
-  occult: "Occult & magic",
+  occult: "Magic & spiritual themes",
 } as const;
 export type QuickLevelId = keyof typeof QUICK_LEVELS;
 

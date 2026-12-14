@@ -1,5 +1,5 @@
 import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
-import { isQuick, type AnyReport, type Report } from "../lib/schema";
+import { categoryLabel, isQuick, type AnyReport, type Report } from "../lib/schema";
 import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
 import { QuickReportView } from "./QuickReportView";
 import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
@@ -65,7 +65,7 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
           {report.contentAreas.map((c) => (
             <li key={c.category}>
               <div className="content-head">
-                <span>{c.category}</span>
+                <span>{categoryLabel(c.category)}</span>
                 <LevelBadge level={c.level} />
               </div>
               <p>{c.details}</p>
@@ -96,7 +96,7 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
               <AlertIcon size={18} />
               Worth discussing
             </h3>
-            <PointList points={worldview.concerns} empty="No significant concerns noted." />
+            <PointList points={worldview.concerns} empty="Nothing here stood out as a concern." />
           </div>
         </div>
       </section>
