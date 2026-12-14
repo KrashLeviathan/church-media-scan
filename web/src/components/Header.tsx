@@ -127,6 +127,13 @@ function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { p
   }
 
   const signedIn = account?.status === "signedIn" ? account : null;
+  // While a saved sign-in is restored, draw the avatar of whoever was signed in here last, so the
+  // button keeps its size instead of showing "Menu" first and then shrinking to the avatar.
+  const avatar = signedIn
+    ? { name: signedIn.displayName || signedIn.email, photoURL: signedIn.photoURL }
+    : account?.status === "loading"
+      ? account.hint
+      : null;
   return (
     <>
       <div
@@ -140,14 +147,14 @@ function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { p
         <button
           ref={buttonRef}
           type="button"
-          className={`menu-button${signedIn ? " with-avatar" : ""}`}
+          className={`menu-button${avatar ? " with-avatar" : ""}`}
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={signedIn ? `Menu, signed in as ${signedIn.email}` : undefined}
           onClick={() => setOpen((o) => !o)}
         >
-          {signedIn ? (
-            <Avatar name={signedIn.displayName || signedIn.email} photoURL={signedIn.photoURL} size={28} />
+          {avatar ? (
+            <Avatar key={avatar.photoURL ?? avatar.name} name={avatar.name} photoURL={avatar.photoURL} size={28} />
           ) : open ? (
             <CloseIcon size={20} />
           ) : (

@@ -32,14 +32,44 @@ export interface Session {
   } | null;
 }
 
+/**
+ * What the menu button shows for the person last signed in on this device, kept so it can draw their
+ * avatar while the saved sign-in is still being restored, instead of "Menu" and then the avatar.
+ */
+export interface AccountHint {
+  name: string;
+  photoURL: string | null;
+}
+
 export type AccountState =
-  | { status: "loading" }
+  | { status: "loading"; hint: AccountHint | null }
   | { status: "signedOut"; error?: string }
   | { status: "signedIn"; email: string; displayName: string | null; photoURL: string | null; session: Session | null; error?: string };
 
 const isLocal = () => ["127.0.0.1", "localhost"].includes(window.location.hostname);
 
-let state: AccountState = { status: "loading" };
+const HINT_KEY = "cms.accountHint.v1";
+
+function readHint(): AccountHint | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(HINT_KEY) ?? "null") as Partial<AccountHint> | null;
+    if (!v || typeof v.name !== "string" || !v.name) return null;
+    return { name: v.name, photoURL: typeof v.photoURL === "string" ? v.photoURL : null };
+  } catch {
+    return null;
+  }
+}
+
+function writeHint(hint: AccountHint | null) {
+  try {
+    if (hint) window.localStorage.setItem(HINT_KEY, JSON.stringify(hint));
+    else window.localStorage.removeItem(HINT_KEY);
+  } catch {
+    // Storage blocked: the button just shows "Menu" until sign-in is restored.
+  }
+}
+
+let state: AccountState = { status: "loading", hint: readHint() };
 const listeners = new Set<() => void>();
 function setState(next: AccountState) {
   state = next;
@@ -62,7 +92,12 @@ async function loadAuth(): Promise<Auth> {
   if (local) authMod.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   authMod.onAuthStateChanged(auth, (user) => {
     currentUser = user;
-    if (!user) return setState({ status: "signedOut" });
+    if (!user) {
+      writeHint(null);
+      return setState({ status: "signedOut" });
+    }
+    // Only the first letter of the name is ever drawn, so that's all that's kept.
+    writeHint({ name: (user.displayName || user.email || "?").trim().slice(0, 1), photoURL: user.photoURL });
     const base = { status: "signedIn" as const, email: user.email ?? "", displayName: user.displayName, photoURL: user.photoURL };
     setState({ ...base, session: null });
     void loadSession(user).then(
