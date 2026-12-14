@@ -20,7 +20,7 @@ gh variable set GCP_PROJECT_ID --repo "$REPO" --body "$(tf project_id)"
 gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --repo "$REPO" --body "$(tf workload_identity_provider)"
 gh variable set GCP_DEPLOY_SERVICE_ACCOUNT --repo "$REPO" --body "$(tf deployer_service_account)"
 
-for name in ADMIN_EMAILS MANAGED_AI_ENABLED MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL MANAGED_AI_DECISION_MODEL DAILY_REQUEST_LIMIT GUEST_GUIDES_PER_DAY APP_ORIGINS; do
+for name in ADMIN_EMAILS MANAGED_AI_ENABLED MANAGED_AI_PROVIDER MANAGED_AI_MODEL MANAGED_AI_REVIEW_MODEL MANAGED_AI_DECISION_MODEL DAILY_REQUEST_LIMIT GUEST_GUIDES_PER_DAY APP_ORIGINS GA_MEASUREMENT_ID; do
   if [[ -n "${!name:-}" ]]; then
     gh variable set "$name" --repo "$REPO" --body "${!name}"
   fi

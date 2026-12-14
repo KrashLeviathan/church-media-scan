@@ -71,7 +71,7 @@ export function guestKey(create = true): string | null {
 }
 
 /** Who is asking: the signed-in account, or this browser's guest key. */
-async function ownerHeaders(signedIn: boolean, create = true): Promise<Record<string, string> | null> {
+export async function ownerHeaders(signedIn: boolean, create = true): Promise<Record<string, string> | null> {
   if (signedIn) return { Authorization: `Bearer ${await idToken()}` };
   const key = guestKey(create);
   return key ? { "X-Guest-Key": key } : null;
@@ -159,3 +159,17 @@ export function expiresIn(iso: string, now = Date.now()): string {
 
 /** Saving a guide that was just made: the share bar waits for it, and falls back to a long link. */
 export type SaveState = { status: "saving" } | { status: "saved"; ref: SavedRef } | { status: "failed"; message: string };
+
+export type FeedbackReason = "wrong_title" | "missed" | "inaccurate" | "slow" | "other";
+
+export interface GuideFeedback {
+  rating: "up" | "down";
+  reasons?: FeedbackReason[];
+  comment?: string;
+}
+
+/** Sends (or changes) this person's anonymous feedback on a saved guide. */
+export async function sendFeedback(id: string, feedback: GuideFeedback, signedIn: boolean): Promise<GuideFeedback> {
+  const headers = (await ownerHeaders(signedIn))!;
+  return request<GuideFeedback>(`/api/guides/${id}/feedback`, { method: "PUT", headers, body: feedback });
+}

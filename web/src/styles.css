@@ -1057,3 +1057,52 @@ button.menu-button.with-avatar:focus-visible { border-radius: 999px; box-shadow:
   .nav a[aria-current="page"]::after { background: CanvasText; }
   .segmented label:has(input:checked), .menu-item[aria-current="page"] { outline: 2px solid CanvasText; }
 }
+
+/* ─── Feedback on a guide ───────────────────────────────────── */
+.feedback-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.feedback-head h2 { margin: 0; font-size: 1.15rem; }
+.feedback-thumbs { display: flex; gap: 8px; }
+.feedback-thumbs button { padding: 9px 16px; }
+.feedback-thumbs button[aria-pressed="true"],
+.feedback-thumbs button[aria-pressed="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-2) 14%, var(--surface)); border-color: var(--brand-2); color: var(--brand);
+}
+.feedback-more { margin-top: 6px; }
+.feedback-more fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+.feedback-more legend { font-weight: 600; font-size: 0.85rem; color: var(--ink-soft); padding: 0; margin-bottom: 8px; }
+.feedback-more legend .muted, .feedback-more label .muted { font-weight: 400; }
+.feedback-more textarea {
+  display: block; width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: 12px; resize: vertical;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+}
+.feedback-more textarea:focus { outline: none; border-color: var(--brand-2); box-shadow: var(--ring); }
+.feedback .hint { margin-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); font-weight: 500; font-size: 0.88rem; color: var(--ink);
+}
+.chip input[type="checkbox"] { width: 16px; height: 16px; border-radius: 5px; }
+.chip:has(input:checked) { border-color: var(--brand-2); background: color-mix(in srgb, var(--brand-2) 10%, var(--surface)); }
+.chip:has(input:focus-visible) { box-shadow: var(--ring); }
+@media print { .feedback { display: none !important; } }
+
+/* ─── Admin: performance ────────────────────────────────────── */
+.performance h3 { margin-top: 18px; }
+.performance details.more { margin: 4px 0 8px; }
+.performance details.more summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; padding: 6px 0; }
+.performance details.more[open] summary { margin-bottom: 6px; }
+.reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+.feedback-list { list-style: none; padding: 0; margin: 0; }
+.feedback-list li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.feedback-list li:first-child { border-top: none; }
+.feedback-list li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.4; }
+.feedback-thumb { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.feedback-list li.up .feedback-thumb { background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: var(--good); }
+.feedback-list li.down .feedback-thumb { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.feedback-reasons { display: flex; flex-wrap: wrap; gap: 4px; }
+.feedback-comment { font-size: 0.92rem; color: var(--ink-soft); quotes: "“" "”"; }
+.elsewhere { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.elsewhere li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.elsewhere li:first-child { border-top: none; }
+.elsewhere a { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; width: fit-content; }

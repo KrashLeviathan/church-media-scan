@@ -6,11 +6,14 @@ import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
 import { alertId } from "./components/InlineAlert";
 import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, CheckIcon, InfoIcon, ShieldIcon } from "./components/Icons";
+import { FeedbackCard } from "./components/FeedbackCard";
 import { ReportView } from "./components/ReportView";
 import { ScanStep, type ScanInput, type StepError } from "./components/ScanStep";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ShareBar } from "./components/ShareBar";
+import { pageView, track } from "./lib/analytics";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
+import { startTiming, type ScanPhase } from "./lib/metrics";
 import { ProviderError } from "./lib/providers";
 import { guidePath, saveGuide, type SaveState } from "./lib/saved";
 import { shareTitle } from "./lib/share";
@@ -97,6 +100,12 @@ export function App() {
 
   usePageTitle(stepTitle(step));
 
+  // Analytics (when it's on): each page of the flow as a page view, by name only.
+  const reportKind = step.name === "report" ? (isQuick(step.report) ? "quick" : "guide") : null;
+  useEffect(() => {
+    pageView(analyticsPage(step.name, reportKind));
+  }, [step.name, reportKind]);
+
   // Back and Forward: cancel whatever is running and show that entry's page.
   useEffect(() => {
     function onPopState(e: PopStateEvent) {
@@ -151,6 +160,11 @@ export function App() {
       routing: byoRouting(prefs.provider, modelFor(prefs, prefs.provider), reviewModelFor(prefs, prefs.provider)),
       apiKey,
     };
+  }
+
+  /** Times one part of a scan, for the admin page's Performance tab (see lib/metrics.ts). */
+  function timer(phase: ScanPhase, level: Level, settings: AiSettings) {
+    return startTiming({ phase, level, via: usingIncluded ? "included" : "own", provider: settings.provider }, signedIn);
   }
 
   /** The included AI's own explanation (no access, daily limit, ...) beats the provider code's generic one. */
@@ -238,8 +252,11 @@ export function App() {
     levelSyncRef.current = setTimeout(() => void saveAccountLevel(level).catch(() => {}), 600);
   }
 
-  /** Shows a finished guide or quick check, then saves it for 30 days (the short share link and the history). */
-  function showReport(payload: { report: AnyReport; model: string; generatedAt: string; level: Level }) {
+  /**
+   * Shows a finished guide or quick check, then saves it for 30 days (the short share link and the
+   * history). The promise settles once the save has.
+   */
+  function showReport(payload: { report: AnyReport; model: string; generatedAt: string; level: Level }): Promise<void> {
     const { generatedAt } = payload;
     setStep({ name: "report", ...payload, save: { status: "saving" } });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -247,7 +264,7 @@ export function App() {
       saves.current.set(generatedAt, save);
       setStep((s) => (s.name === "report" && s.generatedAt === generatedAt ? { ...s, save } : s));
     };
-    saveGuide(payload, account.status === "signedIn").then(
+    return saveGuide(payload, account.status === "signedIn").then(
       (ref) => settle({ status: "saved", ref }),
       (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
     );
@@ -264,6 +281,8 @@ export function App() {
     const { signal } = newController();
     go({ name: "identifying", typed: !input.image }, preview, scanPage(input));
     const settings = aiSettings();
+    track("scan_start", { level, via: usingIncluded ? "included" : "own", input: input.image ? "photo" : "typed" });
+    const done = timer("identify", guideLevel, settings);
     try {
       const identification = await identifyMedia(
         settings,
@@ -271,10 +290,12 @@ export function App() {
         { image: input.image, typedQuery: input.typedQuery },
         signal,
       );
-      if (signal.aborted) return;
+      if (signal.aborted) return done("cancelled");
+      done("ok");
       setStep({ name: "confirm", identification, catalog: null, level: guideLevel });
       void fillCatalog(identification, signal);
     } catch (e) {
+      done(signal.aborted ? "cancelled" : "error");
       if (!signal.aborted) runFailed(scanError(e));
     }
   }
@@ -284,11 +305,14 @@ export function App() {
     const { signal } = newController();
     go({ name: "checking", typed: !input.image }, preview, scanPage(input));
     const settings = aiSettings();
+    track("scan_start", { level, via: usingIncluded ? "included" : "own", input: input.image ? "photo" : "typed" });
+    const done = timer("quick", level, settings);
     try {
       const { value: report, model } = await quickCheck(settings, level, { image: input.image, typedQuery: input.typedQuery }, signal);
-      if (signal.aborted) return;
-      showReport({ report, model, generatedAt: new Date().toISOString(), level });
+      if (signal.aborted) return done("cancelled");
+      done("ok", showReport({ report, model, generatedAt: new Date().toISOString(), level }));
     } catch (e) {
+      done(signal.aborted ? "cancelled" : "error");
       if (!signal.aborted) runFailed(scanError(e));
     }
   }
@@ -296,6 +320,7 @@ export function App() {
   /** From a quick check to the best full guide: the usual confirm step, filled in with what the check found. */
   async function handleFullGuide(report: QuickReport) {
     setError(null);
+    track("full_guide_from_quick");
     const { signal } = newController();
     const { media } = report;
     const identification: Identification = {
@@ -323,16 +348,18 @@ export function App() {
     go({ name: "analyzing", identification }, previewUrl, confirmed);
     let catalog = matchingRecords(found, identification.title);
     const settings = aiSettings();
+    const done = timer("guide", level, settings);
     try {
       // Nothing matches this title (e.g. it was corrected on the Confirm step): look it up again.
       if (catalog.length === 0) {
         catalog = await findCatalog(identification, signal);
-        if (signal.aborted) return;
+        if (signal.aborted) return done("cancelled");
       }
       const { value: report, model } = await analyzeMedia(settings, `full${level}.review`, identification, catalog, loadReviewPrompt(), signal);
-      if (signal.aborted) return;
-      showReport({ report, model, generatedAt: new Date().toISOString(), level });
+      if (signal.aborted) return done("cancelled");
+      done("ok", showReport({ report, model, generatedAt: new Date().toISOString(), level }));
     } catch (e) {
+      done(signal.aborted ? "cancelled" : "error");
       if (!signal.aborted) runFailed(scanError(e));
     }
   }
@@ -437,6 +464,7 @@ export function App() {
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
             )}
             <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt, level: step.level }} save={step.save} />
+            {step.save.status === "saved" && <FeedbackCard guideId={step.save.ref.id} quick={isQuick(step.report)} signedIn={signedIn} />}
             <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>
                 <CameraIcon size={18} />
@@ -486,6 +514,12 @@ function stepTitle(step: Step): string | null {
     case "report":
       return shareTitle(step.report);
   }
+}
+
+/** A page of the flow, as analytics names it. */
+function analyticsPage(name: Step["name"], report: "quick" | "guide" | null): string {
+  if (name === "report") return report === "quick" ? "Quick check result" : "Guide";
+  return { scan: "Scan", identifying: "Identifying", checking: "Quick check", confirm: "Confirm", analyzing: "Reviewing" }[name];
 }
 
 const STEPS = ["Scan", "Confirm", "Guide"];

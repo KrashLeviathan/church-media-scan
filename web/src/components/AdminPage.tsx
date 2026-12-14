@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { apiFetch, initAccount, useAccount } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
-import { LEVEL_INFO, LEVELS, TASK_IDS, TASK_INFO, type Routing, type TaskId } from "../lib/routing";
+import { LEVEL_INFO, LEVELS, TASK_IDS, TASK_INFO, type Level, type Routing, type TaskId } from "../lib/routing";
 import { ago } from "../lib/time";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
-import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
+import { analyticsId } from "../lib/analytics";
+import { guidePath } from "../lib/saved";
+import { AlertIcon, ChartIcon, ExternalLinkIcon, GaugeIcon, SearchIcon, SettingsIcon, ThumbDownIcon, ThumbUpIcon, UsersIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
 import { usePageTitle } from "../lib/title";
 
@@ -58,6 +60,62 @@ interface ModelHealth {
   failures: number;
   lastError: string | null;
   lastFailureAt: string | null;
+}
+
+interface Timing {
+  count: number;
+  medianMs: number;
+  p90Ms: number;
+  meanMs: number;
+  overMaxMs: boolean;
+}
+
+type Phase = "identify" | "guide" | "quick";
+type FeedbackReason = "wrong_title" | "missed" | "inaccurate" | "slow" | "other";
+
+interface ScanStats {
+  phase: Phase;
+  level: Level;
+  ok: number;
+  error: number;
+  cancelled: number;
+  time: Timing | null;
+}
+
+interface FeedbackItem {
+  guideId: string;
+  rating: "up" | "down";
+  reasons: FeedbackReason[];
+  comment: string;
+  title: string;
+  mediaType: string;
+  kind?: "quick";
+  level?: Level;
+  model: string;
+  signedIn: boolean;
+  own: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** GET /api/admin/metrics (functions/src/metrics.ts). */
+interface MetricsReport {
+  from: string;
+  to: string;
+  overall: Record<Phase, Omit<ScanStats, "phase" | "level">>;
+  byStop: ScanStats[];
+  scans: (ScanStats & { via: "included" | "own"; provider: ProviderId })[];
+  days: { day: string; quick: Timing | null; guide: Timing | null }[];
+  requests: { task: string; model: string; time: Timing }[];
+  feedback: {
+    up: number;
+    down: number;
+    byLevel: { level: Level | null; up: number; down: number }[];
+    reasons: { reason: FeedbackReason; count: number }[];
+    recent: FeedbackItem[];
+    truncated: boolean;
+  };
+  projectId: string | null;
 }
 
 interface Price {
@@ -116,10 +174,11 @@ const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateStrin
 
 /* ─── Page ───────────────────────────────────────────────── */
 
-type Tab = "people" | "usage" | "settings";
+type Tab = "people" | "usage" | "performance" | "settings";
 const TABS: { id: Tab; label: string; Icon: typeof UsersIcon }[] = [
   { id: "people", label: "People", Icon: UsersIcon },
   { id: "usage", label: "Usage & costs", Icon: ChartIcon },
+  { id: "performance", label: "Performance", Icon: GaugeIcon },
   { id: "settings", label: "Settings", Icon: SettingsIcon },
 ];
 
@@ -165,6 +224,7 @@ export function AdminPage() {
         </div>
         {tab === "people" && <PeopleTab self={account.session.email} />}
         {tab === "usage" && <UsageTab />}
+        {tab === "performance" && <PerformanceTab />}
         {tab === "settings" && <SettingsTab />}
       </>
     );
@@ -590,6 +650,42 @@ function ticks(max: number): number[] {
 
 /** Daily bars for one measure. Single series: no legend; a tooltip on each day; the tables below have the numbers. */
 function DailyBars({ days, metric }: { days: DayRow[]; metric: "costUsd" | "requests" }) {
+  return (
+    <BarChart
+      days={days.map((d) => ({ day: d.day, value: d[metric] }))}
+      format={(v) => (metric === "costUsd" ? usd(v) : number.format(v))}
+      axisWidth={metric === "costUsd" ? 52 : 36}
+      label={`${metric === "costUsd" ? "Estimated cost" : "AI requests"} per day`}
+      tip={(i) => {
+        const d = days[i]!;
+        return (
+          <>
+            <span>{usd(d.costUsd)} est.</span>
+            <span>{number.format(d.requests)} requests{d.errors ? ` (${d.errors} failed)` : ""}</span>
+            <span>{number.format(d.searches)} searches</span>
+          </>
+        );
+      }}
+    />
+  );
+}
+
+/** Bars per day with gridlines, axis labels and a tooltip; `tip` gives the lines under the day. */
+function BarChart({
+  days,
+  format,
+  axisWidth,
+  label,
+  tip,
+  ticksFor = ticks,
+}: {
+  days: { day: string; value: number }[];
+  format: (v: number) => string;
+  axisWidth: number;
+  label: string;
+  tip: (i: number) => ReactNode;
+  ticksFor?: (max: number) => number[];
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState<number | null>(null);
@@ -603,32 +699,29 @@ function DailyBars({ days, metric }: { days: DayRow[]; metric: "costUsd" | "requ
   }, []);
 
   const height = 200;
-  const pad = { top: 10, right: 4, bottom: 24, left: metric === "costUsd" ? 52 : 36 };
+  const pad = { top: 10, right: 4, bottom: 24, left: axisWidth };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
-  const values = days.map((d) => d[metric]);
-  const grid = ticks(Math.max(...values, 0));
+  const grid = ticksFor(Math.max(...days.map((d) => d.value), 0));
   const top = grid.at(-1) || 1;
   const band = innerW / days.length;
   const barW = Math.max(1, Math.min(band - 2, 28));
-  const fmt = (v: number) => (metric === "costUsd" ? usd(v) : number.format(v));
   const y = (v: number) => pad.top + innerH - (v / top) * innerH;
   const labelEvery = Math.ceil(days.length / Math.max(2, Math.floor(innerW / 64)));
 
   const hovered = hover === null ? null : days[hover];
   return (
     <div className="chart" ref={wrap} onMouseLeave={() => setHover(null)}>
-      <svg width={width} height={height} role="img" aria-label={`${metric === "costUsd" ? "Estimated cost" : "AI requests"} per day`}>
+      <svg width={width} height={height} role="img" aria-label={label}>
         {grid.map((g) => (
           <g key={g}>
             <line className="grid" x1={pad.left} x2={width - pad.right} y1={y(g)} y2={y(g)} />
-            <text className="axis" x={pad.left - 8} y={y(g)} dy="0.32em" textAnchor="end">{fmt(g)}</text>
+            <text className="axis" x={pad.left - 8} y={y(g)} dy="0.32em" textAnchor="end">{format(g)}</text>
           </g>
         ))}
         {days.map((d, i) => {
-          const v = d[metric];
           const x = pad.left + i * band + (band - barW) / 2;
-          const h = Math.max(0, y(0) - y(v));
+          const h = Math.max(0, y(0) - y(d.value));
           const r = Math.min(4, barW / 2, h);
           const base = y(0);
           return (
@@ -650,7 +743,7 @@ function DailyBars({ days, metric }: { days: DayRow[]; metric: "costUsd" | "requ
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
                 tabIndex={0}
-                aria-label={`${shortDay(d.day)}: ${fmt(v)}`}
+                aria-label={`${shortDay(d.day)}: ${format(d.value)}`}
               />
               {i % labelEvery === 0 && (
                 <text className="axis" x={pad.left + i * band + band / 2} y={height - 6} textAnchor="middle">{shortDay(d.day)}</text>
@@ -663,15 +756,397 @@ function DailyBars({ days, metric }: { days: DayRow[]; metric: "costUsd" | "requ
       {hovered && hover !== null && (
         <div
           className="chart-tip"
-          style={{ left: Math.min(Math.max(pad.left + hover * band + band / 2, 80), width - 80), top: Math.max(0, y(hovered[metric]) - 8) }}
+          style={{ left: Math.min(Math.max(pad.left + hover * band + band / 2, 80), width - 80), top: Math.max(0, y(hovered.value) - 8) }}
         >
           <strong>{shortDay(hovered.day)}</strong>
-          <span>{usd(hovered.costUsd)} est.</span>
-          <span>{number.format(hovered.requests)} requests{hovered.errors ? ` (${hovered.errors} failed)` : ""}</span>
-          <span>{number.format(hovered.searches)} searches</span>
+          {tip(hover)}
         </div>
       )}
     </div>
+  );
+}
+
+/* ─── Performance ────────────────────────────────────────── */
+
+/** "0.8 s", "12 s", "1 min 25 s"; "5 min+" past the slowest bucket. */
+function duration(ms: number, open = false): string {
+  if (open && ms >= 300_000) return "5 min+";
+  if (ms < 10_000) return `${(ms / 1000).toFixed(1)} s`;
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
+}
+
+/** Gridlines at whole seconds or minutes. */
+function timeTicks(max: number): number[] {
+  if (max <= 0) return [0];
+  const step = [1, 2, 5, 10, 15, 20, 30, 60, 120, 300].map((s) => s * 1000).find((s) => s * 3 >= max) ?? 600_000;
+  return [0, step, step * 2, step * 3];
+}
+
+const PHASE_LABEL: Record<Phase, string> = { quick: "Quick check", identify: "Identify", guide: "Research and write" };
+
+const REASON_LABEL: Record<FeedbackReason, string> = {
+  wrong_title: "Wrong title",
+  missed: "Missed something",
+  inaccurate: "Got something wrong",
+  slow: "Too slow",
+  other: "Something else",
+};
+
+const stopLabel = (level: Level | null | undefined) => (level ? `${level} · ${LEVEL_INFO[level].name}` : "Not recorded");
+
+/** "1 · Quickest · Quick check", "4 · Best · Identify". */
+const phaseLabel = (r: { level: Level; phase: Phase }) => `${stopLabel(r.level)} · ${PHASE_LABEL[r.phase]}`;
+
+const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
+
+function TimeCells({ time }: { time: Timing | null }) {
+  return (
+    <>
+      <td className="num" data-label="Median">{time ? duration(time.medianMs, time.overMaxMs) : "—"}</td>
+      <td className="num" data-label="90% within">{time ? duration(time.p90Ms, time.overMaxMs) : "—"}</td>
+    </>
+  );
+}
+
+function PerformanceTab() {
+  const [days, setDays] = useState(30);
+  const [report, setReport] = useState<MetricsReport | null>(null);
+  const [provider, setProvider] = useState<ProviderId | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [series, setSeries] = useState<"guide" | "quick">("guide");
+  // Kept from the last report that loaded, so the outside links stay up when a later period fails.
+  const [projectId, setProjectId] = useState<string | null | undefined>(undefined);
+  const id = useId();
+
+  useEffect(() => {
+    setError(null);
+    apiFetch<MetricsReport>(`/api/admin/metrics?days=${days}`).then(
+      (r) => {
+        setReport(r);
+        setProjectId(r.projectId);
+      },
+      (e: Error) => setError(e.message),
+    );
+  }, [days]);
+  useEffect(() => {
+    apiFetch<SettingsView>("/api/admin/settings").then((s) => setProvider(s.managed.provider), () => {});
+  }, []);
+
+  const o = report?.overall;
+  const fb = report?.feedback;
+  const rated = fb ? fb.up + fb.down : 0;
+  return (
+    <section className="card usage performance" aria-labelledby={`${id}-h`}>
+      <div className="card-head spread">
+        <div className="card-head">
+          <span className="card-icon"><GaugeIcon /></span>
+          <h1 id={`${id}-h`} className="admin-title">Performance</h1>
+        </div>
+        <div className="segmented" role="group" aria-label="Period">
+          {[7, 30, 90].map((n) => (
+            <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>
+              {n} days
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="hint">
+        How long people wait for answers, and what they think of them. Scan times are measured in people's browsers for
+        every scan, with their own key or the included AI, from pressing the button to the answer (the confirm step, while
+        the person checks the title, isn't counted). Only the time, the stop and which AI are kept.
+      </p>
+
+      <ErrorLine error={error} />
+      {error ? null : !report || !o || !fb ? (
+        <p className="muted">Loading…</p>
+      ) : (
+        <>
+          <div className="stats" data-testid="performance-totals">
+            <Stat
+              label="Quick check"
+              value={o.quick.time ? duration(o.quick.time.medianMs, o.quick.time.overMaxMs) : "—"}
+              sub={o.quick.time ? `median · 90% within ${duration(o.quick.time.p90Ms, o.quick.time.overMaxMs)}` : "none yet"}
+            />
+            <Stat
+              label="Full guide: identify"
+              value={o.identify.time ? duration(o.identify.time.medianMs, o.identify.time.overMaxMs) : "—"}
+              sub={o.identify.time ? `median · 90% within ${duration(o.identify.time.p90Ms, o.identify.time.overMaxMs)}` : "none yet"}
+            />
+            <Stat
+              label="Full guide: research and write"
+              value={o.guide.time ? duration(o.guide.time.medianMs, o.guide.time.overMaxMs) : "—"}
+              sub={o.guide.time ? `median · 90% within ${duration(o.guide.time.p90Ms, o.guide.time.overMaxMs)}` : "none yet"}
+            />
+            <Stat label="Helpful" value={pct(fb.up, rated)} sub={rated ? `${number.format(fb.up)} yes · ${number.format(fb.down)} not really` : "no feedback yet"} />
+          </div>
+
+          <h2>Scan times by stop</h2>
+          {report.byStop.length === 0 ? (
+            <p className="muted">No scans in this period.</p>
+          ) : (
+            <div className="table-wrap stack">
+              <table data-testid="scan-times">
+                <thead>
+                  <tr><th>Stop · step</th><th className="num">Finished</th><th className="num">Median</th><th className="num">90% within</th><th className="num">Failed</th><th className="num">Cancelled</th></tr>
+                </thead>
+                <tbody>
+                  {report.byStop.map((r) => {
+                    const all = r.ok + r.error + r.cancelled;
+                    return (
+                      <tr key={`${r.phase}|${r.level}`}>
+                        <td data-label="Stop · step">{phaseLabel(r)}</td>
+                        <td className="num" data-label="Finished">{number.format(r.ok)}</td>
+                        <TimeCells time={r.time} />
+                        <td className={`num${r.error ? " bad" : ""}`} data-label="Failed">{r.error ? `${number.format(r.error)} (${pct(r.error, all)})` : "0"}</td>
+                        <td className="num" data-label="Cancelled">{number.format(r.cancelled)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {report.scans.length > 0 && (
+            <details className="more">
+              <summary>By AI: included or people's own keys, per provider</summary>
+              <div className="table-wrap stack">
+                <table>
+                  <thead>
+                    <tr><th>Stop · step</th><th>AI</th><th className="num">Finished</th><th className="num">Median</th><th className="num">90% within</th><th className="num">Failed</th></tr>
+                  </thead>
+                  <tbody>
+                    {report.scans.map((r) => (
+                      <tr key={`${r.phase}|${r.level}|${r.via}|${r.provider}`}>
+                        <td data-label="Stop · step">{phaseLabel(r)}</td>
+                        <td data-label="AI">{r.via === "included" ? "Included" : "Own key"} · {PROVIDERS[r.provider]?.label ?? r.provider}</td>
+                        <td className="num" data-label="Finished">{number.format(r.ok)}</td>
+                        <TimeCells time={r.time} />
+                        <td className={`num${r.error ? " bad" : ""}`} data-label="Failed">{number.format(r.error)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
+
+          <div className="chart-head">
+            <h2>Median time by day</h2>
+            <div className="segmented small" role="group" aria-label="Chart shows">
+              <button type="button" aria-pressed={series === "guide"} onClick={() => setSeries("guide")}>Full guides</button>
+              <button type="button" aria-pressed={series === "quick"} onClick={() => setSeries("quick")}>Quick checks</button>
+            </div>
+          </div>
+          <BarChart
+            days={report.days.map((d) => ({ day: d.day, value: d[series]?.medianMs ?? 0 }))}
+            format={(v) => duration(v)}
+            ticksFor={timeTicks}
+            axisWidth={48}
+            label={`Median ${series === "guide" ? "full guide research and write" : "quick check"} time per day`}
+            tip={(i) => {
+              const t = report.days[i]![series];
+              return t ? (
+                <>
+                  <span>{duration(t.medianMs, t.overMaxMs)} median</span>
+                  <span>90% within {duration(t.p90Ms, t.overMaxMs)}</span>
+                  <span>{number.format(t.count)} {series === "guide" ? "guides" : "checks"}</span>
+                </>
+              ) : (
+                <span>None</span>
+              );
+            }}
+          />
+          {series === "guide" && <p className="hint">The research and writing after the confirm step; reading the cover adds the identify time above.</p>}
+
+          <h2>Included AI response times</h2>
+          <p className="hint">
+            How long the AI provider took to answer each successful included-AI request, per step and model, as the server
+            timed it. Use it to compare models in Settings. People's own keys go straight to their provider, so they aren't here.
+          </p>
+          {report.requests.length === 0 ? (
+            <p className="muted">No included-AI requests timed in this period.</p>
+          ) : (
+            <div className="table-wrap stack">
+              <table data-testid="request-times">
+                <thead>
+                  <tr><th>Step</th><th>Model</th><th className="num">Requests</th><th className="num">Median</th><th className="num">90% within</th></tr>
+                </thead>
+                <tbody>
+                  {report.requests.map((r) => (
+                    <tr key={`${r.task}|${r.model}`}>
+                      <td data-label="Step">{taskLabel(r.task)}</td>
+                      <td className="wide" data-label="Model"><code>{r.model}</code></td>
+                      <td className="num" data-label="Requests">{number.format(r.time.count)}</td>
+                      <TimeCells time={r.time} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <FeedbackSection feedback={fb} />
+        </>
+      )}
+      {projectId !== undefined && <ElsewhereSection projectId={projectId} provider={provider} />}
+    </section>
+  );
+}
+
+function FeedbackSection({ feedback: fb }: { feedback: MetricsReport["feedback"] }) {
+  return (
+    <>
+      <h2>Feedback</h2>
+      <p className="hint">
+        The thumbs up or down people give a guide or quick check, with any reasons and comments. It's anonymous: it says
+        whether they were signed in and whether the guide was theirs, not who they are. Kept for 180 days; a guide's link
+        works for 30 days after it was made.
+        {fb.truncated && " This period has more feedback than the page reads, so the counts cover the latest 2,000."}
+      </p>
+      {fb.up + fb.down === 0 ? (
+        <p className="muted">No feedback in this period.</p>
+      ) : (
+        <>
+          <div className="table-wrap stack">
+            <table data-testid="feedback-by-stop">
+              <thead>
+                <tr><th>Stop</th><th className="num">Helpful</th><th className="num">Not really</th><th className="num">Helpful %</th></tr>
+              </thead>
+              <tbody>
+                {fb.byLevel.map((l) => (
+                  <tr key={l.level ?? "none"}>
+                    <td data-label="Stop">{stopLabel(l.level)}{l.level ? ` · ${LEVEL_INFO[l.level].kind}` : ""}</td>
+                    <td className="num" data-label="Helpful">{number.format(l.up)}</td>
+                    <td className="num" data-label="Not really">{number.format(l.down)}</td>
+                    <td className="num" data-label="Helpful %">{pct(l.up, l.up + l.down)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {fb.reasons.length > 0 && (
+            <p className="reasons">
+              <span className="muted">What was off:</span>{" "}
+              {fb.reasons.map((r) => (
+                <span key={r.reason} className="badge quiet">{REASON_LABEL[r.reason]} · {number.format(r.count)}</span>
+              ))}
+            </p>
+          )}
+          <h3>Latest</h3>
+          <ul className="feedback-list" data-testid="feedback-list">
+            {fb.recent.map((f) => (
+              <li key={`${f.guideId}|${f.createdAt}|${f.signedIn}|${f.own}`} className={f.rating}>
+                <span className="feedback-thumb" title={f.rating === "up" ? "Helpful" : "Not really"}>
+                  {f.rating === "up" ? <ThumbUpIcon size={16} /> : <ThumbDownIcon size={16} />}
+                  <span className="visually-hidden">{f.rating === "up" ? "Helpful" : "Not really"}</span>
+                </span>
+                <div>
+                  <a href={guidePath(f.guideId)} target="_blank" rel="noopener noreferrer"><strong>{f.title}</strong></a>
+                  <span className="person-meta">
+                    {f.kind === "quick" ? "Quick check" : "Full guide"}
+                    {f.level ? ` · ${LEVEL_INFO[f.level].name}` : ""}
+                    {f.model && <> · <code>{f.model}</code></>}
+                    {` · ${f.signedIn ? "signed in" : "guest"} · ${f.own ? "their own guide" : "opened from a link"} · ${ago(f.updatedAt)}`}
+                  </span>
+                  {f.reasons.length > 0 && (
+                    <span className="feedback-reasons">
+                      {f.reasons.map((r) => <span key={r} className="badge quiet">{REASON_LABEL[r]}</span>)}
+                    </span>
+                  )}
+                  {f.comment && <q className="feedback-comment">{f.comment}</q>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+const PROVIDER_CONSOLES: Record<ProviderId, { label: string; url: string; what: string }> = {
+  gemini: { label: "Google AI Studio", url: "https://aistudio.google.com/usage", what: "the site key's requests, errors and rate limits, per model" },
+  anthropic: { label: "Claude Console", url: "https://platform.claude.com/usage", what: "the site key's tokens, costs and rate limits, per model" },
+  openai: { label: "OpenAI dashboard", url: "https://platform.openai.com/usage", what: "the site key's requests, tokens and costs, per model" },
+};
+
+/** Where the rest of the picture lives: consoles outside this site, with what each one shows. */
+function ElsewhereSection({ projectId, provider }: { projectId: string | null; provider: ProviderId | null }) {
+  const p = projectId ? encodeURIComponent(projectId) : null;
+  const gcp = (path: string) => `https://console.cloud.google.com/${path}${path.includes("?") ? "&" : "?"}project=${p}`;
+  const links: { label: string; url: string | null; what: ReactNode }[] = [
+    {
+      label: "Google Analytics",
+      url: analyticsId ? "https://analytics.google.com/analytics/web/" : null,
+      what: analyticsId ? (
+        <>
+          Visitors, pages and the app's events (<code>scan_start</code>, <code>scan_step</code>, <code>share</code>,{" "}
+          <code>guide_feedback</code>) for <code>{analyticsId}</code>.
+        </>
+      ) : (
+        <>Off for this site. To turn it on, see docs/DEPLOYMENT.md, “Google Analytics”.</>
+      ),
+    },
+    {
+      label: "Cloud Run",
+      url: p && gcp("run"),
+      what: (
+        <>
+          Server-side request counts, response times, errors, instances and memory for the <code>ai</code>, <code>api</code> and{" "}
+          <code>lookup</code> functions (open a service, then Metrics).
+        </>
+      ),
+    },
+    {
+      label: "Logs Explorer",
+      url: p && gcp("logs/query;query=severity%3E%3DWARNING"),
+      what: "Warnings and errors from the functions, including what the AI provider said when it refused or failed a request.",
+    },
+    { label: "Error Reporting", url: p && gcp("errors"), what: "Crashes in the functions, grouped, with how often each happens." },
+    {
+      label: provider ? PROVIDER_CONSOLES[provider].label : "Your AI provider's console",
+      url: provider ? PROVIDER_CONSOLES[provider].url : null,
+      what: provider ? `The provider's own view of ${PROVIDER_CONSOLES[provider].what}.` : "The site key's usage, as the provider sees it.",
+    },
+    {
+      label: "Firebase Hosting",
+      url: p && `https://console.firebase.google.com/project/${p}/hosting`,
+      what: "Page traffic and bandwidth, and the releases deployed.",
+    },
+    {
+      label: "Firestore usage",
+      url: p && `https://console.firebase.google.com/project/${p}/firestore/databases/-default-/usage`,
+      what: "Reads, writes and storage of the database behind accounts, usage, guides and these metrics.",
+    },
+    { label: "Billing reports", url: p && gcp("billing/linkedaccount"), what: "What the project actually costs, and the monthly budget alerts." },
+    {
+      label: "PageSpeed Insights",
+      url: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(window.location.origin)}`,
+      what: "How fast the site loads for real Chrome users (Core Web Vitals), once it has enough visitors, plus a lab test.",
+    },
+  ];
+  return (
+    <>
+      <h2>Elsewhere</h2>
+      <p className="hint">The rest of the picture lives outside this site. Each opens in a new tab and needs your Google (or provider) account to have access to the project.</p>
+      <ul className="elsewhere" data-testid="elsewhere">
+        {links.map((l) => (
+          <li key={l.label}>
+            {l.url ? (
+              <a href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.label}
+                <ExternalLinkIcon size={14} />
+              </a>
+            ) : (
+              <strong>{l.label}</strong>
+            )}
+            <span className="muted">{l.what}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

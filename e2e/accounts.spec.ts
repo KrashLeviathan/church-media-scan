@@ -128,9 +128,11 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   // The person reloads and can now scan with no key at all.
   const aiRequests: string[] = [];
   const providerRequests: string[] = [];
+  const timings: { phase: string; level: number; via: string; outcome: string }[] = [];
   const personCsp = watchCsp(person);
   person.on("request", (r) => {
     const url = new URL(r.url());
+    if (url.pathname === "/api/metrics/scan") timings.push(r.postDataJSON());
     if (PROVIDER_HOSTS.includes(url.hostname)) providerRequests.push(r.url());
     const ai = AI_PATH.exec(url.pathname);
     if (ai && r.method() === "POST") aiRequests.push(ai[1]!);
@@ -152,6 +154,20 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   // Identify, research and write-up, all through our proxy; nothing goes to a provider from the browser.
   expect(aiRequests).toEqual([AI_PROVIDER, AI_PROVIDER, AI_PROVIDER]);
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
+  // Each part of the scan reported how long it took, and nothing else.
+  await expect.poll(() => timings.map((t) => `${t.phase}:${t.outcome}`)).toEqual(["identify:ok", "guide:ok"]);
+  expect(timings[1]).toEqual({ phase: "guide", level: 4, via: "included", provider: AI_PROVIDER, outcome: "ok", durationMs: expect.any(Number) });
+
+  // They say the guide missed something.
+  const comment = `Missed the dragon ${Date.now()}`;
+  const feedback = person.getByTestId("feedback");
+  await feedback.getByRole("button", { name: "Not really" }).click();
+  await expect(feedback.getByTestId("feedback-status")).toContainText("Thanks!");
+  await feedback.getByRole("checkbox", { name: "Missed something" }).check();
+  await feedback.getByLabel(/Tell us more/).fill(comment);
+  await feedback.getByRole("button", { name: "Send" }).click();
+  await expect(feedback.getByTestId("feedback-status")).toContainText("Thank you!");
+  await expect(feedback.getByRole("button", { name: "Send" })).toHaveCount(0);
 
   // The quickest check: through the proxy, Gemini reads the cover then asks its Decisions API; the others search in one request.
   await person.getByRole("button", { name: "Scan something else" }).click();
@@ -201,6 +217,17 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   const health = admin.getByTestId("model-health");
   await expect(health.getByRole("row").filter({ hasText: retired })).toContainText("HTTP 404");
   await expect(health.getByRole("row").filter({ hasText: "Best · Research and write the guide" }).first()).toBeVisible();
+
+  // Performance: how long the scans took, the included AI's response times, and the feedback.
+  await admin.getByRole("tab", { name: "Performance" }).click();
+  await expect(admin.getByTestId("scan-times").getByRole("row").filter({ hasText: "4 · Best · Research and write" })).toBeVisible();
+  await expect(admin.getByTestId("scan-times").getByRole("row").filter({ hasText: "1 · Quickest · Quick check" })).toBeVisible();
+  await expect(admin.getByTestId("request-times").getByRole("row").filter({ hasText: "Best · Research and write the guide" }).first()).toBeVisible();
+  const item = admin.getByTestId("feedback-list").getByRole("listitem").filter({ hasText: comment });
+  await expect(item).toContainText(sampleReport.media.title);
+  await expect(item).toContainText("Missed something");
+  await expect(item).toContainText("signed in · their own guide");
+  await expect(admin.getByTestId("elsewhere").getByRole("link", { name: "Cloud Run" })).toHaveAttribute("href", /console\.cloud\.google\.com\/run\?project=demo-church-media-scan/);
   expect(adminCsp).toEqual([]);
 
   // Back to the default model, for the other tests.

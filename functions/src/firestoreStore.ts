@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { FieldPath, FieldValue, Timestamp, type DocumentReference, type Firestore } from "firebase-admin/firestore";
+import { bucketOf } from "./latency.js";
 import {
   addSpend,
   dayOf,
@@ -13,7 +14,12 @@ import {
   spendFor,
   summarize,
   summarizeRef,
+  scanKey,
+  timesRequest,
   type AppSettings,
+  type Feedback,
+  type ScanDaily,
+  type ScanTiming,
   type DailyUsage,
   type GuideRef,
   type GuideSummary,
@@ -42,6 +48,20 @@ function healthFields(e: UsageEvent): Record<string, unknown> {
   return Object.keys(byTask).length ? { byTask } : {};
 }
 
+/** Increments that add one time to a Latency map (see latency.ts). */
+function latencyIncrement(ms: number): Record<string, unknown> {
+  const inc = FieldValue.increment;
+  return { count: inc(1), totalMs: inc(ms), buckets: { [String(bucketOf(ms))]: inc(1) } };
+}
+
+/** The response time a usage event adds to its day's totals. */
+function latencyFields(e: UsageEvent): Record<string, unknown> {
+  return timesRequest(e) ? { latency: { [e.task!]: { [e.model]: latencyIncrement(e.durationMs) } } } : {};
+}
+
+/** Feedback as stored: expiresAt is a Timestamp for the TTL policy. */
+type FeedbackDoc = Omit<Feedback, "expiresAt"> & { expiresAt: Timestamp };
+
 /** A guide as stored: expiresAt is a Timestamp so the TTL policy (infra/terraform/accounts.tf) can delete it. */
 type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
 
@@ -60,6 +80,8 @@ const iso = (t: Timestamp) => t.toDate().toISOString();
  *   guides/{key}          saved guides, deleted by a TTL policy on expiresAt (30 days)
  *   guideRefs/{hash}      shared guides in someone's history (hash of owner and guide key), same TTL
  *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
+ *   scanDaily/{YYYY-MM-DD} how long scans took, by stop and phase (no people, no titles)
+ *   feedback/{hash}       thumbs up or down on a guide, one per person and guide, TTL-deleted after 180 days
  */
 export class FirestoreStore implements Store {
   constructor(private readonly db: Firestore) {}
@@ -171,6 +193,7 @@ export class FirestoreStore implements Store {
           },
           byUser: { [e.email]: { requests: inc(1), costUsd: inc(cost) } },
           ...healthFields(e),
+          ...latencyFields(e),
         },
         { merge: true },
       );
@@ -203,13 +226,13 @@ export class FirestoreStore implements Store {
   async usageReport(sinceDay: string, recentLimit: number) {
     const [days, recent] = await Promise.all([
       this.db.collection("usageDaily").where(FieldPath.documentId(), ">=", sinceDay).get(),
-      this.db.collection("usage").orderBy("at", "desc").limit(recentLimit).get(),
+      recentLimit > 0 ? this.db.collection("usage").orderBy("at", "desc").limit(recentLimit).get() : null,
     ]);
     return {
       days: days.docs
         .map((d) => ({ ...emptyDay(d.id), ...(d.data() as Partial<DailyUsage>), day: d.id }))
         .sort((a, b) => a.day.localeCompare(b.day)),
-      recent: recent.docs.map((d) => d.data() as UsageEvent),
+      recent: recent?.docs.map((d) => d.data() as UsageEvent) ?? [],
     };
   }
 
@@ -329,5 +352,53 @@ export class FirestoreStore implements Store {
       for (const r of refs.slice(i, i + 400)) batch.delete(r);
       await batch.commit();
     }
+  }
+
+  async recordScan(t: ScanTiming): Promise<void> {
+    const inc = FieldValue.increment;
+    const day = t.at.slice(0, 10);
+    await this.db
+      .collection("scanDaily")
+      .doc(day)
+      .set(
+        {
+          day,
+          phases: {
+            [scanKey(t)]: {
+              ok: inc(t.outcome === "ok" ? 1 : 0),
+              error: inc(t.outcome === "error" ? 1 : 0),
+              cancelled: inc(t.outcome === "cancelled" ? 1 : 0),
+              ...(t.outcome === "ok" ? { latency: latencyIncrement(t.durationMs) } : {}),
+            },
+          },
+        },
+        { merge: true },
+      );
+  }
+
+  async scanReport(sinceDay: string): Promise<ScanDaily[]> {
+    const snap = await this.db.collection("scanDaily").where(FieldPath.documentId(), ">=", sinceDay).get();
+    return snap.docs.map((d) => ({ day: d.id, phases: (d.get("phases") as ScanDaily["phases"] | undefined) ?? {} })).sort((a, b) => a.day.localeCompare(b.day));
+  }
+
+  async getFeedback(key: string): Promise<Feedback | null> {
+    const snap = await this.db.collection("feedback").doc(key).get();
+    if (!snap.exists) return null;
+    const d = snap.data() as FeedbackDoc;
+    return { ...d, expiresAt: iso(d.expiresAt) };
+  }
+
+  async saveFeedback(key: string, f: Feedback): Promise<void> {
+    const doc: FeedbackDoc = { ...f, expiresAt: Timestamp.fromDate(new Date(f.expiresAt)) };
+    await this.db.collection("feedback").doc(key).set(doc);
+  }
+
+  async listFeedback(since: string, limit: number): Promise<Feedback[]> {
+    // One field, so the automatic single-field index serves it.
+    const snap = await this.db.collection("feedback").where("updatedAt", ">=", since).orderBy("updatedAt", "desc").limit(limit).get();
+    return snap.docs.map((d) => {
+      const f = d.data() as FeedbackDoc;
+      return { ...f, expiresAt: iso(f.expiresAt) };
+    });
   }
 }

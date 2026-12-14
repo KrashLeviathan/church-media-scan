@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { Header } from "./Header";
 import { CameraIcon } from "./Icons";
+import { analyticsId } from "../lib/analytics";
 import { usePageTitle } from "../lib/title";
 
 export function AboutPage() {
@@ -104,6 +105,19 @@ export function AboutPage() {
               <strong>Account info:</strong> If you sign in with Google, the site stores your name, email, profile
               picture link, last sign-in time, access status, and a count of how many AI requests you've made.
             </li>
+            <li>
+              <strong>Speed and feedback:</strong> To keep scans quick, the site records how long each scan took, which
+              speed setting it used and whether it worked, but not who you are or what you scanned. If you rate a guide,
+              your rating and comment are kept anonymously for 180 days so the site's admins can check that guide and
+              improve the rest.
+            </li>
+            {analyticsId && (
+              <li>
+                <strong>Site statistics:</strong> The site uses Google Analytics to count visits and see which features
+                get used. It never sends the address of a guide, what you scanned, or your key, and advertising features
+                are turned off. Browsers set to “Do Not Track” or Global Privacy Control aren't counted.
+              </li>
+            )}
           </ul>
 
           <div className="actions">

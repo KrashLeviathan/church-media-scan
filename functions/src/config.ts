@@ -39,6 +39,8 @@ export interface ServerConfig {
   /** Tests only: send AI requests here (as <base>/<provider>/<path>) instead of the real APIs. */
   upstreamBaseUrl: string | null;
   emulator: boolean;
+  /** The Google Cloud project, for the admin page's links to its consoles; null when unknown. */
+  projectId: string | null;
 }
 
 function list(value: string | undefined): string[] {
@@ -88,5 +90,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     // Never honoured outside the emulator, so a stray variable can't redirect production traffic.
     upstreamBaseUrl: emulator ? env.AI_UPSTREAM_BASE_URL?.replace(/\/+$/, "") || null : null,
     emulator,
+    projectId: project || null,
   };
 }

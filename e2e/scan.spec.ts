@@ -177,6 +177,11 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await spousePage.goto(shareUrl);
     await expect(spousePage.getByText(/This link works until/)).toBeVisible();
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+    // Whoever opens it can say whether it helped.
+    const feedback = spousePage.getByTestId("feedback");
+    await feedback.getByRole("button", { name: "Yes" }).click();
+    await expect(feedback.getByTestId("feedback-status")).toContainText("Thanks!");
+    await expect(feedback.getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true");
     expect(aiRequests.filter((u) => !u.startsWith("https://covers.openlibrary.org"))).toEqual([]);
     await other.close();
   });

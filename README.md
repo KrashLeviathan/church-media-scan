@@ -23,6 +23,11 @@ the guide with a spouse or friend in one tap.
   Google account, or for guests a random key kept in their browser). Anyone they send a guide's
   short link to can open that one guide until it expires, and it's added to their own history so
   they can find it again.
+- **Performance and feedback:** every scan reports how long it took (nothing about the person or
+  the title), and people can give a guide a thumbs up or down with optional reasons and a comment.
+  Admins see both on `/admin` → **Performance**, with the included AI's response times per model and
+  links to the consoles outside the site (see "Metrics" below). Google Analytics is optional and off
+  unless the deployment sets `GA_MEASUREMENT_ID`.
 - **Built on Firebase:** Hosting, Authentication, Firestore and Cloud Functions. Every local test runs
   against the Firebase emulators.
 
@@ -171,6 +176,20 @@ admins included, without a redeploy: the session then reports it unavailable, th
 and the proxy refuses requests (`switched_off`). It is on only while the deployment also has the key
 turned on (`MANAGED_AI_ENABLED=true`); Settings says so when it doesn't.
 
+## Metrics
+
+| What | How it is measured | Where admins see it |
+|---|---|---|
+| Scan times | The browser times each part of a scan, from the button press to the answer: `identify` and `guide` (research and write) for full guides, `quick` for quick checks, with the outcome (finished, failed, cancelled). It sends `POST /api/metrics/scan` with only the phase, stop, included AI or own key, provider, outcome and time; the server adds it to a histogram in `scanDaily/{day}`. Own-key scans count too, though their AI requests never reach our servers. | `/admin` → Performance: median and 90th percentile per stop and phase, per AI, and the median per day. |
+| AI response times | The `ai` proxy times each request to the provider. Successful, tagged requests add to a histogram per step and model in `usageDaily/{day}` (from this version on). | `/admin` → Performance → Included AI response times. |
+| Feedback | "Was this guide helpful?" under every saved guide and quick check, the scan flow's and shared links' alike: a thumb, then optional reasons (for a thumbs down) and a comment. `PUT /api/guides/<key>/feedback`, one per person per guide (sending again replaces it), stored without who sent it (only whether they were signed in and whether the guide was theirs), with the guide's title, type, stop and model copied from the saved guide. Kept 180 days (TTL on `feedback.expiresAt`). | `/admin` → Performance → Feedback: helpful share per stop, reasons, and the latest with comments and a link to each guide. |
+| Behaviour | Google Analytics 4, only when the deploy sets `GA_MEASUREMENT_ID` (docs/DEPLOYMENT.md, step 11): page views and a few events, with guide keys taken out of addresses. Browsers with Do Not Track or Global Privacy Control are skipped. | Google Analytics. |
+| Everything else | Server latency and errors, logs, Firestore and Hosting usage, real costs, the provider's view of the site key. | Linked from `/admin` → Performance → Elsewhere; see docs/DEPLOYMENT.md, "Monitoring". |
+
+Percentiles come from histograms (bucket bounds from 1 s to 5 min in `functions/src/latency.ts`), so
+they are estimates within a bucket; anything past 5 minutes shows as "5 min+". Timing and feedback
+requests are rate-limited like saved guides (per account or browser, and for all guests together).
+
 ## Saved guides
 
 | Question | Answer |
@@ -198,6 +217,7 @@ than scraping them.
 |---|---|
 | API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Remember my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. The included AI's key lives in Secret Manager and is never sent to browsers. |
 | Photos | Re-encoded on the device, which strips metadata. With their own key, sent only to the AI provider. With the included AI, they pass through the `ai` function on the way to the provider; it neither stores nor logs request or response content (only the provider's error message when it refuses or fails a request, which browsers get in a generic form because it can name the key's project or quotas). |
+| Metrics | Scan timings are counts and times only, kept as daily totals with no person or title. Feedback is stored without who sent it, for 180 days, with the guide's title and a link to it so admins can check it. Google Analytics is off unless the deployment turns it on; then it gets page views with guide keys removed and a few events, never titles, comments or keys, and the CSP allows Google's analytics hosts (added at deploy time). |
 | Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. So the menu button can show the avatar while a saved sign-in is restored, the browser keeps the signed-in person's initial and Google photo URL in `localStorage` (`cms.accountHint.v1`), removed on sign-out. |
 | Shared guides | Saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). Fallback links keep the guide in the `#fragment`, which browsers never send to servers. Either way the guide is size-limited (including against decompression bombs), validated with zod in the browser, and rendered as plain text. |
@@ -226,12 +246,16 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/image.ts         Client-side resize and EXIF stripping
   src/lib/account.ts       Google sign-in (Firebase Auth, lazy-loaded) and the signed-in session
   src/lib/managed.ts       Sends the provider SDKs' requests to the `ai` function in included-AI mode
-  src/components/AdminPage.tsx  /admin: people and access, usage and costs, limits and prices
+  src/lib/metrics.ts       Times each part of a scan and reports it
+  src/lib/analytics.ts     Optional Google Analytics (off unless VITE_GA_MEASUREMENT_ID is set at build)
+  src/components/AdminPage.tsx  /admin: people and access, usage and costs, performance and feedback, limits and prices
 functions/                 Cloud Functions (2nd gen, Node 22)
   src/lookup.ts            /api/lookup handler (pure and unit-tested)
   src/aiProxy.ts           `ai`: the included-AI proxy (auth, access, limits, allowed requests, usage)
   src/api.ts               `api`: /api/session and the admin API
-  src/guides.ts            /api/guides: save, open, list, delete and claim saved guides
+  src/guides.ts            /api/guides: save, open, list, delete and claim saved guides, and feedback
+  src/metrics.ts           /api/metrics/scan (scan timings) and the admin Performance report
+  src/latency.ts           Time histograms: daily totals that still give a median and 90th percentile
   src/store.ts             Members, settings and usage (in-memory for tests, Firestore in firestoreStore.ts)
   src/usage.ts             Token counts from each provider's response, and cost estimates
   src/providers/           Open Library, Google Books

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatDate, guideUrl, RETENTION_DAYS, type SaveState } from "../lib/saved";
 import { buildShareUrl, reportToText, shareTitle, type SharePayload } from "../lib/share";
+import { track } from "../lib/analytics";
 import { CopyIcon, LinkIcon, MailIcon, ShareIcon } from "./Icons";
 
 type Status = { kind: "idle" } | { kind: "done"; message: string } | { kind: "error"; message: string };
@@ -34,7 +35,8 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
   const text = url ? reportToText(payload.report, url, meta) : "";
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  async function copy(value: string, message: string) {
+  async function copy(value: string, message: string, method: string) {
+    track("share", { method });
     try {
       await navigator.clipboard.writeText(value);
       setStatus({ kind: "done", message });
@@ -45,6 +47,7 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
 
   async function nativeShare() {
     if (!url) return;
+    track("share", { method: "native" });
     try {
       await navigator.share({ title, text: reportToText(payload.report, undefined, meta), url });
     } catch (e) {
@@ -71,12 +74,12 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
           type="button"
           className={canNativeShare ? "secondary" : ""}
           disabled={!url}
-          onClick={() => url && copy(url, "Link copied!")}
+          onClick={() => url && copy(url, "Link copied!", "copy_link")}
         >
           <LinkIcon size={17} />
           Copy link
         </button>
-        <button type="button" className="secondary" disabled={!url} onClick={() => copy(text, "Guide copied!")}>
+        <button type="button" className="secondary" disabled={!url} onClick={() => copy(text, "Guide copied!", "copy_text")}>
           <CopyIcon size={17} />
           Copy as text
         </button>
@@ -84,6 +87,7 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
           <a
             className="button secondary"
             href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`}
+            onClick={() => track("share", { method: "email" })}
           >
             <MailIcon size={17} />
             Email
