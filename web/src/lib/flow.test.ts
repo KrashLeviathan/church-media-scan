@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBusy, navEntry, pageFor, readNavEntry } from "./flow";
+import { entryAt, isBusy, navEntry, pageFor, pagePath, readNavEntry } from "./flow";
 import { sampleIdentification, sampleReport } from "./testFixtures";
 
 describe("readNavEntry", () => {
@@ -46,5 +46,32 @@ describe("isBusy", () => {
   it("tells runs from pages", () => {
     expect(isBusy({ name: "checking", typed: true })).toBe(true);
     expect(isBusy({ name: "scan" })).toBe(false);
+  });
+});
+
+describe("pagePath and entryAt", () => {
+  const confirm = { name: "confirm" as const, identification: sampleIdentification, catalog: null, level: 4 as const };
+  const report = { name: "report" as const, report: sampleReport, model: "m", generatedAt: "2026-12-14T00:00:00.000Z" };
+  const ref = { id: "abcdefghijklmnop", createdAt: "2026-12-14T00:00:00.000Z", expiresAt: "2027-01-13T00:00:00.000Z" };
+
+  it("gives each page its own address", () => {
+    expect(pagePath({ name: "scan", query: "x" })).toBe("/");
+    expect(pagePath(confirm)).toBe("/confirm");
+    expect(pagePath({ ...report, save: { status: "saving" } })).toBe("/guide");
+    expect(pagePath({ ...report, save: { status: "saved", ref } })).toBe("/r/abcdefghijklmnop");
+  });
+
+  it("shows an entry only at its own address, so / is always the scan page", () => {
+    const entry = navEntry("k", confirm, null);
+    expect(entryAt(entry, "/confirm", new Map())).toEqual(entry);
+    expect(entryAt(entry, "/", new Map())).toBeNull();
+    expect(entryAt(null, "/confirm", new Map())).toBeNull();
+    // A run's entry is at the address of the page it started from.
+    expect(entryAt(navEntry("k", { name: "scan" }, null, true), "/", new Map())).not.toBeNull();
+  });
+
+  it("keeps a guide that was still saving at a reload at its unsaved address", () => {
+    const entry = navEntry("k", { ...report, save: { status: "saving" } }, null);
+    expect(entryAt(entry, "/guide", new Map())).toEqual(entry);
   });
 });
