@@ -812,6 +812,30 @@ button.google { gap: 10px; }
 .price-table td:first-child input { min-width: 180px; }
 .price-table td { padding: 4px; }
 
+/* On a phone each row becomes a card: its first cell is the heading, the rest are labeled values in two
+   columns (labels come from each cell's data-label). The header row stays for screen readers. */
+@media (max-width: 640px) {
+  .table-wrap.stack { overflow: visible; margin: 0; }
+  .admin .stack table, .admin .stack tbody, .admin .stack td { display: block; }
+  .admin .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin .stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .admin .stack td { padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+  .admin .stack td::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  }
+  .admin .stack td:first-child, .admin .stack td.wide, .admin .stack td.row-action { grid-column: 1 / -1; }
+  .admin .stack td:first-child { color: var(--ink); font-weight: 600; font-size: 0.92rem; }
+  .admin .stack td:first-child::before, .admin .stack td.row-action::before { display: none; }
+  .admin .stack tr.bad-row { background: color-mix(in srgb, var(--danger) 6%, transparent); border-radius: var(--radius-sm); }
+  .admin .stack tr.bad-row td { background: none; }
+  /* Prices: every cell holds an input, so every one keeps its label. */
+  .admin .stack .price-table td:first-child { font-weight: normal; font-size: inherit; }
+  .admin .stack .price-table td:first-child::before { display: block; }
+  .admin .stack .price-table input, .admin .stack .price-table td:first-child input { min-width: 0; width: 100%; }
+  .admin .stack .price-table td.row-action { text-align: right; }
+}
+
 /* Models per slider stop: model and fallback for each step. */
 .routing { display: flex; flex-direction: column; gap: 12px; }
 .routing-level {
