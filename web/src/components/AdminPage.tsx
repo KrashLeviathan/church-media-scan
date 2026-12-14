@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEven
 import { apiFetch, initAccount, useAccount } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
 import { LEVEL_INFO, LEVELS, TASK_IDS, TASK_INFO, type Routing, type TaskId } from "../lib/routing";
+import { ago } from "../lib/time";
 import { Avatar, SignInButton } from "./AccountMenu";
 import { Header } from "./Header";
 import { AlertIcon, ChartIcon, SearchIcon, SettingsIcon, UsersIcon } from "./Icons";
@@ -108,15 +109,6 @@ export function usd(n: number): string {
   if (Math.abs(n) >= 1) return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (Math.abs(n) < 0.0001) return "<$0.0001";
   return `$${n.toFixed(4).replace(/0+$/, "").replace(/\.$/, ".00")}`;
-}
-
-function ago(iso: string | null): string {
-  if (!iso) return "never";
-  const seconds = (Date.parse(iso) - alertId()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31_536_000], ["month", 2_592_000], ["day", 86_400], ["hour", 3600], ["minute", 60]];
-  for (const [unit, size] of units) if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
-  return "just now";
 }
 
 const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
