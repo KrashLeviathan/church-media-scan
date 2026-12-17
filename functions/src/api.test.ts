@@ -41,11 +41,44 @@ beforeEach(() => {
   };
 });
 
+describe("features", () => {
+  const scope = (followUps: "off" | "admins" | "canary" | "all") =>
+    call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 60, prices: {}, features: { followUps } });
+  const forAlice = async () => (await call("POST", "/api/session", ALICE)).body.features.followUps;
+  const forAdmin = async () => (await call("POST", "/api/session", ADMIN)).body.features.followUps;
+  const forGuests = async () => (await call("GET", "/api/features")).body.features.followUps;
+
+  it("are on for whoever the admin rolled them out to", async () => {
+    expect([await forGuests(), await forAlice(), await forAdmin()]).toEqual([null, null, null]);
+    await scope("admins");
+    expect([await forGuests(), await forAlice(), await forAdmin()]).toEqual([null, null, { perGuide: 10, maxSearches: 2, maxQuestionChars: 500 }]);
+    await scope("canary");
+    expect([await forGuests(), await forAlice()]).toEqual([null, null]);
+    expect(await forAdmin()).not.toBeNull();
+    await call("POST", "/api/admin/members", ADMIN, { email: "alice@example.com", canary: true });
+    expect(await forAlice()).toEqual({ perGuide: 10, maxSearches: 2, maxQuestionChars: 500 });
+    expect((await call("POST", "/api/session", ALICE)).body.canary).toBe(true);
+    await call("POST", "/api/admin/members", ADMIN, { email: "alice@example.com", canary: false });
+    await scope("all");
+    expect([await forGuests(), await forAlice()]).toEqual([
+      { perGuide: 10, maxSearches: 2, maxQuestionChars: 500 },
+      { perGuide: 10, maxSearches: 2, maxQuestionChars: 500 },
+    ]);
+  });
+
+  it("are public, briefly cacheable and read-only", async () => {
+    const res = await handleApi({ method: "GET", path: "/api/features", query: "", headers: {} }, deps);
+    expect(res.status).toBe(200);
+    expect(res.headers["Cache-Control"]).toBe("public, max-age=60, s-maxage=60");
+    expect((await call("POST", "/api/features")).status).toBe(405);
+  });
+});
+
 describe("session", () => {
   it("records every sign-in and starts people without access", async () => {
     const res = await call("POST", "/api/session", ALICE);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null, level: null });
+    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null, level: null, canary: false, features: { followUps: null } });
     await call("POST", "/api/session", ALICE);
     expect(await store.getMember("alice@example.com")).toMatchObject({ loginCount: 2, firstLoginAt: NOW.toISOString(), allowed: false });
   });
@@ -180,6 +213,10 @@ describe("admin", () => {
       monthlySpendLimitUsd: 5,
       includedAiEnabled: true,
       routing: deps.config.defaultRouting,
+      features: { followUps: "off" },
+      followUpsPerGuide: 10,
+      followUpMaxSearches: 2,
+      followUpMaxQuestionChars: 500,
     });
     expect(res.body.defaultSpendLimits).toEqual({ dailySpendLimitUsd: 0.5, monthlySpendLimitUsd: 5 });
     expect(res.body.defaultSizeLimits).toEqual({ maxImagesPerRequest: 1, maxImageKB: 1500, maxRequestKB: 4096 });
@@ -222,9 +259,54 @@ describe("admin", () => {
       expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, routing: bad })).status).toBe(400);
     }
 
+    // A task the admin page didn't send (one from before the task existed) keeps its models.
+    const { "followup.answer": _, ...olderTasks } = routing.tasks;
+    const older = await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {}, routing: { ...routing, tasks: olderTasks } });
+    expect(older.body.settings.routing.tasks["followup.answer"]).toEqual(routing.tasks["followup.answer"]);
+
+    // Features and the follow-up limits.
+    const features = await call("PUT", "/api/admin/settings", ADMIN, {
+      dailyRequestLimit: 30,
+      prices: {},
+      features: { followUps: "canary" },
+      followUpsPerGuide: -1,
+      followUpMaxSearches: 0,
+      followUpMaxQuestionChars: 300,
+    });
+    expect(features.body.settings).toMatchObject({ features: { followUps: "canary" }, followUpsPerGuide: -1, followUpMaxSearches: 0, followUpMaxQuestionChars: 300 });
+    expect(res.body.defaultFollowUpLimits).toEqual({ followUpsPerGuide: 10, followUpMaxSearches: 2, followUpMaxQuestionChars: 500 });
+    // Not sent (an older admin page): kept.
+    expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 30, prices: {} })).body.settings).toMatchObject({
+      features: { followUps: "canary" },
+      followUpsPerGuide: -1,
+    });
+    for (const bad of [
+      { features: { followUps: "some" } },
+      { features: "all" },
+      { followUpsPerGuide: -2 },
+      { followUpsPerGuide: 2.5 },
+      { followUpMaxSearches: 9 },
+      { followUpMaxQuestionChars: 10 },
+    ]) {
+      expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: {}, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    }
+
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: -1, prices: {} })).status).toBe(400);
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: { x: { input: "1", output: 1 } } })).status).toBe(400);
     expect((await call("PUT", "/api/admin/settings", ADMIN, { dailyRequestLimit: 5, prices: { "bad name!": { input: 1, output: 1 } } })).status).toBe(400);
+  });
+
+  it("marks people as canary testers", async () => {
+    const res = await call("POST", "/api/admin/members", ADMIN, { email: "Bob@Example.com", canary: true });
+    expect(res.status).toBe(200);
+    expect(res.body.member).toMatchObject({ email: "bob@example.com", canary: true, canaryChangedBy: "admin@example.com", allowed: false });
+    // Access and canary are separate switches; both can change at once.
+    const both = await call("POST", "/api/admin/members", ADMIN, { email: "bob@example.com", allowed: true, canary: false });
+    expect(both.body.member).toMatchObject({ allowed: true, canary: false });
+    for (const bad of [{ email: "bob@example.com" }, { email: "bob@example.com", canary: "yes" }, { email: "nope", canary: true }]) {
+      expect((await call("POST", "/api/admin/members", ADMIN, bad)).status, JSON.stringify(bad)).toBe(400);
+    }
+    expect((await call("POST", "/api/admin/members", ALICE, { email: "alice@example.com", canary: true })).status).toBe(403);
   });
 
   it("404s unknown paths", async () => {

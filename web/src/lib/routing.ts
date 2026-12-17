@@ -9,6 +9,9 @@ import { PROVIDERS, ProviderError, type ProviderId } from "./providers";
  *   3 Thorough:   full guide (confirm step, research, write-up) with a lighter review model.
  *   4 Best:       full guide with the strongest review model.
  *
+ * One task belongs to no stop: answering follow-up questions about a guide or quick check
+ * ("followup.answer"), which searches and answers in one request, like stop 2.
+ *
  * With the included AI, an admin sets each task's model and fallback, and one global fallback, on
  * /admin (functions/src/routing.ts has the same task list and the defaults). With a person's own
  * key, their two models from AI settings stand in (see byoRouting).
@@ -25,6 +28,7 @@ export const TASK_IDS = [
   "full3.review",
   "full4.identify",
   "full4.review",
+  "followup.answer",
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 
@@ -48,7 +52,8 @@ export const LEVEL_INFO: Record<Level, { name: string; kind: string; summary: st
   4: { name: "Deep Guide", kind: "Full guide", summary: "In-depth web research with our best model, ready to share. Takes about a minute." },
 };
 
-export const TASK_INFO: Record<TaskId, { level: Level; step: string }> = {
+/** Each task's stop (null for follow-up questions, which belong to none) and what it does. */
+export const TASK_INFO: Record<TaskId, { level: Level | null; step: string }> = {
   "quick1.identify": { level: 1, step: "Identify the title" },
   "quick1.decide": { level: 1, step: "Answer the questions (Decisions API)" },
   "quick2.check": { level: 2, step: "Identify, search and answer" },
@@ -56,6 +61,7 @@ export const TASK_INFO: Record<TaskId, { level: Level; step: string }> = {
   "full3.review": { level: 3, step: "Research and write the guide" },
   "full4.identify": { level: 4, step: "Identify the title" },
   "full4.review": { level: 4, step: "Research and write the guide" },
+  "followup.answer": { level: null, step: "Search and answer" },
 };
 
 /** A person's own key: their identify and review models stand in for the admin's routing, with no fallbacks. */
@@ -70,6 +76,7 @@ export function byoRouting(provider: ProviderId, model: string, reviewModel: str
       "full3.review": t(model),
       "full4.identify": t(model),
       "full4.review": t(reviewModel),
+      "followup.answer": t(reviewModel),
     },
     globalFallback: "",
   };
@@ -120,6 +127,8 @@ export interface RequestTags {
   attempt: ChainLink["attempt"];
   /** "<model> <reason>" when the previous model's answer was unusable. */
   priorFailure?: string;
+  /** Follow-up questions: which guide the question is about (see followUpGuideKey), for the per-guide limit. */
+  guide?: string;
 }
 
 /** Wraps a fetch so each request carries its tags as headers (included AI only; providers would refuse them). */
@@ -129,6 +138,7 @@ export function taggedFetch(base: typeof fetch, tags: RequestTags): typeof fetch
     headers.set("x-cms-task", tags.task);
     headers.set("x-cms-attempt", tags.attempt);
     if (tags.priorFailure) headers.set("x-cms-prior-failure", tags.priorFailure);
+    if (tags.guide) headers.set("x-cms-guide", tags.guide);
     return base(input, { ...init, headers });
   }) as typeof fetch;
 }

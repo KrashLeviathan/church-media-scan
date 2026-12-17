@@ -1,6 +1,7 @@
 import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { categoryLabel, isQuick, type AnyReport, type Report } from "../lib/schema";
 import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
+import { FollowUpCard, type FollowUpSetup } from "./FollowUpCard";
 import { QuickReportView } from "./QuickReportView";
 import { CrossIcon, LevelBadge, MoreReviews, GuideMeta, TYPE_LABEL } from "./ReportParts";
 import { ratingLabel } from "../lib/rating";
@@ -16,6 +17,8 @@ type Props = {
   level?: ScanLevel;
   /** When a saved guide expires; absent while it isn't saved. */
   expiresAt?: string;
+  /** Follow-up questions, when they're on for this person and there's an AI to answer them. */
+  followUps?: FollowUpSetup;
 };
 
 export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
@@ -26,7 +29,7 @@ export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
   );
 }
 
-function GuideView({ report, generatedAt, model, level, expiresAt }: Props & { report: Report }) {
+function GuideView({ report, generatedAt, model, level, expiresAt, followUps }: Props & { report: Report }) {
   const { media, audience, worldview } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
   const rating = ratingLabel(audience.officialRating, media.mediaType);
@@ -123,6 +126,8 @@ function GuideView({ report, generatedAt, model, level, expiresAt }: Props & { r
           </ol>
         </section>
       )}
+
+      {followUps && <FollowUpCard key={`${generatedAt}|${media.title}`} report={report} generatedAt={generatedAt} level={level} {...followUps} />}
 
       <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this guide">
         AI-generated guide ({level && `thoroughness: ${LEVEL_INFO[level].name}, `}confidence: {report.confidence}

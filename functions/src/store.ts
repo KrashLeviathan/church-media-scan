@@ -38,7 +38,29 @@ export interface Member {
   spendMonthUsd: number;
   /** The scan page's slider stop this person last chose (1 to 4), so it follows them to other devices. */
   level: ScanLevel | null;
+  /** A canary tester: gets features an admin has rolled out to canaries before everyone (see features.ts). */
+  canary: boolean;
+  canaryChangedBy: string | null;
+  canaryChangedAt: string | null;
+  /**
+   * Follow-up questions asked with the included AI, per guide, for the per-guide limit. Keyed by a
+   * hash of the guide's key (never the key itself); entries older than FOLLOW_UP_RETENTION_DAYS go.
+   */
+  followUps: Record<string, { count: number; at: string }>;
 }
+
+/** Features an admin can roll out step by step on /admin (see features.ts). */
+export const FEATURE_IDS = ["followUps"] as const;
+export type FeatureId = (typeof FEATURE_IDS)[number];
+/** Who gets a feature: nobody, admins, canary testers (and admins), or everyone (guests included). */
+export const FEATURE_SCOPES = ["off", "admins", "canary", "all"] as const;
+export type FeatureScope = (typeof FEATURE_SCOPES)[number];
+export const isFeatureScope = (v: unknown): v is FeatureScope => (FEATURE_SCOPES as readonly unknown[]).includes(v);
+
+/** How long a guide's follow-up count is kept: as long as a saved guide lasts, plus a day. */
+export const FOLLOW_UP_RETENTION_DAYS = 31;
+/** Most guides a member's follow-up counts keep (the oldest go first). */
+export const MAX_FOLLOW_UP_GUIDES = 300;
 
 export interface AppSettings {
   /** AI requests per person per day with the included key (a scan is about 3). 0 means no limit. */
@@ -62,6 +84,14 @@ export interface AppSettings {
   includedAiEnabled: boolean;
   /** The model, and fallbacks, for each part of each scan level (see routing.ts). */
   routing: Routing;
+  /** Who gets each feature that is being rolled out (see features.ts). */
+  features: Record<FeatureId, FeatureScope>;
+  /** Follow-up questions per guide per person with the included AI; -1 means no limit. Admins have none. */
+  followUpsPerGuide: number;
+  /** Most web searches the AI may run to answer one follow-up question; 0 answers without searching. */
+  followUpMaxSearches: number;
+  /** Longest follow-up question, in characters. */
+  followUpMaxQuestionChars: number;
 }
 
 /** Which model of a task's chain a request used: its own, the task's fallback, or the global fallback. */
@@ -126,9 +156,10 @@ export const timesRequest = (e: Pick<UsageEvent, "status" | "task">): boolean =>
 /**
  * Parts of a scan the web app times, from its own point of view (so they include the network and,
  * for the included AI, the proxy): reading the cover or typed title ("identify", full guides), the
- * research and writing after the confirm step ("guide"), and a whole quick check ("quick").
+ * research and writing after the confirm step ("guide"), a whole quick check ("quick"), and answering
+ * a follow-up question about a guide or quick check ("followup", at the stop it was made at).
  */
-export const SCAN_PHASES = ["identify", "guide", "quick"] as const;
+export const SCAN_PHASES = ["identify", "guide", "quick", "followup"] as const;
 export type ScanPhase = (typeof SCAN_PHASES)[number];
 export const SCAN_OUTCOMES = ["ok", "error", "cancelled"] as const;
 export type ScanOutcome = (typeof SCAN_OUTCOMES)[number];
@@ -206,8 +237,13 @@ export function healthUpdates(e: UsageEvent): { task: string; model: string; rol
 export const isUnpriced = (e: Pick<UsageEvent, "costUsd" | "status">) => e.costUsd === null && e.status < 400;
 
 export type Reservation =
-  | { ok: true; used: number }
-  | { ok: false; reason: "not_allowed" | "daily_limit" | "daily_spend" | "monthly_spend"; used: number };
+  | {
+      ok: true;
+      used: number;
+      /** Follow-up questions left for the guide after this one; null when there's no limit (or it isn't one). */
+      followUpsLeft: number | null;
+    }
+  | { ok: false; reason: "not_allowed" | "daily_limit" | "daily_spend" | "monthly_spend" | "followup_limit"; used: number };
 
 /** What reserveRequest checks a person against. */
 export interface Limits {
@@ -218,6 +254,12 @@ export interface Limits {
   dailySpendUsd: number;
   monthlySpendUsd: number;
   now: Date;
+  /**
+   * A follow-up question about a guide (its key hashed, see followUpKey): checked against the
+   * per-guide limit (-1 for none) and counted. Only a question's first request carries it, so the
+   * fallbacks tried for the same question don't count again.
+   */
+  followUp?: { guide: string; perGuide: number };
 }
 
 export interface LoginProfile {
@@ -305,6 +347,8 @@ export interface Store {
   getMember(email: string): Promise<Member | null>;
   listMembers(): Promise<Member[]>;
   setAllowed(email: string, allowed: boolean, by: string, now: Date): Promise<Member>;
+  /** Makes someone a canary tester, or not (see features.ts). */
+  setCanary(email: string, canary: boolean, by: string, now: Date): Promise<Member>;
   /** Remembers the slider stop a person last chose. */
   setLevel(email: string, level: ScanLevel): Promise<void>;
   /** Checks access, the daily limit and the spending limits, and counts the request if it may go ahead. */
@@ -405,6 +449,10 @@ export function newMember(email: string): Member {
     spendMonth: null,
     spendMonthUsd: 0,
     level: null,
+    canary: false,
+    canaryChangedBy: null,
+    canaryChangedAt: null,
+    followUps: {},
   };
 }
 
@@ -442,16 +490,50 @@ export function spendFor(e: Pick<UsageEvent, "costUsd" | "status">): number {
   return e.costUsd ?? (e.status < 400 ? UNPRICED_REQUEST_USD : 0);
 }
 
+/** Follow-up questions a member has asked about a guide (by followUpKey) in the last FOLLOW_UP_RETENTION_DAYS. */
+export function followUpsAsked(member: Member | null, guide: string, now: Date): number {
+  const entry = member?.followUps?.[guide];
+  return entry && Date.parse(entry.at) > now.getTime() - FOLLOW_UP_RETENTION_DAYS * 86_400_000 ? entry.count : 0;
+}
+
+/**
+ * A member's follow-up counts with one more question about `guide`, without entries older than
+ * FOLLOW_UP_RETENTION_DAYS and keeping at most MAX_FOLLOW_UP_GUIDES guides (the most recent).
+ */
+export function addFollowUp(member: Member | null, guide: string, now: Date): Member["followUps"] {
+  const cutoff = now.getTime() - FOLLOW_UP_RETENTION_DAYS * 86_400_000;
+  const kept = Object.entries(member?.followUps ?? {})
+    .filter(([k, v]) => k !== guide && Date.parse(v.at) > cutoff)
+    .sort((a, b) => b[1].at.localeCompare(a[1].at))
+    .slice(0, MAX_FOLLOW_UP_GUIDES - 1);
+  return { ...Object.fromEntries(kept), [guide]: { count: followUpsAsked(member, guide, now) + 1, at: now.toISOString() } };
+}
+
 /** The decision reserveRequest makes, shared by both stores. Admins are never limited. */
 export function decideReservation(member: Member | null, opts: Limits): Reservation {
   const used = usedToday(member, opts.now);
-  if (opts.isAdmin) return { ok: true, used: used + 1 };
+  if (opts.isAdmin) return { ok: true, used: used + 1, followUpsLeft: null };
   if (!member?.allowed) return { ok: false, reason: "not_allowed", used };
   if (opts.limit > 0 && used >= opts.limit) return { ok: false, reason: "daily_limit", used };
   const s = spent(member, opts.now);
   if (opts.monthlySpendUsd > 0 && s.month >= opts.monthlySpendUsd) return { ok: false, reason: "monthly_spend", used };
   if (opts.dailySpendUsd > 0 && s.day >= opts.dailySpendUsd) return { ok: false, reason: "daily_spend", used };
-  return { ok: true, used: used + 1 };
+  let followUpsLeft: number | null = null;
+  if (opts.followUp && opts.followUp.perGuide >= 0) {
+    const asked = followUpsAsked(member, opts.followUp.guide, opts.now);
+    if (asked >= opts.followUp.perGuide) return { ok: false, reason: "followup_limit", used };
+    followUpsLeft = opts.followUp.perGuide - asked - 1;
+  }
+  return { ok: true, used: used + 1, followUpsLeft };
+}
+
+/** The member fields a granted reservation changes: today's request count, and the guide's follow-up count. */
+export function reservationFields(member: Member | null, opts: Limits, used: number): Partial<Member> {
+  return {
+    usageDay: dayOf(opts.now),
+    usageDayRequests: used,
+    ...(opts.followUp && !opts.isAdmin ? { followUps: addFollowUp(member, opts.followUp.guide, opts.now) } : {}),
+  };
 }
 
 export function emptyDay(day: string): DailyUsage {
@@ -494,6 +576,13 @@ export class MemoryStore implements Store {
     return next;
   }
 
+  async setCanary(email: string, canary: boolean, by: string, now: Date) {
+    const m = this.members.get(email) ?? newMember(email);
+    const next = { ...m, canary, canaryChangedBy: by, canaryChangedAt: now.toISOString() };
+    this.members.set(email, next);
+    return next;
+  }
+
   async setLevel(email: string, level: ScanLevel) {
     this.members.set(email, { ...(this.members.get(email) ?? newMember(email)), level });
   }
@@ -501,7 +590,7 @@ export class MemoryStore implements Store {
   async reserveRequest(email: string, opts: Limits) {
     const m = this.members.get(email) ?? null;
     const r = decideReservation(m, opts);
-    if (r.ok) this.members.set(email, { ...(m ?? newMember(email)), usageDay: dayOf(opts.now), usageDayRequests: r.used });
+    if (r.ok) this.members.set(email, { ...(m ?? newMember(email)), ...reservationFields(m, opts, r.used) });
     return r;
   }
 

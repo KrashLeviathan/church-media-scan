@@ -4,6 +4,8 @@ import {
   analysisUserText,
   DECISION_AGES,
   decisionInput,
+  followUpSystem,
+  followUpUserText,
   decisionQuestions,
   FAITH_LEVELS,
   identifyUserText,
@@ -19,15 +21,19 @@ import { PROVIDERS, ProviderError, type AiImage, type CallOptions, type Grounded
 import {
   CONTENT_CATEGORIES,
   categoryLabel,
+  FollowUpDraft,
   Identification,
   QUICK_LEVELS,
   QUICK_QUESTIONS,
   QuickDraft,
   ReportDraft,
   toPortableJsonSchema,
+  type AnyReport,
   type QuickReport,
   type Report,
+  type Source,
 } from "./schema";
+import { reportToText } from "./share";
 import type { CatalogRecord } from "./lookup";
 import { chainFor, taggedFetch, withFallback, type ChainLink, type Routing, type TaskId } from "./routing";
 
@@ -53,6 +59,7 @@ export interface Produced<T> {
 const identificationJson = toPortableJsonSchema(Identification);
 const reportJson = toPortableJsonSchema(ReportDraft);
 const quickJson = toPortableJsonSchema(QuickDraft);
+const followUpJson = toPortableJsonSchema(FollowUpDraft);
 
 function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T {
   const parsed = schema.safeParse(value);
@@ -61,8 +68,8 @@ function validate<T>(schema: z.ZodType<T>, value: unknown, provider: string): T 
 }
 
 /** Options for one request: the chain link's model, and in included-AI mode, its task tags. */
-function callOpts(s: AiSettings, task: TaskId, link: ChainLink, priorFailure: string | undefined, signal?: AbortSignal): CallOptions {
-  const f = s.fetch && s.tagRequests ? taggedFetch(s.fetch, { task, attempt: link.attempt, priorFailure }) : s.fetch;
+function callOpts(s: AiSettings, task: TaskId, link: ChainLink, priorFailure: string | undefined, signal?: AbortSignal, guide?: string): CallOptions {
+  const f = s.fetch && s.tagRequests ? taggedFetch(s.fetch, { task, attempt: link.attempt, priorFailure, guide }) : s.fetch;
   return { apiKey: s.apiKey, model: link.model, signal, fetch: f };
 }
 
@@ -517,4 +524,75 @@ async function decisionsCheck(
     signal,
   );
   return { value: decisionsToQuickReport(id, value), model };
+}
+
+/** One earlier question and its answer, sent with the next question so it can refer back. */
+export interface FollowUpTurn {
+  question: string;
+  answer: string;
+}
+
+/** A follow-up question's answer. Shown under the guide; never saved or shared. */
+export interface FollowUpAnswer {
+  answer: string;
+  /** False when the AI turned the question down as off topic. */
+  onTopic: boolean;
+  /** Pages the AI read for this answer. */
+  sources: Source[];
+  /** Whether the AI searched the web (else it answered from the guide and its own knowledge). */
+  searched: boolean;
+}
+
+/** Most sources shown under one answer. */
+const FOLLOW_UP_SOURCES = 5;
+
+/**
+ * Answers a follow-up question about a guide or quick check, in one request: the guide as plain text,
+ * the last few questions and answers, and the question. With searches allowed, the model may search
+ * the web first; if the provider refuses the search, it answers without and says so.
+ * `guide` is the key the included AI counts questions per guide by (see followUpGuideKey).
+ */
+export async function askFollowUp(
+  settings: AiSettings,
+  input: { report: AnyReport; guide: string; history: FollowUpTurn[]; question: string; maxSearches: number },
+  signal?: AbortSignal,
+): Promise<Produced<FollowUpAnswer>> {
+  const provider = PROVIDERS[settings.provider];
+  const canSearch = input.maxSearches > 0;
+  const req = {
+    system: followUpSystem(canSearch),
+    effort: "low" as const,
+    userText: followUpUserText(reportToText(input.report), input.history, input.question),
+    schemaName: "follow_up_answer",
+    jsonSchema: followUpJson,
+    maxSearches: input.maxSearches,
+  };
+  const task: TaskId = "followup.answer";
+  const { value, model } = await withFallback(
+    chainFor(settings.routing, task),
+    async (link, prior) => {
+      const opts = callOpts(settings, task, link, prior, signal, input.guide);
+      let result: GroundedResult = { value: null, sources: [], queries: [] };
+      if (canSearch) {
+        try {
+          result = await provider.generateWithSearch(req, opts);
+        } catch (error) {
+          // No search quota (429), or a model that can't search and answer in JSON together (400).
+          if (!(error instanceof ProviderError) || (error.kind !== "rate_limit" && error.kind !== "bad_request")) throw error;
+          result.value = await provider.generate(req, opts);
+        }
+      } else {
+        result.value = await provider.generate(req, opts);
+      }
+      return { result, draft: validate(FollowUpDraft, result.value, provider.label) };
+    },
+    settings.canFallBack,
+  );
+  const answer = value.draft.answer.trim();
+  if (!answer) throw new ProviderError(`${provider.label} returned an empty answer. Try again.`, "bad_output");
+  const searched = value.result.queries.length > 0 || value.result.sources.length > 0;
+  return {
+    value: { answer, onTopic: value.draft.onTopic, sources: value.result.sources.slice(0, FOLLOW_UP_SOURCES), searched },
+    model,
+  };
 }

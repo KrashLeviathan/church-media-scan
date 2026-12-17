@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Auth, User } from "firebase/auth";
+import type { FeaturesView } from "./features";
 import type { ProviderId } from "./providers";
 import type { Level, Routing } from "./routing";
 
@@ -32,6 +33,10 @@ export interface Session {
   } | null;
   /** The scan page's slider stop this person last chose, on any device; null until they first move it. */
   level?: Level | null;
+  /** A canary tester, who gets features before everyone (see functions/src/features.ts). */
+  canary?: boolean;
+  /** The features that are on for this person (absent from an older server: all off). */
+  features?: FeaturesView;
 }
 
 /**

@@ -11,11 +11,14 @@ import {
   mergeHistory,
   newMember,
   normalizeMember,
+  reservationFields,
   spendFor,
   summarize,
   summarizeRef,
   scanKey,
   timesRequest,
+  FEATURE_IDS,
+  isFeatureScope,
   type AppSettings,
   type Feedback,
   type ScanDaily,
@@ -73,10 +76,11 @@ const iso = (t: Timestamp) => t.toDate().toISOString();
 
 /**
  * Collections (only the Cloud Functions read or write them; firestore.rules denies all client access):
- *   members/{email}       one per person: profile, access, lifetime usage, today's request count
+ *   members/{email}       one per person: profile, access, canary, lifetime usage, today's request count,
+ *                         follow-up questions asked per hashed guide key (31 days)
  *   usage/{auto-id}       one per AI request made with the included key
  *   usageDaily/{YYYY-MM-DD} running totals for the admin dashboard
- *   config/app            admin-editable settings (daily limit, prices, size limits)
+ *   config/app            admin-editable settings (daily limit, prices, size limits, feature flags, follow-up limits)
  *   guides/{key}          saved guides, deleted by a TTL policy on expiresAt (30 days)
  *   guideRefs/{hash}      shared guides in someone's history (hash of owner and guide key), same TTL
  *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
@@ -132,6 +136,17 @@ export class FirestoreStore implements Store {
     });
   }
 
+  async setCanary(email: string, canary: boolean, by: string, now: Date): Promise<Member> {
+    const ref = this.member(email);
+    return this.db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const m = snap.exists ? normalizeMember(email, snap.data() as Partial<Member>) : newMember(email);
+      const next = { ...m, canary, canaryChangedBy: by, canaryChangedAt: now.toISOString() };
+      tx.set(ref, next);
+      return next;
+    });
+  }
+
   async setLevel(email: string, level: ScanLevel): Promise<void> {
     await this.member(email).set({ email, level }, { merge: true });
   }
@@ -142,7 +157,8 @@ export class FirestoreStore implements Store {
       const snap = await tx.get(ref);
       const m = snap.exists ? normalizeMember(email, snap.data() as Partial<Member>) : null;
       const r = decideReservation(m, opts);
-      if (r.ok) tx.set(ref, { email, usageDay: dayOf(opts.now), usageDayRequests: r.used }, { merge: true });
+      // followUps is replaced whole (a merge would keep the entries addFollowUp dropped).
+      if (r.ok) tx.set(ref, { email, ...reservationFields(m, opts, r.used) }, { mergeFields: ["email", "usageDay", "usageDayRequests", ...(opts.followUp && !opts.isAdmin ? ["followUps"] : [])] });
       return r;
     });
   }
@@ -204,8 +220,20 @@ export class FirestoreStore implements Store {
     const snap = await this.db.collection("config").doc("app").get();
     const data = (snap.data() ?? {}) as Partial<AppSettings>;
     // Settings saved before a field existed fall back to its default.
-    const num = (k: "dailyRequestLimit" | "maxImagesPerRequest" | "maxImageKB" | "maxRequestKB" | "dailySpendLimitUsd" | "monthlySpendLimitUsd") =>
-      typeof data[k] === "number" ? data[k] : defaults[k];
+    const num = (
+      k:
+        | "dailyRequestLimit"
+        | "maxImagesPerRequest"
+        | "maxImageKB"
+        | "maxRequestKB"
+        | "dailySpendLimitUsd"
+        | "monthlySpendLimitUsd"
+        | "followUpsPerGuide"
+        | "followUpMaxSearches"
+        | "followUpMaxQuestionChars",
+    ) => (typeof data[k] === "number" ? data[k] : defaults[k]);
+    const features = { ...defaults.features };
+    for (const f of FEATURE_IDS) if (isFeatureScope(data.features?.[f])) features[f] = data.features[f];
     return {
       dailyRequestLimit: num("dailyRequestLimit"),
       prices: data.prices && typeof data.prices === "object" ? data.prices : defaults.prices,
@@ -216,6 +244,10 @@ export class FirestoreStore implements Store {
       monthlySpendLimitUsd: num("monthlySpendLimitUsd"),
       includedAiEnabled: typeof data.includedAiEnabled === "boolean" ? data.includedAiEnabled : defaults.includedAiEnabled,
       routing: data.routing && typeof data.routing === "object" && data.routing.tasks ? { ...defaults.routing, ...data.routing, tasks: { ...defaults.routing.tasks, ...data.routing.tasks } } : defaults.routing,
+      features,
+      followUpsPerGuide: num("followUpsPerGuide"),
+      followUpMaxSearches: num("followUpMaxSearches"),
+      followUpMaxQuestionChars: num("followUpMaxQuestionChars"),
     };
   }
 

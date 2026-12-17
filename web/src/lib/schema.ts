@@ -186,6 +186,17 @@ export const QuickReport = QuickDraft.omit({ found: true }).extend({
 });
 export type QuickReport = z.infer<typeof QuickReport>;
 
+/** A follow-up question's answer, as the AI writes it (see askFollowUp in scan.ts). Never saved or shared. */
+export const FollowUpDraft = z.object({
+  onTopic: z
+    .boolean()
+    .describe("false when the question isn't about this work, a parent's decisions about it, or how it relates to the Christian faith"),
+  answer: z
+    .string()
+    .describe("The answer in plain text, at most about 150 words: no markdown, headings or links. When onTopic is false, a short, friendly note saying what you can help with"),
+});
+export type FollowUpDraft = z.infer<typeof FollowUpDraft>;
+
 /** Anything that can be shown, saved and shared: a full guide or a quick check. */
 export const AnyReport = z.union([QuickReport, Report]);
 export type AnyReport = z.infer<typeof AnyReport>;

@@ -3,7 +3,7 @@
 // Paths: /<provider>/<provider path>. Answers depend on which step of a scan the request is for,
 // and the research step's answer carries a web search and a cited page in each provider's own shape.
 import http from "node:http";
-import { mockWebSource as MOCK_SOURCE, sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures.ts";
+import { mockWebSource as MOCK_SOURCE, sampleDecisionAnswers, sampleFollowUpAnswer, sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures.ts";
 
 export const MOCK_AI_KEY = "test-included-key";
 
@@ -16,19 +16,25 @@ const ENDPOINTS = {
 
 function kindOf(body) {
   if (body.includes('"model":"gemini-decision-1"')) return "decisions";
+  if (body.includes("follow-up questions")) return "followup";
   if (body.includes("You research the content")) return "research";
   if (body.includes("quick answers")) return "quick";
   return body.includes("You identify") ? "identification" : "report";
 }
 
 const ANSWERS = { identification: sampleIdentification, quick: sampleQuickDraft, report: sampleReport };
-const answer = (kind) => (kind === "research" ? "Research notes: Plugged In says ..." : JSON.stringify(ANSWERS[kind]));
+const answer = (kind) =>
+  kind === "research"
+    ? "Research notes: Plugged In says ..."
+    : kind === "followup"
+      ? JSON.stringify({ onTopic: true, answer: sampleFollowUpAnswer })
+      : JSON.stringify(ANSWERS[kind]);
 
 function respond(provider, kind) {
   // Gemini's Decisions API (fast mode): probabilities only, input tokens only.
   if (kind === "decisions") return { answers: sampleDecisionAnswers, usage: { total_input_tokens: 800, total_output_tokens: 0, total_tokens: 800 } };
   // Fast mode searches too, in the same request that writes its JSON answer.
-  const research = kind === "research" || kind === "quick";
+  const research = kind === "research" || kind === "quick" || kind === "followup";
   if (provider === "anthropic") {
     const search = [
       { type: "server_tool_use", id: "srvtoolu_mock", name: "web_search", input: { query: "mock parents guide" } },

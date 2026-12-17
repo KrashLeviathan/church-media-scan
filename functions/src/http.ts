@@ -26,6 +26,8 @@ export type ErrorCode =
   | "spend_limit"
   | "not_configured"
   | "switched_off"
+  | "feature_off"
+  | "followup_limit"
   | "bad_request"
   | "not_found"
   | "method_not_allowed"

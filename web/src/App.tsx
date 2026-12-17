@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { idToken, initAccount, managedAi, saveAccountLevel, useAccount } from "./lib/account";
-import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
+import { initAccount, managedAi, saveAccountLevel, useAccount } from "./lib/account";
+import { canRunAi, startAiRun } from "./lib/ai";
+import { useFeatures } from "./lib/features";
+import type { ManagedClient } from "./lib/managed";
 import { ConfirmStep } from "./components/ConfirmStep";
 import { Header } from "./components/Header";
 import { alertId } from "./components/InlineAlert";
@@ -19,10 +21,10 @@ import { saveGuide, type SaveState } from "./lib/saved";
 import { shareTitle } from "./lib/share";
 import { usePageTitle } from "./lib/title";
 import { entryAt, isBusy, navEntry, newEntryKey, pageFor, pagePath, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
-import { byoRouting, isQuickLevel, LEVELS, type Level } from "./lib/routing";
+import { isQuickLevel, LEVELS, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
-import { initialKey, loadPrefs, loadReviewPrompt, modelFor, reviewModelFor, savePrefs, type Prefs } from "./lib/settings";
+import { initialKey, loadPrefs, loadReviewPrompt, savePrefs, type Prefs } from "./lib/settings";
 
 function friendlyError(error: unknown): string {
   if (error instanceof ProviderError) return error.message;
@@ -143,25 +145,18 @@ export function App() {
 
   /** The AI settings for one scan; in included-AI mode, a fresh proxy client so errors are its own. */
   function aiSettings(): AiSettings {
-    if (usingIncluded) {
-      const client = createManagedClient(managed.provider, idToken);
-      managedRef.current = client;
-      return {
-        provider: managed.provider,
-        routing: managed.routing,
-        apiKey: MANAGED_KEY_PLACEHOLDER,
-        fetch: client.fetch,
-        tagRequests: true,
-        canFallBack: () => client.canFallBack(),
-      };
-    }
-    managedRef.current = null;
-    return {
-      provider: prefs.provider,
-      routing: byoRouting(prefs.provider, modelFor(prefs, prefs.provider), reviewModelFor(prefs, prefs.provider)),
-      apiKey,
-    };
+    const run = startAiRun(usingIncluded ? managed : null, prefs, apiKey);
+    managedRef.current = run.client;
+    return run.settings;
   }
+
+  // Follow-up questions under a guide or quick check: when an admin has turned them on for this
+  // person, and there's an AI to answer with.
+  const features = useFeatures(account);
+  const followUps =
+    features?.followUps && canRunAi(usingIncluded ? managed : null, apiKey)
+      ? { config: features.followUps, start: () => startAiRun(usingIncluded ? managed : null, prefs, apiKey), signedIn }
+      : undefined;
 
   /** Times one part of a scan, for the admin page's Performance tab (see lib/metrics.ts). */
   function timer(phase: ScanPhase, level: Level, settings: AiSettings) {
@@ -466,6 +461,7 @@ export function App() {
               model={step.model}
               level={step.level}
               expiresAt={step.save.status === "saved" ? step.save.ref.expiresAt : undefined}
+              followUps={followUps}
             />
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />

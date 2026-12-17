@@ -32,6 +32,8 @@ export interface ManagedClient {
    * when the proxy itself refused it (no access, the daily or spending limit, switched off, too large).
    */
   canFallBack(): boolean;
+  /** Follow-up questions left for the guide after the latest request, when the proxy said (x-cms-followups-left). */
+  followUpsLeft(): number | null;
 }
 
 /** The proxy's error codes that mean the provider, not the proxy, failed the request. */
@@ -45,6 +47,7 @@ export function createManagedClient(
 ): ManagedClient {
   let lastError: string | null = null;
   let lastCode: string | null = null;
+  let followUpsLeft: number | null = null;
 
   const managedFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
@@ -57,6 +60,8 @@ export function createManagedClient(
     lastCode = null;
     const res = await baseFetch(`${proxyUrl}/${provider}${url.pathname}${url.search}`, { ...init, headers });
     lastCode = res.headers.get("x-cms-error");
+    const left = res.headers.get("x-cms-followups-left");
+    if (left !== null && /^\d+$/.test(left)) followUpsLeft = Number(left);
     if (lastCode) {
       const body = (await res.clone().json().catch(() => null)) as { error?: { message?: unknown } } | null;
       lastError = typeof body?.error?.message === "string" ? body.error.message : "The included AI couldn't handle this request.";
@@ -68,5 +73,6 @@ export function createManagedClient(
     fetch: managedFetch as typeof fetch,
     lastError: () => lastError,
     canFallBack: () => lastCode === null || PROVIDER_FAILURES.has(lastCode),
+    followUpsLeft: () => followUpsLeft,
   };
 }

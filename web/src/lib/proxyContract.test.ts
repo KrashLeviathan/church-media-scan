@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createManagedClient } from "./managed";
 import type { ProviderId } from "./providers";
 import type { Routing } from "./routing";
-import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./scan";
+import { analyzeMedia, askFollowUp, identifyMedia, quickCheck, type AiSettings } from "./scan";
 import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 /**
@@ -24,8 +24,11 @@ function upstreamAnswer(provider: ProviderId, requestBody: string): unknown {
     return { answers: sampleDecisionAnswers, usage: { total_input_tokens: 500, total_output_tokens: 0, total_tokens: 500 } };
   }
   const quick = requestBody.includes("quick answers");
-  const research = quick || requestBody.includes("You research the content");
-  const text = quick
+  const followUp = requestBody.includes("follow-up questions");
+  const research = quick || followUp || requestBody.includes("You research the content");
+  const text = followUp
+    ? JSON.stringify({ onTopic: true, answer: "Plugged In says it's mild." })
+    : quick
     ? JSON.stringify(sampleQuickDraft)
     : research
       ? "Research notes: Plugged In says ..."
@@ -57,7 +60,7 @@ function upstreamAnswer(provider: ProviderId, requestBody: string): unknown {
 describe("the app's requests pass the included-AI proxy's checks", () => {
   for (const provider of ["anthropic", "openai", "gemini"] as const) {
     it(provider, async () => {
-      const [{ handleAiProxy }, { loadConfig }, { MemoryStore }] = await Promise.all([load("aiProxy.ts"), load("config.ts"), load("store.ts")]);
+      const [{ handleAiProxy, defaultSettings }, { loadConfig }, { MemoryStore }] = await Promise.all([load("aiProxy.ts"), load("config.ts"), load("store.ts")]);
       const forwarded: string[] = [];
       const config = loadConfig({ MANAGED_AI_PROVIDER: provider, ADMIN_EMAILS: "admin@example.com" });
       const deps = {
@@ -104,13 +107,25 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
       // Level 1: with Gemini, identify then the Decisions API; with the others, one search check.
       const quickest = await quickCheck(settings, 1, { image });
 
+      // A follow-up question about the guide, with the admin's default search limit, once the feature is on.
+      await deps.store.saveSettings({ ...defaultSettings(config), features: { followUps: "admins" } });
+      const followUp = await askFollowUp(settings, {
+        report: sampleReport,
+        guide: "g-0123456789abcdef",
+        history: [{ question: "Is it scary?", answer: "A little." }],
+        question: "Which scenes might I skip?",
+        maxSearches: 2,
+      });
+      expect(followUp.model).toBe(routing.tasks["followup.answer"].model);
+      expect(followUp.value.answer).toBe("Plugged In says it's mild.");
+
       expect(refusals).toEqual([]);
-      // Two full guides of 3 requests, level 2's one request, and level 1's two (Gemini) or one.
-      expect(forwarded).toHaveLength(6 + 1 + (provider === "gemini" ? 2 : 1));
+      // Two full guides of 3 requests, level 2's one request, level 1's two (Gemini) or one, and the follow-up.
+      expect(forwarded).toHaveLength(6 + 1 + (provider === "gemini" ? 2 : 1) + 1);
       if (provider === "gemini") {
         expect(quickest.value.method).toBe("decisions");
         expect(quickest.model).toBe("gemini-decision-1");
-        expect(forwarded.at(-1)).toMatch(/\/v1beta\/decisions$/);
+        expect(forwarded.at(-2)).toMatch(/\/v1beta\/decisions$/);
       } else {
         expect(quickest.value.method).toBe("search");
       }
@@ -121,6 +136,7 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
         "full4.identify", "full4.review", "full4.review",
         "quick2.check",
         ...(provider === "gemini" ? ["quick1.identify", "quick1.decide"] : ["quick1.identify"]),
+        "followup.answer",
       ]);
     });
   }

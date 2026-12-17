@@ -7,7 +7,8 @@ import type { ProviderId } from "./config.js";
  * guide. Each stop's steps ("tasks") have a model and an optional fallback, and one global fallback
  * is tried last for every task except the decisions step (which needs a Decisions API model).
  * Admins edit all of these on /admin; these are the defaults. The web app has the same table
- * (web/src/lib/routing.ts).
+ * (web/src/lib/routing.ts). One task isn't a stop's: answering follow-up questions about a guide or
+ * quick check ("followup.answer"), which searches the web and answers in one request, like stop 2.
  */
 export const TASK_IDS = [
   "quick1.identify",
@@ -17,6 +18,7 @@ export const TASK_IDS = [
   "full3.review",
   "full4.identify",
   "full4.review",
+  "followup.answer",
 ] as const;
 export type TaskId = (typeof TASK_IDS)[number];
 
@@ -29,6 +31,7 @@ const TASK_LABELS: Record<TaskId, string> = {
   "full3.review": "Standard Guide · Research and write the guide",
   "full4.identify": "Deep Guide · Identify the title",
   "full4.review": "Deep Guide · Research and write the guide",
+  "followup.answer": "Follow-up questions · Search and answer",
 };
 
 export interface TaskModels {
@@ -54,6 +57,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
       "full3.review": { model: "gemini-3.5-flash-lite", fallback: "" },
       "full4.identify": { model: "gemini-3.5-flash-lite", fallback: "" },
       "full4.review": { model: "gemini-3.8-flash", fallback: "gemini-3.5-flash" },
+      "followup.answer": { model: "gemini-3-flash-preview", fallback: "gemini-3.5-flash-lite" },
     },
     globalFallback: "gemini-3.1-flash-lite",
   },
@@ -66,6 +70,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
       "full3.review": { model: "claude-sonnet-5-5", fallback: "" },
       "full4.identify": { model: "claude-haiku-5-5", fallback: "" },
       "full4.review": { model: "claude-opus-5-5", fallback: "claude-sonnet-5-5" },
+      "followup.answer": { model: "claude-sonnet-5-5", fallback: "" },
     },
     globalFallback: "claude-haiku-4-5",
   },
@@ -78,6 +83,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
       "full3.review": { model: "gpt-5.4-mini", fallback: "" },
       "full4.identify": { model: "gpt-5.4-mini", fallback: "" },
       "full4.review": { model: "gpt-5.5", fallback: "gpt-5.4" },
+      "followup.answer": { model: "gpt-5.5", fallback: "" },
     },
     globalFallback: "gpt-5-mini",
   },
@@ -99,8 +105,11 @@ export function defaultRouting(provider: ProviderId, overrides: { model?: string
 
 const MODEL_NAME = /^[\w.-]{1,100}$/;
 
-/** Checks an admin's routing; returns it cleaned up, or an error. */
-export function parseRouting(value: unknown, provider: ProviderId): Routing | string {
+/**
+ * Checks an admin's routing; returns it cleaned up, or an error. A task the admin page didn't send
+ * (a page from before the task existed) keeps its models from `current`.
+ */
+export function parseRouting(value: unknown, provider: ProviderId, current?: Routing): Routing | string {
   if (!value || typeof value !== "object" || Array.isArray(value)) return "routing must be an object.";
   const v = value as { tasks?: unknown; globalFallback?: unknown };
   if (!v.tasks || typeof v.tasks !== "object") return "routing.tasks must be an object.";
@@ -112,7 +121,8 @@ export function parseRouting(value: unknown, provider: ProviderId): Routing | st
   };
   const tasks = {} as Record<TaskId, TaskModels>;
   for (const id of TASK_IDS) {
-    const t = (v.tasks as Record<string, unknown>)[id] as { model?: unknown; fallback?: unknown } | undefined;
+    const sent = (v.tasks as Record<string, unknown>)[id] as { model?: unknown; fallback?: unknown } | undefined;
+    const t = sent === undefined && current ? current.tasks[id] : sent;
     // Only the decisions step may be left empty, and only with a provider that has no Decisions API.
     const model = name(t?.model, TASK_LABELS[id], id !== "quick1.decide" || provider === "gemini");
     const fallback = name(t?.fallback, `${TASK_LABELS[id]} (fallback)`, false);
