@@ -37,7 +37,7 @@ export function Header({ onSettings, settingsOpen = false, account, path = curre
           <BrandMark />
           <span className="brand-text">
             <span className="brand-name">Media Scan</span>
-            <span className="brand-tag">A faith-informed content sanity check for parents</span>
+            <span className="brand-tag">Quick content checks for Christian parents</span>
           </span>
         </a>
         <nav className="nav wide-only" aria-label="Main">

@@ -3,7 +3,7 @@ import { managedAi, type AccountState } from "../lib/account";
 import { PROVIDERS, type ProviderId } from "../lib/providers";
 import { SignInButton } from "./AccountMenu";
 import { EyeIcon, EyeOffIcon, KeyIcon, ShieldIcon, SettingsIcon, SparkIcon } from "./Icons";
-import { forgetAllKeys, initialKey, modelFor, rememberKey, reviewModelFor, savePrefs, type Prefs } from "../lib/settings";
+import { forgetAllKeys, initialKey, rememberKey, savePrefs, type Prefs } from "../lib/settings";
 
 interface Props {
   /** The panel's id, so the page can move focus to it when it opens. */
@@ -84,7 +84,7 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
             <span>
               <strong>Included AI</strong>
               <span className="mode-sub">
-                No key needed. Uses {PROVIDERS[managed.provider].label}
+                Ready to use—no API key needed. Powered by {brandName(managed.provider)}
                 {managed.dailyRequestLimit > 0 && <>, up to about {Math.max(1, Math.floor(managed.dailyRequestLimit / 3))} guides a day</>}.
               </span>
             </span>
@@ -94,7 +94,7 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
             <KeyIcon size={18} />
             <span>
               <strong>My own API key</strong>
-              <span className="mode-sub">Pick a provider and model, and pay them directly.</span>
+              <span className="mode-sub">Choose your own provider and model, and pay them directly.</span>
             </span>
           </label>
         </div>
@@ -104,8 +104,8 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
         <p className="lock-note">
           <ShieldIcon size={18} />
           <span>
-            Your photos and titles go through this site to {PROVIDERS[managed.provider].label.split(" ")[0]} to write the guide.
-            They aren't stored, but the site records how much AI you use so the admin can keep an eye on costs.
+            Photos and titles are sent to {companyName(managed.provider)} through this site, but photos aren't saved. The
+            site counts how much AI you use to manage site costs.
           </span>
         </p>
       ) : (
@@ -113,8 +113,8 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
       <p className="lock-note">
         <ShieldIcon size={18} />
         <span>
-          Bring your own API key. It's sent only to {provider.label.split(" ")[0]}, directly from this browser, and is
-          never sent to or stored on our servers.
+          Your key goes straight from this browser to {companyName(prefs.provider)}—it's never sent to or saved on our
+          servers.
         </span>
       </p>
 
@@ -146,7 +146,7 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
           <option key={m} value={m} />
         ))}
       </datalist>
-      <p className="hint">Using: {modelFor(prefs, prefs.provider)}. It must support image input; a cheap, fast model is fine.</p>
+      <p className="hint">Reads uploaded cover photos. Needs image input—a fast, low-cost model works well.</p>
 
       <label htmlFor={`${id}-review-model`}>Model for writing guides</label>
       <input
@@ -158,18 +158,32 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
         autoCapitalize="off"
         onChange={(e) => update({ ...prefs, reviewModels: { ...prefs.reviewModels, [prefs.provider]: e.target.value } })}
       />
-      <p className="hint">
-        Using: {reviewModelFor(prefs, prefs.provider)}. It researches the title on the web and judges the content, so a
-        stronger model catches more. It must support web search.
-      </p>
-      <p className="hint" data-testid="level-models">
-        On the scan page's slider, <strong>Quickest</strong>:{" "}
-        {provider.decisionModel
-          ? `the identify model reads the cover, then ${provider.decisionModel} (Gemini's Decisions API) answers the quick questions. If your key can't use it, it searches with the guide model instead.`
-          : "the identify model reads the cover, searches briefly and answers the quick questions in one step, so it must support web search too."}{" "}
-        <strong>Quick</strong>: the guide model does that search check. <strong>Thorough</strong>: a full guide written
-        by the identify model. <strong>Best</strong>: a full guide written by the guide model.
-      </p>
+      <p className="hint">Researches titles online and evaluates content. Needs web search—a stronger model catches more nuance.</p>
+      <div className="hint level-models" data-testid="level-models">
+        <p>How the slider uses these models:</p>
+        <ul>
+          <li>
+            <strong>Quickest:</strong>{" "}
+            {provider.decisionModel ? (
+              <>
+                Identify model reads the cover; <code>{provider.decisionModel}</code> answers quick checks (falls back to
+                your guide model if unavailable).
+              </>
+            ) : (
+              "Identify model reads the cover and answers quick checks in one step, so it needs web search too."
+            )}
+          </li>
+          <li>
+            <strong>Quick + Web:</strong> Guide model runs a brief web check.
+          </li>
+          <li>
+            <strong>Standard Guide:</strong> Identify model writes the full guide.
+          </li>
+          <li>
+            <strong>Deep Guide:</strong> Guide model writes the full guide.
+          </li>
+        </ul>
+      </div>
 
       <label htmlFor={`${id}-key`}>API key</label>
       <div className="key-field">
@@ -197,19 +211,19 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
       </div>
       <p className="hint">
         <a href={provider.keyUrl} target="_blank" rel="noopener noreferrer">
-          Get a {provider.label.split(" ")[0]} API key
+          Get {/^[AEIOU]/.test(companyName(prefs.provider)) ? "an" : "a"} {companyName(prefs.provider)} API key
         </a>
-        . Tip: set a low monthly spending limit on the key.
+        . Tip: set a low monthly spending limit in your provider's dashboard.
       </p>
 
       <label className="checkbox">
         <input type="checkbox" checked={prefs.rememberKey} onChange={(e) => toggleRemember(e.target.checked)} />
-        Remember my key on this device
+        Save my key on this device
       </label>
       <p className="hint">
         {prefs.rememberKey
-          ? "Your key is saved in this browser's local storage. Don't use this on a shared computer."
-          : "Your key is kept only in memory and is forgotten when you close this tab."}
+          ? "Stored only in this browser. Skip this on shared computers."
+          : "Kept only in memory, and forgotten when you close this tab."}
       </p>
 
       </>
@@ -236,6 +250,11 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
     </section>
   );
 }
+
+/** "Google" for "Google (Gemini)". */
+const companyName = (p: ProviderId) => PROVIDERS[p].label.split(" ")[0] ?? PROVIDERS[p].label;
+/** "Google Gemini" for "Google (Gemini)". */
+const brandName = (p: ProviderId) => PROVIDERS[p].label.replace(/\s*\((.+)\)$/, " $1");
 
 /** Explains the included AI: how to get it, or why this person can't use it yet. */
 function AccessNote({ account }: { account: AccountState }) {

@@ -15,7 +15,7 @@ import { PROVIDERS, ProviderError, type ProviderId } from "./providers";
  */
 export const LEVELS = [1, 2, 3, 4] as const;
 export type Level = (typeof LEVELS)[number];
-export const DEFAULT_LEVEL: Level = 4;
+export const DEFAULT_LEVEL: Level = 3;
 
 export const TASK_IDS = [
   "quick1.identify",
@@ -42,10 +42,10 @@ export const isQuickLevel = (level: Level) => level <= 2;
 
 /** Names and one-line descriptions for the slider and the admin page. */
 export const LEVEL_INFO: Record<Level, { name: string; kind: string; summary: string }> = {
-  1: { name: "Quickest", kind: "Quick check", summary: "Likely answers from what the AI already knows. About a second." },
-  2: { name: "Quick", kind: "Quick check", summary: "Quick answers from a brief web search, with sources. A few seconds." },
-  3: { name: "Thorough", kind: "Full guide", summary: "A full guide from a web search, with a lighter model. About 15 seconds." },
-  4: { name: "Best", kind: "Full guide", summary: "A full guide from a deeper web search with the strongest model. About a minute." },
+  1: { name: "Quickest", kind: "Quick check", summary: "Fast check from AI memory—no web search. Takes a couple seconds." },
+  2: { name: "Quick + Web", kind: "Quick check", summary: "Key takeaways from a quick web search, with sources. Takes about 10 seconds." },
+  3: { name: "Standard Guide", kind: "Full guide", summary: "Complete guide from a standard web search using a faster model. Takes about 15 seconds." },
+  4: { name: "Deep Guide", kind: "Full guide", summary: "In-depth web research with our best model, ready to share. Takes about a minute." },
 };
 
 export const TASK_INFO: Record<TaskId, { level: Level; step: string }> = {

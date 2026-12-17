@@ -156,7 +156,7 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
   // Each part of the scan reported how long it took, and nothing else.
   await expect.poll(() => timings.map((t) => `${t.phase}:${t.outcome}`)).toEqual(["identify:ok", "guide:ok"]);
-  expect(timings[1]).toEqual({ phase: "guide", level: 4, via: "included", provider: AI_PROVIDER, outcome: "ok", durationMs: expect.any(Number) });
+  expect(timings[1]).toEqual({ phase: "guide", level: 3, via: "included", provider: AI_PROVIDER, outcome: "ok", durationMs: expect.any(Number) });
 
   // They say the guide missed something.
   const comment = `Missed the dragon ${Date.now()}`;
@@ -187,12 +187,12 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await person.goto("/history");
   const history = person.getByTestId("history-list");
   await expect(history.getByRole("link", { name: sampleReport.media.title })).toHaveCount(2);
-  await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
+  await expect(history.getByRole("listitem").filter({ hasText: "Quickest" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
   // The admin points the second stop at a model that has been retired: its fallback answers instead.
   await admin.getByRole("tab", { name: "Settings" }).click();
-  const quickModel = admin.getByLabel("Quick · Identify, search and answer: model");
+  const quickModel = admin.getByLabel("Quick + Web · Identify, search and answer: model");
   const before = await quickModel.inputValue();
   const retired = `${AI_PROVIDER === "anthropic" ? "claude" : AI_PROVIDER === "openai" ? "gpt" : "gemini"}-retired-1`;
   await quickModel.fill(retired);
@@ -201,7 +201,7 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
 
   await person.goto("/");
   await person.getByRole("slider", { name: "How thorough?" }).fill("2");
-  await person.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await person.getByLabel("…or search by title").fill("lion witch wardrobe");
   await person.getByRole("button", { name: "Check" }).click();
   await expect(report.getByTestId("quick-answers")).toBeVisible();
   await expect(person.getByTestId("share-status")).toContainText("Saved until");
@@ -216,13 +216,13 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await expect(admin.getByTestId("usage-totals")).toBeVisible();
   const health = admin.getByTestId("model-health");
   await expect(health.getByRole("row").filter({ hasText: retired })).toContainText("HTTP 404");
-  await expect(health.getByRole("row").filter({ hasText: "Best · Research and write the guide" }).first()).toBeVisible();
+  await expect(health.getByRole("row").filter({ hasText: "Standard Guide · Research and write the guide" }).first()).toBeVisible();
 
   // Performance: how long the scans took, the included AI's response times, and the feedback.
   await admin.getByRole("tab", { name: "Performance" }).click();
-  await expect(admin.getByTestId("scan-times").getByRole("row").filter({ hasText: "4 · Best · Research and write" })).toBeVisible();
+  await expect(admin.getByTestId("scan-times").getByRole("row").filter({ hasText: "3 · Standard Guide · Research and write" })).toBeVisible();
   await expect(admin.getByTestId("scan-times").getByRole("row").filter({ hasText: "1 · Quickest · Quick check" })).toBeVisible();
-  await expect(admin.getByTestId("request-times").getByRole("row").filter({ hasText: "Best · Research and write the guide" }).first()).toBeVisible();
+  await expect(admin.getByTestId("request-times").getByRole("row").filter({ hasText: "Standard Guide · Research and write the guide" }).first()).toBeVisible();
   const item = admin.getByTestId("feedback-list").getByRole("listitem").filter({ hasText: comment });
   await expect(item).toContainText(sampleReport.media.title);
   await expect(item).toContainText("Missed something");
@@ -357,7 +357,7 @@ test("signed in, the slider starts where the person last left it, on any device"
   await signInWithPopup(phone, email, () => phone.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(phone.getByRole("button", { name: `Menu, signed in as ${email}` })).toBeVisible();
   const slider = phone.getByRole("slider", { name: "How thorough?" });
-  await expect(slider).toHaveValue("4");
+  await expect(slider).toHaveValue("3");
   const saved = phone.waitForResponse((r) => r.url().endsWith("/api/prefs") && r.request().postDataJSON()?.level === 2);
   await slider.fill("2");
   expect((await saved).status()).toBe(200);
@@ -365,7 +365,7 @@ test("signed in, the slider starts where the person last left it, on any device"
   // Another browser, with nothing saved locally: signing in brings the slider to the same stop.
   const laptop = await newPage(browser);
   await laptop.goto("/");
-  await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("4");
+  await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("3");
   await laptop.getByTestId("get-started").click();
   await signInWithPopup(laptop, email, () => laptop.getByRole("button", { name: "Sign in with Google" }).click());
   await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");

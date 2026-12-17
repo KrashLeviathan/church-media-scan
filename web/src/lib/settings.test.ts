@@ -5,8 +5,8 @@ import { loadPrefs, loadReviewPrompt, savePrefs, saveReviewPrompt } from "./sett
 describe("prefs", () => {
   beforeEach(() => localStorage.clear());
 
-  it("starts at the best guide and remembers the slider", () => {
-    expect(loadPrefs().level).toBe(4);
+  it("starts at the standard guide and remembers the slider", () => {
+    expect(loadPrefs().level).toBe(3);
     savePrefs({ ...loadPrefs(), level: 2 });
     expect(loadPrefs().level).toBe(2);
   });
@@ -15,9 +15,9 @@ describe("prefs", () => {
     localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", fastMode: true }));
     expect(loadPrefs().level).toBe(1);
     localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", fastMode: false }));
-    expect(loadPrefs().level).toBe(4);
+    expect(loadPrefs().level).toBe(3);
     localStorage.setItem("cms.prefs.v1", JSON.stringify({ provider: "gemini", level: 9 }));
-    expect(loadPrefs().level).toBe(4);
+    expect(loadPrefs().level).toBe(3);
   });
 });
 

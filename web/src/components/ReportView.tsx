@@ -2,14 +2,21 @@ import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { categoryLabel, isQuick, type AnyReport, type Report } from "../lib/schema";
 import { AlertIcon, ChatIcon, HeartIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
 import { QuickReportView } from "./QuickReportView";
-import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
+import { CrossIcon, LevelBadge, MoreReviews, GuideMeta, TYPE_LABEL } from "./ReportParts";
 import { ratingLabel } from "../lib/rating";
 
 /**
  * Renders a report: a full guide, or a quick check from fast mode. Reports may come from a shared
  * link (untrusted input), so everything is rendered as plain text through React; no HTML is ever injected.
  */
-type Props = { generatedAt?: string; model?: string; /** The slider stop it was made at; older guides have none. */ level?: ScanLevel };
+type Props = {
+  generatedAt?: string;
+  model?: string;
+  /** The slider stop it was made at; older guides have none. */
+  level?: ScanLevel;
+  /** When a saved guide expires; absent while it isn't saved. */
+  expiresAt?: string;
+};
 
 export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
   return isQuick(report) ? (
@@ -19,7 +26,7 @@ export function ReportView({ report, ...meta }: Props & { report: AnyReport }) {
   );
 }
 
-function GuideView({ report, generatedAt, model, level }: Props & { report: Report }) {
+function GuideView({ report, generatedAt, model, level, expiresAt }: Props & { report: Report }) {
   const { media, audience, worldview } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
   const rating = ratingLabel(audience.officialRating, media.mediaType);
@@ -51,7 +58,7 @@ function GuideView({ report, generatedAt, model, level }: Props & { report: Repo
             </div>
           </div>
         </div>
-        <ThoroughnessTag level={level} />
+        <GuideMeta level={level} expiresAt={expiresAt} />
       </section>
 
       <section className="card">

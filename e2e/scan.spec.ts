@@ -119,11 +119,14 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const security = watchSecurity(page, provider.key);
 
     await page.goto("/");
-    // First visit: no key yet, so the scan page leads to AI settings.
+    // First visit: no key yet, so the general privacy note, and the scan page leads to AI settings.
+    await expect(page.locator("footer")).toContainText("Your photos aren't saved");
     await page.getByTestId("get-started").click();
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
+    // With their own key, the note says the photos and key go straight to the provider.
+    await expect(page.locator("footer")).toContainText("Your photos and key never touch our servers");
 
     await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
 
@@ -156,7 +159,6 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     // A reload there keeps the scan flow's page, not the page for opening someone's link.
     await page.reload();
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
-    await expect(page.getByTestId("opened-banner")).toHaveCount(0);
     // "Scan something else" goes back to the scan page's address.
     await page.getByRole("button", { name: "Scan something else" }).click();
     await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
@@ -175,7 +177,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
       if (!r.url().startsWith("http://127.0.0.1")) aiRequests.push(r.url());
     });
     await spousePage.goto(shareUrl);
-    await expect(spousePage.getByText(/This link works until/)).toBeVisible();
+    await expect(spousePage.getByTestId("guide-expires")).toContainText("Expires ");
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
     // Whoever opens it can say whether it helped.
     const feedback = spousePage.getByTestId("feedback");
@@ -199,7 +201,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.getByRole("button", { name: "Done" }).click();
     const slider = page.getByRole("slider", { name: "How thorough?" });
     // A full guide by default.
-    await expect(slider).toHaveValue("4");
+    await expect(slider).toHaveValue("3");
     await expect(page.getByRole("list", { name: "Progress" })).toHaveText(/Scan.*Confirm.*Guide/);
     await slider.fill("1");
     await expect(page.getByTestId("level-picker")).toContainText("Quickest");
@@ -254,7 +256,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
 
     // The second stop: one request that searches and answers, whatever the provider.
     await slider.fill("2");
-    await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+    await page.getByLabel("…or search by title").fill("lion witch wardrobe");
     await page.getByRole("button", { name: "Check" }).click();
     await expect(report.getByTestId("quick-answers")).toBeVisible();
     expect(calls).toEqual([...fast, "research", "report", "quick"]);
@@ -268,28 +270,28 @@ test("typed lookup works without a photo", async ({ page }) => {
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
-  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
 });
 
 test("a first visit opens on the scan page, and its buttons lead to AI settings", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Media Scan for Parents");
-  // Settings start closed; the search's button says how to get started instead of "Look up".
+  // Settings start closed; the search's button says how to get started instead of "Search".
   await expect(page.getByLabel("API key", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Look up" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toHaveCount(0);
   const getStarted = page.getByRole("button", { name: "Sign in or add your own AI key to get started" });
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await getStarted.click();
   // Settings open at the top, with focus, and the typed title is still there for afterwards.
   await expect(page.getByLabel("API key", { exact: true })).toBeInViewport();
   await expect(page.locator("#ai-settings")).toBeFocused();
-  await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
+  await expect(page.getByLabel("…or search by title")).toHaveValue("lion witch wardrobe");
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
   await expect(getStarted).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Look up" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
 
   // The photo button does the same while there's no key.
   await page.reload();
@@ -309,8 +311,8 @@ test("a scan error shows right below the button that was clicked, and is announc
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
-  const lookUp = page.getByRole("button", { name: "Look up" });
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
+  const lookUp = page.getByRole("button", { name: "Search", exact: true });
   await lookUp.click();
 
   // The message is where the person is looking.
@@ -319,7 +321,7 @@ test("a scan error shows right below the button that was clicked, and is announc
   await expect(alert).toBeInViewport();
   // Measured together: the page may still be scrolling the message into view.
   const gap = await alert.evaluate((el) => {
-    const button = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Look up")!;
+    const button = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Search")!;
     return el.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
   });
   expect(gap).toBeGreaterThan(0);
@@ -375,52 +377,61 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByTestId("get-started").click();
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.gemini.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
-  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("button", { name: "Review it" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
   const shareUrl = await page.getByTestId("share-url").inputValue();
-  // The guide says how thorough it was: the slider's default, the best.
-  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
+  // The guide says how thorough it was: the slider's default, the standard guide.
+  await expect(page.getByTestId("thoroughness")).toHaveText("Thoroughness: Standard Guide");
+  // And when it expires, across from that.
+  await expect(page.getByTestId("guide-expires")).toContainText("Expires ");
+  // Screen readers hear the longer form.
+  await expect(page.getByTestId("guide-expires")).toContainText("This content expires on ");
 
   // And a quick check, for the history's filters.
   await page.getByRole("button", { name: "Scan something else" }).click();
   await page.getByRole("slider", { name: "How thorough?" }).fill("2");
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
-  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Quick");
+  await expect(page.getByTestId("thoroughness")).toHaveText("Thoroughness: Quick + Web");
 
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "History", exact: true }).click();
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("listitem")).toHaveCount(2);
   // Each says how thorough it was.
-  await expect(list.getByTestId("history-level")).toHaveText(["Quick check · Quick", "Full guide · Best"]);
+  await expect(list.getByTestId("history-level")).toHaveText(["Quick + Web", "Standard Guide"]);
   // Filter by kind, and search by title or author.
   await page.getByRole("button", { name: "Quick checks (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list).toContainText("Quick check");
+  await expect(list).toContainText("Quick + Web");
   await page.getByRole("button", { name: "Full guides (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list).not.toContainText("Quick check");
+  await expect(list).not.toContainText("Quick + Web");
   await page.getByRole("button", { name: "All (2)" }).click();
   await page.getByRole("searchbox", { name: "Search your guides" }).fill("lewis lion");
   await expect(list.getByRole("listitem")).toHaveCount(2);
+  // It also matches the year, the kind of media and the tier.
+  await page.getByRole("searchbox", { name: "Search your guides" }).fill("book 1950 standard guide");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list.getByTestId("history-level")).toHaveText("Standard Guide");
   await page.getByRole("searchbox", { name: "Search your guides" }).fill("hobbit");
   await expect(page.getByTestId("history-no-match")).toBeVisible();
   await page.getByRole("button", { name: "Show all" }).click();
   // Leave only the full guide for the rest of the test.
   page.once("dialog", (d) => void d.accept());
-  await list.getByRole("listitem").filter({ hasText: "Quick check" }).getByRole("button", { name: /^Delete / }).click();
+  await list.getByRole("listitem").filter({ hasText: "Quick + Web" }).getByRole("button", { name: /^Delete / }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
-  await expect(list).toContainText("deleted in 29 days");
+  await expect(list).toContainText("Expires in 29 days");
   await expect(list).not.toContainText("Shared with you");
 
   // Opening your own link doesn't add it twice.
   await page.goto(shareUrl);
-  await expect(page.getByTestId("opened-banner")).toContainText("It's one of your guides.");
+  // It's their own, so no banner; the guide still says when it expires.
+  await expect(page.getByTestId("guide-expires")).toBeVisible();
   await expect(page.getByTestId("shared-note")).toHaveCount(0);
 
   // A friend opens the link on another browser: it joins their history, marked as shared.
@@ -428,14 +439,13 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   const friend = await other.newPage();
   await friend.goto(shareUrl);
   await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
-  await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
-  await expect(friend.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
+  await expect(friend.getByTestId("in-history")).toContainText("created by another user and is available in your History");
+  await expect(friend.getByTestId("thoroughness")).toHaveText("Thoroughness: Standard Guide");
   await expect(friend.getByTestId("shared-note")).toBeVisible();
   await friend.getByRole("link", { name: "your History" }).click();
   const friendList = friend.getByTestId("history-list");
   await expect(friendList.getByRole("link", { name: sampleReport.media.title })).toBeVisible();
   await expect(friendList).toContainText("Shared with you");
-  await expect(friendList).toContainText("Opened");
 
   // When the owner deletes it, it leaves the friend's list and the link stops working.
   await page.goto("/history");
@@ -466,7 +476,7 @@ test("removing a shared guide from your list leaves it for its owner", async ({ 
   }, sampleReport);
 
   await page.goto(`/r/${id}`);
-  await expect(page.getByTestId("opened-banner")).toContainText("It's in your History");
+  await expect(page.getByTestId("in-history")).toBeVisible();
   await page.goto("/history");
   page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: `Remove ${sampleReport.media.title} from your list` }).click();

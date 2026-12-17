@@ -460,7 +460,13 @@ export function App() {
 
         {step.name === "report" && (
           <Fragment key={entryKey}>
-            <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} level={step.level} />
+            <ReportView
+              report={step.report}
+              generatedAt={step.generatedAt}
+              model={step.model}
+              level={step.level}
+              expiresAt={step.save.status === "saved" ? step.save.ref.expiresAt : undefined}
+            />
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
             )}
@@ -478,9 +484,10 @@ export function App() {
       <footer className="footer">
         <ShieldIcon size={16} />
         <p>
-          {usingIncluded
-            ? "Photos pass through this site to the AI provider and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."
-            : "Photos go straight from your device to the AI provider you choose, using your own key, and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."}
+          {/* The own-key wording only once there's a key; until then, the general one. */}
+          {usingIncluded || !apiKey.trim()
+            ? "Your photos aren't saved—we only send them to the AI provider to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."
+            : "Your photos and key never touch our servers—they go straight from your browser to your AI provider. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."}
         </p>
       </footer>
     </div>

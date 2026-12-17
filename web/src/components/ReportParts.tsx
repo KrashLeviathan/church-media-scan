@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { reviewLinks } from "../lib/links";
 import { LEVEL_INFO, LEVELS, type Level as ScanLevel } from "../lib/routing";
+import { formatDate } from "../lib/saved";
 import type { MediaType, Source } from "../lib/schema";
 import { LinkIcon } from "./Icons";
 
@@ -33,21 +34,35 @@ export function LevelBadge({ level }: { level: Level }) {
   );
 }
 
-/** How thorough a guide is: the scan page's slider stop it was made at, as a small meter and its name. */
-export function ThoroughnessTag({ level }: { level?: ScanLevel }) {
-  if (!level || !LEVELS.includes(level)) return null;
-  const info = LEVEL_INFO[level];
+/**
+ * Below the bottom line: how thorough the guide is (the slider stop it was made at, as a small meter
+ * and its name) and, across from it, when a saved guide expires. Older guides have no stop.
+ */
+export function GuideMeta({ level, expiresAt }: { level?: ScanLevel; expiresAt?: string }) {
+  const info = level && LEVELS.includes(level) ? LEVEL_INFO[level] : null;
+  if (!info && !expiresAt) return null;
   return (
-    <p className="thoroughness" data-testid="thoroughness" title={info.summary}>
-      <span className="thoroughness-meter" aria-hidden="true">
-        {LEVELS.map((l) => (
-          <i key={l} className={l <= level ? "on" : undefined} />
-        ))}
-      </span>
-      <span>
-        Thoroughness: <strong>{info.name}</strong> ({level} of {LEVELS.length})
-      </span>
-    </p>
+    <div className="guide-meta">
+      {info && level && (
+        <p className="thoroughness" data-testid="thoroughness" title={info.summary}>
+          <span className="thoroughness-meter" aria-hidden="true">
+            {LEVELS.map((l) => (
+              <i key={l} className={l <= level ? "on" : undefined} />
+            ))}
+          </span>
+          <span>
+            <span className="visually-hidden">Thoroughness: </span>
+            <strong>{info.name}</strong>
+          </span>
+        </p>
+      )}
+      {expiresAt && (
+        <p className="expires" data-testid="guide-expires">
+          <span aria-hidden="true">Expires {formatDate(expiresAt)}</span>
+          <span className="visually-hidden">This content expires on {formatDate(expiresAt)}</span>
+        </p>
+      )}
+    </div>
   );
 }
 

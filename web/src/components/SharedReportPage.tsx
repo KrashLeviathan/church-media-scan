@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
-import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
+import { GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
 import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
 import { FeedbackCard } from "./FeedbackCard";
 import { Header } from "./Header";
-import { CameraIcon, ClockIcon, HeartIcon, InfoIcon } from "./Icons";
+import { CameraIcon, HeartIcon, InfoIcon } from "./Icons";
 import { ReportView } from "./ReportView";
 import { ShareBar } from "./ShareBar";
 import { usePageTitle } from "../lib/title";
@@ -104,21 +104,8 @@ export function SharedReportPage({ id }: { id?: string }) {
         )}
         {state.kind === "ok" && (
           <>
-            {state.saved ? (
-              <p className="shared-banner">
-                <ClockIcon size={16} />
-                <span data-testid="opened-banner">
-                  This link works until {formatDate(state.saved.expiresAt)}.
-                  {kept?.mine && " It's one of your guides."}
-                  {kept && !kept.mine && (
-                    <>
-                      {" "}
-                      It's in <a href="/history">your History</a>, so you can find it again.
-                    </>
-                  )}
-                </span>
-              </p>
-            ) : (
+            {/* A saved guide says how long it lasts under its bottom line, and the note below says it's in their History. */}
+            {!state.saved && (
               <p className="shared-banner">
                 <HeartIcon size={16} />
                 <span>Someone shared this guide with you.</span>
@@ -128,12 +115,25 @@ export function SharedReportPage({ id }: { id?: string }) {
               <p className="shared-note" data-testid="shared-note">
                 <InfoIcon size={15} />
                 <span>
-                  Whoever shared this link made the guide with AI. Media Scan doesn't check shared guides, so take care with
-                  any links in it.
+                  {kept && !kept.mine ? (
+                    <span data-testid="in-history">
+                      This guide was created by another user and is available in <a href="/history">your History</a> until
+                      it expires.
+                    </span>
+                  ) : (
+                    "Whoever shared this link made the guide with AI."
+                  )}{" "}
+                  Media Scan doesn't check shared guides, so take care with any links in it.
                 </span>
               </p>
             )}
-            <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} level={state.payload.level} />
+            <ReportView
+              report={state.payload.report}
+              generatedAt={state.payload.generatedAt}
+              model={state.payload.model}
+              level={state.payload.level}
+              expiresAt={state.saved?.expiresAt}
+            />
             {state.saved && <ShareBar payload={state.payload} save={{ status: "saved", ref: state.saved }} justMade={false} />}
             {state.saved && <FeedbackCard guideId={state.saved.id} quick={isQuick(state.payload.report)} signedIn={signedIn} />}
           </>

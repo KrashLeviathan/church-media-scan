@@ -1,7 +1,7 @@
 import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { QUICK_LEVELS, QUICK_QUESTIONS, type QuickLevelId, type QuickQuestionId, type QuickReport } from "../lib/schema";
 import { BoltIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
-import { CrossIcon, LevelBadge, MoreReviews, ThoroughnessTag, TYPE_LABEL } from "./ReportParts";
+import { CrossIcon, LevelBadge, MoreReviews, GuideMeta, TYPE_LABEL } from "./ReportParts";
 import { ratingLabel } from "../lib/rating";
 
 const ANSWER_LABEL = { yes: "Yes", no: "No", unsure: "Not sure" } as const;
@@ -16,11 +16,13 @@ export function QuickReportView({
   generatedAt,
   model,
   level,
+  expiresAt,
 }: {
   report: QuickReport;
   generatedAt?: string;
   model?: string;
   level?: ScanLevel;
+  expiresAt?: string;
 }) {
   const { media } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
@@ -60,7 +62,7 @@ export function QuickReportView({
             </div>
           </div>
         </div>
-        <ThoroughnessTag level={level} />
+        <GuideMeta level={level} expiresAt={expiresAt} />
       </section>
 
       <section className="card">

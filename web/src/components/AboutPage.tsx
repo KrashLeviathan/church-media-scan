@@ -25,7 +25,7 @@ export function AboutPage() {
           <h2>How it works</h2>
           <ol>
             <li>
-              <strong>Snap or search.</strong> Take a photo of a cover, box art, or title screen, or just type the name.
+              <strong>Snap or search.</strong> Take a photo of a cover, box art, or title screen, or just search by title.
               The AI figures out the exact title and asks you to confirm it.
             </li>
             <li>
@@ -69,8 +69,9 @@ export function AboutPage() {
               its sources.
             </li>
             <li>
-              <strong>Full Guides (the two options on the right side of the slider):</strong> Run the complete process
-              above, letting you choose between a standard or stronger AI model.
+              <strong>Standard Guide and Deep Guide (the two options on the right side of the slider):</strong> Run the
+              complete process above. Standard Guide uses a faster model; Deep Guide does more in-depth web research with
+              the best model, and takes about a minute.
             </li>
           </ul>
           <p>
@@ -105,8 +106,8 @@ export function AboutPage() {
               the content being scanned, but they are never saved.
             </li>
             <li>
-              <strong>Photos and history:</strong> Your photos are never stored. Finished guides stay saved for 30 days
-              so you can revisit or share them, then they're automatically deleted. You can also delete any guide sooner
+              <strong>Photos and history:</strong> Your photos are never saved. Finished guides stay available for 30
+              days so you can revisit or share them, then they're automatically deleted. You can also delete any guide sooner
               from History.
             </li>
             <li>
