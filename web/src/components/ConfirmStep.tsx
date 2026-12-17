@@ -29,6 +29,13 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
   const [draft, setDraft] = useState<Identification>(identification);
   const withCover = catalog?.find((r) => r.coverUrl);
   const withDescription = catalog?.find((r) => r.description);
+  // An image that won't load (a photo's preview from before a reload or Back, which its blob: URL
+  // doesn't survive, or a cover the catalog can't serve) gives way to the next, or to none.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  const image = [
+    withCover?.coverUrl ? { src: withCover.coverUrl, alt: `Cover of ${withCover.title}` } : null,
+    previewUrl ? { src: previewUrl, alt: "Your photo" } : null,
+  ].find((c) => c && !broken.has(c.src));
   const set = <K extends keyof Identification>(k: K, v: Identification[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   return (
@@ -42,14 +49,16 @@ export function ConfirmStep({ identification, catalog, previewUrl, onAnalyze, on
       <h2>{identification.found ? "Is this right?" : "We couldn't tell what this is"}</h2>
       <p className="muted">{identification.notes} Fix anything that's wrong before we review it.</p>
 
-      <div className={withCover?.coverUrl || previewUrl ? "confirm-grid" : "confirm-grid no-cover"}>
-        {(withCover?.coverUrl || previewUrl) && (
+      <div className={image ? "confirm-grid" : "confirm-grid no-cover"}>
+        {image && (
           <div className="cover-wrap">
             <img
+              key={image.src}
               className="cover"
-              src={withCover?.coverUrl ?? previewUrl ?? undefined}
-              alt={withCover?.coverUrl ? `Cover of ${withCover.title}` : "Your photo"}
+              src={image.src}
+              alt={image.alt}
               referrerPolicy="no-referrer"
+              onError={() => setBroken((b) => new Set(b).add(image.src))}
             />
           </div>
         )}

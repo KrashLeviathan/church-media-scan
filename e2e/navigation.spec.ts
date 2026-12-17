@@ -5,6 +5,11 @@ import { sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src
 // between the scan page (/), the confirm page (/confirm), the guide and the quick check (/r/<key>).
 
 const KEY = "AIza-e2e-secret-key";
+// A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "*",
@@ -216,4 +221,23 @@ test("the logo always opens a new scan page, from the guide or the confirm page,
   await page.goto("/confirm");
   await expect(lookUp).toBeVisible();
   await expect(page).toHaveURL(home);
+});
+
+test("a confirm page whose photo no longer loads shows no image rather than a broken one", async ({ page }) => {
+  await fakeGemini(page);
+  await start(page, "4");
+  await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  const title = page.getByLabel("Title", { exact: true });
+  await expect(title).toHaveValue(sampleIdentification.title);
+  const photo = page.getByAltText("Your photo");
+  await expect(photo).toBeVisible();
+  // The browser drops the photo's preview while the guide is open (as it may after a reload or a long while).
+  const src = await photo.getAttribute("src");
+  await page.evaluate((url) => URL.revokeObjectURL(url!), src);
+
+  await page.getByRole("button", { name: "Review it" }).click();
+  await expect(page.getByTestId("report").getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await page.goBack();
+  await expect(title).toHaveValue(sampleIdentification.title);
+  await expect(page.locator(".confirm img")).toHaveCount(0);
 });
