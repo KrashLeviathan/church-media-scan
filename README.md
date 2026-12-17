@@ -103,16 +103,16 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 
 ### The speed/quality slider
 
-The scan page's **How thorough?** slider has four stops. It starts where the person last left it: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it as "Thoroughness: Best" (also in the copied text), and `/history` tags each entry, e.g. "Full guide · Thorough" or "Quick check · Quickest". Guides saved before this have no tag. Each stop's
+The scan page's **How thorough?** slider has four stops. It starts where the person last left it, or at Standard Guide (stop 3) for someone new: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it as "Thoroughness: Deep Guide" (also in the copied text), and `/history` tags each entry, e.g. "Standard Guide" or "Quick check · Quickest". Guides saved before this have no tag. Each stop's
 steps ("tasks") have their own model; `web/src/lib/routing.ts` and `functions/src/routing.ts` list
 them. The defaults with the included AI on Gemini:
 
 | Stop | What it does | Models (default) |
 |---|---|---|
 | 1 Quickest | Quick check: identify, then the Decisions API answers | `gemini-3.5-flash-lite` identifies, `gemini-decision-1` answers |
-| 2 Quick | Quick check in one grounded request (search and answer) | `gemini-3-flash-preview` |
-| 3 Thorough | Full guide: identify, confirm, research, write | `gemini-3.5-flash-lite` identifies and reviews |
-| 4 Best | Full guide | `gemini-3.5-flash-lite` identifies, `gemini-3.8-flash` reviews |
+| 2 Quick + Web | Quick check in one grounded request (search and answer) | `gemini-3-flash-preview` |
+| 3 Standard Guide | Full guide: identify, confirm, research, write | `gemini-3.5-flash-lite` identifies and reviews |
+| 4 Deep Guide | Full guide | `gemini-3.5-flash-lite` identifies, `gemini-3.8-flash` reviews |
 
 The stops come from the model benchmark (`bench/PILOT_2026-12-13.md`). With a person's own key, their
 two models from AI settings stand in: the identify model identifies everywhere and writes stop 3's

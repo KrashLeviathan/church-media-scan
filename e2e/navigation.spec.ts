@@ -64,7 +64,7 @@ const progress = (page: Page) => page.getByRole("list", { name: "Progress" }).lo
 test("Back and Forward move through scan, confirm and the guide", async ({ page }) => {
   await fakeGemini(page);
   await start(page, "4");
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
 
   const title = page.getByLabel("Title", { exact: true });
@@ -86,7 +86,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
   await page.goBack();
   await expect(progress(page)).toContainText("Scan");
   await expect(page).toHaveURL(/:\d+\/$/);
-  await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
+  await expect(page.getByLabel("…or search by title")).toHaveValue("lion witch wardrobe");
 
   await page.goBack();
   await expect(page).toHaveURL(/\/about$/);
@@ -112,7 +112,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
 test("Back from a quick check returns to the scan page; Back from its full guide's confirm page returns to it", async ({ page }) => {
   await fakeGemini(page);
   await start(page, "2");
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Check" }).click();
   const answers = page.getByTestId("quick-answers");
   await expect(answers).toBeVisible();
@@ -122,7 +122,7 @@ test("Back from a quick check returns to the scan page; Back from its full guide
   await page.goBack();
   await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
   await expect(page.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");
-  await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
+  await expect(page.getByLabel("…or search by title")).toHaveValue("lion witch wardrobe");
 
   await page.goForward();
   await expect(answers).toBeVisible();
@@ -133,7 +133,7 @@ test("Back from a quick check returns to the scan page; Back from its full guide
 
   // "Scan something else" is a new page too: Back returns to the quick check.
   await page.getByRole("button", { name: "Scan something else" }).click();
-  await expect(page.getByLabel("…or type a title")).toHaveValue("");
+  await expect(page.getByLabel("…or search by title")).toHaveValue("");
   await page.goBack();
   await expect(answers).toBeVisible();
 });
@@ -144,7 +144,7 @@ test("Back while the AI works cancels it and stays on the site; Cancel does the 
   let release!: () => void;
   ai.hold = new Promise((r) => (release = r));
 
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByText("Looking it up")).toBeVisible();
   await page.goBack();
@@ -157,7 +157,7 @@ test("Back while the AI works cancels it and stays on the site; Cancel does the 
 
   // On to the confirm page, then cancel the review with its own button: back to the confirm page.
   ai.hold = null;
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
   ai.hold = new Promise((r) => (release = r));
@@ -177,7 +177,7 @@ test("a failed scan shows its error on the scan page, and Back still leaves the 
   const ai = await fakeGemini(page);
   await start(page, "2");
   ai.fail = true;
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
@@ -194,7 +194,7 @@ test("the logo always opens a new scan page, from the guide or the confirm page,
   const logo = page.getByRole("link", { name: /Media Scan/ });
   const home = /127\.0\.0\.1:5002\/$/;
 
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await lookUp.click();
   await page.getByRole("button", { name: "Review it" }).click();
   await expect(page.getByTestId("report")).toBeVisible();

@@ -167,8 +167,8 @@ export function SettingsPanel({ id: panelId, prefs, apiKey, account, onPrefsChan
         {provider.decisionModel
           ? `the identify model reads the cover, then ${provider.decisionModel} (Gemini's Decisions API) answers the quick questions. If your key can't use it, it searches with the guide model instead.`
           : "the identify model reads the cover, searches briefly and answers the quick questions in one step, so it must support web search too."}{" "}
-        <strong>Quick</strong>: the guide model does that search check. <strong>Thorough</strong>: a full guide written
-        by the identify model. <strong>Best</strong>: a full guide written by the guide model.
+        <strong>Quick + Web</strong>: the guide model does that search check. <strong>Standard Guide</strong>: a full
+        guide written by the identify model. <strong>Deep Guide</strong>: a full guide written by the guide model.
       </p>
 
       <label htmlFor={`${id}-key`}>API key</label>

@@ -185,7 +185,8 @@ export function HistoryPage() {
                         <span className="tags">
                           {g.level && LEVELS.includes(g.level) ? (
                             <span className={`tag ${isQuickLevel(g.level) ? "quick" : "full"}`} data-testid="history-level" title={`Thoroughness: ${LEVEL_INFO[g.level].name}`}>
-                              {LEVEL_INFO[g.level].kind} · {LEVEL_INFO[g.level].name}
+                              {/* The guide stops already say "Guide" in their name. */}
+                              {isQuickLevel(g.level) ? `${LEVEL_INFO[g.level].kind} · ${LEVEL_INFO[g.level].name}` : LEVEL_INFO[g.level].name}
                             </span>
                           ) : (
                             g.kind === "quick" && <span className="tag quick">Quick check</span>

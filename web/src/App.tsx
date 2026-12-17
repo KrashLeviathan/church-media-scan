@@ -479,8 +479,8 @@ export function App() {
         <ShieldIcon size={16} />
         <p>
           {usingIncluded
-            ? "Photos pass through this site to the AI provider and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."
-            : "Photos go straight from your device to the AI provider you choose, using your own key, and are never kept. Finished guides are saved for 30 days so you can find and share them, then deleted."}
+            ? "Your photos aren't saved—we only send them to the AI provider to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."
+            : "Your photos aren't saved—they go straight from your device to the AI provider you chose, using your own key, only to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."}
         </p>
       </footer>
     </div>

@@ -199,7 +199,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     await page.getByRole("button", { name: "Done" }).click();
     const slider = page.getByRole("slider", { name: "How thorough?" });
     // A full guide by default.
-    await expect(slider).toHaveValue("4");
+    await expect(slider).toHaveValue("3");
     await expect(page.getByRole("list", { name: "Progress" })).toHaveText(/Scan.*Confirm.*Guide/);
     await slider.fill("1");
     await expect(page.getByTestId("level-picker")).toContainText("Quickest");
@@ -254,7 +254,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
 
     // The second stop: one request that searches and answers, whatever the provider.
     await slider.fill("2");
-    await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+    await page.getByLabel("…or search by title").fill("lion witch wardrobe");
     await page.getByRole("button", { name: "Check" }).click();
     await expect(report.getByTestId("quick-answers")).toBeVisible();
     expect(calls).toEqual([...fast, "research", "report", "quick"]);
@@ -268,7 +268,7 @@ test("typed lookup works without a photo", async ({ page }) => {
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
 });
@@ -280,12 +280,12 @@ test("a first visit opens on the scan page, and its buttons lead to AI settings"
   await expect(page.getByLabel("API key", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Look up" })).toHaveCount(0);
   const getStarted = page.getByRole("button", { name: "Sign in or add your own AI key to get started" });
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await getStarted.click();
   // Settings open at the top, with focus, and the typed title is still there for afterwards.
   await expect(page.getByLabel("API key", { exact: true })).toBeInViewport();
   await expect(page.locator("#ai-settings")).toBeFocused();
-  await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
+  await expect(page.getByLabel("…or search by title")).toHaveValue("lion witch wardrobe");
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
   await expect(getStarted).toHaveCount(0);
@@ -309,7 +309,7 @@ test("a scan error shows right below the button that was clicked, and is announc
   await page.getByLabel("Provider", { exact: true }).selectOption({ label: PROVIDERS.openai.label });
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.openai.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   const lookUp = page.getByRole("button", { name: "Look up" });
   await lookUp.click();
 
@@ -375,28 +375,28 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByTestId("get-started").click();
   await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.gemini.key);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Look up" }).click();
   await page.getByRole("button", { name: "Review it" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
   const shareUrl = await page.getByTestId("share-url").inputValue();
-  // The guide says how thorough it was: the slider's default, the best.
-  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
+  // The guide says how thorough it was: the slider's default, the standard guide.
+  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Standard Guide");
 
   // And a quick check, for the history's filters.
   await page.getByRole("button", { name: "Scan something else" }).click();
   await page.getByRole("slider", { name: "How thorough?" }).fill("2");
-  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByTestId("share-status")).toContainText("Saved until");
-  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Quick");
+  await expect(page.getByTestId("thoroughness")).toContainText("Thoroughness: Quick + Web");
 
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "History", exact: true }).click();
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("listitem")).toHaveCount(2);
   // Each says how thorough it was.
-  await expect(list.getByTestId("history-level")).toHaveText(["Quick check · Quick", "Full guide · Best"]);
+  await expect(list.getByTestId("history-level")).toHaveText(["Quick check · Quick + Web", "Standard Guide"]);
   // Filter by kind, and search by title or author.
   await page.getByRole("button", { name: "Quick checks (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
@@ -429,7 +429,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await friend.goto(shareUrl);
   await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
   await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
-  await expect(friend.getByTestId("thoroughness")).toContainText("Thoroughness: Best");
+  await expect(friend.getByTestId("thoroughness")).toContainText("Thoroughness: Standard Guide");
   await expect(friend.getByTestId("shared-note")).toBeVisible();
   await friend.getByRole("link", { name: "your History" }).click();
   const friendList = friend.getByTestId("history-list");

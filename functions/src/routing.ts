@@ -24,11 +24,11 @@ export type TaskId = (typeof TASK_IDS)[number];
 const TASK_LABELS: Record<TaskId, string> = {
   "quick1.identify": "Quickest · Identify the title",
   "quick1.decide": "Quickest · Answer the questions",
-  "quick2.check": "Quick · Identify, search and answer",
-  "full3.identify": "Thorough · Identify the title",
-  "full3.review": "Thorough · Research and write the guide",
-  "full4.identify": "Best · Identify the title",
-  "full4.review": "Best · Research and write the guide",
+  "quick2.check": "Quick + Web · Identify, search and answer",
+  "full3.identify": "Standard Guide · Identify the title",
+  "full3.review": "Standard Guide · Research and write the guide",
+  "full4.identify": "Deep Guide · Identify the title",
+  "full4.review": "Deep Guide · Research and write the guide",
 };
 
 export interface TaskModels {
