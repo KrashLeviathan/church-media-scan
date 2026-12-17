@@ -193,24 +193,30 @@ test("the logo always opens a new scan page, from the guide or the confirm page,
   const confirmHeading = page.getByRole("heading", { name: "Is this right?" });
   const logo = page.getByRole("link", { name: /Media Scan/ });
   const home = /127\.0\.0\.1:5002\/$/;
+  // A new scan page is a new document, so the key (kept in memory only) is gone: once sign-in has
+  // settled, signed out, its button leads to AI settings. While sign-in is still loading it reads
+  // "Search", so waiting for that would only pass when the check happened to be slow.
+  const newScanPage = async () => {
+    await expect(page.getByTestId("get-started")).toBeVisible();
+    await expect(page.getByLabel("…or search by title")).toHaveValue("");
+    await expect(page).toHaveURL(home);
+  };
 
   await page.getByLabel("…or search by title").fill("lion witch wardrobe");
   await lookUp.click();
   await page.getByRole("button", { name: "Review it" }).click();
   await expect(page.getByTestId("report")).toBeVisible();
   await logo.click();
-  await expect(lookUp).toBeVisible();
-  await expect(page).toHaveURL(home);
+  await newScanPage();
 
   await page.goBack();
   await expect(page.getByTestId("report")).toBeVisible();
   await page.goBack();
   await expect(confirmHeading).toBeVisible();
   await logo.click();
-  await expect(lookUp).toBeVisible();
-  await expect(page).toHaveURL(home);
+  await newScanPage();
   await page.reload();
-  await expect(lookUp).toBeVisible();
+  await newScanPage();
 
   // The confirm page reloads as itself; its address alone, with no history entry, is the scan page.
   await page.goBack();
@@ -219,8 +225,7 @@ test("the logo always opens a new scan page, from the guide or the confirm page,
   await expect(confirmHeading).toBeVisible();
   await page.goto("/about");
   await page.goto("/confirm");
-  await expect(lookUp).toBeVisible();
-  await expect(page).toHaveURL(home);
+  await newScanPage();
 });
 
 test("a confirm page whose photo no longer loads shows no image rather than a broken one", async ({ page }) => {
