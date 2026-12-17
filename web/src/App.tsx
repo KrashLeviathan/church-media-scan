@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { idToken, initAccount, managedAi, saveAccountLevel, useAccount } from "./lib/account";
 import { createManagedClient, MANAGED_KEY_PLACEHOLDER, type ManagedClient } from "./lib/managed";
@@ -94,7 +94,10 @@ export function App() {
 
   // Keeps this history entry up to date with its page (a run's entry keeps the page it started from),
   // and its address with that page's (see lib/flow.ts), so the address bar can be copied or reloaded.
-  useEffect(() => {
+  // A layout effect, so the entry changes in the same task as the page on screen: a passive one runs a
+  // task later, and a Back in between (just as a guide's save finishes, say) would leave this entry
+  // holding the page as it was before, which a new document then shows (e.g. "couldn't confirm" a save).
+  useLayoutEffect(() => {
     // Not while the page unloads (a reload just as a save finishes): moving the address then loses the entry's state.
     if (!isBusy(step) && !unloading) window.history.replaceState(navEntry(entryKey, step, previewUrl), "", pagePath(step));
   }, [step, entryKey, previewUrl]);
