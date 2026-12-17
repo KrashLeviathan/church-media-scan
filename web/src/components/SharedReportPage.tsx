@@ -5,7 +5,7 @@ import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
 import { FeedbackCard } from "./FeedbackCard";
 import { Header } from "./Header";
-import { CameraIcon, ClockIcon, HeartIcon, InfoIcon } from "./Icons";
+import { CameraIcon, HeartIcon, InfoIcon } from "./Icons";
 import { ReportView } from "./ReportView";
 import { ShareBar } from "./ShareBar";
 import { usePageTitle } from "../lib/title";
@@ -104,18 +104,8 @@ export function SharedReportPage({ id }: { id?: string }) {
         )}
         {state.kind === "ok" && (
           <>
-            {/* How long it lasts is under the bottom line; up here, only whether it joined their History. */}
-            {state.saved ? (
-              kept &&
-              !kept.mine && (
-                <p className="shared-banner">
-                  <ClockIcon size={16} />
-                  <span data-testid="opened-banner">
-                    It's in <a href="/history">your History</a>, so you can find it again.
-                  </span>
-                </p>
-              )
-            ) : (
+            {/* A saved guide says how long it lasts under its bottom line, and the note below says it's in their History. */}
+            {!state.saved && (
               <p className="shared-banner">
                 <HeartIcon size={16} />
                 <span>Someone shared this guide with you.</span>
@@ -125,8 +115,15 @@ export function SharedReportPage({ id }: { id?: string }) {
               <p className="shared-note" data-testid="shared-note">
                 <InfoIcon size={15} />
                 <span>
-                  Whoever shared this link made the guide with AI. Media Scan doesn't check shared guides, so take care with
-                  any links in it.
+                  {kept && !kept.mine ? (
+                    <span data-testid="in-history">
+                      This guide was created by another user and is available in <a href="/history">your History</a> until
+                      it expires.
+                    </span>
+                  ) : (
+                    "Whoever shared this link made the guide with AI."
+                  )}{" "}
+                  Media Scan doesn't check shared guides, so take care with any links in it.
                 </span>
               </p>
             )}

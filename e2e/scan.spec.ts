@@ -159,7 +159,6 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     // A reload there keeps the scan flow's page, not the page for opening someone's link.
     await page.reload();
     await expect(report.getByText("Substitutionary atonement")).toBeVisible();
-    await expect(page.getByTestId("opened-banner")).toHaveCount(0);
     // "Scan something else" goes back to the scan page's address.
     await page.getByRole("button", { name: "Scan something else" }).click();
     await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
@@ -178,7 +177,7 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
       if (!r.url().startsWith("http://127.0.0.1")) aiRequests.push(r.url());
     });
     await spousePage.goto(shareUrl);
-    await expect(spousePage.getByTestId("guide-expires")).toContainText("This guide expires after");
+    await expect(spousePage.getByTestId("guide-expires")).toContainText("Expires ");
     await expect(spousePage.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
     // Whoever opens it can say whether it helped.
     const feedback = spousePage.getByTestId("feedback");
@@ -386,7 +385,9 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   // The guide says how thorough it was: the slider's default, the standard guide.
   await expect(page.getByTestId("thoroughness")).toHaveText("Thoroughness: Standard Guide");
   // And when it expires, across from that.
-  await expect(page.getByTestId("guide-expires")).toContainText("This guide expires after");
+  await expect(page.getByTestId("guide-expires")).toContainText("Expires ");
+  // Screen readers hear the longer form.
+  await expect(page.getByTestId("guide-expires")).toContainText("This content expires on ");
 
   // And a quick check, for the history's filters.
   await page.getByRole("button", { name: "Scan something else" }).click();
@@ -431,7 +432,6 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.goto(shareUrl);
   // It's their own, so no banner; the guide still says when it expires.
   await expect(page.getByTestId("guide-expires")).toBeVisible();
-  await expect(page.getByTestId("opened-banner")).toHaveCount(0);
   await expect(page.getByTestId("shared-note")).toHaveCount(0);
 
   // A friend opens the link on another browser: it joins their history, marked as shared.
@@ -439,7 +439,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   const friend = await other.newPage();
   await friend.goto(shareUrl);
   await expect(friend.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
-  await expect(friend.getByTestId("opened-banner")).toContainText("It's in your History");
+  await expect(friend.getByTestId("in-history")).toContainText("created by another user and is available in your History");
   await expect(friend.getByTestId("thoroughness")).toHaveText("Thoroughness: Standard Guide");
   await expect(friend.getByTestId("shared-note")).toBeVisible();
   await friend.getByRole("link", { name: "your History" }).click();
@@ -476,7 +476,7 @@ test("removing a shared guide from your list leaves it for its owner", async ({ 
   }, sampleReport);
 
   await page.goto(`/r/${id}`);
-  await expect(page.getByTestId("opened-banner")).toContainText("It's in your History");
+  await expect(page.getByTestId("in-history")).toBeVisible();
   await page.goto("/history");
   page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: `Remove ${sampleReport.media.title} from your list` }).click();

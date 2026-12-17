@@ -58,7 +58,8 @@ export function GuideMeta({ level, expiresAt }: { level?: ScanLevel; expiresAt?:
       )}
       {expiresAt && (
         <p className="expires" data-testid="guide-expires">
-          This guide expires after {formatDate(expiresAt)}
+          <span aria-hidden="true">Expires {formatDate(expiresAt)}</span>
+          <span className="visually-hidden">This content expires on {formatDate(expiresAt)}</span>
         </p>
       )}
     </div>
