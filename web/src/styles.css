@@ -106,6 +106,10 @@ p:last-child { margin-bottom: 0; }
 
 .muted { color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 14px; }
+.level-models p { margin: 0 0 4px; }
+.level-models ul { margin: 0; padding-left: 1.2em; }
+.level-models li { margin: 2px 0; }
+.level-models code { font-size: 0.95em; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; font-weight: 600;

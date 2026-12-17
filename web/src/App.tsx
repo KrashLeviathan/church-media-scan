@@ -480,7 +480,7 @@ export function App() {
         <p>
           {usingIncluded
             ? "Your photos aren't saved—we only send them to the AI provider to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."
-            : "Your photos aren't saved—they go straight from your device to the AI provider you chose, using your own key, only to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."}
+            : "Your photos and key never touch our servers—they go straight from your browser to your AI provider. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."}
         </p>
       </footer>
     </div>
