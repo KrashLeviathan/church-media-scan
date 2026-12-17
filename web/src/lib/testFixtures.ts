@@ -50,6 +50,9 @@ export const sampleReport: Report = {
 /** The page the mock providers' research step "reads" (scripts/mock-ai.mjs), for the e2e tests to find in the guide. */
 export const mockWebSource = { title: "Plugged In review", url: "https://www.pluggedin.com/book-reviews/mock/" };
 
+/** What the AI answers to a follow-up question. */
+export const sampleFollowUpAnswer = "Plugged In says the battle near the end is the most intense part, and it isn't gory.";
+
 /** What the AI answers in fast mode for the same book. */
 export const sampleQuickDraft: QuickDraft = {
   found: true,

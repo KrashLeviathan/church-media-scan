@@ -63,6 +63,8 @@ production the browser calls the function's own URL (CORS is limited to the site
 **Accounts.** Sign-in is Google only (Firebase Authentication). The first sign-in creates a member
 record in Firestore without access; an admin turns access on at `/admin`. Admins are the emails in
 the `ADMIN_EMAILS` deploy setting (never committed to this repository) and always have access.
+Admins can also mark people as **canary testers** (a second switch on `/admin` → People), who get new
+features before everyone else (see "Feature flags" below).
 
 1. **Identify:** the photo is downscaled (to 1024 px on its longest side) and re-encoded as a new JPEG
    in the browser, which also strips EXIF and GPS data and anything else hidden in the original file. It is then sent with the parent's key straight to their chosen AI provider, which returns
@@ -183,11 +185,49 @@ admins included, without a redeploy: the session then reports it unavailable, th
 and the proxy refuses requests (`switched_off`). It is on only while the deployment also has the key
 turned on (`MANAGED_AI_ENABLED=true`); Settings says so when it doesn't.
 
+### Feature flags
+
+New features can be rolled out in steps from `/admin` → **Settings** → **Features**. Each has a scope:
+**Off**, **Admins only**, **Canary** (canary testers and admins) or **Everyone**. The server works
+out who gets what: `GET /api/session` returns `features` for someone signed in, and `GET /api/features`
+(no sign-in, cached for a minute) returns what signed-out visitors get, which is only features set to
+Everyone. Signed-in people pick up a change when they reload. The flags are listed in `FEATURE_IDS`
+(`functions/src/store.ts`); `functions/src/features.ts` decides them.
+
+### Follow-up questions
+
+Behind the `followUps` flag, every guide and quick check gets an **Ask a follow-up** card, between
+"Talk about it" and "Check other reviews", where a parent asks the AI more about the title ("How scary
+is the final battle?"). It is shown to anyone the flag covers who can run the AI: with the included AI
+or their own key. That includes guides shared with them: whoever opens the link asks with their own
+access.
+
+- **One request per question** (task `followup.answer`, its own model and fallback under Settings →
+  Models): the guide as plain text, the last four questions and answers, and the question, with the
+  provider's web search (at most `followUpMaxSearches`, 2 by default; Gemini can't be held to a
+  number, so with Gemini above 0 it searches as it sees fit). The answer is JSON (`FollowUpDraft`:
+  `onTopic` and up to about 150 words of plain text), shown as text with the pages it read. The
+  instructions (`followUpSystem` in `web/src/lib/prompts.ts`) keep it to this title and parenting
+  around it, use the guide's scales and wording, and decline anything else. If the provider refuses
+  the search, it answers from the guide and the model's own knowledge and says so.
+- **Kept in the tab only.** The questions and answers are kept in `sessionStorage` for that guide, so
+  they survive a reload but not closing the tab. They are never saved with the guide, never shown to
+  anyone it's shared with, and the server never stores them.
+- **Limits.** Under the flag on Settings: **Questions per guide** (10 by default, -1 for no limit)
+  applies to the included AI only, per person and guide, and not to admins. The browser sends an
+  opaque key for the guide (`x-cms-guide`, a hash of its time and title); the proxy keeps a count per
+  key for 31 days on the member record (`followUps`, keyed by a SHA-256 of it, at most 300 guides),
+  counts only a question's first attempt (not its fallbacks), and says how many are left
+  (`x-cms-followups-left`). Past the limit it refuses with `followup_limit`, and the card suggests
+  using their own key. **Web searches per answer** and **Longest question** (500 characters by
+  default) apply to everyone. Each question is also one included-AI request (plus any fallback), so
+  it counts toward the daily request limit and the spending limits, which stay the hard caps.
+
 ## Metrics
 
 | What | How it is measured | Where admins see it |
 |---|---|---|
-| Scan times | The browser times each part of a scan, from the button press to the answer: `identify` and `guide` (research and write) for full guides, `quick` for quick checks, with the outcome (finished, failed, cancelled). It sends `POST /api/metrics/scan` with only the phase, stop, included AI or own key, provider, outcome and time; the server adds it to a histogram in `scanDaily/{day}`. Own-key scans count too, though their AI requests never reach our servers. | `/admin` → Performance: median and 90th percentile per stop and phase, per AI, and the median per day. |
+| Scan times | The browser times each part of a scan, from the button press to the answer: `identify` and `guide` (research and write) for full guides, `quick` for quick checks, `followup` for a follow-up question, with the outcome (finished, failed, cancelled). It sends `POST /api/metrics/scan` with only the phase, stop, included AI or own key, provider, outcome and time; the server adds it to a histogram in `scanDaily/{day}`. Own-key scans count too, though their AI requests never reach our servers. | `/admin` → Performance: median and 90th percentile per stop and phase, per AI, and the median per day. |
 | AI response times | The `ai` proxy times each request to the provider. Successful, tagged requests add to a histogram per step and model in `usageDaily/{day}` (from this version on). | `/admin` → Performance → Included AI response times. |
 | Feedback | "Was this guide helpful?" under every saved guide and quick check, the scan flow's and shared links' alike: a thumb, then optional reasons (for a thumbs down) and a comment. `PUT /api/guides/<key>/feedback`, one per person per guide (sending again replaces it), stored without who sent it (only whether they were signed in and whether the guide was theirs), with the guide's title, type, stop and model copied from the saved guide. Kept 180 days (TTL on `feedback.expiresAt`). | `/admin` → Performance → Feedback: helpful share per stop, reasons, and the latest with comments and a link to each guide. |
 | Behaviour | Google Analytics 4, only when the deploy sets `GA_MEASUREMENT_ID` (docs/DEPLOYMENT.md, step 11): page views and a few events, with guide keys taken out of addresses. Browsers with Do Not Track or Global Privacy Control are skipped. | Google Analytics. |
@@ -225,9 +265,10 @@ than scraping them.
 | API keys | Kept in memory by default. They are saved to `localStorage` only if the parent ticks "Save my key on this device", and "Forget saved keys" clears them. Keys are sent only to the provider's API, never to our origin. The e2e tests check this on every request. The included AI's key lives in Secret Manager and is never sent to browsers. |
 | Photos | Re-encoded on the device, which strips metadata. With their own key, sent only to the AI provider. With the included AI, they pass through the `ai` function on the way to the provider; it neither stores nor logs request or response content (only the provider's error message when it refuses or fails a request, which browsers get in a generic form because it can name the key's project or quotas). |
 | Metrics | Scan timings are counts and times only, kept as daily totals with no person or title. Feedback is stored without who sent it, for 180 days, with the guide's title and a link to it so admins can check it. Google Analytics is off unless the deployment turns it on; then it gets page views with guide keys removed and a few events, never titles, comments or keys, and the CSP allows Google's analytics hosts (added at deploy time). |
-| Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access and usage counts; per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
+| Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access or are a canary tester, usage counts and, for follow-up questions, a count per hashed guide key for 31 days (never the questions); per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. So the menu button can show the avatar while a saved sign-in is restored, the browser keeps the signed-in person's initial and Google photo URL in `localStorage` (`cms.accountHint.v1`), removed on sign-out. |
 | Shared guides | Saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). Fallback links keep the guide in the `#fragment`, which browsers never send to servers. Either way the guide is size-limited (including against decompression bombs), validated with zod in the browser, and rendered as plain text. |
+| Follow-up questions | Kept in the browser tab (`sessionStorage`), never saved with the guide or shown to people it's shared with. With their own key they go straight to the provider; with the included AI they pass through the `ai` function like any other request, which stores only a per-guide count. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
@@ -397,8 +438,12 @@ npm run release -- patch   # bumps the version, tags vX.Y.Z, pushes; CI tests an
   `functions/src/aiProxy.ts` (allowed requests and fields) and `functions/src/usage.ts` (token counts)
   about it, and add it to `web/src/lib/proxyContract.test.ts`, which runs the app's real requests
   through the proxy's checks.
-- **More privileges:** access is one switch per person (`allowed` on the member record). Further
-  features for approved people can check the same flag from `/api/session`.
+- **More privileges:** access is one switch per person (`allowed` on the member record), and canary
+  testers another (`canary`).
+- **A new feature flag:** add its id to `FEATURE_IDS` in `functions/src/store.ts` (it starts Off),
+  give it a row under Features in `web/src/components/AdminPage.tsx`, and read it from `useFeatures`
+  (`web/src/lib/features.ts`) in the app. If the server must enforce it, check `featureOn` as the
+  `ai` proxy does for follow-ups.
 - **Rubric changes:** edit `web/src/lib/prompts.ts`. If you change the guide's fields, update
   `web/src/lib/schema.ts`. Shared links carry a version prefix (`1.`), so bump `VERSION` in
   `share.ts` when old links would no longer validate.

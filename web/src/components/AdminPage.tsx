@@ -18,6 +18,8 @@ interface Member {
   photoURL: string | null;
   allowed: boolean;
   isAdmin: boolean;
+  /** A canary tester: gets features rolled out to canaries before everyone. */
+  canary?: boolean;
   allowedChangedBy: string | null;
   allowedChangedAt: string | null;
   firstLoginAt: string | null;
@@ -70,7 +72,7 @@ interface Timing {
   overMaxMs: boolean;
 }
 
-type Phase = "identify" | "guide" | "quick";
+type Phase = "identify" | "guide" | "quick" | "followup";
 type FeedbackReason = "wrong_title" | "missed" | "inaccurate" | "slow" | "other";
 
 interface ScanStats {
@@ -136,8 +138,25 @@ interface SpendLimits {
   monthlySpendLimitUsd: number;
 }
 
+type FeatureScope = "off" | "admins" | "canary" | "all";
+
+interface FollowUpLimits {
+  followUpsPerGuide: number;
+  followUpMaxSearches: number;
+  followUpMaxQuestionChars: number;
+}
+
 interface SettingsView {
-  settings: { dailyRequestLimit: number; prices: Record<string, Price>; includedAiEnabled: boolean; routing: Routing } & SizeLimits & SpendLimits;
+  settings: {
+    dailyRequestLimit: number;
+    prices: Record<string, Price>;
+    includedAiEnabled: boolean;
+    routing: Routing;
+    features: { followUps: FeatureScope };
+  } & SizeLimits &
+    SpendLimits &
+    FollowUpLimits;
+  defaultFollowUpLimits: FollowUpLimits;
   defaultPrices: Record<string, Price>;
   defaultSizeLimits: SizeLimits;
   defaultRouting: Routing;
@@ -147,11 +166,26 @@ interface SettingsView {
   managed: { provider: ProviderId; deployed: boolean; configured: boolean };
 }
 
-/** "Quick (2) · Identify, search and answer" for a task id. */
+/** "Quick + Web · Identify, search and answer" for a task id. */
 function taskLabel(task: string): string {
   const info = TASK_INFO[task as TaskId];
-  return info ? `${LEVEL_INFO[info.level].name} · ${info.step}` : task;
+  if (!info) return task;
+  return `${info.level ? LEVEL_INFO[info.level].name : "Follow-up questions"} · ${info.step}`;
 }
+
+const SCOPES: { value: FeatureScope; label: string }[] = [
+  { value: "off", label: "Off" },
+  { value: "admins", label: "Admins only" },
+  { value: "canary", label: "Canary" },
+  { value: "all", label: "Everyone" },
+];
+
+const SCOPE_SUMMARY: Record<FeatureScope, string> = {
+  off: "Nobody sees it.",
+  admins: "Only admins see it.",
+  canary: "Admins and canary testers (marked on People) see it.",
+  all: "Everyone sees it, including people who aren't signed in.",
+};
 
 const ROLE_LABEL: Record<ModelHealth["role"], string> = { primary: "its model", fallback: "fallback", global: "global fallback" };
 
@@ -244,7 +278,7 @@ function ErrorLine({ error }: { error: string | null }) {
 
 /* ─── People ─────────────────────────────────────────────── */
 
-type Filter = "all" | "allowed" | "waiting";
+type Filter = "all" | "allowed" | "waiting" | "canary";
 
 function PeopleTab({ self }: { self: string }) {
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -265,12 +299,12 @@ function PeopleTab({ self }: { self: string }) {
   useEffect(load, [load]);
 
   /** From a switch in the list, its error shows in that person's row; from the form, below the form. */
-  async function setAccess(email: string, allowed: boolean, fromRow = false) {
+  async function setMember(email: string, change: { allowed: boolean } | { canary: boolean }, fromRow = false) {
     setBusy((b) => new Set(b).add(email));
     setError(null);
     setRowError(null);
     try {
-      const { member } = await apiFetch<{ member: Member }>("/api/admin/members", { method: "POST", body: { email, allowed } });
+      const { member } = await apiFetch<{ member: Member }>("/api/admin/members", { method: "POST", body: { email, ...change } });
       setMembers((list) => {
         const rest = (list ?? []).filter((m) => m.email !== member.email);
         return list?.some((m) => m.email === member.email) ? (list ?? []).map((m) => (m.email === member.email ? member : m)) : [member, ...rest];
@@ -292,7 +326,7 @@ function PeopleTab({ self }: { self: string }) {
     e.preventDefault();
     const email = newEmail.trim().toLowerCase();
     if (!email) return;
-    await setAccess(email, true);
+    await setMember(email, { allowed: true });
     setNewEmail("");
   }
 
@@ -302,6 +336,7 @@ function PeopleTab({ self }: { self: string }) {
       const hasAccess = m.isAdmin || m.allowed;
       if (filter === "allowed" && !hasAccess) return false;
       if (filter === "waiting" && hasAccess) return false;
+      if (filter === "canary" && !m.canary) return false;
       return !q || m.email.includes(q) || (m.displayName ?? "").toLowerCase().includes(q);
     });
   }, [members, query, filter]);
@@ -309,7 +344,7 @@ function PeopleTab({ self }: { self: string }) {
   const counts = useMemo(() => {
     const list = members ?? [];
     const allowed = list.filter((m) => m.isAdmin || m.allowed).length;
-    return { all: list.length, allowed, waiting: list.length - allowed };
+    return { all: list.length, allowed, waiting: list.length - allowed, canary: list.filter((m) => m.canary).length };
   }, [members]);
 
   return (
@@ -320,7 +355,8 @@ function PeopleTab({ self }: { self: string }) {
       </div>
       <p className="hint">
         Everyone who has signed in. People with access can use the included AI; everyone else can still use their own API
-        key. You can also give access to an email before that person signs in.
+        key. You can also give access to an email before that person signs in. Canary testers get new features that
+        Settings → Features rolls out to canaries, before everyone else does.
       </p>
 
       <form className="row add-member" onSubmit={add}>
@@ -344,6 +380,7 @@ function PeopleTab({ self }: { self: string }) {
               ["all", `All (${counts.all})`],
               ["allowed", `With access (${counts.allowed})`],
               ["waiting", `Without (${counts.waiting})`],
+              ["canary", `Canary (${counts.canary})`],
             ] as const
           ).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
@@ -369,6 +406,7 @@ function PeopleTab({ self }: { self: string }) {
                   <strong>
                     {name}
                     {m.isAdmin && <span className="badge">Admin</span>}
+                    {m.canary && <span className="badge canary">Canary</span>}
                     {m.email === self && <span className="badge quiet">You</span>}
                   </strong>
                   {m.displayName && <span className="muted">{m.email}</span>}
@@ -377,17 +415,30 @@ function PeopleTab({ self }: { self: string }) {
                     {m.requests > 0 && ` · ${number.format(m.requests)} AI requests · ${usd(m.costUsd)}`}
                   </span>
                 </div>
-                <label className="switch" title={m.isAdmin ? "Admins always have access" : undefined}>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={hasAccess}
-                    disabled={m.isAdmin || busy.has(m.email)}
-                    onChange={(e) => void setAccess(m.email, e.target.checked, true)}
-                    aria-label={`Included AI access for ${m.email}`}
-                  />
-                  <span>{hasAccess ? "Access" : "No access"}</span>
-                </label>
+                <div className="member-switches">
+                  <label className="switch" title={m.isAdmin ? "Admins always have access" : undefined}>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={hasAccess}
+                      disabled={m.isAdmin || busy.has(m.email)}
+                      onChange={(e) => void setMember(m.email, { allowed: e.target.checked }, true)}
+                      aria-label={`Included AI access for ${m.email}`}
+                    />
+                    <span>{hasAccess ? "Access" : "No access"}</span>
+                  </label>
+                  <label className="switch" title={m.isAdmin ? "Admins get canary features anyway" : "Gets features rolled out to canaries"}>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={!!m.canary}
+                      disabled={busy.has(m.email)}
+                      onChange={(e) => void setMember(m.email, { canary: e.target.checked }, true)}
+                      aria-label={`Canary tester: ${m.email}`}
+                    />
+                    <span>Canary</span>
+                  </label>
+                </div>
                 {rowError?.email === m.email && (
                   <div className="row-alert">
                     <InlineAlert key={rowError.id}>{rowError.message}</InlineAlert>
@@ -783,7 +834,7 @@ function timeTicks(max: number): number[] {
   return [0, step, step * 2, step * 3];
 }
 
-const PHASE_LABEL: Record<Phase, string> = { quick: "Quick check", identify: "Identify", guide: "Research and write" };
+const PHASE_LABEL: Record<Phase, string> = { quick: "Quick check", identify: "Identify", guide: "Research and write", followup: "Follow-up question" };
 
 const REASON_LABEL: Record<FeedbackReason, string> = {
   wrong_title: "Wrong title",
@@ -1182,6 +1233,12 @@ const toSizeFields = (s: SizeLimits): Record<keyof SizeLimits, string> => ({
   maxRequestKB: String(s.maxRequestKB),
 });
 
+const toFollowUpFields = (f: FollowUpLimits): Record<keyof FollowUpLimits, string> => ({
+  followUpsPerGuide: String(f.followUpsPerGuide),
+  followUpMaxSearches: String(f.followUpMaxSearches),
+  followUpMaxQuestionChars: String(f.followUpMaxQuestionChars),
+});
+
 function SettingsTab() {
   const [view, setView] = useState<SettingsView | null>(null);
   const [limit, setLimit] = useState("");
@@ -1189,6 +1246,12 @@ function SettingsTab() {
   const [sizes, setSizes] = useState<Record<keyof SizeLimits, string>>({ maxImagesPerRequest: "", maxImageKB: "", maxRequestKB: "" });
   const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
   const [enabled, setEnabled] = useState(true);
+  const [followUpScope, setFollowUpScope] = useState<FeatureScope>("off");
+  const [followUpLimits, setFollowUpLimits] = useState<Record<keyof FollowUpLimits, string>>({
+    followUpsPerGuide: "",
+    followUpMaxSearches: "",
+    followUpMaxQuestionChars: "",
+  });
   const [routing, setRouting] = useState<Routing | null>(null);
   const [health, setHealth] = useState<ModelHealth[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -1203,6 +1266,8 @@ function SettingsTab() {
     setSizes(toSizeFields(v.settings));
     setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
     setEnabled(v.settings.includedAiEnabled);
+    setFollowUpScope(v.settings.features?.followUps ?? "off");
+    setFollowUpLimits(toFollowUpFields(v.settings.followUpsPerGuide === undefined ? v.defaultFollowUpLimits : v.settings));
     setRouting(structuredClone(v.settings.routing));
   }
 
@@ -1246,6 +1311,10 @@ function SettingsTab() {
           monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
           includedAiEnabled: enabled,
           routing,
+          features: { followUps: followUpScope },
+          followUpsPerGuide: Number(followUpLimits.followUpsPerGuide),
+          followUpMaxSearches: Number(followUpLimits.followUpMaxSearches),
+          followUpMaxQuestionChars: Number(followUpLimits.followUpMaxQuestionChars),
         },
       }));
       setSaved(true);
@@ -1324,6 +1393,82 @@ function SettingsTab() {
         <p className="hint" data-testid="admin-enabled-unsaved">Save to apply. People who have the site open pick it up when they reload.</p>
       )}
 
+      <h2>Features</h2>
+      <p className="hint">
+        Roll new features out step by step: try them yourself, then with canary testers (switch them on under People),
+        then everyone. Signed-in people pick up a change when they reload; signed-out visitors within a minute or so.
+      </p>
+      <fieldset className="feature-row" data-testid="admin-feature-followUps">
+        <legend>
+          <strong>Follow-up questions</strong>
+        </legend>
+        <p className="hint">
+          A card under each guide and quick check where people ask the AI more about it, with the included AI or their own
+          key.
+        </p>
+        <div className="segmented" role="group" aria-label="Who gets follow-up questions">
+          {SCOPES.map((o) => (
+            <button key={o.value} type="button" aria-pressed={followUpScope === o.value} onClick={() => setFollowUpScope(o.value)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <p className="hint" data-testid="admin-feature-followUps-summary">
+          {SCOPE_SUMMARY[followUpScope]}
+          {followUpScope !== (view.settings.features?.followUps ?? "off") && " Save to apply."}
+        </p>
+        <div className="size-limits">
+          <div>
+            <label htmlFor={`${id}-fu-guide`}>Questions per guide</label>
+            <input
+              id={`${id}-fu-guide`}
+              type="number"
+              min={-1}
+              max={1000}
+              step={1}
+              value={followUpLimits.followUpsPerGuide}
+              onChange={(e) => setFollowUpLimits((f) => ({ ...f, followUpsPerGuide: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-fu-searches`}>Web searches per answer</label>
+            <input
+              id={`${id}-fu-searches`}
+              type="number"
+              min={0}
+              max={8}
+              step={1}
+              value={followUpLimits.followUpMaxSearches}
+              onChange={(e) => setFollowUpLimits((f) => ({ ...f, followUpMaxSearches: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-fu-chars`}>Longest question (characters)</label>
+            <input
+              id={`${id}-fu-chars`}
+              type="number"
+              min={50}
+              max={2000}
+              step={1}
+              value={followUpLimits.followUpMaxQuestionChars}
+              onChange={(e) => setFollowUpLimits((f) => ({ ...f, followUpMaxQuestionChars: e.target.value }))}
+            />
+          </div>
+        </div>
+        <p className="hint">
+          <strong>Questions per guide</strong> applies to the included AI only, per person and guide, for as long as the guide
+          lasts; -1 means no limit, and admins have none. Each answer is one included-AI request (plus any fallback tried),
+          so it also counts toward the daily request limit and spending limits below. <strong>Web searches</strong> and{" "}
+          <strong>longest question</strong> apply to everyone; 0 searches answers from the guide and the AI's own knowledge
+          ({m.provider === "gemini" ? "Gemini can't be held to a number, so above 0 it searches as it sees fit" : "the AI may search less than this"}).
+        </p>
+        <div className="actions tight">
+          <button type="button" className="secondary" onClick={() => setFollowUpLimits(toFollowUpFields(view.defaultFollowUpLimits))}>
+            Restore default follow-up limits
+          </button>
+        </div>
+      </fieldset>
+
       <h2>Models</h2>
       <p className="hint">
         The scan page's slider has four stops. Each step tries its model first, then its fallback, then the global
@@ -1386,6 +1531,43 @@ function SettingsTab() {
             })}
           </fieldset>
         ))}
+        <fieldset className="routing-level">
+          <legend>
+            <strong>Follow-up questions</strong> <span className="muted">Under guides and quick checks</span>
+          </legend>
+          {TASK_IDS.filter((t) => TASK_INFO[t].level === null).map((task) => {
+            const failing = failingFor(task);
+            return (
+              <div key={task} className="routing-task">
+                <span className="routing-step">{TASK_INFO[task].step}</span>
+                <div className="routing-fields">
+                  <label>
+                    <span className="visually-hidden">{taskLabel(task)}: model</span>
+                    <input list={`${id}-models`} spellCheck={false} autoCapitalize="off" value={r.tasks[task].model} onChange={(e) => setTask(task, "model", e.target.value)} />
+                  </label>
+                  <label>
+                    <span className="visually-hidden">{taskLabel(task)}: fallback</span>
+                    <input
+                      list={`${id}-models`}
+                      spellCheck={false}
+                      autoCapitalize="off"
+                      placeholder="Fallback (optional)"
+                      value={r.tasks[task].fallback}
+                      onChange={(e) => setTask(task, "fallback", e.target.value)}
+                    />
+                  </label>
+                </div>
+                <p className="hint">Needs a model that can search the web and answer in JSON at once, like stop 2's.</p>
+                {failing && (
+                  <p className="field-error">
+                    <code>{failing.model}</code> failed {failing.failures} of {failing.requests} times in the last 7 days
+                    {failing.lastError ? ` (last: ${failing.lastError})` : ""}.
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
         <div className="routing-task global">
           <label htmlFor={`${id}-global`} className="routing-step">Global fallback</label>
           <input

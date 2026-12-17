@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { initAccount, useAccount } from "../lib/account";
+import { initAccount, managedAi, useAccount } from "../lib/account";
+import { canRunAi, startAiRun } from "../lib/ai";
+import { useFeatures } from "../lib/features";
+import { initialKey, loadPrefs } from "../lib/settings";
 import { GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
 import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
@@ -30,6 +33,16 @@ export function SharedReportPage({ id }: { id?: string }) {
   const signedIn = account.status === "signedIn";
   // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
   const viewer = signedIn ? account.email : null;
+  // Follow-up questions: with the included AI, or a key saved on this device (a key kept only in
+  // memory doesn't outlive the scan page). A self-contained link (/r#...) doesn't sign in, so there
+  // it's what's on for guests, with a saved key.
+  const features = useFeatures(id ? account : { status: "signedOut" });
+  const [prefs] = useState(loadPrefs);
+  const [apiKey] = useState(() => initialKey(prefs, prefs.provider));
+  const managed = managedAi(account);
+  const included = managed && prefs.useIncluded ? managed : null;
+  const followUps =
+    features?.followUps && canRunAi(included, apiKey) ? { config: features.followUps, start: () => startAiRun(included, prefs, apiKey), signedIn } : undefined;
   usePageTitle(
     state.kind === "ok"
       ? shareTitle(state.payload.report)
@@ -133,6 +146,7 @@ export function SharedReportPage({ id }: { id?: string }) {
               model={state.payload.model}
               level={state.payload.level}
               expiresAt={state.saved?.expiresAt}
+              followUps={followUps}
             />
             {state.saved && <ShareBar payload={state.payload} save={{ status: "saved", ref: state.saved }} justMade={false} />}
             {state.saved && <FeedbackCard guideId={state.saved.id} quick={isQuick(state.payload.report)} signedIn={signedIn} />}

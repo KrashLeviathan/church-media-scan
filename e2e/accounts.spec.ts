@@ -1,78 +1,13 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { mockWebSource, sampleReport } from "../web/src/lib/testFixtures";
+import { mockWebSource, sampleFollowUpAnswer, sampleIdentification, sampleReport } from "../web/src/lib/testFixtures";
+import { ADMIN, AI_PATH, allowEmulators, AUTH_EMULATOR, newPage, PNG_1PX, signInWithPopup, watchCsp } from "./support";
 
 // Sign-in and the included AI, against the Auth + Firestore emulators. The AI proxy forwards to
 // scripts/mock-ai.mjs (see scripts/test-with-emulators.mjs), so no provider is called. That script
 // runs the @included-ai test once per provider and says which in E2E_AI_PROVIDER.
 
-const ADMIN = "admin@example.com"; // ADMIN_EMAILS in functions/.env.demo-church-media-scan
-const AUTH_EMULATOR = "http://127.0.0.1:9099";
-/** The Functions emulator: the app calls the `ai` function here directly, as it does in production. */
-const FUNCTIONS_EMULATOR = "http://127.0.0.1:5001";
 const AI_PROVIDER = process.env.E2E_AI_PROVIDER || "gemini";
-/** An included-AI request, through the Hosting rewrite or straight to the function; group 1 is the provider. */
-const AI_PATH = /^(?:\/api\/ai|\/[\w-]+\/us-central1\/ai)\/(\w+)\//;
 const PROVIDER_HOSTS = ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com"];
-
-const PNG_1PX = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-  "base64",
-);
-
-/**
- * The production CSP (served by the Hosting emulator) only allows Google's real sign-in hosts and the
- * real `ai` function. Add the local Auth and Functions emulators to it, and nothing else, so the rest
- * of the policy is still tested.
- */
-async function allowEmulators(page: Page) {
-  await page.route(
-    (url) => url.origin === "http://127.0.0.1:5002",
-    async (route) => {
-      if (route.request().resourceType() !== "document") return route.fallback();
-      const res = await route.fetch();
-      const headers = res.headers();
-      headers["content-security-policy"] = (headers["content-security-policy"] ?? "")
-        .replace("connect-src 'self'", `connect-src 'self' ${AUTH_EMULATOR} ${FUNCTIONS_EMULATOR}`)
-        .replace("frame-src 'self'", `frame-src 'self' ${AUTH_EMULATOR}`);
-      await route.fulfill({ response: res, headers });
-    },
-  );
-}
-
-function watchCsp(page: Page) {
-  const errors: string[] = [];
-  page.on("console", (msg) => {
-    if (msg.type() === "error" && /Content Security Policy/i.test(msg.text())) errors.push(msg.text());
-  });
-  return errors;
-}
-
-/** Completes the Auth emulator's stand-in for Google's account chooser. */
-async function signInWithPopup(page: Page, email: string, start: () => Promise<void>) {
-  const popupPromise = page.waitForEvent("popup");
-  await start();
-  const popup = await popupPromise;
-  await popup.waitForLoadState();
-  // Listen before clicking: the popup can close as soon as the account is chosen.
-  const closed = popup.isClosed() ? Promise.resolve() : popup.waitForEvent("close");
-  const existing = popup.locator("#accounts-list li", { hasText: email });
-  if (await existing.count()) {
-    await existing.first().click();
-  } else {
-    await popup.locator("#add-account-button button, #add-account-button").first().click();
-    await popup.locator("#email-input").fill(email);
-    await popup.locator("#display-name-input").fill(email.split("@")[0]!);
-    await popup.locator("#sign-in").click();
-  }
-  await closed;
-}
-
-async function newPage(browser: Browser) {
-  const context = await browser.newContext({ ...test.info().project.use });
-  const page = await context.newPage();
-  await allowEmulators(page);
-  return page;
-}
 
 test("a signed-in person without access is told to ask an admin, and can still bring their own key", async ({ page }) => {
   const csp = watchCsp(page);
@@ -374,4 +309,205 @@ test("signed in, the slider starts where the person last left it, on any device"
   await expect(laptop.getByRole("slider", { name: "How thorough?" })).toHaveValue("2");
   await phone.context().close();
   await laptop.context().close();
+});
+
+/** Saves the admin page's settings and waits for the confirmation. */
+async function saveSettings(admin: Page) {
+  await admin.getByRole("button", { name: "Save settings" }).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+}
+
+async function setFollowUpScope(admin: Page, scope: "Off" | "Admins only" | "Canary" | "Everyone") {
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  await admin.getByRole("group", { name: "Who gets follow-up questions" }).getByRole("button", { name: scope, exact: true }).click();
+  await saveSettings(admin);
+}
+
+async function signInAdmin(browser: Browser) {
+  const admin = await newPage(browser);
+  await admin.goto("/admin");
+  await signInWithPopup(admin, ADMIN, () => admin.getByRole("button", { name: "Sign in with Google" }).click());
+  await expect(admin.getByRole("heading", { name: "People" })).toBeVisible();
+  return admin;
+}
+
+// These change the follow-up flag for everyone, so they stay in this file, which runs one test at a
+// time, with the other test that changes settings. Each puts the flag back to Off.
+test(`follow-up questions: the admin rolls them out to canary testers, who ask within the per-guide limit (${AI_PROVIDER})`, { tag: "@included-ai" }, async ({ browser }) => {
+  test.setTimeout(90_000);
+  const email = `canary-${Date.now()}@example.com`;
+  const person = await newPage(browser);
+  await person.goto("/");
+  await person.getByTestId("get-started").click();
+  await signInWithPopup(person, email, () => person.getByRole("button", { name: "Sign in with Google" }).click());
+  await expect(person.getByTestId("no-access")).toBeVisible();
+
+  // The admin gives them the included AI, and turns follow-ups on for admins only, two per guide.
+  const admin = await signInAdmin(browser);
+  await admin.getByRole("searchbox", { name: "Search people" }).fill(email);
+  await admin.getByRole("switch", { name: `Included AI access for ${email}` }).click();
+  await expect(admin.getByRole("switch", { name: `Included AI access for ${email}` })).toBeChecked();
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  const feature = admin.getByTestId("admin-feature-followUps");
+  await feature.getByLabel("Questions per guide").fill("2");
+  await feature.getByRole("button", { name: "Admins only", exact: true }).click();
+  await expect(admin.getByTestId("admin-feature-followUps-summary")).toContainText("Save to apply.");
+  await saveSettings(admin);
+  await expect(admin.getByTestId("admin-feature-followUps-summary")).not.toContainText("Save to apply.");
+
+  // Not an admin: no card under the guide.
+  const ai: { task?: string; guide?: string }[] = [];
+  person.on("request", (r) => {
+    if (AI_PATH.test(new URL(r.url()).pathname) && r.method() === "POST") {
+      ai.push({ task: r.headers()["x-cms-task"], guide: r.headers()["x-cms-guide"] });
+    }
+  });
+  await person.reload();
+  await person.getByRole("button", { name: `Menu, signed in as ${email}` }).click();
+  await person.getByRole("button", { name: "AI settings" }).click();
+  await expect(person.getByRole("radio", { name: /Included AI/ })).toBeChecked();
+  await person.getByRole("button", { name: "Done" }).click();
+  await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await person.getByRole("button", { name: "Review it" }).click();
+  const report = person.getByTestId("report");
+  await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await expect(person.getByTestId("share-status")).toContainText("Saved until");
+  await expect(person.getByTestId("follow-ups")).toHaveCount(0);
+
+  // Canary testers: still not them, until the admin makes them one.
+  await setFollowUpScope(admin, "Canary");
+  await person.reload();
+  await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await expect(person.getByTestId("follow-ups")).toHaveCount(0);
+
+  await admin.getByRole("tab", { name: "People" }).click();
+  await admin.getByRole("searchbox", { name: "Search people" }).fill(email);
+  const canary = admin.getByRole("switch", { name: `Canary tester: ${email}` });
+  await expect(canary).not.toBeChecked();
+  await canary.click();
+  await expect(canary).toBeChecked();
+  await admin.getByRole("button", { name: /^Canary \(\d+\)$/ }).click();
+  await expect(admin.getByRole("switch", { name: `Canary tester: ${email}` })).toBeVisible();
+
+  await person.reload();
+  const card = person.getByTestId("follow-ups");
+  await expect(card).toBeVisible();
+  // Between "Talk about it" and the other reviews.
+  const order = await report.getByRole("heading", { level: 2 }).allTextContents();
+  expect(order.indexOf("Ask a follow-up")).toBe(order.indexOf("Talk about it") + 1);
+  expect(order.indexOf("Check other reviews")).toBe(order.indexOf("Ask a follow-up") + 1);
+
+  ai.length = 0;
+  await card.getByLabel("Your question").fill("How scary is the battle?");
+  await card.getByRole("button", { name: "Ask" }).click();
+  await expect(card.getByTestId("follow-up-answer")).toHaveCount(1);
+  await expect(card.getByTestId("follow-up-answer")).toContainText(sampleFollowUpAnswer);
+  await expect(card.getByRole("link", { name: new RegExp(mockWebSource.title) })).toHaveAttribute("href", mockWebSource.url);
+  await expect(card.getByTestId("follow-up-left")).toHaveText("1 question left for this guide.");
+  // One request through the proxy, tagged with the task and an opaque key for this guide.
+  expect(ai).toEqual([{ task: "followup.answer", guide: expect.stringMatching(/^g-[0-9a-z]+$/) }]);
+
+  // The second uses the last one; the box closes.
+  await card.getByLabel("Your question").fill("Is there bad language?");
+  await card.getByLabel("Your question").press("Enter");
+  await expect(card.getByTestId("follow-up-answer")).toHaveCount(2);
+  await expect(card.getByTestId("follow-up-closed")).toContainText("most follow-up questions the included AI allows for this guide (2)");
+  await expect(card.getByLabel("Your question")).toHaveCount(0);
+  expect(new Set(ai.map((a) => a.guide)).size).toBe(1);
+
+  // The thread stays for this tab. Asking again after a reload is refused by the proxy.
+  await person.reload();
+  await expect(card.getByTestId("follow-up-answer")).toHaveCount(2);
+  await card.getByLabel("Your question").fill("One more?");
+  await card.getByRole("button", { name: "Ask" }).click();
+  await expect(card.getByTestId("follow-up-closed")).toContainText("most follow-up questions the included AI allows for this guide (2)");
+  await expect(card.getByTestId("follow-up-error")).toHaveCount(0);
+  await expect(card.getByTestId("follow-up-answer")).toHaveCount(2);
+
+  // The admin sees the follow-ups in the model health table.
+  await admin.getByRole("tab", { name: "Usage & costs" }).click();
+  await expect(admin.getByTestId("model-health").getByRole("row").filter({ hasText: "Follow-up questions · Search and answer" }).first()).toBeVisible();
+
+  // Back to off, with the default limits, for the other tests.
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  await feature.getByRole("button", { name: "Restore default follow-up limits" }).click();
+  await expect(feature.getByLabel("Questions per guide")).toHaveValue("10");
+  await setFollowUpScope(admin, "Off");
+  await person.reload();
+  await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  await expect(person.getByTestId("follow-ups")).toHaveCount(0);
+
+  await person.context().close();
+  await admin.context().close();
+});
+
+const GEMINI_KEY = "AIza-e2e-follow-up-key";
+const GEMINI_CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS", "content-type": "application/json" };
+
+/** A signed-out visitor with their own Gemini key, faked at the network layer, who scans a cover. */
+async function guestScan(browser: Browser) {
+  const page = await newPage(browser);
+  const calls: string[] = [];
+  const leaks: string[] = [];
+  await page.route("https://covers.openlibrary.org/**", (route) => route.abort());
+  await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: GEMINI_CORS });
+    if (req.method() === "GET") {
+      return route.fulfill({ status: 200, headers: GEMINI_CORS, body: JSON.stringify({ models: [{ name: "models/gemini-e2e", supportedGenerationMethods: ["generateContent"] }] }) });
+    }
+    const body = req.postData() ?? "";
+    const kind = body.includes("follow-up questions") ? "followup" : body.includes("You research the content") ? "research" : body.includes("You identify") ? "identification" : "report";
+    calls.push(kind);
+    const text =
+      kind === "followup"
+        ? JSON.stringify({ onTopic: true, answer: sampleFollowUpAnswer })
+        : kind === "research"
+          ? "Research notes: Plugged In says ..."
+          : JSON.stringify(kind === "identification" ? sampleIdentification : sampleReport);
+    const grounding = kind === "followup" ? { groundingMetadata: { webSearchQueries: ["q"], groundingChunks: [{ web: { uri: mockWebSource.url, title: mockWebSource.title } }] } } : {};
+    return route.fulfill({ status: 200, headers: GEMINI_CORS, body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP", ...grounding }] }) });
+  });
+  page.on("request", (r) => {
+    if (new URL(r.url()).hostname !== "127.0.0.1") return;
+    if ([r.url(), JSON.stringify(r.headers()), r.postData() ?? ""].join("\n").includes(GEMINI_KEY)) leaks.push(r.url());
+  });
+  await page.goto("/");
+  await page.getByTestId("get-started").click();
+  await page.getByLabel("Provider", { exact: true }).selectOption({ label: "Google (Gemini)" });
+  await page.getByLabel("API key", { exact: true }).fill(GEMINI_KEY);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await page.getByRole("button", { name: "Review it" }).click();
+  await expect(page.getByTestId("report").getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+  return { page, calls, leaks };
+}
+
+test("follow-up questions: rolled out to everyone, a signed-out visitor asks with their own key", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const admin = await signInAdmin(browser);
+  await setFollowUpScope(admin, "Canary");
+
+  // Canary testers sign in, so a visitor who hasn't doesn't get it.
+  const first = await guestScan(browser);
+  await expect(first.page.getByTestId("follow-ups")).toHaveCount(0);
+  await first.page.context().close();
+
+  await setFollowUpScope(admin, "Everyone");
+  // A new visitor (the flag is cached for a minute in the browser).
+  const { page, calls, leaks } = await guestScan(browser);
+  const card = page.getByTestId("follow-ups");
+  await expect(card).toBeVisible();
+  // No limit with their own key, so no count.
+  await card.getByRole("group", { name: "Suggested questions" }).getByRole("button").first().click();
+  await expect(card.getByTestId("follow-up-answer")).toContainText(sampleFollowUpAnswer);
+  await expect(card.getByRole("link", { name: new RegExp(mockWebSource.title) })).toHaveAttribute("href", mockWebSource.url);
+  await expect(card.getByTestId("follow-up-left")).toHaveCount(0);
+  // Straight to Gemini; the key never reaches our servers.
+  expect(calls.at(-1)).toBe("followup");
+  expect(leaks).toEqual([]);
+
+  await setFollowUpScope(admin, "Off");
+  await page.context().close();
+  await admin.context().close();
 });

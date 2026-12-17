@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ProviderError } from "./providers";
 import { byoRouting, chainFor, withFallback, type Routing } from "./routing";
-import { analyzeMedia, quickCheck, type AiSettings } from "./scan";
+import { analyzeMedia, askFollowUp, quickCheck, type AiSettings } from "./scan";
 import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixtures";
 
 const routing = (): Routing => ({
@@ -13,6 +13,7 @@ const routing = (): Routing => ({
     "full3.review": { model: "lite", fallback: "" },
     "full4.identify": { model: "lite", fallback: "" },
     "full4.review": { model: "flash", fallback: "flash-old" },
+    "followup.answer": { model: "flash-preview", fallback: "lite" },
   },
   globalFallback: "lite-old",
 });
@@ -37,6 +38,7 @@ describe("chainFor", () => {
     expect(r.tasks["quick2.check"].model).toBe("review-model");
     expect(r.tasks["full3.review"].model).toBe("id-model");
     expect(r.tasks["full4.review"].model).toBe("review-model");
+    expect(r.tasks["followup.answer"].model).toBe("review-model");
     expect(byoRouting("openai", "a", "b").tasks["quick1.decide"].model).toBe("");
   });
 });
@@ -83,7 +85,9 @@ function gemini(broken: string[]) {
     if (broken.includes(model)) return new Response("{}", { status: 404 });
     const body = String(init?.body);
     const grounded = body.includes("googleSearch");
-    const text = body.includes("quick answers")
+    const text = body.includes("follow-up questions")
+      ? JSON.stringify({ onTopic: true, answer: "Plugged In says the battle scenes are brief." })
+      : body.includes("quick answers")
       ? JSON.stringify(sampleQuickDraft)
       : grounded
         ? "Notes: Plugged In says it's mild."
@@ -128,5 +132,39 @@ describe("scan levels with fallbacks", () => {
     const { model } = await analyzeMedia(settings, "full4.review", sampleIdentification, [], "Prompt");
     expect(model).toBe("flash-old");
     expect(calls.map((c) => c.model)).toEqual(["flash", "flash-old", "flash-old"]);
+  });
+});
+
+describe("follow-up questions", () => {
+  const input = { report: sampleReport, guide: "g-0123456789abcdef", history: [], question: "Is the battle scary?", maxSearches: 2 };
+
+  it("search and answer with the follow-up task's models, tagged with the guide for the included AI", async () => {
+    const { f, calls } = gemini(["flash-preview"]);
+    const settings: AiSettings = { provider: "gemini", apiKey: "k", routing: routing(), fetch: f, tagRequests: true };
+    const { value, model } = await askFollowUp(settings, input);
+    expect(model).toBe("lite");
+    expect(value).toEqual({
+      answer: "Plugged In says the battle scenes are brief.",
+      onTopic: true,
+      sources: [{ title: "pluggedin.com", url: "https://www.pluggedin.com/x" }],
+      searched: true,
+    });
+    expect(calls.map((c) => [c.model, c.headers.get("x-cms-task"), c.headers.get("x-cms-attempt"), c.headers.get("x-cms-guide")])).toEqual([
+      ["flash-preview", "followup.answer", "primary", "g-0123456789abcdef"],
+      ["lite", "followup.answer", "fallback", "g-0123456789abcdef"],
+    ]);
+  });
+
+  it("answer without searching when the admin allows no searches", async () => {
+    const { f } = gemini([]);
+    const bodies: string[] = [];
+    const spy = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(String(init?.body));
+      return f(url, init);
+    }) as typeof fetch;
+    const { value } = await askFollowUp({ provider: "gemini", apiKey: "k", routing: routing(), fetch: spy }, { ...input, maxSearches: 0 });
+    expect(value.searched).toBe(false);
+    expect(bodies[0]).not.toContain("googleSearch");
+    expect(bodies[0]).toContain("can't search the web");
   });
 });

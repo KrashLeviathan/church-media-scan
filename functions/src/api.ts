@@ -1,23 +1,27 @@
 import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, MAX_BODY_BYTES, defaultSettings } from "./aiProxy.js";
 import type { ServerConfig } from "./config.js";
+import { DEFAULT_FOLLOW_UP_LIMITS, featuresView, FOLLOW_UP_RANGES, GUEST, type FeaturesView } from "./features.js";
 import { handleGuides } from "./guides.js";
 import { handleMetrics, metricsReport } from "./metrics.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { parseRouting, routingModels, TASK_IDS, type Routing } from "./routing.js";
-import { dayOf, emptyDay, isScanLevel, newMember, usedToday, type ScanLevel, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
+import { dayOf, emptyDay, FEATURE_IDS, isFeatureScope, isScanLevel, newMember, usedToday, type ScanLevel, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
 import { DEFAULT_PRICES, isPrice, priceFor, UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
  * Same-origin JSON API behind the Hosting rewrite /api/** (paths may arrive with or without /api):
- *   POST /api/session            record a sign-in; returns access, the included-AI settings and saved preferences
+ *   POST /api/session            record a sign-in; returns access, the included-AI settings, features and saved preferences
+ *   GET  /api/features           the features that are on for people who aren't signed in (no sign-in needed)
  *   PUT  /api/prefs              { level } remember the scan page's slider stop for this account
  *   GET  /api/admin/members      everyone who has signed in or been added
- *   POST /api/admin/members      { email, allowed } grant or remove access (adds the email if new)
+ *   POST /api/admin/members      { email, allowed?, canary? } grant or remove access, or make someone a
+ *                                canary tester (adds the email if new)
  *   GET  /api/admin/usage?days=N usage and estimated cost for the last N days
  *   GET  /api/admin/metrics?days=N  how long scans and AI requests took, and feedback on guides
  *   GET  /api/admin/settings     daily limit, prices and the included-AI configuration
  *   PUT  /api/admin/settings     { dailyRequestLimit, prices, maxImagesPerRequest, maxImageKB, maxRequestKB,
- *                                  dailySpendLimitUsd, monthlySpendLimitUsd, includedAiEnabled, routing }
+ *                                  dailySpendLimitUsd, monthlySpendLimitUsd, includedAiEnabled, routing,
+ *                                  features, followUpsPerGuide, followUpMaxSearches, followUpMaxQuestionChars }
  *   /api/guides/**               saved guides and history (see guides.ts)
  *   POST /api/metrics/scan       how long part of a scan took (see metrics.ts)
  */
@@ -48,6 +52,10 @@ export interface SessionResponse {
   } | null;
   /** The slider stop this person last chose, on any device; null until they first move it. */
   level: ScanLevel | null;
+  /** A canary tester (see features.ts). */
+  canary: boolean;
+  /** The features that are on for this person, with their settings. */
+  features: FeaturesView;
 }
 
 export type MemberView = Member & { isAdmin: boolean };
@@ -59,6 +67,12 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   const path = req.path.replace(/^\/api(?=\/)/, "").replace(/\/+$/, "");
   if (path === "/guides" || path.startsWith("/guides/")) return handleGuides(req, path, { ...deps, now });
   if (path.startsWith("/metrics/")) return handleMetrics(req, path, { ...deps, now });
+  if (path === "/features") {
+    if (req.method !== "GET") return error(405, "method_not_allowed", "Use GET.");
+    const settings = await deps.store.getSettings(defaultSettings(deps.config));
+    // The same for every guest, so the CDN can serve it for a minute; a change shows up within that.
+    return json(200, { features: featuresView(settings, GUEST) }, { "Cache-Control": "public, max-age=60, s-maxage=60" });
+  }
   const known = ["/session", "/prefs", "/admin/members", "/admin/usage", "/admin/metrics", "/admin/settings"];
   if (!known.includes(path)) return error(404, "not_found", "Not found.");
 
@@ -85,9 +99,15 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
     if (req.method === "POST") {
       const body = parseBody(req);
       const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-      if (!EMAIL.test(email) || typeof body?.allowed !== "boolean") return error(400, "bad_request", "Send { email, allowed }.");
-      const m = await deps.store.setAllowed(email, body.allowed, who.email, now());
-      return json(200, { member: { ...m, isAdmin: deps.config.adminEmails.has(m.email) } });
+      const allowed = body?.allowed;
+      const canary = body?.canary;
+      const ok = (v: unknown) => v === undefined || typeof v === "boolean";
+      if (!EMAIL.test(email) || !ok(allowed) || !ok(canary) || (allowed === undefined && canary === undefined)) {
+        return error(400, "bad_request", "Send { email, allowed } or { email, canary }.");
+      }
+      let m = typeof allowed === "boolean" ? await deps.store.setAllowed(email, allowed, who.email, now()) : null;
+      if (typeof canary === "boolean") m = await deps.store.setCanary(email, canary, who.email, now());
+      return json(200, { member: { ...m!, isAdmin: deps.config.adminEmails.has(m!.email) } });
     }
     return error(405, "method_not_allowed", "Use GET or POST.");
   }
@@ -116,7 +136,8 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
     now,
   );
   const allowed = who.isAdmin || member.allowed;
-  const settings = allowed ? await deps.store.getSettings(defaultSettings(deps.config)) : null;
+  const all = await deps.store.getSettings(defaultSettings(deps.config));
+  const settings = allowed ? all : null;
   return {
     email: who.email,
     displayName: who.displayName,
@@ -133,6 +154,8 @@ async function session(who: Identity, deps: ApiDeps, now: Date): Promise<Session
         }
       : null,
     level: member.level ?? null,
+    canary: member.canary,
+    features: featuresView(all, { signedIn: true, isAdmin: who.isAdmin, canary: member.canary }),
   };
 }
 
@@ -270,6 +293,7 @@ async function settingsView(deps: ApiDeps) {
     defaultPrices: DEFAULT_PRICES,
     defaultSizeLimits: DEFAULT_SIZE_LIMITS,
     defaultSpendLimits: DEFAULT_SPEND_LIMITS,
+    defaultFollowUpLimits: DEFAULT_FOLLOW_UP_LIMITS,
     unpricedRequestUsd: UNPRICED_REQUEST_USD,
     defaultRouting: deps.config.defaultRouting,
     /** Models named in the routing that no price covers. */
@@ -323,7 +347,23 @@ function parseSettings(body: Record<string, unknown> | null, current: AppSetting
   // Older admin pages send neither of these: they keep their current values.
   const includedAiEnabled = body?.includedAiEnabled ?? current.includedAiEnabled;
   if (typeof includedAiEnabled !== "boolean") return "includedAiEnabled must be true or false.";
-  const routing = body?.routing === undefined ? current.routing : parseRouting(body.routing, provider);
+  const routing = body?.routing === undefined ? current.routing : parseRouting(body.routing, provider, current.routing);
   if (typeof routing === "string") return routing;
-  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend, includedAiEnabled, routing };
+  // Features and follow-up limits: older admin pages don't send them, so they keep their current values.
+  const features = { ...current.features };
+  const sentFeatures = body?.features;
+  if (sentFeatures !== undefined && (!sentFeatures || typeof sentFeatures !== "object" || Array.isArray(sentFeatures))) return "features must be an object.";
+  for (const f of FEATURE_IDS) {
+    const v = (sentFeatures as Record<string, unknown> | undefined)?.[f];
+    if (v === undefined) continue;
+    if (!isFeatureScope(v)) return `features.${f} must be off, admins, canary or all.`;
+    features[f] = v;
+  }
+  const followUps = {} as Record<keyof typeof DEFAULT_FOLLOW_UP_LIMITS, number>;
+  for (const [key, min, max] of FOLLOW_UP_RANGES) {
+    const v = body?.[key] ?? current[key];
+    if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) return `${key} must be a whole number from ${min} to ${max}.`;
+    followUps[key] = v;
+  }
+  return { dailyRequestLimit: limit, prices: out, ...sizes, ...spend, includedAiEnabled, routing, features, ...followUps };
 }

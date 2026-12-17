@@ -10,7 +10,8 @@ import { ownerHeaders } from "./saved";
  * or what they scanned. A failure to send is ignored.
  */
 
-export type ScanPhase = "identify" | "guide" | "quick";
+/** "followup": answering a follow-up question about a guide or quick check, at the stop it was made at. */
+export type ScanPhase = "identify" | "guide" | "quick" | "followup";
 export type ScanOutcome = "ok" | "error" | "cancelled";
 
 export interface ScanTiming {

@@ -1,6 +1,7 @@
 import { LEVEL_INFO, type Level as ScanLevel } from "../lib/routing";
 import { QUICK_LEVELS, QUICK_QUESTIONS, type QuickLevelId, type QuickQuestionId, type QuickReport } from "../lib/schema";
 import { BoltIcon, MEDIA_ICON, ShieldIcon } from "./Icons";
+import { FollowUpCard, type FollowUpSetup } from "./FollowUpCard";
 import { CrossIcon, LevelBadge, MoreReviews, GuideMeta, TYPE_LABEL } from "./ReportParts";
 import { ratingLabel } from "../lib/rating";
 
@@ -17,12 +18,14 @@ export function QuickReportView({
   model,
   level,
   expiresAt,
+  followUps,
 }: {
   report: QuickReport;
   generatedAt?: string;
   model?: string;
   level?: ScanLevel;
   expiresAt?: string;
+  followUps?: FollowUpSetup;
 }) {
   const { media } = report;
   const TypeIcon = MEDIA_ICON[media.mediaType] ?? MEDIA_ICON.other;
@@ -117,6 +120,8 @@ export function QuickReportView({
           <p className="overview">{report.faith}</p>
         </section>
       )}
+
+      {followUps && <FollowUpCard key={`${generatedAt}|${media.title}`} report={report} generatedAt={generatedAt} level={level} {...followUps} />}
 
       <MoreReviews title={media.title} mediaType={media.mediaType} sources={report.sources} sourcesHeading="Pages the AI read for this check">
         AI-generated quick check ({level && `thoroughness: ${LEVEL_INFO[level].name}, `}confidence: {report.confidence}

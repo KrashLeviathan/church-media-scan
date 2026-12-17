@@ -100,6 +100,14 @@ export const ChatIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const QuestionIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 11.5a7.5 7.5 0 0 1-11.1 6.6L4 19.5l1.4-4.4A7.5 7.5 0 1 1 20 11.5z" />
+    <path d="M10.2 9.4a2.3 2.3 0 0 1 4.4.9c0 1.5-2.1 1.9-2.1 3.2" />
+    <path d="M12.5 15.9h.01" />
+  </Svg>
+);
+
 export const AlertIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 4 2.8 19.5h18.4z" />

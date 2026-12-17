@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, defaultSettings, errorBody, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
+import { capFollowUpSearches, DEFAULT_SIZE_LIMITS, DEFAULT_SPEND_LIMITS, defaultSettings, errorBody, followUpKey, handleAiProxy, upstreamMessage, type ProxyDeps } from "./aiProxy.js";
 import { loadConfig } from "./config.js";
+import { DEFAULT_FOLLOW_UP_LIMITS } from "./features.js";
 import type { DecodedToken, HttpRequest } from "./http.js";
 import { MemoryStore } from "./store.js";
 import { DEFAULT_PRICES } from "./usage.js";
 
 const NOW = new Date("2026-12-12T15:00:00Z");
+const FOLLOW_UPS = { features: { followUps: "off" as const }, ...DEFAULT_FOLLOW_UP_LIMITS };
 const ORIGIN = "https://churchmediascan.com";
 
 const TOKENS: Record<string, DecodedToken> = {
@@ -136,20 +138,20 @@ describe("AI proxy", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers["x-cms-error"]).toBe("daily_limit");
 
-    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
+    await store.saveSettings({ dailyRequestLimit: 10, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting, ...FOLLOW_UPS });
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
     // No price configured for this model any more: the request is recorded as unpriced.
     expect(store.events.at(-1)!.costUsd).toBeNull();
 
     // A new day resets the count.
-    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
+    await store.saveSettings({ dailyRequestLimit: 3, prices: {}, ...DEFAULT_SIZE_LIMITS, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting, ...FOLLOW_UPS });
     deps.now = () => new Date("2026-12-13T00:00:01Z");
     expect((await handleAiProxy(request(), deps)).status).toBe(200);
   });
 
   it("stops each person at the daily and monthly spending limits, but not admins", async () => {
     // Each request costs $0.02035 (see the first test). No request-count limit here.
-    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, includedAiEnabled: true, routing: deps.config.defaultRouting });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: DEFAULT_PRICES, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.05, monthlySpendLimitUsd: 0.1, includedAiEnabled: true, routing: deps.config.defaultRouting, ...FOLLOW_UPS });
     const statuses = async (n: number, token?: string) => {
       const out: number[] = [];
       for (let i = 0; i < n; i++) out.push((await handleAiProxy(request({ token }), deps)).status);
@@ -175,7 +177,7 @@ describe("AI proxy", () => {
   });
 
   it("counts requests for a model with no price at a fixed estimate toward the spending limits", async () => {
-    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, includedAiEnabled: true, routing: deps.config.defaultRouting });
+    await store.saveSettings({ dailyRequestLimit: 0, prices: {}, ...DEFAULT_SIZE_LIMITS, dailySpendLimitUsd: 0.12, monthlySpendLimitUsd: 5, includedAiEnabled: true, routing: deps.config.defaultRouting, ...FOLLOW_UPS });
     const statuses: number[] = [];
     for (let i = 0; i < 4; i++) statuses.push((await handleAiProxy(request(), deps)).status);
     // $0, $0.05, $0.10 counted before each: the fourth is refused.
@@ -460,7 +462,7 @@ describe("AI proxy", () => {
     });
 
     it("uses the limits an admin sets", async () => {
-      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting });
+      await store.saveSettings({ dailyRequestLimit: 0, prices: {}, maxImagesPerRequest: 2, maxImageKB: 600, maxRequestKB: 2048, ...DEFAULT_SPEND_LIMITS, includedAiEnabled: true, routing: deps.config.defaultRouting, ...FOLLOW_UPS });
       expect((await handleAiProxy(withContent(anthropicImage(500), anthropicImage(500)), deps)).status).toBe(200);
       expect((await handleAiProxy(withContent(anthropicImage(601)), deps)).status).toBe(413);
       expect((await handleAiProxy(withContent(anthropicImage(10), anthropicImage(10), anthropicImage(10)), deps)).status).toBe(400);
@@ -486,6 +488,113 @@ describe("AI proxy", () => {
       expect((await handleAiProxy(gReq(gImg(1501)), gemini)).status).toBe(413);
       expect((await handleAiProxy(gReq(gImg(10, "application/pdf")), gemini)).status).toBe(400);
       expect((await handleAiProxy(gReq({ fileData: { fileUri: "gs://x/y.jpg", mimeType: "image/jpeg" } }), gemini)).status).toBe(400);
+    });
+  });
+
+  describe("follow-up questions", () => {
+    const GUIDE = "g-0123456789abcdef";
+    const followUp = (over: { attempt?: string; guide?: string | null; token?: string; tools?: unknown[] } = {}) =>
+      request({
+        token: over.token,
+        body: {
+          model: "claude-sonnet-5-5",
+          max_tokens: 2000,
+          messages: [],
+          ...(over.tools ? { tools: over.tools } : {}),
+        },
+        headers: {
+          origin: ORIGIN,
+          authorization: `Bearer ${over.token ?? "token-alice-xxxxxxxxxxxxxxxx"}`,
+          "x-cms-task": "followup.answer",
+          "x-cms-attempt": over.attempt ?? "primary",
+          ...(over.guide === null ? {} : { "x-cms-guide": over.guide ?? GUIDE }),
+        },
+      });
+    const setFeature = async (scope: "off" | "admins" | "canary" | "all", over: Partial<Record<keyof typeof DEFAULT_FOLLOW_UP_LIMITS, number>> = {}) =>
+      store.saveSettings({ ...defaultSettings(deps.config), dailyRequestLimit: 0, features: { followUps: scope }, ...over });
+
+    it("refuses them unless the feature is on for the person", async () => {
+      await setFeature("off");
+      const off = await handleAiProxy(followUp(), deps);
+      expect(off.status).toBe(403);
+      expect(off.headers["x-cms-error"]).toBe("feature_off");
+      expect(upstream).not.toHaveBeenCalled();
+
+      await setFeature("admins");
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(403);
+      expect((await handleAiProxy(followUp({ token: "token-admin-xxxxxxxxxxxxxxxx" }), deps)).status).toBe(200);
+
+      await setFeature("canary");
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(403);
+      await store.setCanary("alice@example.com", true, "admin@example.com", NOW);
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(200);
+      expect((await handleAiProxy(followUp({ token: "token-admin-xxxxxxxxxxxxxxxx" }), deps)).status).toBe(200);
+
+      await store.setCanary("alice@example.com", false, "admin@example.com", NOW);
+      await setFeature("all");
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(200);
+      // Scans themselves never depend on it.
+      await setFeature("off");
+      expect((await handleAiProxy(request(), deps)).status).toBe(200);
+    });
+
+    it("needs the guide it is about", async () => {
+      await setFeature("all");
+      for (const guide of [null, "short", "has spaces in it", "x".repeat(65)]) {
+        expect((await handleAiProxy(followUp({ guide }), deps)).status, String(guide)).toBe(400);
+      }
+    });
+
+    it("limits the questions per guide, counting a question's fallbacks once", async () => {
+      await setFeature("all", { followUpsPerGuide: 2 });
+      const first = await handleAiProxy(followUp(), deps);
+      expect(first.headers["x-cms-followups-left"]).toBe("1");
+      expect(first.headers["Access-Control-Expose-Headers"]).toContain("x-cms-followups-left");
+      // The same question tried with the fallback model doesn't count.
+      expect((await handleAiProxy(followUp({ attempt: "fallback" }), deps)).status).toBe(200);
+      expect((await handleAiProxy(followUp(), deps)).headers["x-cms-followups-left"]).toBe("0");
+      const refused = await handleAiProxy(followUp(), deps);
+      expect(refused.status).toBe(429);
+      expect(refused.headers["x-cms-error"]).toBe("followup_limit");
+      expect(refused.headers["x-cms-followups-left"]).toBe("0");
+      expect(JSON.parse(refused.body).error.message).toMatch(/\(2\).*own API key/);
+
+      // Another guide has its own count; the member record keeps only a hash of the guide's key.
+      expect((await handleAiProxy(followUp({ guide: "g-fedcba9876543210" }), deps)).status).toBe(200);
+      const alice = await store.getMember("alice@example.com");
+      expect(Object.keys(alice!.followUps)).toEqual(expect.arrayContaining([followUpKey(GUIDE), followUpKey("g-fedcba9876543210")]));
+      expect(JSON.stringify(alice!.followUps)).not.toContain(GUIDE);
+
+      // Admins have no limit; -1 means none for anyone.
+      expect((await handleAiProxy(followUp({ token: "token-admin-xxxxxxxxxxxxxxxx" }), deps)).headers["x-cms-followups-left"]).toBeUndefined();
+      await setFeature("all", { followUpsPerGuide: -1 });
+      const unlimited = await handleAiProxy(followUp(), deps);
+      expect(unlimited.status).toBe(200);
+      expect(unlimited.headers["x-cms-followups-left"]).toBeUndefined();
+    });
+
+    it("starts a guide's count afresh after the retention period", async () => {
+      await setFeature("all", { followUpsPerGuide: 1 });
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(200);
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(429);
+      deps.now = () => new Date(NOW.getTime() + 32 * 86_400_000);
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(200);
+    });
+
+    it("caps their web searches at the admin's limit", async () => {
+      await setFeature("all", { followUpMaxSearches: 2 });
+      await handleAiProxy(followUp({ tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 8 }] }), deps);
+      expect(JSON.parse(upstream.mock.calls[0]![1].body).tools[0].max_uses).toBe(2);
+
+      await setFeature("all", { followUpMaxSearches: 0 });
+      const searching = await handleAiProxy(followUp({ tools: [{ type: "web_search_20260209", name: "web_search" }] }), deps);
+      expect(searching.status).toBe(400);
+      expect((await handleAiProxy(followUp(), deps)).status).toBe(200);
+
+      const openai: Record<string, unknown> = { tools: [{ type: "web_search" }], max_tool_calls: 8 };
+      expect(capFollowUpSearches("openai", openai, 3)).toBeNull();
+      expect(openai.max_tool_calls).toBe(3);
+      expect(capFollowUpSearches("gemini", { tools: [{ googleSearch: {} }] }, 0)).toMatch(/without web search/);
     });
   });
 });

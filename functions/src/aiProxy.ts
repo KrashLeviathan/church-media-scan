@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import type { ProviderId, ServerConfig } from "./config.js";
 import { error, identify, isResult, type HttpRequest, type HttpResult, type VerifyIdToken } from "./http.js";
+import { DEFAULT_FOLLOW_UP_LIMITS, featureOn } from "./features.js";
 import { allowedModels, TASK_IDS, type TaskId } from "./routing.js";
 import { ATTEMPTS, type AppSettings, type Attempt, type Store, type UsageEvent } from "./store.js";
 import { DEFAULT_PRICES, estimateCost, extractUsage, priceFor } from "./usage.js";
@@ -63,6 +65,8 @@ export function defaultSettings(config: ServerConfig): AppSettings {
     ...DEFAULT_SPEND_LIMITS,
     includedAiEnabled: true,
     routing: config.defaultRouting,
+    features: { followUps: "off" },
+    ...DEFAULT_FOLLOW_UP_LIMITS,
   };
 }
 
@@ -87,6 +91,28 @@ const REASONS: Record<string, string> = {
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
 
+/**
+ * Which guide a follow-up question is about (x-cms-guide, a key the app derives from the guide), as
+ * the per-guide count stores it: hashed, so the member record never holds a guide's share key.
+ */
+export function followUpKey(header: string | undefined): string | null {
+  if (!header || !/^[\w-]{8,64}$/.test(header)) return null;
+  return createHash("sha256").update(header).digest("hex").slice(0, 24);
+}
+
+/**
+ * Tightens a follow-up request's web search to the admin's limit: Anthropic's max_uses and OpenAI's
+ * max_tool_calls (Gemini has no limit to set). With a limit of 0, a request that asks to search is refused.
+ */
+export function capFollowUpSearches(provider: ProviderId, body: Json, max: number): string | null {
+  const tools = Array.isArray(body.tools) ? (body.tools as Json[]) : [];
+  if (tools.length === 0) return null;
+  if (max <= 0) return "Follow-up questions are answered without web search.";
+  if (provider === "anthropic") for (const t of tools) t.max_uses = Math.min(Number(t.max_uses) || max, max);
+  if (provider === "openai") body.max_tool_calls = Math.min(Number(body.max_tool_calls) || max, max);
+  return null;
+}
+
 function corsHeaders(req: HttpRequest, config: ServerConfig): Record<string, string> | null {
   const origin = req.headers.origin;
   if (!origin) return {}; // not a browser cross-origin call; the token check still applies
@@ -96,7 +122,7 @@ function corsHeaders(req: HttpRequest, config: ServerConfig): Record<string, str
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     // The Anthropic SDK adds its own x-stainless-* headers; allow whatever the browser asks for.
     "Access-Control-Allow-Headers": req.headers["access-control-request-headers"]?.slice(0, 2000) || "authorization, content-type",
-    "Access-Control-Expose-Headers": "x-cms-error, retry-after",
+    "Access-Control-Expose-Headers": "x-cms-error, x-cms-followups-left, retry-after",
     "Access-Control-Max-Age": "3600",
     Vary: "Origin",
   };
@@ -344,7 +370,8 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
 
   // Anyone with a Google account gets this far. Turn away people without access before reading
   // what could be megabytes of JSON; reserveRequest checks again, atomically, before forwarding.
-  if (!who.isAdmin && !(await store.getMember(who.email))?.allowed) return withCors(notAllowed());
+  const member = who.isAdmin ? null : await store.getMember(who.email);
+  if (!who.isAdmin && !member?.allowed) return withCors(notAllowed());
 
   if (!req.rawBody || req.rawBody.length === 0 || req.rawBody.length > MAX_BODY_BYTES) {
     return withCors(error(400, "bad_request", "Missing or oversized request."));
@@ -370,6 +397,19 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     return withCors(error(400, "bad_request", `The included AI can't use the model "${checked.model.slice(0, 100)}".`));
   }
   const tags = requestTags(req.headers);
+  // Follow-up questions: only for people the feature is on for, about one guide, with the admin's search limit.
+  let followUp: { guide: string; perGuide: number } | undefined;
+  if (tags.task === "followup.answer") {
+    if (!featureOn(settings.features.followUps, { signedIn: true, isAdmin: who.isAdmin, canary: !!member?.canary })) {
+      return withCors(error(403, "feature_off", "Follow-up questions aren't available on your account right now."));
+    }
+    const guide = followUpKey(req.headers["x-cms-guide"]);
+    if (!guide) return withCors(error(400, "bad_request", "Say which guide the question is about."));
+    const bad = capFollowUpSearches(r.provider, body, settings.followUpMaxSearches);
+    if (bad) return withCors(error(400, "bad_request", bad));
+    // A question's fallbacks are part of the same question, so only its first request counts.
+    if (tags.attempt !== "fallback" && tags.attempt !== "global") followUp = { guide, perGuide: settings.followUpsPerGuide };
+  }
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
   const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
   if (tooBig) return withCors(tooBig);
@@ -379,6 +419,7 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     dailySpendUsd: settings.dailySpendLimitUsd,
     monthlySpendUsd: settings.monthlySpendLimitUsd,
     now: now(),
+    ...(followUp ? { followUp } : {}),
   });
   if (!reservation.ok) {
     const refusal = {
@@ -388,6 +429,13 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
         error(429, "spend_limit", `You've used today's ${usd(settings.dailySpendLimitUsd)} of included AI. Try again tomorrow, or use your own API key.`),
       monthly_spend: () =>
         error(429, "spend_limit", `You've used this month's ${usd(settings.monthlySpendLimitUsd)} of included AI. It starts again on the 1st, or you can use your own API key.`),
+      followup_limit: () =>
+        error(
+          429,
+          "followup_limit",
+          `You've asked the most follow-up questions the included AI allows for this guide (${settings.followUpsPerGuide}). You can ask more with your own API key.`,
+          { "x-cms-followups-left": "0" },
+        ),
     }[reservation.reason];
     return withCors(refusal());
   }
@@ -438,6 +486,7 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   const headers: Record<string, string> = { "Content-Type": res.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" };
   const retryAfter = res.headers.get("retry-after");
   if (retryAfter && /^\d{1,5}$/.test(retryAfter)) headers["Retry-After"] = retryAfter;
+  if (reservation.followUpsLeft !== null) headers["x-cms-followups-left"] = String(reservation.followUpsLeft);
   if (res.ok) return withCors({ status: res.status, headers, body: text });
 
   // The provider's own error message can name the key's Cloud project, organisation or quotas, so

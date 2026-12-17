@@ -40,8 +40,8 @@ export interface MetricsDeps {
 const MAX_DURATION_MS = 15 * 60_000;
 const PROVIDERS = ["anthropic", "openai", "gemini"] as const;
 
-/** Which phases each stop has: quick checks are one step, full guides identify then write. */
-const PHASE_LEVELS: Record<ScanPhase, readonly ScanLevel[]> = { quick: [1, 2], identify: [3, 4], guide: [3, 4] };
+/** Which phases each stop has: quick checks are one step, full guides identify then write; either can have follow-ups. */
+const PHASE_LEVELS: Record<ScanPhase, readonly ScanLevel[]> = { quick: [1, 2], identify: [3, 4], guide: [3, 4], followup: [1, 2, 3, 4] };
 
 export function parseScanTiming(body: Record<string, unknown> | null, at: Date): ScanTiming | string {
   const phase = body?.phase;
