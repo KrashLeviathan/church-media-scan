@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures";
 
-// The scan flow runs at "/", but each of its pages has its own browser history entry, so Back and
-// Forward move between the scan page, the confirm page, the guide and the quick check.
+// Each page of the scan flow has its own address and browser history entry, so Back and Forward move
+// between the scan page (/), the confirm page (/confirm), the guide and the quick check (/r/<key>).
 
 const KEY = "AIza-e2e-secret-key";
 // A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
@@ -70,6 +70,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
   const title = page.getByLabel("Title", { exact: true });
   await expect(title).toHaveValue(sampleIdentification.title);
   await expect(progress(page)).toContainText("Confirm");
+  await expect(page).toHaveURL(/\/confirm$/);
   // A corrected title is what Back from the guide comes back to.
   await title.fill("The Lion, the Witch and the Wardrobe (corrected)");
   await page.getByRole("button", { name: "Review it" }).click();
@@ -84,6 +85,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
 
   await page.goBack();
   await expect(progress(page)).toContainText("Scan");
+  await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.getByLabel("…or type a title")).toHaveValue("lion witch wardrobe");
 
   await page.goBack();
@@ -182,6 +184,43 @@ test("a failed scan shows its error on the scan page, and Back still leaves the 
 
   await page.goBack();
   await expect(page).toHaveURL(/\/about$/);
+});
+
+test("the logo always opens a new scan page, from the guide or the confirm page, and a reload keeps it", async ({ page }) => {
+  await fakeGemini(page);
+  await start(page, "4");
+  const lookUp = page.getByRole("button", { name: "Look up" });
+  const confirmHeading = page.getByRole("heading", { name: "Is this right?" });
+  const logo = page.getByRole("link", { name: /Media Scan/ });
+  const home = /127\.0\.0\.1:5002\/$/;
+
+  await page.getByLabel("…or type a title").fill("lion witch wardrobe");
+  await lookUp.click();
+  await page.getByRole("button", { name: "Review it" }).click();
+  await expect(page.getByTestId("report")).toBeVisible();
+  await logo.click();
+  await expect(lookUp).toBeVisible();
+  await expect(page).toHaveURL(home);
+
+  await page.goBack();
+  await expect(page.getByTestId("report")).toBeVisible();
+  await page.goBack();
+  await expect(confirmHeading).toBeVisible();
+  await logo.click();
+  await expect(lookUp).toBeVisible();
+  await expect(page).toHaveURL(home);
+  await page.reload();
+  await expect(lookUp).toBeVisible();
+
+  // The confirm page reloads as itself; its address alone, with no history entry, is the scan page.
+  await page.goBack();
+  await expect(confirmHeading).toBeVisible();
+  await page.reload();
+  await expect(confirmHeading).toBeVisible();
+  await page.goto("/about");
+  await page.goto("/confirm");
+  await expect(lookUp).toBeVisible();
+  await expect(page).toHaveURL(home);
 });
 
 test("a confirm page whose photo no longer loads shows no image rather than a broken one", async ({ page }) => {

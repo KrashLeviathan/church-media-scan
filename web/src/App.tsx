@@ -15,10 +15,10 @@ import { pageView, track } from "./lib/analytics";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { startTiming, type ScanPhase } from "./lib/metrics";
 import { ProviderError } from "./lib/providers";
-import { guidePath, saveGuide, type SaveState } from "./lib/saved";
+import { saveGuide, type SaveState } from "./lib/saved";
 import { shareTitle } from "./lib/share";
 import { usePageTitle } from "./lib/title";
-import { isBusy, navEntry, newEntryKey, pageFor, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
+import { entryAt, isBusy, navEntry, newEntryKey, pageFor, pagePath, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
 import { byoRouting, isQuickLevel, LEVELS, type Level } from "./lib/routing";
 import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
@@ -44,8 +44,9 @@ export function App() {
   const needsSetup = accountSettled && !usingIncluded && !apiKey.trim();
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   // The page this history entry holds (see lib/flow.ts): after a reload, or Back from another page of
-  // the site, that's where the person was. A photo's preview doesn't outlive the document that made it.
-  const [initial] = useState(() => readNavEntry(window.history.state));
+  // the site, that's where the person was. Only at that page's own address, though: "/" is always a new
+  // scan page. A photo's preview doesn't outlive the document that made it.
+  const [initial] = useState(() => entryAt(window.history.state, currentPath(), new Map()));
   const [step, setStep] = useState<Step>(() => (initial ? pageFor(initial, new Map()) : { name: "scan" }));
   const [entryKey, setEntryKey] = useState(() => initial?.key ?? newEntryKey());
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -88,14 +89,14 @@ export function App() {
   useEffect(() => () => void (levelSyncRef.current && clearTimeout(levelSyncRef.current)), []);
 
   useEffect(() => {
-    if (window.location.search) window.history.replaceState(window.history.state, "", "/");
+    if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname);
   }, []);
 
   // Keeps this history entry up to date with its page (a run's entry keeps the page it started from),
-  // and a saved guide's address with its share link, so the address bar can be copied or reloaded.
+  // and its address with that page's (see lib/flow.ts), so the address bar can be copied or reloaded.
   useEffect(() => {
     // Not while the page unloads (a reload just as a save finishes): moving the address then loses the entry's state.
-    if (!isBusy(step) && !unloading) window.history.replaceState(navEntry(entryKey, step, previewUrl), "", pageUrl(step));
+    if (!isBusy(step) && !unloading) window.history.replaceState(navEntry(entryKey, step, previewUrl), "", pagePath(step));
   }, [step, entryKey, previewUrl]);
 
   usePageTitle(stepTitle(step));
@@ -193,7 +194,7 @@ export function App() {
     const key = newEntryKey();
     const busy = isBusy(next);
     const page = busy ? (from ?? (isBusy(step) ? { name: "scan" as const } : step)) : next;
-    window.history.pushState(navEntry(key, page, preview, busy), "", "/");
+    window.history.pushState(navEntry(key, page, preview, busy), "", pagePath(page));
     setEntryKey(key);
     setPreviewUrl(preview);
     setStep(next);
@@ -344,7 +345,7 @@ export function App() {
     const { signal } = newController();
     // Back from the guide (or a failed or cancelled review) shows the confirm page as it was sent, edits included.
     const confirmed: Page = { name: "confirm", identification, catalog: found, level };
-    window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "", "/");
+    window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "", pagePath(confirmed));
     go({ name: "analyzing", identification }, previewUrl, confirmed);
     let catalog = matchingRecords(found, identification.title);
     const settings = aiSettings();
@@ -493,10 +494,8 @@ let unloading = false;
 window.addEventListener("beforeunload", () => (unloading = true));
 window.addEventListener("pageshow", () => (unloading = false));
 
-/** The address for a page of the flow: a saved guide's share link, otherwise the scan page's. */
-function pageUrl(step: Page): string {
-  return step.name === "report" && step.save.status === "saved" ? guidePath(step.save.ref.id) : "/";
-}
+/** The address bar's path, as main.tsx reads it. */
+const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
 
 /** The browser tab's title for each step. */
 function stepTitle(step: Step): string | null {

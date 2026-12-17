@@ -146,10 +146,10 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     // The address bar shows the share link, and the tab the guide's title.
     await expect(page).toHaveURL(shareUrl);
     await expect(page).toHaveTitle(`${sampleReport.media.title}: a parent's guide – Media Scan`);
-    // Back to the confirm page, at the scan page's address; Forward to the guide at its link again.
+    // Back to the confirm page, at its own address; Forward to the guide at its link again.
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
-    await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
+    await expect(page).toHaveURL(/127\.0\.0\.1:5002\/confirm$/);
     await expect(page).toHaveTitle("Confirm the title – Media Scan");
     await page.goForward();
     await expect(page).toHaveURL(shareUrl);

@@ -1,16 +1,18 @@
 import type { CatalogRecord } from "./lookup";
-import type { SaveState } from "./saved";
+import { guidePath, type SaveState } from "./saved";
 import type { Level } from "./routing";
 import type { AnyReport, Identification } from "./schema";
 
 /**
  * The scan page's steps, and how they map onto browser history.
  *
- * The whole flow runs at "/" (except that a saved guide takes its share link, /r/<key>, as its
- * address, so the address bar can be copied), and each page of it (scan, confirm, the guide or quick check) gets its
- * own history entry, so the browser's Back and Forward buttons move between them. Each entry's
- * `history.state` holds everything needed to show its page again, so the pages also come back after a
- * reload, or on Back from another page of the site (/history, /about), which loads the app afresh.
+ * Each page of the flow has its own address: the scan page is "/", the confirm page "/confirm", and a
+ * guide or quick check its share link, /r/<key>, once saved ("/guide" until then), so the address bar can
+ * be copied. Each page also gets its own history entry, so the browser's Back and Forward buttons move
+ * between them. Each entry's `history.state` holds everything needed to show its page again, so the
+ * pages also come back after a reload, or on Back from another page of the site (/history, /about),
+ * which loads the app afresh. An entry is only shown at its own address: "/" (the logo, the Scan link)
+ * always opens the scan page, and "/confirm" without its entry (opened from a bookmark) goes to it too.
  *
  * A run in progress (identifying, checking, analyzing) has an entry too, so Back cancels it rather than
  * leaving the site. That entry records the page the run started from: when the run finishes its entry
@@ -69,6 +71,28 @@ export function readNavEntry(state: unknown): NavEntry | null {
   const entry = state as Partial<NavEntry>;
   if (entry.flow !== "scan" || typeof entry.key !== "string" || !entry.page || !PAGE_NAMES.has(entry.page.name)) return null;
   return entry as NavEntry;
+}
+
+export const CONFIRM_PATH = "/confirm";
+/** An unsaved guide's address. */
+export const UNSAVED_GUIDE_PATH = "/guide";
+
+/** The address of a page of the flow. A run in progress keeps the address of the page it started from. */
+export function pagePath(page: Page): string {
+  switch (page.name) {
+    case "scan":
+      return "/";
+    case "confirm":
+      return CONFIRM_PATH;
+    case "report":
+      return page.save.status === "saved" ? guidePath(page.save.ref.id) : UNSAVED_GUIDE_PATH;
+  }
+}
+
+/** The flow's entry in `state`, if it belongs at `path` (as main.tsx normalizes it): otherwise the page to show is a new scan page. */
+export function entryAt(state: unknown, path: string, known: ReadonlyMap<string, SaveState>): NavEntry | null {
+  const entry = readNavEntry(state);
+  return entry && pagePath(pageFor(entry, known)) === path ? entry : null;
 }
 
 /**
