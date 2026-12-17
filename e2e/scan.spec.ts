@@ -119,11 +119,14 @@ for (const [id, provider] of Object.entries(PROVIDERS)) {
     const security = watchSecurity(page, provider.key);
 
     await page.goto("/");
-    // First visit: no key yet, so the scan page leads to AI settings.
+    // First visit: no key yet, so the general privacy note, and the scan page leads to AI settings.
+    await expect(page.locator("footer")).toContainText("Your photos aren't saved");
     await page.getByTestId("get-started").click();
     await page.getByLabel("Provider", { exact: true }).selectOption({ label: provider.label });
     await page.getByLabel("API key", { exact: true }).fill(provider.key);
     await page.getByRole("button", { name: "Done" }).click();
+    // With their own key, the note says the photos and key go straight to the provider.
+    await expect(page.locator("footer")).toContainText("Your photos and key never touch our servers");
 
     await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
 

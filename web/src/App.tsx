@@ -478,7 +478,8 @@ export function App() {
       <footer className="footer">
         <ShieldIcon size={16} />
         <p>
-          {usingIncluded
+          {/* The own-key wording only once there's a key; until then, the general one. */}
+          {usingIncluded || !apiKey.trim()
             ? "Your photos aren't saved—we only send them to the AI provider to read the cover. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."
             : "Your photos and key never touch our servers—they go straight from your browser to your AI provider. Finished guides stay available for 30 days so you can share them, then they're deleted. Shareable links are public, so you can easily send a guide to family or friends."}
         </p>
