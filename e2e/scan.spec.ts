@@ -1,5 +1,4 @@
 import { expect, test, type Page, type Request, type Route } from "@playwright/test";
-import { encodeShareFragment } from "../web/src/lib/share";
 import { sampleDecisionAnswers, sampleIdentification, sampleQuickDraft, sampleReport } from "../web/src/lib/testFixtures";
 
 // A valid 1x1 PNG; the app re-encodes it to JPEG in the browser before sending.
@@ -354,17 +353,42 @@ test("API key is not persisted unless the user opts in", async ({ page }) => {
   await expect(page.getByLabel("API key", { exact: true })).toHaveValue("");
 });
 
-test("a broken or tampered share link shows a friendly message", async ({ page }) => {
-  await page.goto("/r#1.this-is-not-a-real-report");
-  await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
+test("links that carry a whole guide in the #fragment don't open a guide", async ({ page }) => {
+  await page.goto("/r#1.c3RpbGwgbm90IGEgZ3VpZGU");
+  await expect(page.getByTestId("report")).toHaveCount(0);
+  await expect(page).toHaveURL(/127\.0\.0\.1:5002\/$/);
 });
 
-test("older links that carry the whole guide still open", async ({ page }) => {
-  const fragment = await encodeShareFragment({ report: sampleReport, model: "gemini-e2e", generatedAt: "2026-12-01T00:00:00Z" });
-  await page.goto(`/r#${fragment}`);
-  await expect(page.getByText("Someone shared this guide with you.")).toBeVisible();
-  await expect(page.getByTestId("shared-note")).toContainText("Media Scan doesn't check shared guides");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+test("when saving fails there's no link, the guide can still go as text, and saving can be tried again", async ({ page }) => {
+  await fakeProvider(page, PROVIDERS.gemini);
+  let refuse = true;
+  await page.route("**/api/guides", (route) =>
+    refuse && route.request().method() === "POST"
+      ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "Saving is unavailable." } }) })
+      : route.fallback(),
+  );
+  await page.goto("/");
+  await page.getByTestId("get-started").click();
+  await page.getByLabel("API key", { exact: true }).fill(PROVIDERS.gemini.key);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByLabel("…or search by title").fill("lion witch wardrobe");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "Review it" }).click();
+
+  await expect(page.getByTestId("share-status")).toContainText("Saving is unavailable. There's no link until it's saved");
+  await expect(page.getByTestId("share-url")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Copy as text" })).toBeEnabled();
+  await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
+  expect(page.url()).not.toContain("#");
+
+  refuse = false;
+  await page.getByTestId("retry-save").click();
+  await expect(page.getByTestId("share-status")).toContainText("Saved until");
+  await expect(page.getByTestId("retry-save")).toHaveCount(0);
+  const shareUrl = await page.getByTestId("share-url").inputValue();
+  expect(shareUrl).toMatch(/\/r\/[\w-]{16}$/);
+  await expect(page).toHaveURL(shareUrl);
 });
 
 test("a guest's history is their own; opening a shared link adds it to the opener's; deleting it removes it everywhere", async ({ page, browser }) => {

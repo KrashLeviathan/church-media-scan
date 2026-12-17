@@ -208,7 +208,7 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
   if (payload.length > MAX_PAYLOAD_CHARS) return error(400, "bad_request", "That guide is too large to save.");
 
   if (!(await deps.store.takeQuota(who.quotas.save, now))) {
-    return error(429, "rate_limited", "Too many guides saved today. The share link holds the whole guide instead.");
+    return error(429, "rate_limited", "Too many guides saved today.");
   }
 
   const { media } = parsed.data.report;

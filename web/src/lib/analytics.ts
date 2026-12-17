@@ -4,8 +4,7 @@
  * nothing here loads or sends anything.
  *
  * What it may see is kept narrow: no advertising or Google signals features, page addresses without
- * guide keys, queries or fragments (a share link's key opens the guide, and an older link's fragment
- * holds the whole guide), and page titles that name the page, not the title of a guide. Browsers
+ * guide keys, queries or fragments (a share link's key opens the guide), and page titles that name the page, not the title of a guide. Browsers
  * that send Global Privacy Control or Do Not Track are left out, as is local development.
  */
 
