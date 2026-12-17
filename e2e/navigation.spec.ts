@@ -65,7 +65,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
   await fakeGemini(page);
   await start(page, "4");
   await page.getByLabel("…or search by title").fill("lion witch wardrobe");
-  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
 
   const title = page.getByLabel("Title", { exact: true });
   await expect(title).toHaveValue(sampleIdentification.title);
@@ -92,7 +92,7 @@ test("Back and Forward move through scan, confirm and the guide", async ({ page 
   await expect(page).toHaveURL(/\/about$/);
 
   await page.goForward();
-  await expect(page.getByRole("button", { name: "Look up" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
   await page.goForward();
   await expect(title).toHaveValue("The Lion, the Witch and the Wardrobe (corrected)");
   await page.goForward();
@@ -145,20 +145,20 @@ test("Back while the AI works cancels it and stays on the site; Cancel does the 
   ai.hold = new Promise((r) => (release = r));
 
   await page.getByLabel("…or search by title").fill("lion witch wardrobe");
-  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("Looking it up")).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Look up" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
   release();
   // The cancelled lookup's answer, had it come, doesn't move the page on.
   await page.waitForTimeout(500);
-  await expect(page.getByRole("button", { name: "Look up" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toHaveCount(0);
 
   // On to the confirm page, then cancel the review with its own button: back to the confirm page.
   ai.hold = null;
   await page.getByLabel("…or search by title").fill("lion witch wardrobe");
-  await page.getByRole("button", { name: "Look up" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
   ai.hold = new Promise((r) => (release = r));
   await page.getByRole("button", { name: "Review it" }).click();
@@ -168,7 +168,7 @@ test("Back while the AI works cancels it and stays on the site; Cancel does the 
 
   // Back from there: the scan page, then the page before the site.
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Look up" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/about$/);
 });
@@ -189,7 +189,7 @@ test("a failed scan shows its error on the scan page, and Back still leaves the 
 test("the logo always opens a new scan page, from the guide or the confirm page, and a reload keeps it", async ({ page }) => {
   await fakeGemini(page);
   await start(page, "4");
-  const lookUp = page.getByRole("button", { name: "Look up" });
+  const lookUp = page.getByRole("button", { name: "Search", exact: true });
   const confirmHeading = page.getByRole("heading", { name: "Is this right?" });
   const logo = page.getByRole("link", { name: /Media Scan/ });
   const home = /127\.0\.0\.1:5002\/$/;

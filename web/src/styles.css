@@ -501,11 +501,14 @@ button.link:hover:not(:disabled) { color: var(--ink); transform: none; box-shado
 .type-chip svg { color: var(--gold-soft); }
 [data-theme="dark"] .type-chip svg { color: var(--gold); }
 .report-hero h1 { margin-bottom: 6px; }
-/* Supplementary: how thorough the guide is, quietly below the bottom line. */
-.thoroughness {
-  display: flex; align-items: center; gap: 7px; margin: 12px 0 0 4px;
-  font-size: 0.78rem; color: var(--muted);
+/* Supplementary, quietly below the bottom line: how thorough the guide is, and across from it when it expires. */
+.guide-meta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px;
+  margin: 12px 4px 0; font-size: 0.78rem; color: var(--muted);
 }
+.guide-meta p { margin: 0; }
+.guide-meta .expires { margin-left: auto; text-align: right; }
+.thoroughness { display: flex; align-items: center; gap: 7px; }
 .thoroughness strong { font-weight: 600; color: var(--ink-soft); }
 .thoroughness-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
 .thoroughness-meter i { width: 3px; border-radius: 1px; background: var(--line-strong); }

@@ -460,7 +460,13 @@ export function App() {
 
         {step.name === "report" && (
           <Fragment key={entryKey}>
-            <ReportView report={step.report} generatedAt={step.generatedAt} model={step.model} level={step.level} />
+            <ReportView
+              report={step.report}
+              generatedAt={step.generatedAt}
+              model={step.model}
+              level={step.level}
+              expiresAt={step.save.status === "saved" ? step.save.ref.expiresAt : undefined}
+            />
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
             )}

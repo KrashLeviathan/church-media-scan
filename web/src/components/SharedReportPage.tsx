@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { initAccount, useAccount } from "../lib/account";
-import { formatDate, GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
+import { GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
 import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
 import { FeedbackCard } from "./FeedbackCard";
@@ -104,20 +104,17 @@ export function SharedReportPage({ id }: { id?: string }) {
         )}
         {state.kind === "ok" && (
           <>
+            {/* How long it lasts is under the bottom line; up here, only whether it joined their History. */}
             {state.saved ? (
-              <p className="shared-banner">
-                <ClockIcon size={16} />
-                <span data-testid="opened-banner">
-                  This link works until {formatDate(state.saved.expiresAt)}.
-                  {kept?.mine && " It's one of your guides."}
-                  {kept && !kept.mine && (
-                    <>
-                      {" "}
-                      It's in <a href="/history">your History</a>, so you can find it again.
-                    </>
-                  )}
-                </span>
-              </p>
+              kept &&
+              !kept.mine && (
+                <p className="shared-banner">
+                  <ClockIcon size={16} />
+                  <span data-testid="opened-banner">
+                    It's in <a href="/history">your History</a>, so you can find it again.
+                  </span>
+                </p>
+              )
             ) : (
               <p className="shared-banner">
                 <HeartIcon size={16} />
@@ -133,7 +130,13 @@ export function SharedReportPage({ id }: { id?: string }) {
                 </span>
               </p>
             )}
-            <ReportView report={state.payload.report} generatedAt={state.payload.generatedAt} model={state.payload.model} level={state.payload.level} />
+            <ReportView
+              report={state.payload.report}
+              generatedAt={state.payload.generatedAt}
+              model={state.payload.model}
+              level={state.payload.level}
+              expiresAt={state.saved?.expiresAt}
+            />
             {state.saved && <ShareBar payload={state.payload} save={{ status: "saved", ref: state.saved }} justMade={false} />}
             {state.saved && <FeedbackCard guideId={state.saved.id} quick={isQuick(state.payload.report)} signedIn={signedIn} />}
           </>

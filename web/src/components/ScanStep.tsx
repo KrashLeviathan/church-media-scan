@@ -153,7 +153,7 @@ export function ScanStep({ onSubmit, error, level, onLevelChange, initialQuery =
           </div>
           {!onGetStarted && (
             <button type="submit" disabled={!query.trim()}>
-              {quick ? "Check" : "Look up"}
+              {quick ? "Check" : "Search"}
             </button>
           )}
         </div>

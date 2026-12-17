@@ -103,7 +103,7 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 
 ### The speed/quality slider
 
-The scan page's **How thorough?** slider has four stops. It starts where the person last left it, or at Standard Guide (stop 3) for someone new: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it as "Thoroughness: Deep Guide" (also in the copied text), and `/history` tags each entry, e.g. "Standard Guide" or "Quickest". Guides saved before this have no tag. Each stop's
+The scan page's **How thorough?** slider has four stops. It starts where the person last left it, or at Standard Guide (stop 3) for someone new: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it under the bottom line, e.g. "Deep Guide", across from "This guide expires after <date>" once it's saved (the copied text says "Thoroughness: Deep Guide (4 of 4)"), and `/history` tags each entry, e.g. "Standard Guide" or "Quickest". Guides saved before this have no tag. Each stop's
 steps ("tasks") have their own model; `web/src/lib/routing.ts` and `functions/src/routing.ts` list
 them. The defaults with the included AI on Gemini:
 
