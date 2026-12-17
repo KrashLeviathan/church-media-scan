@@ -3,6 +3,7 @@ import { initAccount, useAccount } from "../lib/account";
 import { isQuickLevel, LEVEL_INFO, LEVELS } from "../lib/routing";
 import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
 import { SignInButton } from "./AccountMenu";
+import { TYPE_LABEL } from "./ReportParts";
 import { Header } from "./Header";
 import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, SearchIcon, TrashIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
@@ -59,7 +60,9 @@ export function HistoryPage() {
     return guides.filter((g) => {
       if (kind === "quick" && g.kind !== "quick") return false;
       if (kind === "full" && g.kind === "quick") return false;
-      const text = `${g.title} ${g.creator}`.toLowerCase();
+      // Title and author, plus the year, the kind of media and the tier ("movie 2019", "deep guide").
+      const tier = g.level && LEVELS.includes(g.level) ? LEVEL_INFO[g.level].name : "";
+      const text = [g.title, g.creator, g.year, TYPE_LABEL[g.mediaType] ?? "", tier, g.kind === "quick" ? "quick check" : "full guide"].join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
   }, [guides, query, kind]);
@@ -102,9 +105,8 @@ export function HistoryPage() {
             <h1>Your guides</h1>
           </div>
           <p className="muted">
-            Guides you make, and guides others share with you once you open their link, stay here for{" "}
-            {RETENTION_DAYS} days from when they were made. Only you can see this list. A guide's link opens that one
-            guide for anyone you send it to.
+            Guides you create—or open from a shared link—stay here for {RETENTION_DAYS} days. This list is private,
+            though anyone with a guide's link can view that specific guide.
           </p>
 
           {account.status === "signedOut" && (
@@ -137,7 +139,7 @@ export function HistoryPage() {
                 <input
                   type="search"
                   aria-label="Search your guides"
-                  placeholder="Search by title or author"
+                  placeholder="Search by title, author, etc."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -197,8 +199,8 @@ export function HistoryPage() {
                       <span className="muted">
                         {[g.creator, g.year].filter(Boolean).join(" · ")}
                         {g.creator || g.year ? " · " : ""}
-                        {g.shared ? `Opened ${formatDate(g.addedAt)}` : `Saved ${formatDate(g.createdAt)}`} · deleted{" "}
-                        {expiresIn(g.expiresAt)}
+                        {g.shared ? `Opened ${formatDate(g.addedAt)}` : formatDate(g.createdAt)} ·{" "}
+                        <span className="nowrap">Expires {expiresIn(g.expiresAt)}</span>
                       </span>
                     </div>
                     <div className="history-actions">

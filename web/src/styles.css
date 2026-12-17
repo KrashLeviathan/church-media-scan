@@ -1107,3 +1107,4 @@ button.menu-button.with-avatar:focus-visible { border-radius: 999px; box-shadow:
 .elsewhere li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
 .elsewhere li:first-child { border-top: none; }
 .elsewhere a { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; width: fit-content; }
+.nowrap { white-space: nowrap; }

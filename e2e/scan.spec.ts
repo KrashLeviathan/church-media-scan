@@ -407,6 +407,10 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByRole("button", { name: "All (2)" }).click();
   await page.getByRole("searchbox", { name: "Search your guides" }).fill("lewis lion");
   await expect(list.getByRole("listitem")).toHaveCount(2);
+  // It also matches the year, the kind of media and the tier.
+  await page.getByRole("searchbox", { name: "Search your guides" }).fill("book 1950 standard guide");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list.getByTestId("history-level")).toHaveText("Standard Guide");
   await page.getByRole("searchbox", { name: "Search your guides" }).fill("hobbit");
   await expect(page.getByTestId("history-no-match")).toBeVisible();
   await page.getByRole("button", { name: "Show all" }).click();
@@ -415,7 +419,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await list.getByRole("listitem").filter({ hasText: "Quick check" }).getByRole("button", { name: /^Delete / }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
-  await expect(list).toContainText("deleted in 29 days");
+  await expect(list).toContainText("Expires in 29 days");
   await expect(list).not.toContainText("Shared with you");
 
   // Opening your own link doesn't add it twice.
