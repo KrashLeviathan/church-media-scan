@@ -187,7 +187,7 @@ test(`an admin gives someone access; they scan with the included AI (${AI_PROVID
   await person.goto("/history");
   const history = person.getByTestId("history-list");
   await expect(history.getByRole("link", { name: sampleReport.media.title })).toHaveCount(2);
-  await expect(history.getByRole("listitem").filter({ hasText: "Quick check" })).toHaveCount(1);
+  await expect(history.getByRole("listitem").filter({ hasText: "Quickest" })).toHaveCount(1);
   await expect(person.getByTestId("guest-history-note")).toHaveCount(0);
 
   // The admin points the second stop at a model that has been retired: its fallback answers instead.

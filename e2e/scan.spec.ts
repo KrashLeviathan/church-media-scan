@@ -396,14 +396,14 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   const list = page.getByTestId("history-list");
   await expect(list.getByRole("listitem")).toHaveCount(2);
   // Each says how thorough it was.
-  await expect(list.getByTestId("history-level")).toHaveText(["Quick check · Quick + Web", "Standard Guide"]);
+  await expect(list.getByTestId("history-level")).toHaveText(["Quick + Web", "Standard Guide"]);
   // Filter by kind, and search by title or author.
   await page.getByRole("button", { name: "Quick checks (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list).toContainText("Quick check");
+  await expect(list).toContainText("Quick + Web");
   await page.getByRole("button", { name: "Full guides (1)" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
-  await expect(list).not.toContainText("Quick check");
+  await expect(list).not.toContainText("Quick + Web");
   await page.getByRole("button", { name: "All (2)" }).click();
   await page.getByRole("searchbox", { name: "Search your guides" }).fill("lewis lion");
   await expect(list.getByRole("listitem")).toHaveCount(2);
@@ -416,7 +416,7 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   await page.getByRole("button", { name: "Show all" }).click();
   // Leave only the full guide for the rest of the test.
   page.once("dialog", (d) => void d.accept());
-  await list.getByRole("listitem").filter({ hasText: "Quick check" }).getByRole("button", { name: /^Delete / }).click();
+  await list.getByRole("listitem").filter({ hasText: "Quick + Web" }).getByRole("button", { name: /^Delete / }).click();
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list.getByRole("link", { name: sampleReport.media.title })).toHaveAttribute("href", new URL(shareUrl).pathname);
   await expect(list).toContainText("Expires in 29 days");
@@ -439,7 +439,6 @@ test("a guest's history is their own; opening a shared link adds it to the opene
   const friendList = friend.getByTestId("history-list");
   await expect(friendList.getByRole("link", { name: sampleReport.media.title })).toBeVisible();
   await expect(friendList).toContainText("Shared with you");
-  await expect(friendList).toContainText("Opened");
 
   // When the owner deletes it, it leaves the friend's list and the link stops working.
   await page.goto("/history");

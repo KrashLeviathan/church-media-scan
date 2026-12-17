@@ -103,7 +103,7 @@ the `ADMIN_EMAILS` deploy setting (never committed to this repository) and alway
 
 ### The speed/quality slider
 
-The scan page's **How thorough?** slider has four stops. It starts where the person last left it, or at Standard Guide (stop 3) for someone new: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it as "Thoroughness: Deep Guide" (also in the copied text), and `/history` tags each entry, e.g. "Standard Guide" or "Quick check · Quickest". Guides saved before this have no tag. Each stop's
+The scan page's **How thorough?** slider has four stops. It starts where the person last left it, or at Standard Guide (stop 3) for someone new: the choice is kept in this browser, and for someone signed in also on their account (`PUT /api/prefs`), so it follows them to their other devices. Every guide and quick check records the stop it was made at: the guide shows it as "Thoroughness: Deep Guide" (also in the copied text), and `/history` tags each entry, e.g. "Standard Guide" or "Quickest". Guides saved before this have no tag. Each stop's
 steps ("tasks") have their own model; `web/src/lib/routing.ts` and `functions/src/routing.ts` list
 them. The defaults with the included AI on Gemini:
 
@@ -148,7 +148,7 @@ magic and spiritual themes), plus a suggested age, a one-line Christian-lens not
   search check.
 - If the AI can't tell what the photo shows, the parent is asked for a clearer photo or the title.
 - The result is a dashboard, labelled as a quick check that is less accurate than a full guide. It is
-  saved and shared like a guide (history marks it "Quick check"), and **Get the full guide** opens
+  saved and shared like a guide (history marks it with its stop, e.g. "Quick + Web"), and **Get the full guide** opens
   the usual confirm step with the title filled in (and writes a stop 4 guide).
 
 The review instructions on `/prompt` apply to full guides only.
