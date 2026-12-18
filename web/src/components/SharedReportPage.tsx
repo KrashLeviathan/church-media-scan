@@ -4,6 +4,7 @@ import { canRunAi, startAiRun } from "../lib/ai";
 import { useFeatures } from "../lib/features";
 import { initialKey, loadPrefs } from "../lib/settings";
 import { GuideError, keepGuide, openGuide, type SavedRef } from "../lib/saved";
+import { refreshScans } from "../lib/scans";
 import { isQuick } from "../lib/schema";
 import { decodeShareFragment, shareTitle, type SharePayload } from "../lib/share";
 import { FeedbackCard } from "./FeedbackCard";
@@ -62,7 +63,11 @@ export function SharedReportPage({ id }: { id?: string }) {
     if (!id || !opened || account.status === "loading") return;
     let cancelled = false;
     keepGuide(id, signedIn).then(
-      (r) => !cancelled && setKept(r),
+      (r) => {
+        // Opening one's own guide marks a background scan's result as seen: the menu's badge goes.
+        if (r.mine) void refreshScans();
+        if (!cancelled) setKept(r);
+      },
       () => !cancelled && setKeepFailed(true), // Not being listed doesn't stop anyone reading the guide.
     );
     return () => {

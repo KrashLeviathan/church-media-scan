@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { isQuickLevel, LEVEL_INFO, LEVELS } from "../lib/routing";
 import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
@@ -8,6 +8,9 @@ import { Header } from "./Header";
 import { AlertIcon, CameraIcon, ClockIcon, CopyIcon, MEDIA_ICON, SearchIcon, TrashIcon } from "./Icons";
 import { alertId, InlineAlert } from "./InlineAlert";
 import { usePageTitle } from "../lib/title";
+import { DEFAULT_REVIEW_PROMPT } from "../lib/prompts";
+import { dismissScan, isActive, isGuideLevel, newResults, retryScan, statusText, useScans, type ScanView } from "../lib/scans";
+import { loadReviewPrompt } from "../lib/settings";
 
 type Kind = "all" | "quick" | "full";
 
@@ -30,6 +33,13 @@ export function HistoryPage() {
   const signedIn = account.status === "signedIn";
   // Who is reading: a change (signing in or out, or as someone else) reloads what depends on it.
   const viewer = signedIn ? account.email : null;
+  // Background scans: running and failed ones get rows of their own; finished ones not opened yet are "New".
+  const scans = useScans(account);
+  const pending = useMemo(() => scans?.filter((s) => isActive(s.status) || s.status === "failed") ?? [], [scans]);
+  const fresh = useMemo(() => new Set(newResults(scans).map((s) => s.guideId)), [scans]);
+  const [reload, setReload] = useState(0);
+  /** Guides a finished scan made that the list was reloaded for once already (one that's gone stays gone). */
+  const lookedFor = useRef(new Set<string>());
 
   useEffect(initAccount, []);
 
@@ -47,8 +57,17 @@ export function HistoryPage() {
     return () => {
       cancelled = true;
     };
-    // Reload when someone signs in or out (or as someone else).
-  }, [account.status, signedIn, viewer]);
+    // Reload when someone signs in or out (or as someone else), or a scan finishes while this page is open.
+  }, [account.status, signedIn, viewer, reload]);
+
+  // A scan finished since the list was loaded: load it again, so its guide is in it.
+  useEffect(() => {
+    if (state.kind !== "ok") return;
+    const missing = [...fresh].filter((id): id is string => !!id && !lookedFor.current.has(id) && !state.guides.some((g) => g.id === id));
+    if (missing.length === 0) return;
+    missing.forEach((id) => lookedFor.current.add(id));
+    setReload((n) => n + 1);
+  }, [fresh, state]);
 
   const guides = useMemo(() => (state.kind === "ok" ? state.guides : []), [state]);
   const counts = useMemo(() => {
@@ -80,6 +99,27 @@ export function HistoryPage() {
       setNotice(g.shared ? `Removed “${g.title}” from your list.` : `Deleted “${g.title}”.`);
     } catch (e) {
       setRowNotice({ guideId: g.id, text: e instanceof Error ? e.message : "Couldn't delete it. Try again.", ok: false, id: alertId() });
+    }
+  }
+
+  async function retry(scan: ScanView) {
+    setNotice(null);
+    setRowNotice(null);
+    const prompt = loadReviewPrompt();
+    try {
+      await retryScan(scan.id, isGuideLevel(scan.level) && prompt !== DEFAULT_REVIEW_PROMPT ? prompt : undefined);
+    } catch (e) {
+      setRowNotice({ guideId: scan.id, text: e instanceof Error ? e.message : "Couldn't start it again. Try again.", ok: false, id: alertId() });
+    }
+  }
+
+  async function dismiss(scan: ScanView) {
+    setNotice(null);
+    setRowNotice(null);
+    try {
+      await dismissScan(scan.id);
+    } catch (e) {
+      setRowNotice({ guideId: scan.id, text: e instanceof Error ? e.message : "Couldn't dismiss it. Try again.", ok: false, id: alertId() });
     }
   }
 
@@ -123,6 +163,26 @@ export function HistoryPage() {
           <p className={notice ? "hint ok" : "visually-hidden"} role="status">
             {notice ?? (rowNotice?.ok ? rowNotice.announce : "")}
           </p>
+
+          {pending.length > 0 && (
+            <>
+              <h2 className="history-subhead">In progress</h2>
+              <ul className="history-list scans" data-testid="scan-list">
+                {pending.map((scan) => (
+                  <ScanRow key={scan.id} scan={scan} onRetry={() => void retry(scan)} onDismiss={() => void dismiss(scan)}>
+                    {rowNotice?.guideId === scan.id && (
+                      <div className="row-alert">
+                        <InlineAlert key={rowNotice.id} testId="history-row-notice">
+                          {rowNotice.text}
+                        </InlineAlert>
+                      </div>
+                    )}
+                  </ScanRow>
+                ))}
+              </ul>
+              {state.kind === "ok" && state.guides.length > 0 && <h2 className="history-subhead">Saved</h2>}
+            </>
+          )}
 
           {state.kind === "loading" && <p className="muted">Loading…</p>}
           {state.kind === "error" && (
@@ -183,8 +243,13 @@ export function HistoryPage() {
                       <a className="history-title" href={`/r/${g.id}`}>
                         {g.title}
                       </a>
-                      {(g.shared || g.kind === "quick" || g.level) && (
+                      {(g.shared || g.kind === "quick" || g.level || fresh.has(g.id)) && (
                         <span className="tags">
+                          {fresh.has(g.id) && (
+                            <span className="tag new" data-testid="history-new">
+                              New
+                            </span>
+                          )}
                           {g.level && LEVELS.includes(g.level) ? (
                             <span className={`tag ${isQuickLevel(g.level) ? "quick" : "full"}`} data-testid="history-level" title={`Thoroughness: ${LEVEL_INFO[g.level].name}`}>
                               {LEVEL_INFO[g.level].name}
@@ -242,5 +307,57 @@ export function HistoryPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+/** "4:05 PM" today, else the date. */
+function startedAt(iso: string): string {
+  const d = new Date(iso);
+  return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : formatDate(iso);
+}
+
+/** A background scan in History: still running (open it to follow along), or failed (why, and what to do). */
+function ScanRow({ scan, onRetry, onDismiss, children }: { scan: ScanView; onRetry: () => void; onDismiss: () => void; children?: ReactNode }) {
+  const TypeIcon = MEDIA_ICON[scan.mediaType] ?? MEDIA_ICON.other;
+  const running = isActive(scan.status);
+  const title = scan.title || "Your quick check";
+  return (
+    <li data-testid="scan-row" data-status={scan.status}>
+      <span className="card-icon" aria-hidden="true">
+        <TypeIcon size={18} />
+      </span>
+      <div className="history-main">
+        {running ? (
+          <a className="history-title" href={`/?scan=${scan.id}`}>
+            {title}
+          </a>
+        ) : (
+          <span className="history-title">{title}</span>
+        )}
+        <span className="tags">
+          {LEVELS.includes(scan.level) && <span className={`tag ${isQuickLevel(scan.level) ? "quick" : "full"}`}>{LEVEL_INFO[scan.level].name}</span>}
+          <span className={`tag ${running ? "running" : "failed"}`}>
+            {running && <span className="spinner" aria-hidden="true" />}
+            {statusText(scan)}
+          </span>
+        </span>
+        <span className="muted">
+          {running ? `Started at ${startedAt(scan.createdAt)}. It'll be listed below when it's ready.` : scan.error}
+        </span>
+      </div>
+      {!running && (
+        <div className="history-actions">
+          {scan.canRetry && (
+            <button type="button" className="secondary small" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+          <button type="button" className="link" onClick={onDismiss} aria-label={`Dismiss ${title}`}>
+            Dismiss
+          </button>
+        </div>
+      )}
+      {children}
+    </li>
   );
 }

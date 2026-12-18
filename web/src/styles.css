@@ -915,6 +915,17 @@ button.google { gap: 10px; }
   align-self: flex-start; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0.02em; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface));
 }
+.history-main .tag.new { color: #1d1a12; background: var(--gold); }
+.history-main .tag.running { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); background: var(--surface-2); }
+.history-main .tag.failed { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+.history-subhead { margin: 18px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.history-list.scans .history-actions { align-items: center; }
+button.small { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+.spinner {
+  width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 
 /* ─── Site header and menu ─────────────────────────────────── */
 .skip-link {
@@ -963,6 +974,17 @@ button.nav-action[aria-expanded="true"] svg { color: var(--gold); }
 
 /* The menu button: "Menu" on phones; the avatar, or "Menu", on wide screens. */
 .menu { position: relative; }
+/* Finished background scans waiting in History: a count on its link, a dot on the menu that holds it. */
+.new-count {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: var(--gold); color: #1d1a12; font-size: 0.75rem; font-weight: 700; line-height: 1;
+}
+.menu-item .new-count { margin-left: auto; }
+button.menu-button { position: relative; }
+.menu-dot {
+  position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 2px var(--surface);
+}
 button.menu-button {
   gap: 8px; min-height: 44px; padding: 8px 14px 8px 12px; border-radius: 12px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: none;

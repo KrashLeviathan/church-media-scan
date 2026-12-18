@@ -141,13 +141,15 @@ function changed() {
   void refreshScans();
 }
 
-/** Whether this person may have background scans: signed in with access to the included AI. */
-function eligible(account: AccountState): string | null {
-  return account.status === "signedIn" && account.session?.allowed && account.session.managed ? account.email : null;
+/** Whether this person may have background scans: signed in with access to the included AI, and the feature on for them. */
+function eligible(account: AccountState | undefined): string | null {
+  if (account?.status !== "signedIn" || !account.session) return null;
+  const { allowed, managed, features } = account.session;
+  return allowed && managed && features?.backgroundScans ? account.email : null;
 }
 
 /** The signed-in person's background scans, kept up to date; null while unknown or for anyone without the included AI. */
-export function useScans(account: AccountState): ScanView[] | null {
+export function useScans(account: AccountState | undefined): ScanView[] | null {
   const who = eligible(account);
   useEffect(() => {
     if (who === owner) return;
