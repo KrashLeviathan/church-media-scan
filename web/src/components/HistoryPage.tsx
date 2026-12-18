@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { initAccount, useAccount } from "../lib/account";
 import { isQuickLevel, LEVEL_INFO, LEVELS } from "../lib/routing";
 import { claimGuestGuides, deleteGuide, expiresIn, formatDate, guideUrl, listGuides, RETENTION_DAYS, type GuideSummary } from "../lib/saved";
@@ -164,25 +164,33 @@ export function HistoryPage() {
             {notice ?? (rowNotice?.ok ? rowNotice.announce : "")}
           </p>
 
-          {pending.length > 0 && (
-            <>
-              <h2 className="history-subhead">In progress</h2>
-              <ul className="history-list scans" data-testid="scan-list">
-                {pending.map((scan) => (
-                  <ScanRow key={scan.id} scan={scan} onRetry={() => void retry(scan)} onDismiss={() => void dismiss(scan)}>
-                    {rowNotice?.guideId === scan.id && (
-                      <div className="row-alert">
-                        <InlineAlert key={rowNotice.id} testId="history-row-notice">
-                          {rowNotice.text}
-                        </InlineAlert>
-                      </div>
-                    )}
-                  </ScanRow>
-                ))}
-              </ul>
-              {state.kind === "ok" && state.guides.length > 0 && <h2 className="history-subhead">Saved</h2>}
-            </>
+          {(
+            [
+              ["In progress", pending.filter((scan) => isActive(scan.status)), "scan-list"],
+              ["Didn't finish", pending.filter((scan) => !isActive(scan.status)), "scan-failed-list"],
+            ] as const
+          ).map(
+            ([heading, rows, testId]) =>
+              rows.length > 0 && (
+                <Fragment key={testId}>
+                  <h2 className="history-subhead">{heading}</h2>
+                  <ul className="history-list scans" data-testid={testId}>
+                    {rows.map((scan) => (
+                      <ScanRow key={scan.id} scan={scan} onRetry={() => void retry(scan)} onDismiss={() => void dismiss(scan)}>
+                        {rowNotice?.guideId === scan.id && (
+                          <div className="row-alert">
+                            <InlineAlert key={rowNotice.id} testId="history-row-notice">
+                              {rowNotice.text}
+                            </InlineAlert>
+                          </div>
+                        )}
+                      </ScanRow>
+                    ))}
+                  </ul>
+                </Fragment>
+              ),
           )}
+          {pending.length > 0 && state.kind === "ok" && state.guides.length > 0 && <h2 className="history-subhead">Saved</h2>}
 
           {state.kind === "loading" && <p className="muted">Loading…</p>}
           {state.kind === "error" && (

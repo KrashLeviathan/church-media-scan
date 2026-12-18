@@ -920,6 +920,8 @@ button.google { gap: 10px; }
 .history-main .tag.failed { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
 .history-subhead { margin: 18px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .history-list.scans .history-actions { align-items: center; }
+/* Phones: a failed scan's buttons go under its reason, which keeps the row's width. */
+@media (max-width: 520px) { .history-list.scans .history-actions { flex-basis: 100%; padding-left: 50px; } }
 button.small { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
 .spinner {
   width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
