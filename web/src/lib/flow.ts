@@ -18,6 +18,10 @@ import type { AnyReport, Identification } from "./schema";
  * leaving the site. That entry records the page the run started from: when the run finishes its entry
  * is replaced by the result; when it is cancelled or fails, the app goes back to the page it came from,
  * and the run's entry, should Forward ever reach it again, shows that page.
+ *
+ * A background scan (included AI, see lib/scans.ts) runs on the server, so leaving its page doesn't stop
+ * it: Back, a reload or closing the tab leave it running, and only its Cancel button stops it. Its entry
+ * ("watching") also records the scan, so a reload, or Forward back to it, picks the scan up again.
  */
 
 /** The slider's full-guide stops. */
@@ -31,18 +35,29 @@ export type Page =
   /** `level`: the slider stop it was made at, shown on the guide and in history (absent in entries from before it was kept). */
   | { name: "report"; report: AnyReport; model: string; generatedAt: string; level?: Level; save: SaveState };
 
+/** A background scan the page is following: enough to show it before the server has answered. */
+export interface ScanRef {
+  id: string;
+  /** Unknown when the page was opened from History's link to a running scan (/?scan=<id>). */
+  level?: Level;
+  title?: string;
+  typed?: boolean;
+}
+
 /** A step that waits for the AI. */
 export type Busy =
   /** `typed`: from a typed title rather than a photo, which changes what the busy screen says. */
   | { name: "identifying"; typed: boolean }
   | { name: "analyzing"; identification: Identification }
   /** A quick check: identifying and answering in one step. */
-  | { name: "checking"; typed: boolean };
+  | { name: "checking"; typed: boolean }
+  /** A background scan running on the server (see the note above). */
+  | { name: "watching"; scan: ScanRef };
 
 export type Step = Page | Busy;
 
 export const isBusy = (step: Step): step is Busy =>
-  step.name === "identifying" || step.name === "analyzing" || step.name === "checking";
+  step.name === "identifying" || step.name === "analyzing" || step.name === "checking" || step.name === "watching";
 
 /** What the flow keeps in `history.state`. */
 export interface NavEntry {
@@ -52,6 +67,8 @@ export interface NavEntry {
   /** The page itself or, for a run in progress, the page it started from. */
   page: Page;
   busy?: true;
+  /** A busy entry's background scan, which a reload or Forward picks up again. */
+  scan?: ScanRef;
   /** The photo's preview (a blob: URL, so only good in the document that made it). */
   preview: string | null;
 }
@@ -59,8 +76,13 @@ export interface NavEntry {
 let counter = 0;
 export const newEntryKey = () => `${Date.now().toString(36)}.${++counter}`;
 
-export function navEntry(key: string, page: Page, preview: string | null, busy = false): NavEntry {
-  return { flow: "scan", key, page, preview, ...(busy ? { busy: true as const } : {}) };
+export function navEntry(key: string, page: Page, preview: string | null, busy = false, scan?: ScanRef): NavEntry {
+  return { flow: "scan", key, page, preview, ...(busy ? { busy: true as const } : {}), ...(busy && scan ? { scan } : {}) };
+}
+
+/** The step to show for an entry: its background scan if it has one, else its page (see pageFor). */
+export function stepFor(entry: NavEntry, known: ReadonlyMap<string, SaveState>): Step {
+  return entry.busy && entry.scan && typeof entry.scan.id === "string" ? { name: "watching", scan: entry.scan } : pageFor(entry, known);
 }
 
 const PAGE_NAMES = new Set(["scan", "confirm", "report"]);

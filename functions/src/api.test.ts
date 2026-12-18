@@ -78,7 +78,7 @@ describe("session", () => {
   it("records every sign-in and starts people without access", async () => {
     const res = await call("POST", "/api/session", ALICE);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null, level: null, canary: false, features: { followUps: null } });
+    expect(res.body).toEqual({ email: "alice@example.com", displayName: "Alice", photoURL: "https://lh3.example/a.png", isAdmin: false, allowed: false, managed: null, level: null, canary: false, features: { followUps: null, backgroundScans: false } });
     await call("POST", "/api/session", ALICE);
     expect(await store.getMember("alice@example.com")).toMatchObject({ loginCount: 2, firstLoginAt: NOW.toISOString(), allowed: false });
   });
@@ -213,7 +213,7 @@ describe("admin", () => {
       monthlySpendLimitUsd: 5,
       includedAiEnabled: true,
       routing: deps.config.defaultRouting,
-      features: { followUps: "off" },
+      features: { followUps: "off", backgroundScans: "off" },
       followUpsPerGuide: 10,
       followUpMaxSearches: 2,
       followUpMaxQuestionChars: 500,

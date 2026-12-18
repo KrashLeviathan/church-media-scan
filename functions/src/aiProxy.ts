@@ -3,7 +3,7 @@ import type { ProviderId, ServerConfig } from "./config.js";
 import { error, identify, isResult, type HttpRequest, type HttpResult, type VerifyIdToken } from "./http.js";
 import { DEFAULT_FOLLOW_UP_LIMITS, featureOn } from "./features.js";
 import { allowedModels, TASK_IDS, type TaskId } from "./routing.js";
-import { ATTEMPTS, type AppSettings, type Attempt, type Store, type UsageEvent } from "./store.js";
+import { ATTEMPTS, type AppSettings, type Attempt, type Member, type Reservation, type Store, type UsageEvent } from "./store.js";
 import { DEFAULT_PRICES, estimateCost, extractUsage, priceFor } from "./usage.js";
 
 /**
@@ -65,7 +65,7 @@ export function defaultSettings(config: ServerConfig): AppSettings {
     ...DEFAULT_SPEND_LIMITS,
     includedAiEnabled: true,
     routing: config.defaultRouting,
-    features: { followUps: "off" },
+    features: { followUps: "off", backgroundScans: "off" },
     ...DEFAULT_FOLLOW_UP_LIMITS,
   };
 }
@@ -128,17 +128,18 @@ function corsHeaders(req: HttpRequest, config: ServerConfig): Record<string, str
   };
 }
 
-interface Route {
+export interface Route {
   provider: ProviderId;
   upstreamPath: string;
 }
 
-function route(path: string): Route | null {
+/** The provider and its path in /<provider>/<provider path> (optionally under /api/ai). */
+export function route(path: string): Route | null {
   const m = /^(?:\/api\/ai)?\/(anthropic|openai|gemini)(\/[\w.:/-]*)$/.exec(path);
   return m ? { provider: m[1] as ProviderId, upstreamPath: m[2]! } : null;
 }
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 /**
  * The request fields the app's own provider code sends (web/src/lib/providers/*), and nothing else.
@@ -326,13 +327,13 @@ function checkSize(provider: ProviderId, rawBytes: number, body: Json, settings:
   return null;
 }
 
-function upstreamHeaders(provider: ProviderId, req: HttpRequest, apiKey: string): Record<string, string> {
+function upstreamHeaders(provider: ProviderId, headers: HttpRequest["headers"], apiKey: string): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   if (provider === "anthropic") {
     h["x-api-key"] = apiKey;
-    const version = req.headers["anthropic-version"];
+    const version = headers["anthropic-version"];
     h["anthropic-version"] = version && /^\d{4}-\d{2}-\d{2}$/.test(version) ? version : "2023-06-01";
-    const beta = req.headers["anthropic-beta"];
+    const beta = headers["anthropic-beta"];
     if (beta && /^[\w.,-]{1,500}$/.test(beta)) h["anthropic-beta"] = beta;
   } else if (provider === "openai") {
     h.Authorization = `Bearer ${apiKey}`;
@@ -345,10 +346,28 @@ function upstreamHeaders(provider: ProviderId, req: HttpRequest, apiKey: string)
 const notAllowed = () =>
   error(403, "not_allowed", "Your account doesn't have access to the included AI. Ask an admin for access, or use your own API key.");
 
+/** The included AI's answer when a person's access or limits refuse a request (see decideReservation). */
+export function limitRefusal(reason: Extract<Reservation, { ok: false }>["reason"], settings: AppSettings): HttpResult {
+  const refusal = {
+    not_allowed: notAllowed,
+    daily_limit: () => error(429, "daily_limit", "You've reached today's limit for the included AI. Try again tomorrow, or use your own API key."),
+    daily_spend: () =>
+      error(429, "spend_limit", `You've used today's ${usd(settings.dailySpendLimitUsd)} of included AI. Try again tomorrow, or use your own API key.`),
+    monthly_spend: () =>
+      error(429, "spend_limit", `You've used this month's ${usd(settings.monthlySpendLimitUsd)} of included AI. It starts again on the 1st, or you can use your own API key.`),
+    followup_limit: () =>
+      error(
+        429,
+        "followup_limit",
+        `You've asked the most follow-up questions the included AI allows for this guide (${settings.followUpsPerGuide}). You can ask more with your own API key.`,
+        { "x-cms-followups-left": "0" },
+      ),
+  }[reason];
+  return refusal();
+}
+
 export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<HttpResult> {
   const { config, store } = deps;
-  const now = deps.now ?? (() => new Date());
-  const log = deps.log ?? (() => {});
 
   const cors = corsHeaders(req, config);
   if (!cors) return error(403, "forbidden_origin", "This origin may not use the included AI.");
@@ -384,35 +403,71 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     return withCors(error(400, "bad_request", "The request body must be JSON."));
   }
 
-  const checked = checkRequest(r, req.query, body);
-  if (typeof checked === "string") return withCors(error(400, "bad_request", checked));
+  const ai = { route: r, query: req.query, body, rawBytes: req.rawBody.length, headers: req.headers };
+  return withCors(await forwardAiRequest({ email: who.email, isAdmin: who.isAdmin, member }, ai, { ...deps, apiKey: deps.apiKey }));
+}
+
+/** Who an included-AI request is for: a signed-in person (the proxy), or a background scan's owner (scanWorker.ts). */
+export interface AiCaller {
+  email: string;
+  isAdmin: boolean;
+  /** Their member record, if they have one (admins may not). */
+  member: Member | null;
+}
+
+/** One included-AI request, parsed. */
+export interface AiRequest {
+  route: Route;
+  query: string;
+  body: Json;
+  /** Size of the request body as sent, for the size limit. */
+  rawBytes: number;
+  /** For the task tags (x-cms-*) and Anthropic's version headers. */
+  headers: HttpRequest["headers"];
+  /** Cancels the request (a background scan that was cancelled); it then throws the abort reason. */
+  signal?: AbortSignal;
+}
+
+/**
+ * Everything the included AI does with a request once it knows who it is for: checks it's one the
+ * app makes, applies the switch, the allowed models, the follow-up rules, the size, daily and
+ * spending limits, adds the key, forwards it and records the usage. Shared by the `ai` proxy and
+ * background scans, so both are held to the same rules. Returns the response without CORS headers.
+ */
+export async function forwardAiRequest(who: AiCaller, ai: AiRequest, deps: Omit<ProxyDeps, "verify"> & { apiKey: string }): Promise<HttpResult> {
+  const { config, store } = deps;
+  const now = deps.now ?? (() => new Date());
+  const log = deps.log ?? (() => {});
+  const { route: r, body } = ai;
+  const checked = checkRequest(r, ai.query, body);
+  if (typeof checked === "string") return error(400, "bad_request", checked);
   const settings = await store.getSettings(defaultSettings(config));
   if (!settings.includedAiEnabled) {
-    return withCors(error(503, "switched_off", "An admin has switched the included AI off for now. Use your own API key in AI settings."));
+    return error(503, "switched_off", "An admin has switched the included AI off for now. Use your own API key in AI settings.");
   }
   // Only the models the admin set for the scan levels (and their fallbacks): the decisions endpoint
   // takes the decisions step's models, and the others the rest.
   const allowed = allowedModels(settings.routing);
   if (!(checked.decision ? allowed.decide : allowed.generate).has(checked.model)) {
-    return withCors(error(400, "bad_request", `The included AI can't use the model "${checked.model.slice(0, 100)}".`));
+    return error(400, "bad_request", `The included AI can't use the model "${checked.model.slice(0, 100)}".`);
   }
-  const tags = requestTags(req.headers);
+  const tags = requestTags(ai.headers);
   // Follow-up questions: only for people the feature is on for, about one guide, with the admin's search limit.
   let followUp: { guide: string; perGuide: number } | undefined;
   if (tags.task === "followup.answer") {
-    if (!featureOn(settings.features.followUps, { signedIn: true, isAdmin: who.isAdmin, canary: !!member?.canary })) {
-      return withCors(error(403, "feature_off", "Follow-up questions aren't available on your account right now."));
+    if (!featureOn(settings.features.followUps, { signedIn: true, isAdmin: who.isAdmin, canary: !!who.member?.canary })) {
+      return error(403, "feature_off", "Follow-up questions aren't available on your account right now.");
     }
-    const guide = followUpKey(req.headers["x-cms-guide"]);
-    if (!guide) return withCors(error(400, "bad_request", "Say which guide the question is about."));
+    const guide = followUpKey(ai.headers["x-cms-guide"]);
+    if (!guide) return error(400, "bad_request", "Say which guide the question is about.");
     const bad = capFollowUpSearches(r.provider, body, settings.followUpMaxSearches);
-    if (bad) return withCors(error(400, "bad_request", bad));
+    if (bad) return error(400, "bad_request", bad);
     // A question's fallbacks are part of the same question, so only its first request counts.
     if (tags.attempt !== "fallback" && tags.attempt !== "global") followUp = { guide, perGuide: settings.followUpsPerGuide };
   }
   // Size limits come before the daily count, so a refused request doesn't use up one of the day's requests.
-  const tooBig = checkSize(r.provider, req.rawBody.length, body, settings);
-  if (tooBig) return withCors(tooBig);
+  const tooBig = checkSize(r.provider, ai.rawBytes, body, settings);
+  if (tooBig) return tooBig;
   const reservation = await store.reserveRequest(who.email, {
     isAdmin: who.isAdmin,
     limit: settings.dailyRequestLimit,
@@ -421,42 +476,30 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
     now: now(),
     ...(followUp ? { followUp } : {}),
   });
-  if (!reservation.ok) {
-    const refusal = {
-      not_allowed: notAllowed,
-      daily_limit: () => error(429, "daily_limit", "You've reached today's limit for the included AI. Try again tomorrow, or use your own API key."),
-      daily_spend: () =>
-        error(429, "spend_limit", `You've used today's ${usd(settings.dailySpendLimitUsd)} of included AI. Try again tomorrow, or use your own API key.`),
-      monthly_spend: () =>
-        error(429, "spend_limit", `You've used this month's ${usd(settings.monthlySpendLimitUsd)} of included AI. It starts again on the 1st, or you can use your own API key.`),
-      followup_limit: () =>
-        error(
-          429,
-          "followup_limit",
-          `You've asked the most follow-up questions the included AI allows for this guide (${settings.followUpsPerGuide}). You can ask more with your own API key.`,
-          { "x-cms-followups-left": "0" },
-        ),
-    }[reservation.reason];
-    return withCors(refusal());
-  }
+  if (!reservation.ok) return limitRefusal(reservation.reason, settings);
 
   const base = config.upstreamBaseUrl ? `${config.upstreamBaseUrl}/${r.provider}` : UPSTREAMS[r.provider];
-  const url = `${base}${r.upstreamPath}${req.query ? `?${req.query}` : ""}`;
+  const url = `${base}${r.upstreamPath}${ai.query ? `?${ai.query}` : ""}`;
   const started = Date.now();
+  const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
   let res: Response;
+  let text: string;
   try {
     res = await deps.fetch(url, {
       method: "POST",
-      headers: upstreamHeaders(r.provider, req, deps.apiKey),
+      headers: upstreamHeaders(r.provider, ai.headers, deps.apiKey),
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      signal: ai.signal ? AbortSignal.any([timeout, ai.signal]) : timeout,
     });
+    text = await res.text();
   } catch (e) {
-    log("upstream fetch failed", { provider: r.provider, error: String(e) });
-    await recordSafely(deps, { at: now().toISOString(), email: who.email, provider: r.provider, model: checked.model, status: 502, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, searches: 0, costUsd: null, durationMs: Date.now() - started, ...tags });
-    return withCors(error(502, "upstream_unreachable", `Couldn't reach ${PROVIDER_LABEL[r.provider]}. Try again.`));
+    const cancelled = !!ai.signal?.aborted;
+    if (!cancelled) log("upstream fetch failed", { provider: r.provider, error: String(e) });
+    const status = cancelled ? 499 : 502;
+    await recordSafely(deps, { at: now().toISOString(), email: who.email, provider: r.provider, model: checked.model, status, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, searches: 0, costUsd: cancelled ? 0 : null, durationMs: Date.now() - started, ...tags });
+    if (cancelled) throw ai.signal!.reason ?? new DOMException("Cancelled", "AbortError");
+    return error(502, "upstream_unreachable", `Couldn't reach ${PROVIDER_LABEL[r.provider]}. Try again.`);
   }
-  const text = await res.text();
 
   let parsed: unknown = null;
   try {
@@ -481,23 +524,23 @@ export async function handleAiProxy(req: HttpRequest, deps: ProxyDeps): Promise<
   // The provider rejected *our* key: that's for an admin to fix, not "check your key in Settings".
   if (res.status === 401 || res.status === 403) {
     log("upstream rejected the included key", { provider: r.provider, status: res.status, ...providerError(parsed) });
-    return withCors(error(502, "upstream_auth", "The included AI key isn't working right now. Tell an admin, or use your own API key."));
+    return error(502, "upstream_auth", "The included AI key isn't working right now. Tell an admin, or use your own API key.");
   }
   const headers: Record<string, string> = { "Content-Type": res.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" };
   const retryAfter = res.headers.get("retry-after");
   if (retryAfter && /^\d{1,5}$/.test(retryAfter)) headers["Retry-After"] = retryAfter;
   if (reservation.followUpsLeft !== null) headers["x-cms-followups-left"] = String(reservation.followUpsLeft);
-  if (res.ok) return withCors({ status: res.status, headers, body: text });
+  if (res.ok) return { status: res.status, headers, body: text };
 
   // The provider's own error message can name the key's Cloud project, organisation or quotas, so
   // it stays in the logs; the browser gets a message of our own in the provider's error shape.
   log("upstream error", { provider: r.provider, model: checked.model, status: res.status, ...providerError(parsed) });
   const message = upstreamMessage(r.provider, res.status);
-  return withCors({
+  return {
     status: res.status,
     headers: { ...headers, "Content-Type": "application/json; charset=utf-8", "x-cms-error": "upstream_error" },
     body: JSON.stringify(errorBody(r.provider, res.status, message)),
-  });
+  };
 }
 
 /** What the person sees when the provider refuses or fails a request (not 401/403, handled above). */
@@ -555,7 +598,7 @@ function providerError(parsed: unknown): { type?: string; message?: string } {
   };
 }
 
-async function recordSafely(deps: ProxyDeps, event: Parameters<Store["recordUsage"]>[0]) {
+async function recordSafely(deps: Pick<ProxyDeps, "store" | "log">, event: Parameters<Store["recordUsage"]>[0]) {
   try {
     await deps.store.recordUsage(event);
   } catch (e) {

@@ -18,6 +18,9 @@ Production runs at **https://churchmediascan.com**.
      └── included AI ──────────────────────▶ Cloud Function `ai` (called directly)   runs as app-fn@: Firestore
                                               └▶ AI provider (Gemini by default)      + the AI key secret
 
+  Firestore scans/{id} created ──(Eventarc)──▶ Cloud Function `scanWorker`            runs as app-fn@ too
+     (background scans, from /api/scans)          └▶ AI provider, then guides/{key}
+
   GitHub Actions ──(OIDC, no keys)──▶ Workload Identity Federation ──▶ github-deployer@ ──▶ firebase deploy
 ```
 
@@ -425,6 +428,8 @@ Settings that live outside this repository. Check them once after the first depl
 | Deploy job: *Unable to acquire impersonated credentials* / *permission denied on WIF* | The job isn't in the `production` environment, or ran from a branch other than `main`/a `v*` tag, or the repository variables are missing. Re-run `scripts/set-github-vars.sh`. |
 | Deploy job: *missing permission … actAs* | Check that `iam.tf` and `accounts.tf` were applied; the deployer needs `serviceAccountUser` on `lookup-fn@`, `api-fn@`, `app-fn@` and the default compute service account. |
 | Deploy job: *Could not create or update Cloud Run service … Permission denied on secret … for Revision service account* | The function still has a secret bound from an earlier deploy that its account may not read. If it no longer needs the secret, set `secrets: []` on it (see above) and deploy again; otherwise grant that account access to the secret in `accounts.tf`. |
+| Deploy job: *… eventarc …* permission denied, or *We failed to modify the IAM policy for the project* | `scanWorker` is started by a Firestore trigger. Apply Terraform (`iam.tf`, `accounts.tf`): the deployer needs `eventarc.developer`, the default compute account and `app-fn@` need `eventarc.eventReceiver` and `run.invoker`, and Pub/Sub's service agent `serviceAccountTokenCreator`. The first deploy of a trigger in a project can also fail while Eventarc's service agent is being set up; wait a few minutes and deploy again. |
+| Background scans never start (stuck at "Waiting to start") | Check that `scanWorker` deployed and has a trigger (Console → Eventarc → Triggers) and look at its logs: `gcloud logging read 'resource.labels.service_name="scanworker"' --project <project-id> --limit 20`. After 10 minutes the scan shows as failed in History. To stop new ones, turn the `backgroundScans` flag off on `/admin`; scans then run in the browser again. |
 | Deploy job: *Failed to validate secret versions* | `terraform apply` hasn't created `MANAGED_AI_API_KEY` and its placeholder yet, or every version is disabled. |
 | Sign-in: *This domain isn't authorized* | Add the domain under Authentication → Settings → Authorized domains (step 10). |
 | Sign-in popup: *redirect_uri_mismatch* | Add `https://<domain>/__/auth/handler` to the OAuth client's redirect URIs (step 10). |
@@ -440,11 +445,14 @@ Settings that live outside this repository. Check them once after the first depl
 - Firebase Hosting: free tier covers 10 GB storage and 360 MB/day transfer.
 - Cloud Functions: `lookup` and `api` run with `maxInstances: 5` and 256 MiB; Hosting's CDN caches
   lookup results for a day. `ai` runs with up to 10 instances of 512 MiB for up to 5 minutes per
-  request, since guides take a minute or two. Free tier covers 2M invocations/month.
+  request, since guides take a minute or two. `scanWorker` (background scans) runs with up to 10
+  instances of 512 MiB, 20 scans each, for up to 9 minutes. Free tier covers 2M invocations/month.
 - Firestore: each scan writes one or two documents for its timings (a daily counter, plus the
   rate-limit counter), and each piece of feedback two. Each included-AI request writes four documents and each signed-in visit one; each
   saved guide writes two or three (the guide and its daily save counters), and so does each shared
-  guide someone opens for the first time (a small entry in their history). The free tier covers
+  guide someone opens for the first time (a small entry in their history). A background scan writes
+  its job about five times (created, started, each step, finished) and is read every 2 seconds while
+  the page follows it, and every 10 seconds by the menu badge while one is running. The free tier covers
   20,000 writes and 50,000 reads a day (about 5,000 included-AI requests).
 - Saved guides: about 5–20 KB each, kept 30 days, then deleted by Firestore's TTL policy. Guests
   together can save at most `GUEST_GUIDES_PER_DAY` guides a day (2,000 by default; change it with

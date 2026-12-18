@@ -7,7 +7,7 @@ import { MemoryStore } from "./store.js";
 import { DEFAULT_PRICES } from "./usage.js";
 
 const NOW = new Date("2026-12-12T15:00:00Z");
-const FOLLOW_UPS = { features: { followUps: "off" as const }, ...DEFAULT_FOLLOW_UP_LIMITS };
+const FOLLOW_UPS = { features: { followUps: "off" as const, backgroundScans: "off" as const }, ...DEFAULT_FOLLOW_UP_LIMITS };
 const ORIGIN = "https://churchmediascan.com";
 
 const TOKENS: Record<string, DecodedToken> = {
@@ -511,7 +511,7 @@ describe("AI proxy", () => {
         },
       });
     const setFeature = async (scope: "off" | "admins" | "canary" | "all", over: Partial<Record<keyof typeof DEFAULT_FOLLOW_UP_LIMITS, number>> = {}) =>
-      store.saveSettings({ ...defaultSettings(deps.config), dailyRequestLimit: 0, features: { followUps: scope }, ...over });
+      store.saveSettings({ ...defaultSettings(deps.config), dailyRequestLimit: 0, features: { followUps: scope, backgroundScans: "off" }, ...over });
 
     it("refuses them unless the feature is on for the person", async () => {
       await setFeature("off");

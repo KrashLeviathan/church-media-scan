@@ -223,11 +223,44 @@ access.
   default) apply to everyone. Each question is also one included-AI request (plus any fallback), so
   it counts toward the daily request limit and the spending limits, which stay the hard caps.
 
+### Background scans
+
+Behind the `backgroundScans` flag, scans with the **included AI** run on the server, so they finish
+even if the page is closed or the phone locks, and the guide turns up in History. Own-key and
+signed-out scans stay in the browser, and their busy screen says to keep the page open.
+
+- **Starting one.** Full guides still identify the cover and confirm the title in the page; then
+  "Get the guide" sends the confirmed title, the catalog records and any custom review instructions
+  (`POST /api/scans`) instead of running the review. A quick check with a photo reads the cover in the
+  page first (task `quick2.identify` at the second stop, `quick1.identify` at the first) and sends what
+  it found; a typed quick check sends the text. **The photo never reaches the server's job.**
+- **The job.** A `scans/{id}` document (owner, stop, title, status, the input) starts `scanWorker`, a
+  Firestore-triggered function that runs the same pipeline as the browser (`web/src/lib/scan.ts`,
+  bundled into the functions with esbuild). Its AI requests go through the `ai` proxy's code in
+  process (`forwardAiRequest`), so access, the daily and spending limits, allowed models, fallbacks,
+  task tags and usage records all apply exactly as before. It saves the guide like the page would
+  (`guides/{key}`, 30 days) and marks the job done. Status goes queued → researching → writing (or
+  checking for a quick check) → saving → done, or failed or cancelled. Each person can have 3 running
+  at once; a job that hasn't finished 10 minutes after it started counts as failed.
+- **The page follows it.** The busy screen polls `GET /api/scans/<id>` every 2 seconds and says "You
+  can leave this page". Back, closing the tab or going elsewhere leaves it running; a reload or Forward
+  picks it up again. When it's done, the page opens the guide as usual.
+- **Cancel** stops the job: no guide, and the request in flight is aborted, so no more AI is spent
+  (the usage record shows status 499). Only while it's more than half to go: a full guide until it
+  starts writing, a quick check until it starts checking. After that the server refuses (409) and the
+  button is disabled with "Almost done—it'll be ready in a moment."
+- **History** lists running scans (with a link back to the busy screen) and failed ones (the reason,
+  **Try again**, **Dismiss**), and tags finished guides nobody has opened yet as **New**. While there
+  are new ones, History's link shows a count and the menu button a dot (`GET /api/scans`). Opening the
+  guide (or dismissing it) clears it.
+- **Kept** as long as its guide once done, 7 days if it failed (with its input, so it can be tried
+  again), a day if cancelled: TTL on `scans.expiresAt`. A finished job keeps no input, only the title.
+
 ## Metrics
 
 | What | How it is measured | Where admins see it |
 |---|---|---|
-| Scan times | The browser times each part of a scan, from the button press to the answer: `identify` and `guide` (research and write) for full guides, `quick` for quick checks, `followup` for a follow-up question, with the outcome (finished, failed, cancelled). It sends `POST /api/metrics/scan` with only the phase, stop, included AI or own key, provider, outcome and time; the server adds it to a histogram in `scanDaily/{day}`. Own-key scans count too, though their AI requests never reach our servers. | `/admin` → Performance: median and 90th percentile per stop and phase, per AI, and the median per day. |
+| Scan times | The browser times each part of a scan, from the button press to the answer: `identify` and `guide` (research and write) for full guides, `quick` for quick checks, `followup` for a follow-up question, with the outcome (finished, failed, cancelled). Background scans are timed by `scanWorker` instead, from when the job starts to when its guide is saved (and a background quick check with a photo times the cover read in the page as `identify`, then the check as `quick`). It sends `POST /api/metrics/scan` with only the phase, stop, included AI or own key, provider, outcome and time; the server adds it to a histogram in `scanDaily/{day}`. Own-key scans count too, though their AI requests never reach our servers. | `/admin` → Performance: median and 90th percentile per stop and phase, per AI, and the median per day. |
 | AI response times | The `ai` proxy times each request to the provider. Successful, tagged requests add to a histogram per step and model in `usageDaily/{day}` (from this version on). | `/admin` → Performance → Included AI response times. |
 | Feedback | "Was this guide helpful?" under every saved guide and quick check, the scan flow's and shared links' alike: a thumb, then optional reasons (for a thumbs down) and a comment. `PUT /api/guides/<key>/feedback`, one per person per guide (sending again replaces it), stored without who sent it (only whether they were signed in and whether the guide was theirs), with the guide's title, type, stop and model copied from the saved guide. Kept 180 days (TTL on `feedback.expiresAt`). | `/admin` → Performance → Feedback: helpful share per stop, reasons, and the latest with comments and a link to each guide. |
 | Behaviour | Google Analytics 4, only when the deploy sets `GA_MEASUREMENT_ID` (docs/DEPLOYMENT.md, step 11): page views and a few events, with guide keys taken out of addresses. Browsers with Do Not Track or Global Privacy Control are skipped. | Google Analytics. |
@@ -268,6 +301,7 @@ than scraping them.
 | Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access or are a canary tester, usage counts and, for follow-up questions, a count per hashed guide key for 31 days (never the questions); per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. So the menu button can show the avatar while a saved sign-in is restored, the browser keeps the signed-in person's initial and Google photo URL in `localStorage` (`cms.accountHint.v1`), removed on sign-out. |
 | Shared guides | Only saved guides have links: saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). The guide is size-limited, validated with zod in the browser, and rendered as plain text. There are no self-contained links that carry a guide in the URL (see below). |
+| Background scans | The job (`scans/{id}`) holds the owner's email, the stop, the confirmed title, author, type and year, the catalog records, any custom review instructions or the typed title, and its status. Never the photo: the page reads the cover first. A finished job drops its input; jobs expire with their guide, or after 7 days if failed and a day if cancelled. Only the owner can see or cancel their jobs. |
 | Follow-up questions | Kept in the browser tab (`sessionStorage`), never saved with the guide or shown to people it's shared with. With their own key they go straight to the provider; with the included AI they pass through the `ai` function like any other request, which stores only a per-guide count. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
@@ -310,6 +344,7 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/prompts.ts       System prompts (the Christian-worldview rubric lives here)
   src/lib/share.ts         The shape of a shared guide and its plain-text version
   src/lib/saved.ts         Saved guides: short links, history, the guest key
+  src/lib/scans.ts         Background scans: start, follow and cancel, and the list behind History and the menu badge
   src/components/HistoryPage.tsx  /history: your saved guides
   src/components/QuickReportView.tsx  The quick-check dashboard
   src/lib/routing.ts       The slider's stops, each task's models and fallbacks
@@ -319,11 +354,13 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/metrics.ts       Times each part of a scan and reports it
   src/lib/analytics.ts     Optional Google Analytics (off unless VITE_GA_MEASUREMENT_ID is set at build)
   src/components/AdminPage.tsx  /admin: people and access, usage and costs, performance and feedback, limits and prices
-functions/                 Cloud Functions (2nd gen, Node 22)
+functions/                 Cloud Functions (2nd gen, Node 22), bundled with esbuild (build.mjs) to share web/src/lib
   src/lookup.ts            /api/lookup handler (pure and unit-tested)
   src/aiProxy.ts           `ai`: the included-AI proxy (auth, access, limits, allowed requests, usage)
   src/api.ts               `api`: /api/session and the admin API
   src/guides.ts            /api/guides: save, open, list, delete and claim saved guides, and feedback
+  src/scans.ts             /api/scans: start, follow, cancel, retry and dismiss background scans
+  src/scanWorker.ts        `scanWorker`: runs a background scan (web/src/lib/scan.ts) when its job is created
   src/metrics.ts           /api/metrics/scan (scan timings) and the admin Performance report
   src/latency.ts           Time histograms: daily totals that still give a median and 90th percentile
   src/store.ts             Members, settings and usage (in-memory for tests, Firestore in firestoreStore.ts)

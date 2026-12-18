@@ -195,26 +195,26 @@ export async function handleGuides(req: HttpRequest, path: string, deps: GuidesD
     if (!who) return needCaller();
     // The same answer whether the guide is missing or someone else's that isn't in their list.
     if (!(await deps.store.deleteGuide(rest, who.owner))) return error(404, "not_found", "No such guide in your history.");
+    await clearFinishedScan(rest, who.owner, deps.store);
     return json(200, { deleted: true });
   }
 
   return error(405, "method_not_allowed", "Use GET or DELETE.");
 }
 
-async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date): Promise<HttpResult> {
-  const parsed = Payload.safeParse(parseBody(req)?.payload);
-  if (!parsed.success) return error(400, "bad_request", "Send { payload: { report, model, generatedAt } }.");
+/**
+ * A guide to save for `owner`, from a share payload ({ report, model, generatedAt, level }); or why it
+ * can't be saved. Used for guides the browser sends and for those background scans make (scanWorker.ts).
+ */
+export function newSavedGuide(rawPayload: unknown, owner: string, now: Date): SavedGuide | string {
+  const parsed = Payload.safeParse(rawPayload);
+  if (!parsed.success) return "Send { payload: { report, model, generatedAt } }.";
   const payload = JSON.stringify(parsed.data);
-  if (payload.length > MAX_PAYLOAD_CHARS) return error(400, "bad_request", "That guide is too large to save.");
-
-  if (!(await deps.store.takeQuota(who.quotas.save, now))) {
-    return error(429, "rate_limited", "Too many guides saved today.");
-  }
-
+  if (payload.length > MAX_PAYLOAD_CHARS) return "That guide is too large to save.";
   const { media } = parsed.data.report;
-  const guide: SavedGuide = {
+  return {
     id: randomBytes(12).toString("base64url"),
-    owner: who.owner,
+    owner,
     title: media.title.trim(),
     creator: media.creator,
     mediaType: media.mediaType,
@@ -226,15 +226,37 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
     ...kindField(parsed.data.report.kind),
     ...levelField(parsed.data.level),
   };
+}
+
+async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date): Promise<HttpResult> {
+  const guide = newSavedGuide(parseBody(req)?.payload, who.owner, now);
+  if (typeof guide === "string") return error(400, "bad_request", guide);
+
+  if (!(await deps.store.takeQuota(who.quotas.save, now))) {
+    return error(429, "rate_limited", "Too many guides saved today.");
+  }
+
   await deps.store.saveGuide(guide);
   return json(201, { id: guide.id, createdAt: guide.createdAt, expiresAt: guide.expiresAt });
+}
+
+/**
+ * The owner has opened (or deleted) a guide a background scan made: it's no longer a new result, so
+ * its scan record goes (History's "New" tag and the menu's badge come from those records).
+ */
+export async function clearFinishedScan(guideId: string, owner: string, store: Store): Promise<void> {
+  const job = await store.findScanByGuide(guideId);
+  if (job && job.owner === owner && job.status === "done") await store.deleteScan(job.id);
 }
 
 /** Adds a guide someone shared to the caller's history, so they can find it again. */
 async function keepGuide(id: string, who: Caller, deps: GuidesDeps, now: Date): Promise<HttpResult> {
   const guide = await deps.store.getGuide(id);
   if (!guide || guide.expiresAt <= now.toISOString()) return error(404, "not_found", "This guide is no longer available.");
-  if (guide.owner === who.owner) return json(200, { added: false, mine: true });
+  if (guide.owner === who.owner) {
+    await clearFinishedScan(id, who.owner, deps.store);
+    return json(200, { added: false, mine: true });
+  }
   if (await deps.store.hasRef(who.owner, id)) return json(200, { added: false, mine: false });
   if (!(await deps.store.takeQuota(who.quotas.keep, now))) return error(429, "rate_limited", "Too many guides added to your history today.");
   const { title, creator, mediaType, year, createdAt, expiresAt } = guide;

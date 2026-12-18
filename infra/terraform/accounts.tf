@@ -76,6 +76,18 @@ resource "google_firestore_field" "quotas_ttl" {
   index_config {}
 }
 
+# Background scans (functions/src/scans.ts): a finished one lasts as long as its guide, a failed one
+# 7 days, a cancelled one a day. Looked up by owner and by guideId, so its automatic indexes stay.
+resource "google_firestore_field" "scans_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "scans"
+  field      = "expiresAt"
+
+  ttl_config {}
+  index_config {}
+}
+
 # Feedback on guides (functions/src/guides.ts) is kept 180 days. Unlike the others, the admin page
 # lists it by updatedAt, which keeps its automatic index; expiresAt is only for the TTL policy.
 resource "google_firestore_field" "feedback_ttl" {
@@ -164,6 +176,16 @@ resource "google_secret_manager_secret_iam_member" "app_runtime_reads_key" {
   secret_id = google_secret_manager_secret.managed_ai_key.secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.app_runtime.email}"
+}
+
+# `scanWorker` runs as app-fn too, started by an Eventarc trigger on new scans/{id} documents, which
+# calls it as app-fn: that identity receives the events and invokes the function.
+resource "google_project_iam_member" "app_runtime_event_receiver" {
+  for_each = toset(["roles/eventarc.eventReceiver", "roles/run.invoker"])
+
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${google_service_account.app_runtime.email}"
 }
 
 resource "google_service_account_iam_member" "deployer_acts_as_app_runtime" {

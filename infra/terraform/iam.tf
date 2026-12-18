@@ -18,6 +18,26 @@ resource "google_project_iam_member" "compute_sa_builder" {
   depends_on = [time_sleep.after_services]
 }
 
+# Event-triggered functions (`scanWorker`, on new Firestore documents): `firebase deploy` checks
+# that these bindings exist and tries to add any that are missing, which the deployer may not do.
+# Pub/Sub's service agent makes the tokens that push events (only needed by projects made before
+# April 2021), and the default compute account must be able to receive events and invoke.
+resource "google_project_iam_member" "pubsub_agent_token_creator" {
+  project    = var.project_id
+  role       = "roles/iam.serviceAccountTokenCreator"
+  member     = "serviceAccount:service-${data.google_project.this.number}@gcp-sa-pubsub.iam.gserviceaccount.com"
+  depends_on = [time_sleep.after_services]
+}
+
+resource "google_project_iam_member" "compute_sa_events" {
+  for_each = toset(["roles/eventarc.eventReceiver", "roles/run.invoker"])
+
+  project    = var.project_id
+  role       = each.value
+  member     = "serviceAccount:${local.compute_sa}"
+  depends_on = [time_sleep.after_services]
+}
+
 # ---------------------------------------------------------------------------------------------
 # GitHub Actions deployer: keyless auth through Workload Identity Federation.
 # ---------------------------------------------------------------------------------------------
@@ -31,6 +51,7 @@ resource "google_service_account" "deployer" {
 locals {
   # artifactregistry.admin:  `firebase deploy --force` sets the function image cleanup policy
   # cloudfunctions.admin:    deploy the function
+  # eventarc.developer:      create and update scanWorker's Firestore trigger
   # firebase.viewer:         read the Firebase project
   # firebasehosting.admin:   upload and release Hosting versions
   # run.admin:               make the 2nd-gen function publicly invokable
@@ -39,6 +60,7 @@ locals {
   deployer_roles = [
     "roles/artifactregistry.admin",
     "roles/cloudfunctions.admin",
+    "roles/eventarc.developer",
     "roles/firebase.viewer",
     "roles/firebasehosting.admin",
     "roles/run.admin",

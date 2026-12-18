@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import type { AccountState } from "../lib/account";
+import { newResults, useScans } from "../lib/scans";
 import { AccountSection, Avatar } from "./AccountMenu";
 import { BrandMark, CameraIcon, ChevronDownIcon, ClockIcon, CloseIcon, InfoIcon, MenuIcon, SettingsIcon } from "./Icons";
 import { ThemeChoice } from "./ThemeChoice";
@@ -27,6 +28,8 @@ const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
  * and the color theme. Narrow screens fold all of it into the one menu.
  */
 export function Header({ onSettings, settingsOpen = false, account, path = currentPath() }: HeaderProps) {
+  // Finished background scans not opened yet: a count on History, and a dot on the menu that holds it on phones.
+  const fresh = newResults(useScans(account)).length;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -46,6 +49,7 @@ export function Header({ onSettings, settingsOpen = false, account, path = curre
               <li key={href}>
                 <a href={href} aria-current={path === href ? "page" : undefined}>
                   {label}
+                  {href === "/history" && <NewCount count={fresh} />}
                 </a>
               </li>
             ))}
@@ -55,10 +59,21 @@ export function Header({ onSettings, settingsOpen = false, account, path = curre
           <span className="wide-only">
             <SettingsItem onSettings={onSettings} settingsOpen={settingsOpen} className="nav-action" />
           </span>
-          <SiteMenu path={path} account={account} onSettings={onSettings} settingsOpen={settingsOpen} />
+          <SiteMenu path={path} account={account} onSettings={onSettings} settingsOpen={settingsOpen} fresh={fresh} />
         </div>
       </header>
     </>
+  );
+}
+
+/** How many finished guides are waiting in History, unopened. */
+function NewCount({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="new-count" data-testid="new-count">
+      {count}
+      <span className="visually-hidden"> new</span>
+    </span>
   );
 }
 
@@ -97,7 +112,7 @@ function SettingsItem({
   );
 }
 
-function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { path: string }) {
+function SiteMenu({ path, account, onSettings, settingsOpen, fresh }: HeaderProps & { path: string; fresh: number }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -151,7 +166,9 @@ function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { p
           className={`menu-button${avatar ? " with-avatar" : ""}`}
           aria-expanded={open}
           aria-controls={panelId}
-          aria-label={signedIn ? `Menu, signed in as ${signedIn.email}` : undefined}
+          aria-label={
+            signedIn ? `Menu, signed in as ${signedIn.email}${fresh ? `, ${fresh} new in History` : ""}` : undefined
+          }
           onClick={() => setOpen((o) => !o)}
         >
           {avatar ? (
@@ -163,6 +180,7 @@ function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { p
           )}
           <span className="menu-label">Menu</span>
           <ChevronDownIcon className="menu-chevron" size={16} />
+          {fresh > 0 && <span className="menu-dot narrow-only" data-testid="menu-dot" aria-hidden="true" />}
         </button>
         <div className="menu-panel" id={panelId} hidden={!open}>
           <nav className="menu-nav narrow-only" aria-label="Main">
@@ -172,6 +190,7 @@ function SiteMenu({ path, account, onSettings, settingsOpen }: HeaderProps & { p
                   <a className="menu-item" href={href} aria-current={path === href ? "page" : undefined}>
                     <Icon size={20} />
                     <span>{label}</span>
+                    {href === "/history" && <NewCount count={fresh} />}
                   </a>
                 </li>
               ))}

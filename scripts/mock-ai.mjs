@@ -7,6 +7,9 @@ import { mockWebSource as MOCK_SOURCE, sampleDecisionAnswers, sampleFollowUpAnsw
 
 export const MOCK_AI_KEY = "test-included-key";
 
+/** How long a slow step takes (see below). */
+const SLOW_MS = 6000;
+
 /** The endpoints the app's provider code calls, as the proxy forwards them. */
 const ENDPOINTS = {
   anthropic: /^\/anthropic\/v1\/messages(\?beta=true)?$/,
@@ -14,7 +17,8 @@ const ENDPOINTS = {
   gemini: /^\/gemini\/v1beta\/(models\/[\w.-]+:generateContent|decisions)$/,
 };
 
-function kindOf(body) {
+/** Which step of a scan a request is for, from its prompts. */
+export function kindOf(body) {
   if (body.includes('"model":"gemini-decision-1"')) return "decisions";
   if (body.includes("follow-up questions")) return "followup";
   if (body.includes("You research the content")) return "research";
@@ -30,7 +34,8 @@ const answer = (kind) =>
       ? JSON.stringify({ onTopic: true, answer: sampleFollowUpAnswer })
       : JSON.stringify(ANSWERS[kind]);
 
-function respond(provider, kind) {
+/** A provider-shaped answer for that step (also used by the functions' unit tests). */
+export function respond(provider, kind) {
   // Gemini's Decisions API (fast mode): probabilities only, input tokens only.
   if (kind === "decisions") return { answers: sampleDecisionAnswers, usage: { total_input_tokens: 800, total_output_tokens: 0, total_tokens: 800 } };
   // Fast mode searches too, in the same request that writes its JSON answer.
@@ -93,7 +98,13 @@ export function startMockAi(port = 0) {
       if (/-retired/.test(url) || /"model":"[\w.-]*-retired[\w.-]*"/.test(body)) return fail(404, "model not found");
       const kind = kindOf(body);
       calls.push({ provider, kind, url });
-      res.end(JSON.stringify(respond(provider, kind)));
+      // Slow steps, for testing a background scan's busy screen and Cancel: a title with "Slowpoke" in
+      // it is slow to research, one with "Sloth" slow to write up (or to answer, in a quick check).
+      const slow = (kind === "research" && body.includes("Slowpoke")) || ((kind === "report" || kind === "quick") && body.includes("Sloth"));
+      const send = () => !res.destroyed && res.end(JSON.stringify(respond(provider, kind)));
+      if (!slow) return send();
+      const timer = setTimeout(send, SLOW_MS);
+      res.on("close", () => clearTimeout(timer));
     });
   });
   return new Promise((resolve) => {

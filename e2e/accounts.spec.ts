@@ -511,3 +511,138 @@ test("follow-up questions: rolled out to everyone, a signed-out visitor asks wit
   await page.context().close();
   await admin.context().close();
 });
+
+async function setBackgroundScope(admin: Page, scope: "Off" | "Admins only" | "Canary" | "Everyone") {
+  await admin.getByRole("tab", { name: "Settings" }).click();
+  await admin.getByRole("group", { name: "Who gets background scans" }).getByRole("button", { name: scope, exact: true }).click();
+  await saveSettings(admin);
+}
+
+/** Waits for the signed-in session, so a scan uses the included AI (AI settings show it chosen). */
+async function includedReady(page: Page) {
+  await page.getByRole("button", { name: /^Menu, signed in as / }).click();
+  await page.getByRole("button", { name: "AI settings" }).click();
+  await expect(page.getByRole("radio", { name: /Included AI/ })).toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+}
+
+/** Puts a photo in and corrects the title on the Confirm step, which the mock AI reads for slow steps. */
+async function confirmTitle(page: Page, title: string) {
+  await page.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  await page.getByRole("button", { name: "Review it" }).click();
+}
+
+// Changes the background-scan flag for canary testers, so it stays in this file (one test at a time),
+// and puts it back to Off.
+test(`background scans: they run on the server, can be left, cancelled until half done, and turn up in History (${AI_PROVIDER})`, { tag: "@included-ai" }, async ({ browser }) => {
+  test.setTimeout(150_000);
+  const email = `background-${Date.now()}@example.com`;
+  const person = await newPage(browser);
+  await person.goto("/");
+  await person.getByTestId("get-started").click();
+  await signInWithPopup(person, email, () => person.getByRole("button", { name: "Sign in with Google" }).click());
+  await expect(person.getByTestId("no-access")).toBeVisible();
+
+  const admin = await signInAdmin(browser);
+  await admin.getByRole("searchbox", { name: "Search people" }).fill(email);
+  await admin.getByRole("switch", { name: `Included AI access for ${email}` }).click();
+  await expect(admin.getByRole("switch", { name: `Included AI access for ${email}` })).toBeChecked();
+  await admin.getByRole("switch", { name: `Canary tester: ${email}` }).click();
+  await expect(admin.getByRole("switch", { name: `Canary tester: ${email}` })).toBeChecked();
+  await setBackgroundScope(admin, "Canary");
+
+  try {
+    // What the page itself sends to the AI (by task), and what it sends to start a scan.
+    const tasks: string[] = [];
+    const started: string[] = [];
+    person.on("request", (r) => {
+      const path = new URL(r.url()).pathname;
+      if (AI_PATH.test(path) && r.method() === "POST") tasks.push(r.headers()["x-cms-task"] ?? "?");
+      if (path === "/api/scans" && r.method() === "POST") started.push(r.postData() ?? "");
+    });
+    await person.reload();
+    await includedReady(person);
+    const busy = person.locator(".busy");
+    const cancel = busy.getByRole("button", { name: "Cancel" });
+
+    // A full guide: the page identifies the cover, the server does the rest. It can be cancelled while
+    // it researches, which goes back to the Confirm step as it was sent.
+    await confirmTitle(person, "Slowpoke Returns");
+    await expect(busy).toContainText("You can leave this page. It'll be in your History when it's ready.");
+    await expect(busy.locator(".busy-status")).toHaveText("Searching reviews");
+    expect(tasks).toEqual(["full3.identify"]);
+    expect(started).toHaveLength(1);
+    expect(JSON.parse(started[0]!)).toMatchObject({ level: 3, identification: { title: "Slowpoke Returns" } });
+    await expect(cancel).toBeEnabled();
+    await cancel.click();
+    await expect(person.getByRole("heading", { name: "Is this right?" })).toBeVisible();
+    await expect(person.getByLabel("Title", { exact: true })).toHaveValue("Slowpoke Returns");
+
+    // Again, and this time leave: History shows it running, then its guide, tagged New, with a badge.
+    await person.getByRole("button", { name: "Review it" }).click();
+    await expect(busy.locator(".busy-status")).toHaveText("Searching reviews");
+    await person.goto("/history");
+    const running = person.getByTestId("scan-row");
+    await expect(running).toHaveCount(1);
+    await expect(running).toContainText("Slowpoke Returns");
+    await expect(running.getByRole("link", { name: "Slowpoke Returns" })).toHaveAttribute("href", /^\/\?scan=[\w-]{16}$/);
+    await expect(running).toHaveCount(0, { timeout: 30_000 });
+    const history = person.getByTestId("history-list");
+    // The cancelled scan made no guide.
+    await expect(history.getByRole("listitem")).toHaveCount(1);
+    await expect(history.getByTestId("history-new")).toHaveCount(1);
+    await expect(person.getByTestId("menu-dot")).toBeVisible();
+    await person.getByRole("button", { name: `Menu, signed in as ${email}, 1 new in History` }).click();
+    await expect(person.locator(".menu-panel").getByRole("link", { name: /History/ }).getByTestId("new-count")).toHaveText("1 new");
+    await person.keyboard.press("Escape");
+
+    // Opening it clears the badge.
+    const kept = person.waitForResponse((r) => /^\/api\/guides\/[\w-]+\/keep$/.test(new URL(r.url()).pathname));
+    await history.getByRole("link", { name: sampleReport.media.title }).click();
+    await expect(person.getByTestId("report").getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title);
+    await kept;
+    await expect(person.getByTestId("menu-dot")).toHaveCount(0);
+    await person.goto("/history");
+    await expect(history.getByRole("listitem")).toHaveCount(1);
+    await expect(history.getByTestId("history-new")).toHaveCount(0);
+    await expect(person.getByTestId("menu-dot")).toHaveCount(0);
+
+    // Once it's writing, it can't be cancelled; a reload follows it to the end.
+    await person.goto("/");
+    await includedReady(person);
+    await confirmTitle(person, "Sloth Story");
+    await expect(busy.locator(".busy-status")).toHaveText("Writing the guide", { timeout: 15_000 });
+    await expect(cancel).toBeDisabled();
+    await expect(busy).toContainText("Almost done—it'll be ready in a moment.");
+    // (Without the scan in this history entry, a reload would show the Confirm step.)
+    await person.reload();
+    const report = person.getByTestId("report");
+    await expect(report.getByRole("heading", { level: 1 })).toHaveText(sampleReport.media.title, { timeout: 20_000 });
+    await expect(person).toHaveURL(/\/r\/[\w-]{16}$/);
+    await expect(person.getByTestId("share-status")).toContainText("Saved until");
+    // Seen here, so it isn't new in History.
+    await expect(person.getByTestId("menu-dot")).toHaveCount(0);
+
+    // A quick check with a photo: the page reads the cover and sends only what it found.
+    tasks.length = 0;
+    started.length = 0;
+    await person.getByRole("button", { name: "Scan something else" }).click();
+    await person.getByRole("slider", { name: "How thorough?" }).fill("2");
+    await person.getByTestId("photo-input").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1PX });
+    await expect(report.getByTestId("quick-answers")).toBeVisible({ timeout: 20_000 });
+    expect(tasks).toEqual(["quick2.identify"]);
+    expect(started).toHaveLength(1);
+    expect(JSON.parse(started[0]!)).toEqual({ level: 2, identification: expect.objectContaining({ title: sampleIdentification.title }) });
+    expect(started[0]).not.toContain("base64");
+
+    await person.goto("/history");
+    await expect(history.getByRole("listitem")).toHaveCount(3);
+    await expect(person.getByTestId("scan-row")).toHaveCount(0);
+  } finally {
+    await setBackgroundScope(admin, "Off");
+    await person.context().close();
+    await admin.context().close();
+  }
+});

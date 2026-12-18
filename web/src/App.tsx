@@ -17,12 +17,14 @@ import { pageView, track } from "./lib/analytics";
 import { lookupCatalog, matchingRecords, type CatalogRecord } from "./lib/lookup";
 import { startTiming, type ScanPhase } from "./lib/metrics";
 import { ProviderError } from "./lib/providers";
-import { saveGuide, type SaveState } from "./lib/saved";
+import { openGuide, saveGuide, type SaveState } from "./lib/saved";
+import { cancelScan, dismissScan, getScan, isGuideLevel, ScanError, startScan, statusText, type ScanView } from "./lib/scans";
 import { shareTitle } from "./lib/share";
 import { usePageTitle } from "./lib/title";
-import { entryAt, isBusy, navEntry, newEntryKey, pageFor, pagePath, readNavEntry, type GuideLevel, type Page, type Step } from "./lib/flow";
+import { entryAt, isBusy, navEntry, newEntryKey, pagePath, readNavEntry, stepFor, type GuideLevel, type Page, type ScanRef, type Step } from "./lib/flow";
+import { DEFAULT_REVIEW_PROMPT } from "./lib/prompts";
 import { isQuickLevel, LEVELS, type Level } from "./lib/routing";
-import { analyzeMedia, identifyMedia, quickCheck, type AiSettings } from "./lib/scan";
+import { analyzeMedia, identifyMedia, NotFoundError, quickCheck, type AiSettings } from "./lib/scan";
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, savePrefs, type Prefs } from "./lib/settings";
 
@@ -52,8 +54,26 @@ export function App() {
   // the site, that's where the person was. Only at that page's own address, though: "/" is always a new
   // scan page. A photo's preview doesn't outlive the document that made it.
   const [initial] = useState(() => entryAt(window.history.state, currentPath(), new Map()));
-  const [step, setStep] = useState<Step>(() => (initial ? pageFor(initial, new Map()) : { name: "scan" }));
+  // History's link to a running background scan, /?scan=<id>, opens its busy page.
+  const [linkedScan] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get("scan");
+    return id && /^[\w-]{16}$/.test(id) ? id : null;
+  });
+  const [step, setStep] = useState<Step>(() =>
+    linkedScan ? { name: "watching", scan: { id: linkedScan } } : initial ? stepFor(initial, new Map()) : { name: "scan" },
+  );
   const [entryKey, setEntryKey] = useState(() => initial?.key ?? newEntryKey());
+  /** The background scan being followed, as the server last described it. */
+  const [scanView, setScanView] = useState<ScanView | null>(null);
+  /** A Cancel of a background scan is on its way to the server. */
+  const [cancelling, setCancelling] = useState(false);
+  /**
+   * Whether the run on screen has a history entry of its own in front of the page it started from, so
+   * leaving it is a Back. Not for a scan opened from History's link, which replaced its entry.
+   */
+  const runPushed = useRef(!linkedScan);
+  /** The person pressed Cancel while a background scan was still being started: stop it once it has an id. */
+  const cancelRequested = useRef(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   /** The previews made in this document, which are kept so Back and Forward can show them again. */
   const previews = useRef(new Set<string>());
@@ -93,6 +113,11 @@ export function App() {
 
   useEffect(() => () => void (levelSyncRef.current && clearTimeout(levelSyncRef.current)), []);
 
+  useLayoutEffect(() => {
+    if (linkedScan) window.history.replaceState(navEntry(entryKey, { name: "scan" }, null, true, { id: linkedScan }), "", "/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the page this document opened on
+  }, []);
+
   useEffect(() => {
     if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname);
   }, []);
@@ -120,7 +145,9 @@ export function App() {
     function onPopState(e: PopStateEvent) {
       abortRef.current?.abort();
       const entry = readNavEntry(e.state);
-      const page = entry ? pageFor(entry, saves.current) : ({ name: "scan" } as const);
+      // A background scan's entry picks the scan up again; leaving one doesn't stop it.
+      const page: Step = entry ? stepFor(entry, saves.current) : { name: "scan" };
+      runPushed.current = true;
       const message = pendingError.current;
       pendingError.current = null;
       // Rendered at once, so the browser can put the scroll position back.
@@ -128,6 +155,8 @@ export function App() {
         setErrorState(message === null ? null : { message, id: alertId() });
         setEntryKey(entry?.key ?? newEntryKey());
         setPreviewUrl(entry?.preview && previews.current.has(entry.preview) ? entry.preview : null);
+        setScanView(null);
+        setCancelling(false);
         setStep(page);
       });
       if (page.name === "confirm" && page.catalog === null) void fillCatalog(page.identification, newController().signal);
@@ -141,6 +170,66 @@ export function App() {
     if (step.name === "confirm" && step.catalog === null) void fillCatalog(step.identification, newController().signal);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the page this entry opened on
   }, []);
+
+  // Following a background scan: ask the server how it's going until it's done, then show its guide.
+  const watchingId = step.name === "watching" ? step.scan.id : null;
+  useEffect(() => {
+    if (!watchingId) return;
+    const id = watchingId;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let next: ReturnType<typeof setTimeout> | null = null;
+    let failures = 0;
+    const later = (ms: number) => void (next = setTimeout(() => void poll(), ms));
+
+    async function finish(view: ScanView, guideId: string) {
+      try {
+        const opened = await openGuide(guideId, signal);
+        if (signal.aborted) return;
+        const { report, model, generatedAt, level } = opened.payload;
+        const save: SaveState = { status: "saved", ref: { id: opened.id, createdAt: opened.createdAt, expiresAt: opened.expiresAt } };
+        saves.current.set(generatedAt, save);
+        setScanView(null);
+        setStep({ name: "report", report, model, generatedAt, level: level ?? view.level, save });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        // Seen here, so it's no longer new in History.
+        void dismissScan(view.id).catch(() => {});
+      } catch {
+        if (!signal.aborted) runFailed("Your guide is ready, but it couldn't be opened here. You'll find it in History.");
+      }
+    }
+
+    async function poll() {
+      let view: ScanView;
+      try {
+        view = await getScan(id, signal);
+      } catch (e) {
+        if (signal.aborted) return;
+        if (e instanceof ScanError && e.status === 404) return runFailed("We couldn't find this scan any more. Check History for its guide.");
+        // Offline for a moment, say: keep trying, less often.
+        failures += 1;
+        return later(Math.min(30_000, WATCH_POLL_MS * 2 ** failures));
+      }
+      if (signal.aborted) return;
+      failures = 0;
+      setScanView(view);
+      if (view.status === "done" && view.guideId) return finish(view, view.guideId);
+      if (view.status === "cancelled") return runFailed(null);
+      if (view.status === "failed" || view.status === "done") {
+        // Its reason shows on the page it goes back to, so History needn't list it too.
+        void dismissScan(view.id).catch(() => {});
+        return runFailed(view.error ?? "This scan didn't finish. Please try again.");
+      }
+      later(WATCH_POLL_MS);
+    }
+
+    void poll();
+    return () => {
+      controller.abort();
+      if (next) clearTimeout(next);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per scan followed
+  }, [watchingId]);
 
   /** Opens AI settings at the top of the page, with focus on them. */
   function openSettings() {
@@ -159,6 +248,10 @@ export function App() {
   // Follow-up questions under a guide or quick check: when an admin has turned them on for this
   // person, and there's an AI to answer with.
   const features = useFeatures(account);
+  // Background scans: with the included AI, when an admin has turned them on for this person.
+  const background = usingIncluded && !!features?.backgroundScans;
+  /** The stop of the background scan on screen, once known. */
+  const watchedLevel = step.name === "watching" ? (step.scan.level ?? scanView?.level) : undefined;
   const followUps =
     features?.followUps && canRunAi(usingIncluded ? managed : null, apiKey)
       ? { config: features.followUps, start: () => startAiRun(usingIncluded ? managed : null, prefs, apiKey), signedIn }
@@ -191,14 +284,30 @@ export function App() {
    * Moves to `next` in a new history entry, so Back returns to the current page. A run in progress
    * records `from`, the page Back (or its Cancel) returns to, which is the current page unless given.
    */
-  function go(next: Step, preview: string | null, from?: Page) {
+  function go(next: Step, preview: string | null, from?: Page): { key: string; page: Page } {
     const key = newEntryKey();
     const busy = isBusy(next);
     const page = busy ? (from ?? (isBusy(step) ? { name: "scan" as const } : step)) : next;
     window.history.pushState(navEntry(key, page, preview, busy), "", pagePath(page));
+    if (busy) {
+      runPushed.current = true;
+      cancelRequested.current = false;
+    }
     setEntryKey(key);
     setPreviewUrl(preview);
     setStep(next);
+    return { key, page };
+  }
+
+  /**
+   * A background scan has started: its run's entry (`key`, in front of `from`) records it, so a reload or
+   * Forward follows it again, and the page follows it from here.
+   */
+  function watch(key: string, from: Page, preview: string | null, view: ScanView, ref: Omit<ScanRef, "id">) {
+    const scan: ScanRef = { id: view.id, ...ref };
+    window.history.replaceState(navEntry(key, from, preview, true, scan), "", pagePath(from));
+    setScanView(view);
+    setStep({ name: "watching", scan });
   }
 
   /** The scan page a run starts from, which Back returns to: with the title that was typed, if any. */
@@ -208,10 +317,21 @@ export function App() {
     return page;
   }
 
-  /** A run failed: back to the page it started from, with the reason under its button. */
-  function runFailed(message: string) {
-    pendingError.current = message;
-    window.history.back();
+  /** A run failed (or was cancelled, with no message): back to the page it started from, with the reason under its button. */
+  function runFailed(message: string | null) {
+    if (runPushed.current) {
+      pendingError.current = message;
+      window.history.back();
+      return;
+    }
+    // Opened from History's link: there's no page of ours to go back to, so this entry becomes a scan page.
+    const key = newEntryKey();
+    window.history.replaceState(navEntry(key, { name: "scan" }, null), "", "/");
+    runPushed.current = true;
+    setEntryKey(key);
+    setScanView(null);
+    setError(message);
+    setStep({ name: "scan" });
   }
 
   /** Fills in the catalog records of the confirm page for `identification`, if it's still showing. */
@@ -311,9 +431,10 @@ export function App() {
   /** A quick check: reads the cover (or the typed title) and answers the quick questions; no confirm step. */
   async function handleQuick(input: ScanInput, preview: string | null, level: 1 | 2) {
     const { signal } = newController();
-    go({ name: "checking", typed: !input.image }, preview, scanPage(input));
+    const run = go({ name: "checking", typed: !input.image }, preview, scanPage(input));
     const settings = aiSettings();
     track("scan_start", { level, via: usingIncluded ? "included" : "own", input: input.image ? "photo" : "typed" });
+    if (background) return startQuickScan(input, preview, level, settings, signal, run);
     const done = timer("quick", level, settings);
     try {
       const { value: report, model } = await quickCheck(settings, level, { image: input.image, typedQuery: input.typedQuery }, signal);
@@ -346,6 +467,45 @@ export function App() {
     await fillCatalog(identification, signal);
   }
 
+  /**
+   * A background quick check: the page reads the cover first, if there's a photo (so the server never
+   * gets it), then the server checks what it found, or the typed title.
+   */
+  async function startQuickScan(input: ScanInput, preview: string | null, level: 1 | 2, settings: AiSettings, signal: AbortSignal, run: { key: string; page: Page }) {
+    try {
+      let identification: Identification | undefined;
+      if (input.image) {
+        const done = timer("identify", level, settings);
+        try {
+          identification = await identifyMedia(settings, level === 2 ? "quick2.identify" : "quick1.identify", { image: input.image }, signal);
+          done(signal.aborted ? "cancelled" : "ok");
+        } catch (e) {
+          done(signal.aborted ? "cancelled" : "error");
+          throw e;
+        }
+        if (signal.aborted) return;
+        if (!identification.found || !identification.title.trim()) throw new NotFoundError();
+      }
+      const view = await startScan(identification ? { level, identification } : { level, typedQuery: input.typedQuery ?? "" }, signal);
+      if (signal.aborted) return void (cancelRequested.current && cancelScan(view.id).catch(() => {}));
+      watch(run.key, run.page, preview, view, { level, title: view.title, typed: !input.image });
+    } catch (e) {
+      if (!signal.aborted) runFailed(e instanceof ScanError ? e.message : scanError(e));
+    }
+  }
+
+  /** A background full guide: the server researches and writes it from the confirmed title. */
+  async function startGuideScan(identification: Identification, catalog: CatalogRecord[], level: GuideLevel, signal: AbortSignal, run: { key: string; page: Page }) {
+    try {
+      const prompt = loadReviewPrompt();
+      const view = await startScan({ level, identification, catalog, ...(prompt !== DEFAULT_REVIEW_PROMPT ? { reviewPrompt: prompt } : {}) }, signal);
+      if (signal.aborted) return void (cancelRequested.current && cancelScan(view.id).catch(() => {}));
+      watch(run.key, run.page, previewUrl, view, { level, title: identification.title });
+    } catch (e) {
+      if (!signal.aborted) runFailed(e instanceof ScanError ? e.message : friendlyError(e));
+    }
+  }
+
   async function handleAnalyze(identification: Identification, found: CatalogRecord[], level: GuideLevel) {
     if (!requireKey()) return;
     setError(null);
@@ -353,8 +513,14 @@ export function App() {
     // Back from the guide (or a failed or cancelled review) shows the confirm page as it was sent, edits included.
     const confirmed: Page = { name: "confirm", identification, catalog: found, level };
     window.history.replaceState(navEntry(entryKey, confirmed, previewUrl), "", pagePath(confirmed));
-    go({ name: "analyzing", identification }, previewUrl, confirmed);
+    const run = go({ name: "analyzing", identification }, previewUrl, confirmed);
     let catalog = matchingRecords(found, identification.title);
+    if (background) {
+      // Nothing matches this title (e.g. it was corrected on the Confirm step): look it up again.
+      if (catalog.length === 0) catalog = await findCatalog(identification, signal).catch(() => []);
+      if (signal.aborted) return;
+      return startGuideScan(identification, catalog, level, signal, run);
+    }
     const settings = aiSettings();
     const done = timer("guide", level, settings);
     try {
@@ -373,7 +539,10 @@ export function App() {
   }
 
   // A quick check's steps: scan, then the answers. Moving the slider on the scan page switches the list.
-  const quickFlow = step.name === "checking" || (step.name === "report" ? isQuick(step.report) : step.name === "scan" && isQuickLevel(prefs.level));
+  const quickFlow =
+    step.name === "checking" ||
+    (step.name === "watching" && !isGuideLevel(watchedLevel)) ||
+    (step.name === "report" ? isQuick(step.report) : step.name === "scan" && isQuickLevel(prefs.level));
 
   /** "Start over", "Scan something else": a new scan page, so Back still returns to this one. */
   function startOver() {
@@ -385,9 +554,30 @@ export function App() {
 
   /** A run's Cancel: back to the page it started from, as the browser's Back does. */
   function cancelRun() {
+    if (step.name === "watching") return void cancelBackground(step.scan.id);
+    // A background scan still being started is stopped as soon as it has an id.
+    cancelRequested.current = true;
     abortRef.current?.abort();
     window.history.back();
   }
+
+  /** Stops a background scan: no guide, and no more AI spent on it. Too late once it's more than half done. */
+  async function cancelBackground(id: string) {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      await cancelScan(id);
+      runFailed(null);
+    } catch (e) {
+      // Too far along: the server says how it stands, which locks the button.
+      if (e instanceof ScanError && e.scan) setScanView(e.scan);
+      setCancelling(false);
+    }
+  }
+
+  // A background scan says what it's doing; once it's more than half done it can't be cancelled.
+  const keepOpen = "Keep this page open until it's done.";
+  const leaveNote = "You can leave this page. It'll be in your History when it's ready.";
 
   return (
     <div className="app">
@@ -418,7 +608,7 @@ export function App() {
           </div>
         )}
 
-        <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step.name)} />
+        <StepProgress steps={quickFlow ? QUICK_STEPS : STEPS} current={stepIndex(step, watchedLevel)} />
 
         {step.name === "scan" && <ScanStep key={entryKey} initialQuery={step.query} onSubmit={handleScan} level={prefs.level} onLevelChange={setLevel} error={error} onGetStarted={needsSetup ? openSettings : undefined} />}
 
@@ -431,6 +621,30 @@ export function App() {
                 : "Reading the cover, then quick answers to the big questions. Quicker than a full guide, but less thorough."
             }
             previewUrl={previewUrl}
+            note={background ? "Keep this page open while we read the cover." : keepOpen}
+            onCancel={cancelRun}
+          />
+        )}
+
+        {step.name === "watching" && (
+          <Busy
+            label={
+              !isGuideLevel(watchedLevel)
+                ? "Quick check"
+                : (step.scan.title ?? scanView?.title)
+                  ? `Reviewing “${step.scan.title ?? scanView?.title}”`
+                  : "Checking on your scan"
+            }
+            status={scanView ? statusText(scanView) : undefined}
+            sub={
+              isGuideLevel(watchedLevel)
+                ? "Searching reviews, then weighing content, themes and worldview. This can take a minute or two."
+                : "Quick answers to the big questions. Quicker than a full guide, but less thorough."
+            }
+            previewUrl={previewUrl}
+            note={leaveNote}
+            locked={!!scanView && !scanView.canCancel}
+            cancelling={cancelling}
             onCancel={cancelRun}
           />
         )}
@@ -461,6 +675,7 @@ export function App() {
             label={`Reviewing “${step.identification.title}”`}
             sub="Searching reviews, then weighing content, themes and worldview. This can take a minute or two."
             previewUrl={previewUrl}
+            note={background ? undefined : keepOpen}
             onCancel={cancelRun}
           />
         )}
@@ -529,6 +744,9 @@ function stepTitle(step: Step): string | null {
       return "Confirm the title";
     case "analyzing":
       return `Reviewing ${step.identification.title}`;
+    case "watching":
+      if (!isGuideLevel(step.scan.level)) return "Quick check";
+      return step.scan.title ? `Reviewing ${step.scan.title}` : "Checking on your scan";
     case "report":
       return shareTitle(step.report);
   }
@@ -537,15 +755,20 @@ function stepTitle(step: Step): string | null {
 /** A page of the flow, as analytics names it. */
 function analyticsPage(name: Step["name"], report: "quick" | "guide" | null): string {
   if (name === "report") return report === "quick" ? "Quick check result" : "Guide";
-  return { scan: "Scan", identifying: "Identifying", checking: "Quick check", confirm: "Confirm", analyzing: "Reviewing" }[name];
+  return { scan: "Scan", identifying: "Identifying", checking: "Quick check", confirm: "Confirm", analyzing: "Reviewing", watching: "Background scan" }[name];
 }
+
+/** How often the busy page asks how a background scan is going. */
+const WATCH_POLL_MS = 2000;
 
 const STEPS = ["Scan", "Confirm", "Guide"];
 const QUICK_STEPS = ["Scan", "Quick check"];
 
-function stepIndex(name: Step["name"]): number {
+function stepIndex({ name }: Step, watchedLevel: Level | undefined): number {
   if (name === "scan" || name === "identifying" || name === "checking") return 0;
   if (name === "confirm" || name === "analyzing") return 1;
+  // Like "analyzing" for a guide, and like "checking" for a quick check.
+  if (name === "watching") return isGuideLevel(watchedLevel) ? 1 : 0;
   // The last step: the guide, or the quick check (StepProgress caps it at a quick check's two steps).
   return 2;
 }
@@ -570,13 +793,24 @@ function StepProgress({ steps, current }: { steps: string[]; current: number }) 
 
 function Busy({
   label,
+  status,
   sub,
   previewUrl,
+  note,
+  locked = false,
+  cancelling = false,
   onCancel,
 }: {
   label: string;
+  /** What a background scan is doing right now. */
+  status?: string;
   sub: string;
   previewUrl: string | null;
+  /** Whether the page may be left: a background scan carries on, one in the browser doesn't. */
+  note?: string;
+  /** Too far along to stop: Cancel is off, with a word on why. */
+  locked?: boolean;
+  cancelling?: boolean;
   onCancel: () => void;
 }) {
   return (
@@ -592,11 +826,20 @@ function Busy({
         {label}
         <span className="dots" aria-hidden="true" />
       </p>
+      {status && <p className="busy-status">{status}</p>}
       <p className="busy-sub">{sub}</p>
-      <button type="button" className="link" onClick={onCancel}>
-        <ArrowLeftIcon size={16} />
-        Cancel
-      </button>
+      {note && <p className="busy-note">{note}</p>}
+      <div className="busy-actions">
+        <button type="button" className="link" onClick={onCancel} disabled={locked || cancelling} aria-describedby={locked ? "busy-locked" : undefined}>
+          <ArrowLeftIcon size={16} />
+          {cancelling ? "Cancelling…" : "Cancel"}
+        </button>
+        {locked && (
+          <span id="busy-locked" className="busy-locked">
+            Almost done—it'll be ready in a moment.
+          </span>
+        )}
+      </div>
     </section>
   );
 }

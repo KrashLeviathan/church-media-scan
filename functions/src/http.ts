@@ -31,6 +31,7 @@ export type ErrorCode =
   | "bad_request"
   | "not_found"
   | "method_not_allowed"
+  | "conflict"
   | "rate_limited"
   | "too_large"
   | "forbidden_origin"

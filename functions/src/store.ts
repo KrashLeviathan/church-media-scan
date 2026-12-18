@@ -1,5 +1,8 @@
+import type { Identification } from "../../web/src/lib/schema";
+import type { ProviderId } from "./config.js";
 import { addTime, emptyLatency, type Latency } from "./latency.js";
 import type { Routing, TaskId } from "./routing.js";
+import type { CatalogRecord } from "./types.js";
 import { UNPRICED_REQUEST_USD, type Price } from "./usage.js";
 
 /**
@@ -50,7 +53,7 @@ export interface Member {
 }
 
 /** Features an admin can roll out step by step on /admin (see features.ts). */
-export const FEATURE_IDS = ["followUps"] as const;
+export const FEATURE_IDS = ["followUps", "backgroundScans"] as const;
 export type FeatureId = (typeof FEATURE_IDS)[number];
 /** Who gets a feature: nobody, admins, canary testers (and admins), or everyone (guests included). */
 export const FEATURE_SCOPES = ["off", "admins", "canary", "all"] as const;
@@ -336,6 +339,66 @@ export interface GuideSummary {
   level?: ScanLevel;
 }
 
+/**
+ * A background scan's state (scans.ts, scanWorker.ts). Queued until the worker picks it up; a full
+ * guide then researches and writes, a quick check checks; both end saving the guide. Done, failed and
+ * cancelled are final.
+ */
+export const SCAN_STATUSES = ["queued", "researching", "writing", "checking", "saving", "done", "failed", "cancelled"] as const;
+export type ScanStatus = (typeof SCAN_STATUSES)[number];
+/** Statuses of a scan that the worker is running. */
+export const RUNNING_STATUSES: ReadonlySet<ScanStatus> = new Set(["researching", "writing", "checking", "saving"]);
+export const isActiveStatus = (s: ScanStatus) => s === "queued" || RUNNING_STATUSES.has(s);
+
+/**
+ * What a background scan works from. Never a photo: the page reads the cover first and sends what it
+ * found. Kept only while the scan runs (and, after it fails, what's needed to try again).
+ */
+export interface ScanInput {
+  /** The work, as the confirm step left it (full guides) or as the page read it from the cover (quick checks). */
+  identification?: Identification;
+  /** Catalog records for a book, from the confirm step. */
+  catalog?: CatalogRecord[];
+  /** The person's own review instructions from /prompt, if they changed them (full guides). */
+  reviewPrompt?: string;
+  /** A quick check of a typed title, which the worker identifies itself. */
+  typedQuery?: string;
+}
+
+export interface ScanJob {
+  /** Random, unguessable key; only its owner can read it through the API. */
+  id: string;
+  /** Who started it, as SavedGuide.owner ("user:<email>"): only signed-in people use the included AI. */
+  owner: string;
+  email: string;
+  level: ScanLevel;
+  status: ScanStatus;
+  /** What History shows for it while it runs or after it failed; the guide's own once done. */
+  title: string;
+  creator: string;
+  mediaType: string;
+  year: string;
+  input: ScanInput | null;
+  /** The included AI's provider when it started, for the scan timings. */
+  provider: ProviderId;
+  /** The saved guide, once done. */
+  guideId: string | null;
+  /** Why it failed, in words for the person. */
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  updatedAt: string;
+  finishedAt: string | null;
+  /** When the record goes (a Firestore TTL policy deletes it). */
+  expiresAt: string;
+}
+
+/** How long finished scan records are kept: failed ones (so History can offer Try again), cancelled ones. */
+export const SCAN_FAILED_RETENTION_DAYS = 7;
+export const SCAN_CANCELLED_RETENTION_DAYS = 1;
+/** A queued or running scan's record goes after this anyway (the worker gives up long before). */
+export const SCAN_ACTIVE_RETENTION_DAYS = 1;
+
 /** One counter of a rate limit: at most `limit` hits per UTC day for `key`. */
 export interface Quota {
   key: string;
@@ -381,6 +444,22 @@ export interface Store {
   recordScan(t: ScanTiming): Promise<void>;
   /** Daily scan timings from `sinceDay` (YYYY-MM-DD) onward, oldest first. */
   scanReport(sinceDay: string): Promise<ScanDaily[]>;
+
+  /** Background scans (see scans.ts). */
+  createScan(job: ScanJob): Promise<void>;
+  getScan(id: string): Promise<ScanJob | null>;
+  /** The owner's scan records, any status, unexpired or not (callers check). */
+  listScans(owner: string): Promise<ScanJob[]>;
+  /**
+   * Changes a scan atomically: `change` sees its current state and returns the fields to change, or
+   * null to leave it. Returns the scan as changed, or null if it's missing or `change` returned null.
+   */
+  updateScan(id: string, change: (job: ScanJob) => Partial<ScanJob> | null): Promise<ScanJob | null>;
+  deleteScan(id: string): Promise<void>;
+  /** The scan that made a guide, if its record is still there. */
+  findScanByGuide(guideId: string): Promise<ScanJob | null>;
+  /** Calls `onChange` with the scan whenever it changes (null once deleted); returns a function that stops. */
+  watchScan(id: string, onChange: (job: ScanJob | null) => void): () => void;
   /** One person's feedback on one guide, by a key made from both (see feedback in guides.ts). */
   getFeedback(key: string): Promise<Feedback | null>;
   saveFeedback(key: string, f: Feedback): Promise<void>;
@@ -552,6 +631,8 @@ export class MemoryStore implements Store {
   quotas = new Map<string, number>();
   scanDays = new Map<string, ScanDaily>();
   feedback = new Map<string, Feedback>();
+  scans = new Map<string, ScanJob>();
+  private scanWatchers = new Map<string, Set<(job: ScanJob | null) => void>>();
 
   async recordLogin(p: LoginProfile, now: Date): Promise<Member> {
     const m = this.members.get(p.email) ?? newMember(p.email);
@@ -744,5 +825,51 @@ export class MemoryStore implements Store {
 
   async listFeedback(since: string, limit: number) {
     return [...this.feedback.values()].filter((f) => f.updatedAt >= since).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, limit);
+  }
+
+  private notifyScan(id: string) {
+    const job = this.scans.get(id) ?? null;
+    for (const w of this.scanWatchers.get(id) ?? []) w(job && structuredClone(job));
+  }
+
+  async createScan(job: ScanJob) {
+    if (this.scans.has(job.id)) throw new Error("scan exists");
+    this.scans.set(job.id, structuredClone(job));
+  }
+
+  async getScan(id: string) {
+    const job = this.scans.get(id);
+    return job ? structuredClone(job) : null;
+  }
+
+  async listScans(owner: string) {
+    return [...this.scans.values()].filter((j) => j.owner === owner).map((j) => structuredClone(j));
+  }
+
+  async updateScan(id: string, change: (job: ScanJob) => Partial<ScanJob> | null) {
+    const job = this.scans.get(id);
+    if (!job) return null;
+    const patch = change(structuredClone(job));
+    if (!patch) return null;
+    const next = { ...job, ...patch };
+    this.scans.set(id, next);
+    this.notifyScan(id);
+    return structuredClone(next);
+  }
+
+  async deleteScan(id: string) {
+    if (this.scans.delete(id)) this.notifyScan(id);
+  }
+
+  async findScanByGuide(guideId: string) {
+    const job = [...this.scans.values()].find((j) => j.guideId === guideId);
+    return job ? structuredClone(job) : null;
+  }
+
+  watchScan(id: string, onChange: (job: ScanJob | null) => void) {
+    const set = this.scanWatchers.get(id) ?? new Set();
+    set.add(onChange);
+    this.scanWatchers.set(id, set);
+    return () => void set.delete(onChange);
   }
 }
