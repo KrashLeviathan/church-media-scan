@@ -162,6 +162,8 @@ test("Back while the AI works cancels it and stays on the site; Cancel does the 
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
   ai.hold = new Promise((r) => (release = r));
   await page.getByRole("button", { name: "Review it" }).click();
+  // With their own key it runs in this page, which says so.
+  await expect(page.locator(".busy")).toContainText("Keep this page open until it's done.");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
   release();

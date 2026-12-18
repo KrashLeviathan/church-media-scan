@@ -7,6 +7,9 @@ import { mockWebSource as MOCK_SOURCE, sampleDecisionAnswers, sampleFollowUpAnsw
 
 export const MOCK_AI_KEY = "test-included-key";
 
+/** How long a slow step takes (see below). */
+const SLOW_MS = 6000;
+
 /** The endpoints the app's provider code calls, as the proxy forwards them. */
 const ENDPOINTS = {
   anthropic: /^\/anthropic\/v1\/messages(\?beta=true)?$/,
@@ -95,7 +98,13 @@ export function startMockAi(port = 0) {
       if (/-retired/.test(url) || /"model":"[\w.-]*-retired[\w.-]*"/.test(body)) return fail(404, "model not found");
       const kind = kindOf(body);
       calls.push({ provider, kind, url });
-      res.end(JSON.stringify(respond(provider, kind)));
+      // Slow steps, for testing a background scan's busy screen and Cancel: a title with "Slowpoke" in
+      // it is slow to research, one with "Sloth" slow to write up (or to answer, in a quick check).
+      const slow = (kind === "research" && body.includes("Slowpoke")) || ((kind === "report" || kind === "quick") && body.includes("Sloth"));
+      const send = () => !res.destroyed && res.end(JSON.stringify(respond(provider, kind)));
+      if (!slow) return send();
+      const timer = setTimeout(send, SLOW_MS);
+      res.on("close", () => clearTimeout(timer));
     });
   });
   return new Promise((resolve) => {

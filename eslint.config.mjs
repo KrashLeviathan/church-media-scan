@@ -60,7 +60,7 @@ export default tseslint.config(
 
   // Tests, Playwright and Node scripts.
   {
-    files: ["e2e/**/*.ts", "scripts/**/*.{js,mjs}", "*.{ts,mjs}", "**/*.test.{ts,tsx}", "functions/test/**/*.ts"],
+    files: ["e2e/**/*.ts", "scripts/**/*.{js,mjs}", "*.{ts,mjs}", "functions/*.mjs", "**/*.test.{ts,tsx}", "functions/test/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
   {
