@@ -1,17 +1,19 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "outDir": "lib",
-    "rootDir": ".",
+    // esbuild bundles the functions (build.mjs), so modules resolve as a bundler does. That also lets
+    // the scan worker import the web app's scan pipeline, whose imports have no file extensions.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // The web pipeline uses fetch's DOM types (Headers, RequestInfo, ...).
+    "lib": ["ES2023", "DOM"],
+    "noEmit": true,
     "strict": true,
     "noUnusedLocals": true,
     "noImplicitReturns": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "sourceMap": true,
     "types": ["node"]
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "../web/src/vite-env.d.ts"]
 }

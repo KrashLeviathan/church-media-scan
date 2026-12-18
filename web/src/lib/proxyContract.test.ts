@@ -107,6 +107,11 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
       // Level 1: with Gemini, identify then the Decisions API; with the others, one search check.
       const quickest = await quickCheck(settings, 1, { image });
 
+      // A background quick check from a photo: the page reads the cover, then the check gets only what it found.
+      const read = await identifyMedia(settings, "quick2.identify", { image });
+      const background = await quickCheck(settings, 2, { identification: read });
+      expect(background.model).toBe(routing.tasks["quick2.check"].model);
+
       // A follow-up question about the guide, with the admin's default search limit, once the feature is on.
       await deps.store.saveSettings({ ...defaultSettings(config), features: { followUps: "admins" } });
       const followUp = await askFollowUp(settings, {
@@ -120,12 +125,13 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
       expect(followUp.value.answer).toBe("Plugged In says it's mild.");
 
       expect(refusals).toEqual([]);
-      // Two full guides of 3 requests, level 2's one request, level 1's two (Gemini) or one, and the follow-up.
-      expect(forwarded).toHaveLength(6 + 1 + (provider === "gemini" ? 2 : 1) + 1);
+      // Two full guides of 3 requests, level 2's one request, level 1's two (Gemini) or one, the background
+      // quick check's two, and the follow-up.
+      expect(forwarded).toHaveLength(6 + 1 + (provider === "gemini" ? 2 : 1) + 2 + 1);
       if (provider === "gemini") {
         expect(quickest.value.method).toBe("decisions");
         expect(quickest.model).toBe("gemini-decision-1");
-        expect(forwarded.at(-2)).toMatch(/\/v1beta\/decisions$/);
+        expect(forwarded.at(-4)).toMatch(/\/v1beta\/decisions$/);
       } else {
         expect(quickest.value.method).toBe("search");
       }
@@ -136,6 +142,7 @@ describe("the app's requests pass the included-AI proxy's checks", () => {
         "full4.identify", "full4.review", "full4.review",
         "quick2.check",
         ...(provider === "gemini" ? ["quick1.identify", "quick1.decide"] : ["quick1.identify"]),
+        "quick2.identify", "quick2.check",
         "followup.answer",
       ]);
     });

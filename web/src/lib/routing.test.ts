@@ -7,6 +7,7 @@ import { sampleIdentification, sampleQuickDraft, sampleReport } from "./testFixt
 const routing = (): Routing => ({
   tasks: {
     "quick1.identify": { model: "lite", fallback: "" },
+    "quick2.identify": { model: "lite", fallback: "" },
     "quick1.decide": { model: "decision-1", fallback: "decision-1" },
     "quick2.check": { model: "flash-preview", fallback: "lite" },
     "full3.identify": { model: "lite", fallback: "" },

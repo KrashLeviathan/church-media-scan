@@ -3,6 +3,7 @@ import type { ServerConfig } from "./config.js";
 import { DEFAULT_FOLLOW_UP_LIMITS, featuresView, FOLLOW_UP_RANGES, GUEST, type FeaturesView } from "./features.js";
 import { handleGuides } from "./guides.js";
 import { handleMetrics, metricsReport } from "./metrics.js";
+import { handleScans } from "./scans.js";
 import { error, identify, isResult, json, parseBody, type HttpRequest, type HttpResult, type Identity, type VerifyIdToken } from "./http.js";
 import { parseRouting, routingModels, TASK_IDS, type Routing } from "./routing.js";
 import { dayOf, emptyDay, FEATURE_IDS, isFeatureScope, isScanLevel, newMember, usedToday, type ScanLevel, type AppSettings, type Attempt, type DailyUsage, type Member, type Store } from "./store.js";
@@ -23,6 +24,7 @@ import { DEFAULT_PRICES, isPrice, priceFor, UNPRICED_REQUEST_USD, type Price } f
  *                                  dailySpendLimitUsd, monthlySpendLimitUsd, includedAiEnabled, routing,
  *                                  features, followUpsPerGuide, followUpMaxSearches, followUpMaxQuestionChars }
  *   /api/guides/**               saved guides and history (see guides.ts)
+ *   /api/scans/**                background scans with the included AI (see scans.ts)
  *   POST /api/metrics/scan       how long part of a scan took (see metrics.ts)
  */
 
@@ -67,6 +69,7 @@ export async function handleApi(req: HttpRequest, deps: ApiDeps): Promise<HttpRe
   const path = req.path.replace(/^\/api(?=\/)/, "").replace(/\/+$/, "");
   if (path === "/guides" || path.startsWith("/guides/")) return handleGuides(req, path, { ...deps, now });
   if (path.startsWith("/metrics/")) return handleMetrics(req, path, { ...deps, now });
+  if (path === "/scans" || path.startsWith("/scans/")) return handleScans(req, path, { ...deps, now });
   if (path === "/features") {
     if (req.method !== "GET") return error(405, "method_not_allowed", "Use GET.");
     const settings = await deps.store.getSettings(defaultSettings(deps.config));

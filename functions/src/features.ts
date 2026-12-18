@@ -39,6 +39,11 @@ export interface FollowUpConfig {
 /** What the browser is told: each feature's settings when it's on for this person, null when it's off. */
 export interface FeaturesView {
   followUps: FollowUpConfig | null;
+  /**
+   * Background scans: with the included AI, a scan runs on the server and finishes even if the page
+   * is closed (see scans.ts). The browser uses them only with the included AI.
+   */
+  backgroundScans: boolean;
 }
 
 export function featuresView(settings: AppSettings, who: Viewer): FeaturesView {
@@ -46,6 +51,7 @@ export function featuresView(settings: AppSettings, who: Viewer): FeaturesView {
     followUps: featureOn(settings.features.followUps, who)
       ? { perGuide: settings.followUpsPerGuide, maxSearches: settings.followUpMaxSearches, maxQuestionChars: settings.followUpMaxQuestionChars }
       : null,
+    backgroundScans: featureOn(settings.features.backgroundScans, who),
   };
 }
 

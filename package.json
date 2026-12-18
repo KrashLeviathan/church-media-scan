@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "postinstall": "npm ci --prefix functions",
-    "dev": "npm --prefix functions run build && concurrently -k -n fn,emu,web \"npm --prefix functions run build -- --watch --preserveWatchOutput\" \"firebase emulators:start --project demo-church-media-scan --only functions,auth,firestore\" \"npm run dev -w web\"",
+    "dev": "npm --prefix functions run build && concurrently -k -n fn,emu,web \"npm --prefix functions run watch\" \"firebase emulators:start --project demo-church-media-scan --only functions,auth,firestore\" \"npm run dev -w web\"",
     "serve": "npm run build && firebase emulators:start --project demo-church-media-scan --only functions,hosting,auth,firestore",
     "build": "npm run build -w web && npm --prefix functions run build",
     "check:bundle": "node scripts/check-bundle-keys.mjs web/dist",

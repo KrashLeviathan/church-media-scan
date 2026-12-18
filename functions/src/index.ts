@@ -3,6 +3,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
 import { setGlobalOptions } from "firebase-functions/v2";
+import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { onRequest, type Request } from "firebase-functions/v2/https";
 import { handleAiProxy } from "./aiProxy.js";
 import { handleApi } from "./api.js";
@@ -10,6 +11,7 @@ import { loadConfig } from "./config.js";
 import { FirestoreStore } from "./firestoreStore.js";
 import type { HttpRequest, HttpResult } from "./http.js";
 import { handleLookup } from "./lookup.js";
+import { runScan } from "./scanWorker.js";
 
 // Small limits keep the public endpoints cheap to run and hard to abuse.
 // For production, consider enabling Firebase App Check as well (see README).
@@ -111,5 +113,31 @@ export const ai = onRequest(
   async (req, res) => {
     const d = deps();
     send(res, await handleAiProxy(toHttpRequest(req), { ...d, apiKey: readKey(d.config.managedAiEnabled), fetch: globalThis.fetch, log: console.warn }));
+  },
+);
+
+/**
+ * Background scans (functions/src/scans.ts): `api` records a scan in Firestore, which starts this
+ * function to run it. It makes the scan's AI requests with the included key, so like `ai` it runs as
+ * app-fn@, the only account that can read the key. A scan is never retried automatically (its AI
+ * requests already fall back between models, and a repeat would cost again); the person can try
+ * again from History. It gives up after 8 minutes (WORKER_DEADLINE_MS), within its 9-minute limit.
+ */
+export const scanWorker = onDocumentCreated(
+  {
+    document: "scans/{id}",
+    serviceAccount: aiAccount,
+    timeoutSeconds: 540,
+    memory: "512MiB",
+    cpu: 1,
+    // A scan mostly waits on the AI provider, so one instance can run many at once.
+    concurrency: 20,
+    maxInstances: 10,
+    retry: false,
+    secrets,
+  },
+  async (event) => {
+    const d = deps();
+    await runScan(event.params.id, { config: d.config, store: d.store, apiKey: readKey(d.config.managedAiEnabled), fetch: globalThis.fetch, log: console.warn });
   },
 );

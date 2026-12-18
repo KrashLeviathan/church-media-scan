@@ -32,6 +32,7 @@ import {
   type ScanLevel,
   type Quota,
   type SavedGuide,
+  type ScanJob,
   type Store,
   type UsageEvent,
 } from "./store.js";
@@ -70,6 +71,19 @@ type GuideDoc = Omit<SavedGuide, "expiresAt"> & { expiresAt: Timestamp };
 
 type RefDoc = Omit<GuideRef, "expiresAt"> & { expiresAt: Timestamp };
 
+/** A background scan as stored: expiresAt is a Timestamp for the TTL policy. */
+type ScanDoc = Omit<ScanJob, "expiresAt"> & { expiresAt: Timestamp };
+
+/** Firestore refuses undefined fields; a JSON round trip drops them (scan inputs have optional ones). */
+function scanDoc(job: Partial<ScanJob>): Partial<ScanDoc> {
+  const { expiresAt, ...rest } = job;
+  return { ...(JSON.parse(JSON.stringify(rest)) as Partial<ScanDoc>), ...(expiresAt ? { expiresAt: Timestamp.fromDate(new Date(expiresAt)) } : {}) };
+}
+
+function fromScanDoc(d: ScanDoc): ScanJob {
+  return { ...d, expiresAt: iso(d.expiresAt) };
+}
+
 const SUMMARY_FIELDS = ["id", "title", "creator", "mediaType", "year", "createdAt", "expiresAt", "kind", "level"] as const;
 
 const iso = (t: Timestamp) => t.toDate().toISOString();
@@ -86,6 +100,9 @@ const iso = (t: Timestamp) => t.toDate().toISOString();
  *   quotas/{key}:{day}    daily counters that limit how many guides can be saved, also TTL-deleted
  *   scanDaily/{YYYY-MM-DD} how long scans took, by stop and phase (no people, no titles)
  *   feedback/{hash}       thumbs up or down on a guide, one per person and guide, TTL-deleted after 180 days
+ *   scans/{key}           background scans: what each works from while it runs, its progress, then the
+ *                         guide it made (until opened) or why it failed (7 days); creating one starts
+ *                         the scanWorker function; TTL-deleted on expiresAt
  */
 export class FirestoreStore implements Store {
   constructor(private readonly db: Firestore) {}
@@ -432,5 +449,55 @@ export class FirestoreStore implements Store {
       const f = d.data() as FeedbackDoc;
       return { ...f, expiresAt: iso(f.expiresAt) };
     });
+  }
+
+  private scan(id: string): DocumentReference {
+    return this.db.collection("scans").doc(id);
+  }
+
+  async createScan(job: ScanJob): Promise<void> {
+    await this.scan(job.id).create(scanDoc(job));
+  }
+
+  async getScan(id: string): Promise<ScanJob | null> {
+    const snap = await this.scan(id).get();
+    return snap.exists ? fromScanDoc(snap.data() as ScanDoc) : null;
+  }
+
+  async listScans(owner: string): Promise<ScanJob[]> {
+    // Equality on one field; a person has a handful at a time (finished ones go when opened or expire).
+    const snap = await this.db.collection("scans").where("owner", "==", owner).limit(200).get();
+    return snap.docs.map((d) => fromScanDoc(d.data() as ScanDoc));
+  }
+
+  async updateScan(id: string, change: (job: ScanJob) => Partial<ScanJob> | null): Promise<ScanJob | null> {
+    const ref = this.scan(id);
+    return this.db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return null;
+      const job = fromScanDoc(snap.data() as ScanDoc);
+      const patch = change(job);
+      if (!patch) return null;
+      tx.update(ref, scanDoc(patch));
+      return { ...job, ...patch };
+    });
+  }
+
+  async deleteScan(id: string): Promise<void> {
+    await this.scan(id).delete();
+  }
+
+  async findScanByGuide(guideId: string): Promise<ScanJob | null> {
+    const snap = await this.db.collection("scans").where("guideId", "==", guideId).limit(1).get();
+    return snap.empty ? null : fromScanDoc(snap.docs[0]!.data() as ScanDoc);
+  }
+
+  watchScan(id: string, onChange: (job: ScanJob | null) => void): () => void {
+    return this.scan(id).onSnapshot(
+      (snap) => onChange(snap.exists ? fromScanDoc(snap.data() as ScanDoc) : null),
+      () => {
+        // Losing the listener only means a cancel is noticed at the next step instead of at once.
+      },
+    );
   }
 }

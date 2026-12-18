@@ -14,7 +14,8 @@ const ENDPOINTS = {
   gemini: /^\/gemini\/v1beta\/(models\/[\w.-]+:generateContent|decisions)$/,
 };
 
-function kindOf(body) {
+/** Which step of a scan a request is for, from its prompts. */
+export function kindOf(body) {
   if (body.includes('"model":"gemini-decision-1"')) return "decisions";
   if (body.includes("follow-up questions")) return "followup";
   if (body.includes("You research the content")) return "research";
@@ -30,7 +31,8 @@ const answer = (kind) =>
       ? JSON.stringify({ onTopic: true, answer: sampleFollowUpAnswer })
       : JSON.stringify(ANSWERS[kind]);
 
-function respond(provider, kind) {
+/** A provider-shaped answer for that step (also used by the functions' unit tests). */
+export function respond(provider, kind) {
   // Gemini's Decisions API (fast mode): probabilities only, input tokens only.
   if (kind === "decisions") return { answers: sampleDecisionAnswers, usage: { total_input_tokens: 800, total_output_tokens: 0, total_tokens: 800 } };
   // Fast mode searches too, in the same request that writes its JSON answer.

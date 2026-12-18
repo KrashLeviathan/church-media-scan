@@ -13,6 +13,7 @@ import type { ProviderId } from "./config.js";
 export const TASK_IDS = [
   "quick1.identify",
   "quick1.decide",
+  "quick2.identify",
   "quick2.check",
   "full3.identify",
   "full3.review",
@@ -26,6 +27,7 @@ export type TaskId = (typeof TASK_IDS)[number];
 const TASK_LABELS: Record<TaskId, string> = {
   "quick1.identify": "Quickest · Identify the title",
   "quick1.decide": "Quickest · Answer the questions",
+  "quick2.identify": "Quick + Web · Identify the title (background scans)",
   "quick2.check": "Quick + Web · Identify, search and answer",
   "full3.identify": "Standard Guide · Identify the title",
   "full3.review": "Standard Guide · Research and write the guide",
@@ -52,6 +54,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
     tasks: {
       "quick1.identify": { model: "gemini-3.5-flash-lite", fallback: "" },
       "quick1.decide": { model: "gemini-decision-1", fallback: "" },
+      "quick2.identify": { model: "gemini-3.5-flash-lite", fallback: "" },
       "quick2.check": { model: "gemini-3-flash-preview", fallback: "gemini-3.5-flash-lite" },
       "full3.identify": { model: "gemini-3.5-flash-lite", fallback: "" },
       "full3.review": { model: "gemini-3.5-flash-lite", fallback: "" },
@@ -65,6 +68,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
     tasks: {
       "quick1.identify": { model: "claude-haiku-5-5", fallback: "" },
       "quick1.decide": { model: "", fallback: "" },
+      "quick2.identify": { model: "claude-haiku-5-5", fallback: "" },
       "quick2.check": { model: "claude-sonnet-5-5", fallback: "" },
       "full3.identify": { model: "claude-haiku-5-5", fallback: "" },
       "full3.review": { model: "claude-sonnet-5-5", fallback: "" },
@@ -78,6 +82,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
     tasks: {
       "quick1.identify": { model: "gpt-5.4-mini", fallback: "" },
       "quick1.decide": { model: "", fallback: "" },
+      "quick2.identify": { model: "gpt-5.4-mini", fallback: "" },
       "quick2.check": { model: "gpt-5.5", fallback: "" },
       "full3.identify": { model: "gpt-5.4-mini", fallback: "" },
       "full3.review": { model: "gpt-5.4-mini", fallback: "" },
@@ -97,7 +102,7 @@ const DEFAULTS: Record<ProviderId, Routing> = {
 export function defaultRouting(provider: ProviderId, overrides: { model?: string; reviewModel?: string; decisionModel?: string | null } = {}): Routing {
   const base = DEFAULTS[provider];
   const tasks = structuredClone(base.tasks);
-  if (overrides.model) for (const t of ["quick1.identify", "full3.identify", "full4.identify"] as const) tasks[t].model = overrides.model;
+  if (overrides.model) for (const t of ["quick1.identify", "quick2.identify", "full3.identify", "full4.identify"] as const) tasks[t].model = overrides.model;
   if (overrides.reviewModel) tasks["full4.review"].model = overrides.reviewModel;
   if (overrides.decisionModel) tasks["quick1.decide"].model = overrides.decisionModel;
   return { tasks, globalFallback: base.globalFallback };

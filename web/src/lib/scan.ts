@@ -14,6 +14,7 @@ import {
   MAX_RESEARCH_SEARCHES,
   QUICK_SYSTEM,
   quickUserText,
+  quickUserTextFor,
   RESEARCH_SYSTEM,
   researchUserText,
 } from "./prompts";
@@ -85,7 +86,7 @@ function runTask<T>(
 }
 
 /** Which identify task each level uses. */
-export type IdentifyTask = "quick1.identify" | "full3.identify" | "full4.identify";
+export type IdentifyTask = "quick1.identify" | "quick2.identify" | "full3.identify" | "full4.identify";
 
 export async function identifyMedia(
   settings: AiSettings,
@@ -193,6 +194,9 @@ export function applyEvidenceRules(
 /** Which review task each full-guide level uses. */
 export type ReviewTask = "full3.review" | "full4.review";
 
+/** The parts of a full guide, in order: web research, then writing the guide from its notes. */
+export type GuideStep = "research" | "write";
+
 export async function analyzeMedia(
   settings: AiSettings,
   task: ReviewTask,
@@ -200,6 +204,8 @@ export async function analyzeMedia(
   catalog: CatalogRecord[],
   reviewPrompt: string,
   signal?: AbortSignal,
+  /** Called as each part starts (background scans report it as their progress). */
+  onStep?: (step: GuideStep) => void | Promise<void>,
 ): Promise<Produced<Report>> {
   const provider = PROVIDERS[settings.provider];
   const catalogSummary = summarizeCatalog(catalog);
@@ -208,6 +214,7 @@ export async function analyzeMedia(
   // Step 1: targeted web research, as its own request so the model has to search before it judges.
   let research: ResearchResult | null = null;
   let noResearchCaveat = NOT_SEARCHED_CAVEAT;
+  await onStep?.("research");
   try {
     const done = await runTask(
       settings,
@@ -239,6 +246,7 @@ export async function analyzeMedia(
   }
 
   // Step 2: write the guide from the notes.
+  await onStep?.("write");
   const { value, model } = await runTask(
     settings,
     task,
@@ -340,11 +348,20 @@ export function applyQuickEvidenceRules(
  *   it falls back to level 2's search check.
  * - Level 1 otherwise: the search check below with level 1's identify model (the cheap one).
  * - Level 2: one request that reads the cover, runs a quick web search and answers the questions.
+ *
+ * Given an `identification` instead of a photo or typed title (a background scan, whose cover was read
+ * in the page first), it skips identifying and checks that work.
  */
+export interface QuickInput {
+  image?: AiImage;
+  typedQuery?: string;
+  identification?: Identification;
+}
+
 export async function quickCheck(
   settings: AiSettings,
   level: 1 | 2,
-  input: { image?: AiImage; typedQuery?: string },
+  input: QuickInput,
   signal?: AbortSignal,
 ): Promise<Produced<QuickReport>> {
   const provider = PROVIDERS[settings.provider];
@@ -370,15 +387,15 @@ export async function quickCheck(
 async function searchCheck(
   settings: AiSettings,
   task: "quick1.identify" | "quick2.check",
-  input: { image?: AiImage; typedQuery?: string },
+  input: QuickInput,
   signal?: AbortSignal,
 ): Promise<Produced<QuickReport>> {
   const provider = PROVIDERS[settings.provider];
   const req = {
     system: QUICK_SYSTEM,
     effort: "low" as const,
-    userText: quickUserText(input.typedQuery ?? null),
-    image: input.image,
+    userText: input.identification ? quickUserTextFor(input.identification) : quickUserText(input.typedQuery ?? null),
+    image: input.identification ? undefined : input.image,
     schemaName: "quick_check",
     jsonSchema: quickJson,
     maxSearches: MAX_QUICK_SEARCHES,
@@ -511,11 +528,11 @@ export function decisionsToQuickReport(id: Identification, answers: DecisionAnsw
 /** Level 1 with Gemini: the identify model reads the cover, then the Decisions API answers about that title. */
 async function decisionsCheck(
   settings: AiSettings,
-  input: { image?: AiImage; typedQuery?: string },
+  input: QuickInput,
   signal?: AbortSignal,
 ): Promise<Produced<QuickReport>> {
   const provider = PROVIDERS[settings.provider];
-  const id = await identifyMedia(settings, "quick1.identify", input, signal);
+  const id = input.identification ?? (await identifyMedia(settings, "quick1.identify", input, signal));
   if (!id.found || !id.title.trim()) throw new NotFoundError();
   const { value, model } = await runTask(
     settings,

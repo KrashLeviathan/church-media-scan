@@ -9,6 +9,9 @@ import { PROVIDERS, ProviderError, type ProviderId } from "./providers";
  *   3 Thorough:   full guide (confirm step, research, write-up) with a lighter review model.
  *   4 Best:       full guide with the strongest review model.
  *
+ * Stop 2 has a second task for background scans (included AI): reading the cover in the page
+ * ("quick2.identify"), so the check that runs on the server gets only the title, never the photo.
+ *
  * One task belongs to no stop: answering follow-up questions about a guide or quick check
  * ("followup.answer"), which searches and answers in one request, like stop 2.
  *
@@ -23,6 +26,7 @@ export const DEFAULT_LEVEL: Level = 3;
 export const TASK_IDS = [
   "quick1.identify",
   "quick1.decide",
+  "quick2.identify",
   "quick2.check",
   "full3.identify",
   "full3.review",
@@ -56,6 +60,7 @@ export const LEVEL_INFO: Record<Level, { name: string; kind: string; summary: st
 export const TASK_INFO: Record<TaskId, { level: Level | null; step: string }> = {
   "quick1.identify": { level: 1, step: "Identify the title" },
   "quick1.decide": { level: 1, step: "Answer the questions (Decisions API)" },
+  "quick2.identify": { level: 2, step: "Identify the title (background scans, from a photo)" },
   "quick2.check": { level: 2, step: "Identify, search and answer" },
   "full3.identify": { level: 3, step: "Identify the title" },
   "full3.review": { level: 3, step: "Research and write the guide" },
@@ -71,6 +76,7 @@ export function byoRouting(provider: ProviderId, model: string, reviewModel: str
     tasks: {
       "quick1.identify": t(model),
       "quick1.decide": t(PROVIDERS[provider].decisionModel ?? ""),
+      "quick2.identify": t(model),
       "quick2.check": t(reviewModel),
       "full3.identify": t(model),
       "full3.review": t(model),
