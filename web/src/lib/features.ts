@@ -19,9 +19,11 @@ export interface FollowUpConfig {
 
 export interface FeaturesView {
   followUps: FollowUpConfig | null;
+  /** Whether included-AI scans run on the server, so they finish even if the page is closed. */
+  backgroundScans: boolean;
 }
 
-export const NO_FEATURES: FeaturesView = { followUps: null };
+export const NO_FEATURES: FeaturesView = { followUps: null, backgroundScans: false };
 
 const isConfig = (v: unknown): v is FollowUpConfig =>
   !!v &&
@@ -30,8 +32,9 @@ const isConfig = (v: unknown): v is FollowUpConfig =>
 
 /** Keeps only what the app understands. */
 export function parseFeatures(v: unknown): FeaturesView {
-  const f = (v as { followUps?: unknown } | null)?.followUps;
-  return { followUps: isConfig(f) ? f : null };
+  const raw = v as { followUps?: unknown; backgroundScans?: unknown } | null;
+  const f = raw?.followUps;
+  return { followUps: isConfig(f) ? f : null, backgroundScans: raw?.backgroundScans === true };
 }
 
 let guestFeatures: Promise<FeaturesView> | null = null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entryAt, isBusy, navEntry, pageFor, pagePath, readNavEntry } from "./flow";
+import { entryAt, isBusy, navEntry, pageFor, pagePath, readNavEntry, stepFor } from "./flow";
 import { sampleIdentification, sampleReport } from "./testFixtures";
 
 describe("readNavEntry", () => {
@@ -39,6 +39,24 @@ describe("pageFor", () => {
 
   it("leaves other pages as they are", () => {
     expect(pageFor(navEntry("k", { name: "scan" }, null), new Map())).toEqual({ name: "scan" });
+  });
+});
+
+describe("stepFor", () => {
+  const confirm = { name: "confirm" as const, identification: sampleIdentification, catalog: [], level: 4 as const };
+
+  it("follows a background scan again after a reload or Forward", () => {
+    const scan = { id: "abcdefghijklmnop", level: 4 as const, title: sampleIdentification.title };
+    const entry = readNavEntry(structuredClone(navEntry("k1", confirm, null, true, scan)))!;
+    expect(stepFor(entry, new Map())).toEqual({ name: "watching", scan });
+    expect(isBusy({ name: "watching", scan })).toBe(true);
+    // Its address is the page it started from, so a reload finds the entry.
+    expect(entryAt(structuredClone(navEntry("k1", confirm, null, true, scan)), pagePath(confirm), new Map())).not.toBeNull();
+  });
+
+  it("shows the page a run started from when it ran in the browser", () => {
+    expect(stepFor(navEntry("k1", confirm, null, true), new Map())).toEqual(confirm);
+    expect(stepFor(navEntry("k1", confirm, null), new Map())).toEqual(confirm);
   });
 });
 
