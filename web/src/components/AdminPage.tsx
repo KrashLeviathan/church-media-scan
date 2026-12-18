@@ -152,7 +152,7 @@ interface SettingsView {
     prices: Record<string, Price>;
     includedAiEnabled: boolean;
     routing: Routing;
-    features: { followUps: FeatureScope };
+    features: { followUps: FeatureScope; backgroundScans?: FeatureScope };
   } & SizeLimits &
     SpendLimits &
     FollowUpLimits;
@@ -172,6 +172,9 @@ function taskLabel(task: string): string {
   if (!info) return task;
   return `${info.level ? LEVEL_INFO[info.level].name : "Follow-up questions"} · ${info.step}`;
 }
+
+/** Background scans one person can have running at once (functions/src/scans.ts). */
+const MAX_ACTIVE_SCANS = 3;
 
 const SCOPES: { value: FeatureScope; label: string }[] = [
   { value: "off", label: "Off" },
@@ -1247,6 +1250,7 @@ function SettingsTab() {
   const [spend, setSpend] = useState<Record<keyof SpendLimits, string>>({ dailySpendLimitUsd: "", monthlySpendLimitUsd: "" });
   const [enabled, setEnabled] = useState(true);
   const [followUpScope, setFollowUpScope] = useState<FeatureScope>("off");
+  const [backgroundScope, setBackgroundScope] = useState<FeatureScope>("off");
   const [followUpLimits, setFollowUpLimits] = useState<Record<keyof FollowUpLimits, string>>({
     followUpsPerGuide: "",
     followUpMaxSearches: "",
@@ -1267,6 +1271,7 @@ function SettingsTab() {
     setSpend({ dailySpendLimitUsd: String(v.settings.dailySpendLimitUsd), monthlySpendLimitUsd: String(v.settings.monthlySpendLimitUsd) });
     setEnabled(v.settings.includedAiEnabled);
     setFollowUpScope(v.settings.features?.followUps ?? "off");
+    setBackgroundScope(v.settings.features?.backgroundScans ?? "off");
     setFollowUpLimits(toFollowUpFields(v.settings.followUpsPerGuide === undefined ? v.defaultFollowUpLimits : v.settings));
     setRouting(structuredClone(v.settings.routing));
   }
@@ -1311,7 +1316,7 @@ function SettingsTab() {
           monthlySpendLimitUsd: Number(spend.monthlySpendLimitUsd),
           includedAiEnabled: enabled,
           routing,
-          features: { followUps: followUpScope },
+          features: { followUps: followUpScope, backgroundScans: backgroundScope },
           followUpsPerGuide: Number(followUpLimits.followUpsPerGuide),
           followUpMaxSearches: Number(followUpLimits.followUpMaxSearches),
           followUpMaxQuestionChars: Number(followUpLimits.followUpMaxQuestionChars),
@@ -1467,6 +1472,28 @@ function SettingsTab() {
             Restore default follow-up limits
           </button>
         </div>
+      </fieldset>
+
+      <fieldset className="feature-row" data-testid="admin-feature-backgroundScans">
+        <legend>
+          <strong>Background scans</strong>
+        </legend>
+        <p className="hint">
+          Included-AI scans run on the server, so they finish even if the page is closed; the guide turns up in History,
+          with a badge on the menu. The page still reads the cover photo, which never reaches the server. Own-key and
+          signed-out scans stay in the browser. Each person can have {MAX_ACTIVE_SCANS} running at once.
+        </p>
+        <div className="segmented" role="group" aria-label="Who gets background scans">
+          {SCOPES.map((o) => (
+            <button key={o.value} type="button" aria-pressed={backgroundScope === o.value} onClick={() => setBackgroundScope(o.value)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <p className="hint" data-testid="admin-feature-backgroundScans-summary">
+          {SCOPE_SUMMARY[backgroundScope]}
+          {backgroundScope !== (view.settings.features?.backgroundScans ?? "off") && " Save to apply."}
+        </p>
       </fieldset>
 
       <h2>Models</h2>
