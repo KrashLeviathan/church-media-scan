@@ -7,7 +7,6 @@ import { SharedReportPage } from "./components/SharedReportPage";
 import { pageView } from "./lib/analytics";
 import { readNavEntry } from "./lib/flow";
 import { guideIdFromPath } from "./lib/saved";
-import { SHARE_PATH } from "./lib/share";
 import "./styles.css";
 
 // Only admins use it, so it isn't part of the main bundle.
@@ -22,9 +21,7 @@ const guideId = guideIdFromPath(path);
 const flowPage = readNavEntry(window.history.state)?.page;
 const inFlow = flowPage?.name === "report" && flowPage.save.status === "saved" && flowPage.save.ref.id === guideId;
 const page =
-  path === SHARE_PATH ? (
-    <SharedReportPage />
-  ) : guideId && !inFlow ? (
+  guideId && !inFlow ? (
     <SharedReportPage id={guideId} />
   ) : path === "/history" ? (
     <Suspense fallback={null}>
@@ -44,7 +41,7 @@ const page =
 
 // Analytics, when it's on (lib/analytics.ts). The scan flow names its own pages as they change.
 const pageName =
-  path === SHARE_PATH || (guideId && !inFlow) ? "Shared guide" : { "/history": "History", "/about": "About", "/prompt": "Prompt", "/admin": "Admin" }[path];
+  guideId && !inFlow ? "Shared guide" : { "/history": "History", "/about": "About", "/prompt": "Prompt", "/admin": "Admin" }[path];
 if (pageName) pageView(pageName);
 
 createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);

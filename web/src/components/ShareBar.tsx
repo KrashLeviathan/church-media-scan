@@ -1,38 +1,33 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatDate, guideUrl, RETENTION_DAYS, type SaveState } from "../lib/saved";
-import { buildShareUrl, reportToText, shareTitle, type SharePayload } from "../lib/share";
+import { reportToText, shareTitle, type SharePayload } from "../lib/share";
 import { track } from "../lib/analytics";
-import { CopyIcon, LinkIcon, MailIcon, ShareIcon } from "./Icons";
+import { CopyIcon, LinkIcon, MailIcon, RetryIcon, ShareIcon } from "./Icons";
 
 type Status = { kind: "idle" } | { kind: "done"; message: string } | { kind: "error"; message: string };
 
 /**
- * Share buttons for a guide. A saved guide is shared by its short link (/r/<key>). If saving failed,
- * the whole guide is packed into the link's #fragment instead, which needs no server at all.
+ * Share buttons for a guide. A saved guide is shared by its short link (/r/<key>). Until it is saved
+ * there is no link: the guide can still be copied, emailed or shared as plain text, and if saving
+ * failed, `onRetry` tries again.
  */
-export function ShareBar({ payload, save, justMade = true }: { payload: SharePayload; save: SaveState; justMade?: boolean }) {
-  const [packedUrl, setPackedUrl] = useState<string | null>(null);
+export function ShareBar({
+  payload,
+  save,
+  justMade = true,
+  onRetry,
+}: {
+  payload: SharePayload;
+  save: SaveState;
+  justMade?: boolean;
+  onRetry?: () => void;
+}) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const failed = save.status === "failed";
-
-  useEffect(() => {
-    if (!failed) return;
-    let cancelled = false;
-    buildShareUrl(payload).then(
-      (u) => !cancelled && setPackedUrl(u),
-      () => !cancelled && setStatus({ kind: "error", message: "Couldn't create a share link." }),
-    );
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the payload of one guide doesn't change
-  }, [failed]);
-
-  const url = save.status === "saved" ? guideUrl(save.ref.id) : failed ? packedUrl : null;
+  const url = save.status === "saved" ? guideUrl(save.ref.id) : null;
 
   const title = shareTitle(payload.report);
   const meta = { model: payload.model, generatedAt: payload.generatedAt, level: payload.level };
-  const text = url ? reportToText(payload.report, url, meta) : "";
+  const text = reportToText(payload.report, url ?? undefined, meta);
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function copy(value: string, message: string, method: string) {
@@ -46,10 +41,10 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
   }
 
   async function nativeShare() {
-    if (!url) return;
     track("share", { method: "native" });
     try {
-      await navigator.share({ title, text: reportToText(payload.report, undefined, meta), url });
+      // With a link, the share sheet adds it; without one, the guide goes as text alone.
+      await navigator.share({ title, text: reportToText(payload.report, undefined, meta), ...(url ? { url } : {}) });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setStatus({ kind: "error", message: "Sharing failed." });
     }
@@ -65,7 +60,7 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
       </div>
       <div className="share-buttons">
         {canNativeShare && (
-          <button type="button" onClick={nativeShare} disabled={!url}>
+          <button type="button" onClick={nativeShare} disabled={save.status === "saving"}>
             <ShareIcon size={17} />
             Share…
           </button>
@@ -79,11 +74,11 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
           <LinkIcon size={17} />
           Copy link
         </button>
-        <button type="button" className="secondary" disabled={!url} onClick={() => copy(text, "Guide copied!", "copy_text")}>
+        <button type="button" className="secondary" disabled={save.status === "saving"} onClick={() => copy(text, "Guide copied!", "copy_text")}>
           <CopyIcon size={17} />
           Copy as text
         </button>
-        {url && (
+        {save.status !== "saving" && (
           <a
             className="button secondary"
             href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`}
@@ -121,9 +116,15 @@ export function ShareBar({ payload, save, justMade = true }: { payload: SharePay
             )}
           </>
         ) : (
-          `${save.message} The whole guide is packed into this link instead, so nothing is stored.`
+          `${save.message} There's no link until it's saved, but you can still share the guide as text.`
         )}
       </p>
+      {save.status === "failed" && onRetry && (
+        <button type="button" className="secondary retry" onClick={onRetry} data-testid="retry-save">
+          <RetryIcon size={17} />
+          Try saving again
+        </button>
+      )}
     </section>
   );
 }

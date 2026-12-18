@@ -28,6 +28,9 @@ import { analyzeMedia, identifyMedia, NotFoundError, quickCheck, type AiSettings
 import { isQuick, type AnyReport, type Identification, type QuickReport } from "./lib/schema";
 import { initialKey, loadPrefs, loadReviewPrompt, savePrefs, type Prefs } from "./lib/settings";
 
+/** A finished guide or quick check, as it is shown, saved and shared. */
+type ReportPayload = { report: AnyReport; model: string; generatedAt: string; level?: Level };
+
 function friendlyError(error: unknown): string {
   if (error instanceof ProviderError) return error.message;
   if (error instanceof Error && error.message && !/key|token/i.test(error.message)) return error.message;
@@ -375,14 +378,20 @@ export function App() {
    * Shows a finished guide or quick check, then saves it for 30 days (the short share link and the
    * history). The promise settles once the save has.
    */
-  function showReport(payload: { report: AnyReport; model: string; generatedAt: string; level: Level }): Promise<void> {
-    const { generatedAt } = payload;
+  function showReport(payload: ReportPayload): Promise<void> {
     setStep({ name: "report", ...payload, save: { status: "saving" } });
     window.scrollTo({ top: 0, behavior: "smooth" });
-    const settle = (save: SaveState) => {
-      saves.current.set(generatedAt, save);
+    return saveReport(payload);
+  }
+
+  /** Saves the guide on the report page; a failed save can be tried again from the share card. */
+  function saveReport(payload: ReportPayload): Promise<void> {
+    const { generatedAt } = payload;
+    const settle = (save: SaveState, remember = true) => {
+      if (remember) saves.current.set(generatedAt, save);
       setStep((s) => (s.name === "report" && s.generatedAt === generatedAt ? { ...s, save } : s));
     };
+    settle({ status: "saving" }, false);
     return saveGuide(payload, account.status === "signedIn").then(
       (ref) => settle({ status: "saved", ref }),
       (e: unknown) => settle({ status: "failed", message: e instanceof Error ? e.message : "Couldn't save this guide." }),
@@ -684,7 +693,11 @@ export function App() {
             {isQuick(step.report) && (
               <FullGuideOffer report={step.report} onFullGuide={handleFullGuide} />
             )}
-            <ShareBar payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt, level: step.level }} save={step.save} />
+            <ShareBar
+              payload={{ report: step.report, model: step.model, generatedAt: step.generatedAt, level: step.level }}
+              save={step.save}
+              onRetry={() => void saveReport({ report: step.report, model: step.model, generatedAt: step.generatedAt, level: step.level })}
+            />
             {step.save.status === "saved" && <FeedbackCard guideId={step.save.ref.id} quick={isQuick(step.report)} signedIn={signedIn} />}
             <div className="actions center">
               <button type="button" className="secondary" onClick={startOver}>

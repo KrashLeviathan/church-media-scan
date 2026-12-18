@@ -43,7 +43,6 @@ the guide with a spouse or friend in one tap.
      │
      ├── POST /api/guides ──▶ Cloud Function `api` ──▶ Firestore guides/{key}  (30-day TTL)
      │     Share link: https://<site>/r/<key>     History: /history  (owner only)
-     │     (if saving fails: https://<site>/r#1.<compressed guide>, which never reaches a server)
      │
      └── Signed in with access (included AI), instead of the parent's own key:
            photo + prompts + Firebase ID token ──▶ Cloud Function `ai` ──▶ AI provider
@@ -98,8 +97,9 @@ features before everyone else (see "Feature flags" below).
 5. **Save and share:** the finished guide is saved for 30 days under a random 16-character key, which
    makes a short link (`/r/<key>`). Parents can use the native share sheet, copy the link, copy the
    whole guide as plain text, or send an email. Whoever opens the link sees the guide without a key or
-   an AI call. If saving fails, the app falls back to packing the whole guide into the link's
-   *fragment* (deflate plus base64url), as it did before; those links still work.
+   an AI call. If saving fails, there is no link: the share card says why, still offers the guide as
+   text (copy, email or the share sheet), and has a "Try saving again" button. See "Why only saved
+   guides have links" below.
 6. **History:** `/history` lists the guides you saved in the last 30 days, with links to open, copy or
    delete them. See "Saved guides" below.
 
@@ -281,7 +281,7 @@ requests are rate-limited like saved guides (per account or browser, and for all
 | Guides shared with you | Opening someone else's `/r/<key>` link adds it to your history (`POST /api/guides/<key>/keep`), marked "Shared with you", so you can find it again. That entry (`guideRefs` in Firestore) is a pointer plus the title for the list; it expires with the guide and disappears if the guide's owner deletes it. Removing it from your list leaves the guide alone. Opening your own guide adds nothing. |
 | Who can open a guide | Anyone with its link. The key is 96 random bits, so a guide can't be found by guessing: having the link means the owner (or someone they shared it with) passed it on. This is deliberate: it is how sharing works without accounts. |
 | Signing in later | Guides a browser saved or opened as a guest move into the account the first time that person opens `/history` signed in (`POST /api/guides/claim`, which needs both the sign-in and the guest key). |
-| Abuse limits | Guides must have the guide's shape and be under 100 KB. Each account or guest browser can save 100 a day, and all guests together `GUEST_GUIDES_PER_DAY` (2,000 by default). When a limit is hit, the app shares the long self-contained link instead. Shared guides added to histories: 300 a day per account or browser, 5 × `GUEST_GUIDES_PER_DAY` for all guests together; past that the guide still opens but isn't listed. |
+| Abuse limits | Guides must have the guide's shape and be under 100 KB. Each account or guest browser can save 100 a day, and all guests together `GUEST_GUIDES_PER_DAY` (2,000 by default). When a limit is hit, that guide gets no link (it can still be shared as text, and saved again the next day). Shared guides added to histories: 300 a day per account or browser, 5 × `GUEST_GUIDES_PER_DAY` for all guests together; past that the guide still opens but isn't listed. |
 
 Why a key, not "owner only": a hard owner-only rule would mean a spouse needs to sign in, and be
 granted access, to read a guide sent to them. Keeping the list private and the individual guide
@@ -300,13 +300,35 @@ than scraping them.
 | Metrics | Scan timings are counts and times only, kept as daily totals with no person or title. Feedback is stored without who sent it, for 180 days, with the guide's title and a link to it so admins can check it. Google Analytics is off unless the deployment turns it on; then it gets page views with guide keys removed and a few events, never titles, comments or keys, and the CSP allows Google's analytics hosts (added at deploy time). |
 | Server data | The app itself writes no query or guide content to its logs, but Cloud Run's request logs record each request's URL for 30 days, visible to anyone with log access on the project: that includes book lookups (`/api/lookup?q=<title and author>`) and the keys of guides people open (`/api/guides/<key>`), which are enough to open those guides. They are kept on purpose, for debugging. Firestore keeps, per signed-in person, their Google name, email and photo URL, sign-in times, whether they have access or are a canary tester, usage counts and, for follow-up questions, a count per hashed guide key for 31 days (never the questions); per included-AI request, the time, email, model, token counts and estimated cost; and each saved guide for 30 days (see "Saved guides"). Browsers can't read or write Firestore at all (`firestore.rules` denies everything); only the functions can. |
 | Accounts | Google sign-in only, with a verified email. The functions check the Firebase ID token on every request, and admin pages are checked server-side against `ADMIN_EMAILS`. So the menu button can show the avatar while a saved sign-in is restored, the browser keeps the signed-in person's initial and Google photo URL in `localStorage` (`cms.accountHint.v1`), removed on sign-out. |
-| Shared guides | Saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). Fallback links keep the guide in the `#fragment`, which browsers never send to servers. Either way the guide is size-limited (including against decompression bombs), validated with zod in the browser, and rendered as plain text. |
+| Shared guides | Only saved guides have links: saved for 30 days under a random key; the short link opens that one guide only, and the owner's history is visible only to them (see "Saved guides"). The guide is size-limited, validated with zod in the browser, and rendered as plain text. There are no self-contained links that carry a guide in the URL (see below). |
 | Background scans | The job (`scans/{id}`) holds the owner's email, the stop, the confirmed title, author, type and year, the catalog records, any custom review instructions or the typed title, and its status. Never the photo: the page reads the cover first. A finished job drops its input; jobs expire with their guide, or after 7 days if failed and a day if cancelled. Only the owner can see or cancel their jobs. |
 | Follow-up questions | Kept in the browser tab (`sessionStorage`), never saved with the guide or shown to people it's shared with. With their own key they go straight to the provider; with the included AI they pass through the `ai` function like any other request, which stores only a per-guide count. |
 | Provider retention | OpenAI calls send `store: false`. Each provider's own data policy still applies to the key's account. |
 | Browser hardening | Strict CSP: `script-src 'self'` (plus Google's sign-in script), no `unsafe-inline`, and `connect-src` limited to the three AI APIs, Firebase Authentication and the `ai` function. Also `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`, HSTS, `nosniff` and a locked-down `Permissions-Policy`. See `firebase.json`. |
 | Prompt injection | Text on a cover or in catalog data is labelled as untrusted data in the prompts, and all AI output must match a strict JSON schema before it is used. |
 | Abuse of the functions | `lookup`: GET only, input validated, `maxInstances: 5`, 15 s timeout, and CDN caching of results. `ai`: approved accounts only, a per-person daily request limit (60 by default) and spending limits ($0.50 a day and $5 a month of estimated cost by default, from the prices on `/admin`; a request for a model with no price counts as $0.05), all editable on `/admin`, only the configured models and tools, only the request fields and settings the app itself sends (so no other service tier, stored prompts, cached context, higher reasoning effort or output limits), capped output and search counts, size limits (by default one inline JPEG, PNG or WebP photo of up to 1,500 KB and 4,096 KB per request, editable on `/admin`; images by URL, files and documents are refused), and `maxInstances: 10`. For production, consider adding [App Check](https://firebase.google.com/docs/app-check). |
+
+### Why only saved guides have links
+
+Before guides were saved on the server, and later as a fallback when saving failed, a share link could
+carry the whole guide in its `#fragment` (`/r#1.<deflate + base64url>`). Those links were removed
+before the app had users, and `/r#...` now just opens the scan page. They had three problems:
+
+- **Anyone could make one.** The payload was encoded JSON with nothing to prove where it came from,
+  so a forged "guide" (any title, verdict, age, sources or links) would show on our domain, in our
+  design, looking as trustworthy as a real one.
+- **They never expired and couldn't be revoked.** The 30-day limit and the owner's Delete didn't apply.
+- **They were long** (2 KB or more), which doesn't suit a text message.
+
+Signing the payload would stop forgery, but checking the signature needs the server, which is what
+had failed when the app fell back to such a link. So a guide that couldn't be saved simply has no
+link: the parent can share it as text, or try saving again. Every link the app opens is a guide our
+server stored, so it expires after 30 days, its owner can delete it, and saving is rate-limited.
+
+This narrows forgery but doesn't end it: guides are written in the browser, and `POST /api/guides`
+checks a guide's shape and size, not where its content came from, so someone could still save a
+made-up guide and share its short link. That's why a guide opened from someone else's link still
+says that Media Scan doesn't check shared guides.
 
 > Set a monthly spending limit on the included AI's key with its provider. People using their own
 > keys should do the same.
@@ -320,7 +342,7 @@ web/                       Vite + React + TypeScript single-page app
   src/lib/providers/       Anthropic (official SDK), OpenAI (Responses API), Gemini adapters (lazy-loaded)
   src/lib/schema.ts        zod schemas for the identification and the guide, plus the portable JSON Schema
   src/lib/prompts.ts       System prompts (the Christian-worldview rubric lives here)
-  src/lib/share.ts         Fallback (self-contained) links and the plain-text summary
+  src/lib/share.ts         The shape of a shared guide and its plain-text version
   src/lib/saved.ts         Saved guides: short links, history, the guest key
   src/lib/scans.ts         Background scans: start, follow and cancel, and the list behind History and the menu badge
   src/components/HistoryPage.tsx  /history: your saved guides

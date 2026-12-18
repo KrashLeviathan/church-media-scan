@@ -233,7 +233,7 @@ async function save(req: HttpRequest, who: Caller, deps: GuidesDeps, now: Date):
   if (typeof guide === "string") return error(400, "bad_request", guide);
 
   if (!(await deps.store.takeQuota(who.quotas.save, now))) {
-    return error(429, "rate_limited", "Too many guides saved today. The share link holds the whole guide instead.");
+    return error(429, "rate_limited", "Too many guides saved today.");
   }
 
   await deps.store.saveGuide(guide);

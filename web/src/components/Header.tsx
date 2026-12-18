@@ -9,7 +9,7 @@ interface HeaderProps {
   /** On the scan page: opens and closes the AI settings panel in place. Elsewhere AI settings is a link to it. */
   onSettings?: () => void;
   settingsOpen?: boolean;
-  /** Omitted on pages that must not load sign-in (e.g. a guide packed into a link's fragment). */
+  /** Omitted on pages that don't show sign-in. */
   account?: AccountState;
   /** The page to mark as current in the nav, when it isn't the address (a guide in the scan flow is at /r/<key>). */
   path?: string;
